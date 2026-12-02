@@ -75,7 +75,7 @@ function cineDisp(b,D,R){const m=D&&D.m;const asp=R.W/R.H,ia=m?m.w/m.h:asp,a=cnu
 /* ---- offline AI in a background worker: ONNX Runtime 1.31, WebGPU when the machine has it, WebAssembly otherwise ----
    The page never blocks while a model runs. Everything is loaded from embed/*.js so it also works from file://. */
 const AI_MODELS={face:'face-rfb320.onnx',depth:'depth-anything-v2-s.onnx',seg:'isnet-general.onnx',inpaint:'migan-512.onnx',rife:'rife-v4.6.onnx',esrgan:'realesr-general-x4v3.onnx','asr-vi-enc':'asr-vi-encoder.onnx','asr-vi-dec':'asr-vi-decoder.onnx','asr-vi-joi':'asr-vi-joiner.onnx','asr-en-enc':'asr-en-encoder.onnx','asr-en-dec':'asr-en-decoder.onnx','asr-en-joi':'asr-en-joiner.onnx'};
-const AI_WORKER_SRC=`let OX=null,EP='wasm';const S={};const U=t=>URL.createObjectURL(new Blob([t],{type:'text/javascript'}));
+const AI_WORKER_SRC=`let OX=null,EP='wasm';const S={},LD={};const U=t=>URL.createObjectURL(new Blob([t],{type:'text/javascript'}));
 const mk=(buf,ep)=>OX.InferenceSession.create(new Uint8Array(buf),{executionProviders:ep==='webgpu'?['webgpu','wasm']:['wasm'],graphOptimizationLevel:'all',extra:{session:{disable_quant_qdq:'1'}}});
 /* 80-bin log-mel filterbank like kaldi (25 ms Povey window, 10 ms hop, pre-emphasis .97, 20–7600 Hz) */
 let FBM=null,FTW=null;function fbank(x){const W=400,S=160,N=512,n=Math.round(x.length/S),out=new Float32Array(n*80);
@@ -89,8 +89,10 @@ function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j
  for(let len=2;len<=n;len<<=1){const a=-2*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a);for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let j=0;j<len/2;j++){const ur=re[i+j],ui=im[i+j],vr=re[i+j+len/2]*cr-im[i+j+len/2]*ci,vi=re[i+j+len/2]*ci+im[i+j+len/2]*cr;re[i+j]=ur+vr;im[i+j]=ui+vi;re[i+j+len/2]=ur-vr;im[i+j+len/2]=ui-vi;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}}
 onmessage=async e=>{const d=e.data,id=d.id;try{
  if(d.t==='init'){importScripts(U(d.ort));OX=self.ort;OX.env.wasm.numThreads=1;OX.env.wasm.proxy=false;OX.env.wasm.wasmPaths={mjs:U(d.mjs)};OX.env.wasm.wasmBinary=d.wasm;EP=d.ep;postMessage({id,ok:1});return}
- if(d.t==='load'){if(!S[d.key]||S[d.key].v!==d.v){const want=d.ep||EP;let s,ep=want;try{s=await mk(d.buf,want)}catch(err){if(want==='wasm')throw err;ep='wasm';s=await mk(d.buf,'wasm')}S[d.key]={s,ep,v:d.v}}const M=S[d.key];postMessage({id,ok:1,ep:M.ep,inputs:M.s.inputNames,outputs:M.s.outputNames});return}
- if(d.t==='drop'){delete S[d.key];postMessage({id,ok:1});return}
+ /* load: one in-flight load per key/version (LD); a replaced session is released, its WASM/GPU memory is not freed by GC */
+ if(d.t==='load'){let M=S[d.key];if(!M||M.v!==d.v){let job=LD[d.key];if(!job||job.v!==d.v){job=LD[d.key]={v:d.v,p:(async()=>{const want=d.ep||EP;let s,ep=want;try{s=await mk(d.buf,want)}catch(err){if(want==='wasm')throw err;ep='wasm';s=await mk(d.buf,'wasm')}return{s,ep,v:d.v}})()};const j=job;j.p.then(()=>{},()=>{}).then(()=>{if(LD[d.key]===j)delete LD[d.key]})}
+  M=await job.p;const old=S[d.key];if(old!==M){S[d.key]=M;if(old)try{await old.s.release()}catch(z){}}}postMessage({id,ok:1,ep:M.ep,inputs:M.s.inputNames,outputs:M.s.outputNames});return}
+ if(d.t==='drop'){const M=S[d.key];delete S[d.key];if(M)try{await M.s.release()}catch(z){}postMessage({id,ok:1});return}
  if(d.t==='asr'){const E=S[d.enc],D=S[d.dec],J=S[d.joi];if(!E||!D||!J)throw new Error('ASR model not loaded');const x=d.samples,sr=16000,out=[];
   /* cut long audio into pieces of at most ~22 s at the quietest point near each cut */
   const cuts=[0];let pos=0;while(x.length-pos>sr*24){let best=pos+sr*20,bv=1e9;for(let c=pos+sr*16;c<pos+sr*22;c+=160){let e=0;for(let k=0;k<1600;k++)e+=x[c+k]*x[c+k];if(e<bv){bv=e;best=c}}cuts.push(best);pos=best}cuts.push(x.length);
@@ -114,7 +116,7 @@ const PACK_OF=n=>/^(depth-anything|isnet|migan|face-)/.test(n)?'goi-camera-AI':/
 const PACKS=[['goi-camera-AI','Camera điện ảnh AI: chiều sâu, tách chủ thể, vá nền'],['goi-video-AI','Làm mượt khung hình (RIFE), làm nét ảnh (Real-ESRGAN)'],['goi-phu-de-AI','Phụ đề tự động tiếng Việt và tiếng Anh']];
 const PACK_ST={};function packCheck(name){if(PACK_ST[name]!==undefined)return Promise.resolve(PACK_ST[name]);return loadScript(new URL('embed/'+name+'.js',document.baseURI).href).then(()=>PACK_ST[name]=true,()=>PACK_ST[name]=false)}
 async function embBin(n){if(USE_EMB){try{return await embedBuf(n)}catch(e){const pk=PACK_OF(n);throw new Error(pk?`thiếu ${pk}.zip (giải nén vào thư mục công cụ)`:e.message)}}const r=await fetch(new URL('ort/'+n,document.baseURI).href);if(!r.ok)throw new Error('thiếu '+n);return r.arrayBuffer()}
-function aiCall(msg,tr,ms,onp){return new Promise((res,rej)=>{const id=++AI.seq;AI.pend[id]={res,rej,onp};let to=0;if(ms)to=setTimeout(()=>{delete AI.pend[id];rej(new Error('timeout'))},ms);AI.pend[id].to=to;AI.w.postMessage({...msg,id},tr||[])})}
+function aiCall(msg,tr,ms,onp){return new Promise((res,rej)=>{const id=++AI.seq;AI.pend[id]={res,rej,onp};let to=0;if(ms)to=setTimeout(()=>{delete AI.pend[id];rej(new Error('timeout'));/* the worker is still stuck on that job: restart it so later calls do not queue behind it */aiReset()},ms);AI.pend[id].to=to;AI.w.postMessage({...msg,id},tr||[])})}
 function aiStart(){if(AI.ready)return AI.ready;AI.ready=(async()=>{const[ortTxt,mjs,wasm]=await Promise.all([embText('ort.all.min.js'),embText('ort-wasm-simd-threaded.jsep.mjs'),embBin('ort-wasm-simd-threaded.jsep.wasm')]);
   let ep='wasm';try{if(navigator.gpu&&localStorage.getItem('xv-ai-ep')!=='wasm'){const a=await navigator.gpu.requestAdapter();if(a)ep='webgpu'}}catch(e){}
   AI.w=new Worker(URL.createObjectURL(new Blob([AI_WORKER_SRC],{type:'text/javascript'})));AI.loaded={};

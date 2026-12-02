@@ -49,7 +49,7 @@ async def main():
         print('analysed', r)
         async with pg.expect_download() as dl:
             await pg.click('[data-tab="proj"]'); await pg.wait_for_timeout(300); await pg.click('[data-act="p-save-full"]')
-        f = OUT / 'tron-goi.json'; await (await dl.value).save_as(str(f)); print('full file MB', round(f.stat().st_size / 1048576, 1))
+        f = OUT / 'tron-goi.zip'; await (await dl.value).save_as(str(f)); print('full file MB', round(f.stat().st_size / 1048576, 1))
         ctx2, pg2 = await page(b)
         await pg2.click('[data-tab="proj"]'); await pg2.wait_for_timeout(300)
         async with pg2.expect_file_chooser() as fc: await pg2.click('[data-act="p-open"]')

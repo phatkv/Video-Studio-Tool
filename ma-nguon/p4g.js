@@ -23,8 +23,9 @@ const clByKey=key=>(CL||[]).find(e=>e.key===key);
 function clInfoHtml(){const L=CL||[];if(!L.length)return'Chưa có. Đặt tên ảnh trùng tên nhân vật trong kịch bản (Nam.png, Nam_blink.png, Nam_talk.png, Nam_vay.png…), chọn thư mục một lần là xong.';
  return `Đã lưu ${L.length} nhân vật: ${L.map(e=>`<b>${esc(e.name)}</b> (${Object.keys(e.files).length} ảnh)`).join(', ')} · tự dùng cho nhân vật trùng tên. <button class="btn sm" data-m="cl-clear">Xoá thư viện</button>`}
 /* give a character the pictures of a library entry (the project keeps its own copies, so it still opens if the library changes) */
-async function clApply(ch,e){if(!e)return;const id=await loadVisual(e.files.base),frames={poses:{}};await stSprite(id);
- for(const[role,f]of Object.entries(e.files)){if(role==='base')continue;const fid=await loadVisual(f);await stSprite(fid,id);if(role.startsWith('pose:'))frames.poses[role.slice(5)]=fid;else frames[role]=fid}
+const CL_IDS={};async function clPic(e,role,f){const k=e.key+'|'+role+'|'+f.size+'|'+(f.lastModified||'');if(CL_IDS[k]&&MEDIA[CL_IDS[k]])return CL_IDS[k];return CL_IDS[k]=await loadVisual(f)}
+async function clApply(ch,e){if(!e)return;const id=await clPic(e,'base',e.files.base),frames={poses:{}};await stSprite(id);
+ for(const[role,f]of Object.entries(e.files)){if(role==='base')continue;const fid=await clPic(e,role,f);await stSprite(fid,id);if(role.startsWith('pose:'))frames.poses[role.slice(5)]=fid;else frames[role]=fid}
  Object.assign(ch,{sprite:id,face:'',frames,lib:e.key,preset:'lib:'+e.key})}
 const clFrameIds=c=>c&&c.frames?[c.frames.blink,c.frames.talk,...Object.values(c.frames.poses||{})].filter(Boolean):[];
 /* which picture to show now: a pose picture for the scene's action, else eyes closed on a blink, else mouth open with the voice */

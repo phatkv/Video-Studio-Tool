@@ -81,7 +81,7 @@ async function productGo(){if(!PD_FILES.length){toast('Chưa chọn ảnh sản 
   scenes.push(newScene({dur,manualDur:true,bg:{...newScene().bg,type:'media',media:id,fit:'cover',motion:'none',cine:PROD_MOVES[i%PROD_MOVES.length],cineAmt:1.1,cineFx:st.fx,cineGrade:st.grade,cineDof:st.dof,cineLife:.25,cineLeak:st.grade==='warm',cineGrain:.08,cineLayer:'on'},trans:{type:i<PD_FILES.length-1?st.trans:'none',d:st.trans==='fly'?.8:.5},texts:T}))}
  if(!scenes.length){hideModal();toast('Không đọc được ảnh nào');return}
  if(fresh){await saveProjectNow();const keepMusic={...P.music},keepVoice={...P.voice},keepChars=P.chars;P={...sample(),id:uid(),name:shop?'Sản phẩm '+shop:'Video sản phẩm',scenes,autoDur:false,music:keepMusic,voice:keepVoice,chars:keepChars};HS=[];HI=-1;selS=0;selT=0;setupPreview()}else{P.scenes.push(...scenes);selS=P.scenes.length-scenes.length}
- let msg='Đã dựng '+scenes.length+' cảnh sản phẩm';if(beat&&MEDIA[P.music.media]){try{const B=beatSync(4);msg+=' · cắt theo nhịp '+B.bpm+' BPM'}catch(e){}}
+ let msg='Đã dựng '+scenes.length+' cảnh sản phẩm';if(beat&&MEDIA[P.music.media]){try{const B=beatSync(4);msg+=' · cắt theo nhịp '+B.bpm+' BPM'}catch(e){msg+=' · chưa cắt theo nhịp được ('+(e.message||e)+')'}}
  commit();renderAll();hideModal();toast(msg+'. AI đang phân tích ảnh ở luồng nền.')}
 
 /* ===== AI upscale ×4 (Real-ESRGAN general x4v3), tiled so big photos fit in memory ===== */
@@ -105,13 +105,20 @@ const b64U8=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.lengt
 function wavBlob(ab){const ch=ab.numberOfChannels,n=ab.length,sr=ab.sampleRate,buf=new ArrayBuffer(44+n*ch*2),v=new DataView(buf),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
  w(0,'RIFF');v.setUint32(4,36+n*ch*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);v.setUint32(24,sr,true);v.setUint32(28,sr*ch*2,true);v.setUint16(32,ch*2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*ch*2,true);
  const d=[...Array(ch)].map((_,c)=>ab.getChannelData(c));let o=44;for(let i=0;i<n;i++)for(let c=0;c<ch;c++){v.setInt16(o,Math.max(-1,Math.min(1,d[c][i]))*32767,true);o+=2}return new Blob([buf],{type:'audio/wav'})}
-async function exportFull(st){const ids=usedMedia(),media={},analysis={};let k=0;
+/* Full project = a store-only .zip: project.json + the original media files + saved analysis.
+   (v1 was one JSON string with base64 media; large projects hit the browser's string length limit.) */
+async function exportFull(st){const ids=usedMedia(),media={},analysis={},files=[];let k=0;
  for(const id of ids){const m=MEDIA[id];st&&st(`Đang gói tệp ${++k}/${ids.length}…`);let b=m.file||null;if(!b&&m.buf)b=wavBlob(m.buf);if(!b)continue;
-  media[id]={name:m.name||id,type:b.type||'',kind:m.kind,ai:!!m.ai,model:m.model||'',b64:await blobB64(b)};
-  if(m.kind==='image'||m.kind==='video'){const a={};for(const key of['depth','seg']){try{const r=await idb.get(key+':'+id);if(r&&r.data)a[key]={...r,data:u8B64(r.data)}}catch(e){}}try{const bg=await idb.get('bg:'+id);if(bg instanceof Blob)a.bg=await blobB64(bg)}catch(e){}if(Object.keys(a).length)analysis[id]=a}}
- return JSON.stringify({format:FULL_FMT,v:1,project:P,media,analysis})}
-async function importFull(d,st){const ids=Object.keys(d.media||{});let k=0;
- for(const id of ids){if(!SAFE_ID.test(id))continue;const x=d.media[id];st&&st(`Đang mở tệp ${++k}/${ids.length}…`);const f=new File([b64U8(x.b64)],x.name,{type:x.type});
+  media[id]={name:m.name||id,type:b.type||'',kind:m.kind,ai:!!m.ai,model:m.model||'',file:'media/'+id};files.push({name:'media/'+id,blob:b});
+  if(m.kind==='image'||m.kind==='video'){const a={};for(const key of['depth','seg']){try{const r=await idb.get(key+':'+id);if(r&&r.data){const{data,...meta}=r;a[key]={...meta,file:`analysis/${key}-${id}`};files.push({name:a[key].file,blob:new Blob([data])})}}catch(e){}}
+   try{const bg=await idb.get('bg:'+id);if(bg instanceof Blob){a.bg='analysis/bg-'+id;files.push({name:a.bg,blob:bg})}}catch(e){}if(Object.keys(a).length)analysis[id]=a}}
+ st&&st('Đang ghi tệp .zip…');
+ return makeZip([{name:'project.json',blob:new Blob([JSON.stringify({format:FULL_FMT,v:2,project:P,media,analysis})],{type:'application/json'})},...files])}
+/* d: parsed project.json (v2, files come from the zip entries Z) or a v1 JSON with base64 inside */
+async function importFull(d,st,Z){const ids=Object.keys(d.media||{});let k=0;
+ const bytes=async(x,b64)=>Z?(Z.get(x)?new Uint8Array(await Z.get(x).arrayBuffer()):null):b64U8(b64);
+ for(const id of ids){if(!SAFE_ID.test(id))continue;const x=d.media[id];st&&st(`Đang mở tệp ${++k}/${ids.length}…`);const raw=Z?Z.get(x.file):b64U8(x.b64);if(!raw){console.warn('media missing in zip',id);continue}const f=new File([raw],x.name,{type:x.type});
   try{if(x.kind==='audio'){await loadAudio(f,id);Object.assign(MEDIA[id],{ai:x.ai,model:x.model,name:x.name})}else await loadVisual(f,id)}catch(e){console.warn('media',id,e)}}
- for(const[id,a]of Object.entries(d.analysis||{})){for(const key of['depth','seg'])if(a[key])try{await idb.put(key+':'+id,{...a[key],data:b64U8(a[key].data)})}catch(e){}if(a.bg)try{await idb.put('bg:'+id,new Blob([b64U8(a.bg)],{type:'image/jpeg'}))}catch(e){}delete DEPTH[id]}
+ for(const[id,a]of Object.entries(d.analysis||{})){if(!SAFE_ID.test(id))continue;for(const key of['depth','seg'])if(a[key])try{const data=await bytes(a[key].file,a[key].data);if(data){const{file,...meta}=a[key];await idb.put(key+':'+id,{...meta,data})}}catch(e){}
+  if(a.bg)try{const data=await bytes(a.bg,a.bg);if(data)await idb.put('bg:'+id,new Blob([data],{type:'image/jpeg'}))}catch(e){}delete DEPTH[id]}
  return d.project}

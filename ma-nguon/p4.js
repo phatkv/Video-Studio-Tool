@@ -87,7 +87,7 @@ const PIPER_LINKS=[
 /* voices trained on non-commercial or unknown-licence data: refused and removed */
 const NC_VOICE=/(ryan|lessac|vivos|25hours)/i;
 const idb=(()=>{let dbp=null;const open=()=>dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open('xuong-video-piper',1);r.onupgradeneeded=()=>r.result.createObjectStore('m');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
- const tx=async(mode,fn)=>{const db=await open();return new Promise((res,rej)=>{const t=db.transaction('m',mode),st=t.objectStore('m'),q=fn(st);t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
+ const tx=async(mode,fn)=>{const db=await open();return new Promise((res,rej)=>{const t=db.transaction('m',mode),st=t.objectStore('m'),q=fn(st);t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('Bộ nhớ trình duyệt đầy'))})};
  return{get:k=>tx('readonly',st=>st.get(k)),put:(k,v)=>tx('readwrite',st=>st.put(v,k)),del:k=>tx('readwrite',st=>st.delete(k))}})();
 const loadScript=src=>new Promise((res,rej)=>{if(document.querySelector(`script[data-src="${src}"]`))return res();const s=document.createElement('script');s.src=src;s.dataset.src=src;s.onload=res;s.onerror=()=>rej(new Error('Không tải được '+src));document.head.appendChild(s)});
 async function embedBuf(name){if(EMB[name])return EMB[name];const src=new URL('embed/'+name+'.js',document.baseURI).href;if(!(window.__EMBED&&window.__EMBED[name])){const old=document.querySelector(`script[data-src="${src}"]`);if(old)old.remove()}await loadScript(src);const b64=window.__EMBED&&window.__EMBED[name];if(!b64)throw new Error('Thiếu dữ liệu nhúng embed/'+name+'.js');
@@ -105,8 +105,10 @@ function piperInit(){if(PIPER.init)return PIPER.init;PIPER.init=(async()=>{const
  PIPER.init.catch(()=>{PIPER.init=null});return PIPER.init}
 /* a voice model in the worker: {key,cfg,inputs} */
 async function voiceLoad(name,cfg,getBuf){await piperInit();const L=await step('Khởi động giọng AI',()=>aiLoad('voice:'+name,'v1',getBuf,'wasm'));return PIPER.models[name]={key:'voice:'+name,cfg,inputs:L.inputs,outputs:L.outputs}}
-async function phonemize(text,voice){const lines=[],errs=[];const mod=await window.createPiperPhonemize({print:l=>lines.push(l),printErr:l=>errs.push(l),wasmBinary:PIPER.wasm,getPreloadedPackage:()=>PIPER.data,locateFile:f=>new URL('piper/'+f,document.baseURI).href,noInitialRun:true});
- mod.callMain(['-l',voice,'--input',JSON.stringify([{text}]),'--espeak_data','/espeak-ng-data']);
+/* one WASM instance for all sentences of a text (instantiating it per sentence was slow and spiked memory) */
+async function phonemize(text,voice){return phonemizeAll([text],voice)}
+async function phonemizeAll(texts,voice){const lines=[],errs=[];const mod=await window.createPiperPhonemize({print:l=>lines.push(l),printErr:l=>errs.push(l),wasmBinary:PIPER.wasm,getPreloadedPackage:()=>PIPER.data,locateFile:f=>new URL('piper/'+f,document.baseURI).href,noInitialRun:true});
+ mod.callMain(['-l',voice,'--input',JSON.stringify(texts.map(text=>({text}))),'--espeak_data','/espeak-ng-data']);
  const out=lines.map(l=>{try{const j=JSON.parse(l);return{ids:j.phoneme_ids||[],ph:j.phonemes||[]}}catch(e){return null}}).filter(a=>a&&(a.ids.length||a.ph.length));if(!out.length)throw new Error('Không phân tích được phát âm'+(errs.length?': '+errs[0]:''));return out}
 const langOfModel=(name,cfg)=>{const v=String(cfg&&cfg.espeak&&cfg.espeak.voice||name||'').toLowerCase();return v.startsWith('vi')?'vi':'en'};
 const defCfg=name=>({audio:{sample_rate:/x_low/.test(name)?16000:22050},espeak:{voice:/^en/i.test(name)?'en-us':'vi'},inference:{noise_scale:.667,length_scale:1,noise_w:.8},num_speakers:1});
@@ -144,7 +146,7 @@ async function piperModel(name){if(PIPER.models[name]&&AI.loaded[PIPER.models[na
 const SYN=new Map();
 async function synth(text,name,opt={}){text=prepText(String(text).replace(/\s+/g,' ').trim(),isVi(text));if(!text)throw new Error('Cảnh chưa có lời đọc');const V={...P.voice,spk:opt.spk??P.voice.spk,rate:(P.voice.rate||1)*(opt.rate||1)},cf=cuteF(opt),key=[name,V.rate,V.var,V.spk,cf,text].join('|');if(SYN.has(key))return SYN.get(key);
  const m=await piperModel(name),cfg=m.cfg,vi=isVi(text),sr=(cfg.audio&&cfg.audio.sample_rate)||22050,inf=cfg.inference||{},ns=(inf.noise_scale??.667)*V.var,ls=(inf.length_scale??1)/(V.rate||1)*cf,nw=(inf.noise_w??.8)*V.var;
- const voice=(cfg.espeak&&cfg.espeak.voice)||(vi?'vi':'en-us'),parts=(text.match(/[^.!?…;\n]+[.!?…;]*/g)||[text]).map(x=>x.trim()).filter(x=>/[\p{L}\p{N}]/u.test(x)),sents=[];for(const part of parts)sents.push(...await step('Phân tích phát âm',()=>phonemize(part,voice)));
+ const voice=(cfg.espeak&&cfg.espeak.voice)||(vi?'vi':'en-us'),parts=(text.match(/[^.!?…;\n]+[.!?…;]*/g)||[text]).map(x=>x.trim()).filter(x=>/[\p{L}\p{N}]/u.test(x)),sents=parts.length?await step('Phân tích phát âm',()=>phonemizeAll(parts,voice)):[];
  const hasSid=(m.inputs||[]).includes('sid'),chunks=[],idm=cfg.phoneme_id_map,nsym=cfg.num_symbols||0;
  /* map phonemes with the voice's own phoneme_id_map (as Piper does); symbols the voice was not trained on, such as tone digits, are skipped */
  const toIds=x=>{if(!idm||!x.ph.length)return nsym?x.ids.filter(i=>i<nsym):x.ids;const pad=idm._||[0],out=[...(idm['^']||[1]),...pad];for(const ph of x.ph){const v=idm[ph];if(v)out.push(...v,...pad)}out.push(...(idm.$||[2]));return out};
@@ -234,8 +236,9 @@ function speechTick(){if(!P.voice.preview)return;const st=at(T);if(!st)return;co
    speakDevice(say,r.voice,r.rate||1,true).then(sec=>{if(frac===0&&sec>.3&&P.scenes[i]===sc){sc.mDur=Math.round(sec*100)/100;sc.mText=txt;learned=true}})}
   else synth(txt,r.name,r).then(b=>{if(playing&&lastSpoken===i)playBuf(b,late)}).catch(()=>{})},wait)}
 async function genVoice(s,idx){const text=scriptOf(s),vi=isVi(text),r=sceneVoice(s),c=charOf(s);if(!r||r.type!=='ai')throw new Error(c?'Nhân vật '+c.name+' chưa được gán giọng AI. Chọn giọng cho nhân vật ở thẻ Giọng & nhạc.':'Chưa có giọng AI '+LNAME(vi)+'. Nạp hoặc chọn giọng AI ở thẻ Giọng & nhạc.');
- const buf=await synth(text,r.name,r),old=MEDIA[s.voice.media];if(old&&old.ai)delete MEDIA[s.voice.media];const id=uid();MEDIA[id]={kind:'audio',name:'Giọng AI · '+(c?c.name+' · ':'')+r.name,buf,dur:buf.duration,ai:true,model:r.name,spk:r.spk|0,segs:buf.segs||null};s.voice.media=id;if(P.autoFit)fitVoice(s);return buf}
-async function genAll(quiet){const list=P.scenes.map((s,i)=>[s,i]).filter(([s])=>{const m=MEDIA[s.voice.media];return scriptOf(s).trim()&&!(m&&!m.ai)});if(!list.length){if(!quiet)toast('Không có cảnh nào cần tạo giọng');return}if(quiet){for(const[s,i]of list){try{await genVoice(s,i)}catch(e){}}return}
+ const buf=await synth(text,r.name,r);const id=uid();/* the old voice stays in MEDIA for undo; pruneMedia frees it on project switch */MEDIA[id]={kind:'audio',name:'Giọng AI · '+(c?c.name+' · ':'')+r.name,buf,dur:buf.duration,ai:true,model:r.name,spk:r.spk|0,segs:buf.segs||null};s.voice.media=id;if(P.autoFit)fitVoice(s);return buf}
+async function genAll(quiet){const list=P.scenes.map((s,i)=>[s,i]).filter(([s])=>{const m=MEDIA[s.voice.media];return scriptOf(s).trim()&&!(m&&!m.ai)});if(!list.length){if(!quiet)toast('Không có cảnh nào cần tạo giọng');return}if(quiet){/* keep going on errors, but say how many scenes stayed silent and why */let bad=0,why=null;for(const[s,i]of list){try{await genVoice(s,i)}catch(e){bad++;why=e;console.warn('voice',i,e)}}
+  if(bad)toast(`Không tạo được giọng cho ${bad}/${list.length} cảnh: ${why&&why.message||why}`);return}
  let stop=false;modal(`<h2>Đang tạo giọng đọc</h2><p class="note" id="pv-st">Chuẩn bị…</p><div class="prog"><i id="pv-pg"></i></div><button class="btn" data-m="pv-stop">Dừng</button>`);
  const onStop=e=>{if(e.target.closest('[data-m="pv-stop"]'))stop=true};$('#modal').addEventListener('click',onStop);let n=0,k=0,err=null;
  try{for(const[s,i]of list){if(stop)break;const st=$('#pv-st');if(st)st.textContent=`Cảnh ${i+1} (${k+1}/${list.length}): ${scriptOf(s).slice(0,80)}`;try{await genVoice(s,i);n++}catch(e){err=e}k++;const pg=$('#pv-pg');if(pg)pg.style.width=(k/list.length*100)+'%'}}
@@ -294,6 +297,12 @@ async function makeZip(files){/* store-only zip; names are UTF-8 */const enc=new
   const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);central.push(c.buffer,nm);off+=30+nm.length+data.length}
  const csize=central.reduce((a,b)=>a+b.byteLength,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,csize,true);e.setUint32(16,off,true);
  return new Blob([...parts,...central,e.buffer],{type:'application/zip'})}
+/* read a store-only zip made by makeZip: Map name -> Blob (slices, nothing is copied) */
+async function readZip(blob){const tail=new DataView(await blob.slice(Math.max(0,blob.size-22)).arrayBuffer());if(tail.getUint32(0,true)!==0x06054b50)throw new Error('Tệp .zip không hợp lệ');
+ const n=tail.getUint16(10,true),cs=tail.getUint32(12,true),co=tail.getUint32(16,true),cd=new DataView(await blob.slice(co,co+cs).arrayBuffer()),dec=new TextDecoder(),out=new Map();let p=0;
+ for(let i=0;i<n;i++){if(cd.getUint32(p,true)!==0x02014b50)throw new Error('Tệp .zip hỏng');const meth=cd.getUint16(p+10,true),size=cd.getUint32(p+20,true),nl=cd.getUint16(p+28,true),el=cd.getUint16(p+30,true),cl=cd.getUint16(p+32,true),lo=cd.getUint32(p+42,true),name=dec.decode(new Uint8Array(cd.buffer,cd.byteOffset+p+46,nl));
+  if(meth!==0)throw new Error('Tệp .zip có nén, hãy dùng tệp do công cụ xuất ra');const lh=new DataView(await blob.slice(lo,lo+30).arrayBuffer()),start=lo+30+lh.getUint16(26,true)+lh.getUint16(28,true);
+  out.set(name,blob.slice(start,start+size));p+=46+nl+el+cl}return out}
 function parseTSV(t){const rows=[];let row=[],cell='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){cell+='"';i++}else q=false}else cell+=ch}else if(ch==='"'&&cell==='')q=true;else if(ch==='\t'){row.push(cell);cell=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(cell);rows.push(row);row=[];cell=''}else cell+=ch}
  if(cell||row.length){row.push(cell);rows.push(row)}return rows.filter(r=>r.some(c=>c.trim()))}
 /* rows -> [{title, script}] ; header row recognised by its words; without tabs each line is one video */

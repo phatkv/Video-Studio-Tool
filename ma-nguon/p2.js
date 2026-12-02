@@ -3,12 +3,14 @@
 const cv=$('#cv'),cx=cv.getContext('2d');let PR=null,hits={},T=0,playing=false,t0=0,n0=0,stopAt=0,dirty=true;const SNAP={v:false,h:false};
 function setupPreview(){upgrade();try{cineGC()}catch(e){}const sc=Math.min(1,960/Math.max(P.w,P.h));PR=mkR(sc);cv.width=PR.a.width;cv.height=PR.a.height;dirty=true}
 const vStart=(sc,m,lt)=>{const d=m.dur>0?m.dur:0,t=(+sc.bg.vin||0)+lt/Math.max(1,+sc.bg.vslow||1);return d>0?t%d:0};
-function videoTargets(t){const tl=TL(),s=at(t,tl),out=[];if(!s)return out;for(const i of[s.a,s.b]){if(i<0)continue;const sc=P.scenes[i],m=MEDIA[sc.bg.media];if(sc.bg.type==='media'&&m&&m.kind==='video'){const lt=t-tl[i].start;out.push([m,vStart(sc,m,lt),sc])}}return out}
+/* the background video of a scene: a plain video scene, or a character scene placed on the user's video */
+function bgVideo(sc){const b=sc.bg,m=MEDIA[b.type==='media'?b.media:b.type==='stick'&&b.place==='media'?b.bgMedia:''];return m&&m.kind==='video'?m:null}
+function videoTargets(t){const tl=TL(),s=at(t,tl),out=[];if(!s)return out;for(const i of[s.a,s.b]){if(i<0)continue;const sc=P.scenes[i],m=bgVideo(sc);if(m){const lt=t-tl[i].start;out.push([m,vStart(sc,m,lt),sc])}}return out}
 function syncVideos(){const act=videoTargets(T),on=new Set(act.map(x=>x[0]));for(const m of Object.values(MEDIA))if(m.kind==='video'&&!on.has(m)&&!m.el.paused)m.el.pause();
  for(const[m,want,sc]of act){const v=m.el,rate=1/Math.max(1,+sc.bg.vslow||1);if(v.playbackRate!==rate)v.playbackRate=rate;if(playing){if(v.paused){v.currentTime=want;v.play().catch(()=>{})}else if(Math.abs(v.currentTime-want)>.3)v.currentTime=want}else{if(!v.paused)v.pause();if(Math.abs(v.currentTime-want)>.04)v.currentTime=want}}}
 function drawSnap(){if(!SNAP.v&&!SNAP.h)return;cx.save();cx.setTransform(PR.scale,0,0,PR.scale,0,0);cx.strokeStyle='#ff3d6e';cx.lineWidth=3/PR.scale;cx.setLineDash([14/PR.scale,10/PR.scale]);cx.beginPath();if(SNAP.v){cx.moveTo(P.w/2,0);cx.lineTo(P.w/2,P.h)}if(SNAP.h){cx.moveTo(0,P.h/2);cx.lineTo(P.w,P.h/2)}cx.stroke();cx.restore()}
 function tick(now){if(playing){T=t0+(now-n0)/1000;const tot=total();if(stopAt&&T>=stopAt){T=stopAt;pause()}if(T>=tot){T=tot;pause()}if(playing)speechTick();syncVideos();dirty=true}
- else if(videoTargets(T).length)dirty=true;
+ else if(videoTargets(T).some(([m])=>m.el.seeking||m.el.readyState<2))dirty=true;/* paused: redraw only while a frame is still coming ('seeked' marks the rest) */
  if(dirty&&!exporting){dirty=false;hits={};renderFrame(cx,PR,T,hits,P.guides);drawSnap();updClock()}requestAnimationFrame(tick)}
 let lastLbl=-1;function updClock(){const tot=total();$('#time').textContent=fmt(T)+' / '+fmt(tot);document.querySelectorAll('#tl .ph,#tracks .ph').forEach(ph=>ph.style.left=(tot?T/tot*100:0)+'%');const pb=$('#play');pb.textContent=playing?'❚❚':'▶';pb.setAttribute('aria-label',playing?'Tạm dừng':'Phát');
  const tl=$('#tl');tl.setAttribute('aria-valuemax',tot.toFixed(1));tl.setAttribute('aria-valuenow',T.toFixed(1));tl.setAttribute('aria-valuetext',fmt(T)+' trên '+fmt(tot));
@@ -43,12 +45,18 @@ function stopAudio(){if(live){live.stop();live=null}}
 
 /* ---------- media ---------- */
 async function loadVisual(file,fixedId){const url=URL.createObjectURL(file),id=fixedId||uid();
- if(file.type.startsWith('image/')){const img=new Image();img.src=url;await img.decode();MEDIA[id]={kind:'image',name:file.name,el:img,w:img.naturalWidth,h:img.naturalHeight,file}}
- else{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=url;await new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=()=>rej(new Error('Không đọc được video'))});v.addEventListener('seeked',()=>dirty=true);MEDIA[id]={kind:'video',name:file.name,el:v,w:v.videoWidth,h:v.videoHeight,dur:v.duration,file};
+ if(file.type.startsWith('image/')){const img=new Image();img.src=url;try{await img.decode()}catch(e){URL.revokeObjectURL(url);throw e}MEDIA[id]={kind:'image',name:file.name,el:img,w:img.naturalWidth,h:img.naturalHeight,file,url}}
+ else{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=url;await new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('Không đọc được video'))}});v.addEventListener('seeked',()=>dirty=true);MEDIA[id]={kind:'video',name:file.name,el:v,w:v.videoWidth,h:v.videoHeight,dur:v.duration,file,url};
   /* decode the clip's own sound in the background so "keep original audio" can use it */
   const m=MEDIA[id];m.audioP=file.arrayBuffer().then(b=>getDecoder().decodeAudioData(b)).then(b=>{m.abuf=b;return b},()=>{m.abuf=null;m.noAudio=true;return null}).finally(()=>{if(tab==='scene')softRender()})}
  return id}
 async function loadAudio(file,fixedId){const buf=await getDecoder().decodeAudioData(await file.arrayBuffer());const id=fixedId||uid();MEDIA[id]={kind:'audio',name:file.name,buf,dur:buf.duration,file};return id}
+/* free one media item: its decoder, object URL and every per-media cache */
+function freeMedia(id){const m=MEDIA[id];if(!m)return;try{if(m.kind==='video'){m.el.pause();m.el.removeAttribute('src');m.el.load()}}catch(e){}if(m.url)URL.revokeObjectURL(m.url);delete MEDIA[id];
+ for(const C of[DEPTH,ST_SPR,ST_HEAD,DR_AN])delete C[id];for(const k of Object.keys(DR_ST))if(k.startsWith(id+'|'))delete DR_ST[k]}
+/* after switching project: drop media that neither the project nor its undo history points at, and stroke canvases of scenes that are gone */
+function pruneMedia(){const keep=new Set(refMedia()),hist=HS.join('\n');for(const id of Object.keys(MEDIA))if(!keep.has(id)&&!hist.includes('"'+id+'"'))freeMedia(id);
+ const sc=new Set(P.scenes.map(s=>s.id));for(const k of Object.keys(DR_RT))if(!sc.has(k))delete DR_RT[k]}
 const pick=(inp)=>new Promise(res=>{inp.value='';inp.onchange=()=>res([...inp.files]);inp.click()});
 async function addFromFiles(files){let first=-1;for(const f of files){if(!/^(image|video)\//.test(f.type))continue;try{const id=await loadVisual(f),m=MEDIA[id];const s=newScene({dur:m.kind==='video'?Math.min(60,Math.max(.5,Math.round(m.dur*10)/10)):3,bg:{...newScene().bg,type:'media',media:id,motion:m.kind==='video'?'none':'zoomIn',fit:'cover'}});P.scenes.push(s);if(first<0)first=P.scenes.length-1}catch(e){toast('Lỗi tệp: '+f.name)}}
  if(first>=0){selS=first;selT=0;commit();renderAll()}}
@@ -97,7 +105,7 @@ function cleanProject(d){const id=v=>typeof v==='string'&&SAFE_ID.test(v)?v:'',c
 async function openProject(id){const rec=await pdb.get('projects',id);if(!rec)throw new Error('Không tìm thấy dự án');
  modal(`<h2>Đang mở dự án</h2><p class="note">${esc(rec.name)}</p><div class="prog"><i style="width:50%"></i></div>`);
  try{for(const m of rec.media||[]){try{await loadMediaFromDb(m)}catch(e){console.warn('media',m,e)}}
- {const miss=(rec.media||[]).filter(m=>!MEDIA[m]).length;if(miss)toast(miss+' ảnh/video/âm thanh không mở được trên trình duyệt này. Tệp gốc vẫn được giữ nguyên trong kho.')}const d=cleanProject(JSON.parse(rec.state));P={...sample(),...d,id:rec.id,name:rec.name};HS=[];HI=-1;selS=0;selT=0;T=0;setupPreview();commit(true);renderAll();saveSt('ok','Đã mở');try{localStorage.setItem(LASTKEY,rec.id)}catch(e){}}
+ {const miss=(rec.media||[]).filter(m=>!MEDIA[m]).length;if(miss)toast(miss+' ảnh/video/âm thanh không mở được trên trình duyệt này. Tệp gốc vẫn được giữ nguyên trong kho.')}const d=cleanProject(JSON.parse(rec.state));P={...sample(),...d,id:rec.id,name:rec.name};HS=[];HI=-1;pruneMedia();selS=0;selT=0;T=0;setupPreview();commit(true);renderAll();saveSt('ok','Đã mở');try{localStorage.setItem(LASTKEY,rec.id)}catch(e){}}
  finally{hideModal()}}
 async function fillProjList(){const el=$('#projList');if(!el)return;try{if(!PROJ_LIST)PROJ_LIST=(await pdb.all('projects')).sort((a,b)=>b.updated-a.updated)}catch(e){el.innerHTML='<p class="note">Trình duyệt này không cho lưu dự án.</p>';return}
  el.innerHTML=PROJ_LIST.length?PROJ_LIST.map(r=>`<div class="ly" style="align-items:center"${r.id===P.id?' aria-current="true"':''}>${r.thumb?`<img src="${r.thumb}" alt="" style="width:34px;height:48px;object-fit:cover;border-radius:4px;flex:none">`:''}<span>${esc(r.name)}<small class="note" style="display:block">${r.scenes||0} cảnh · ${fmt(r.dur||0)} · ${new Date(r.updated).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}${r.id===P.id?' · đang mở':''}</small></span>${r.id===P.id?'':`<button class="btn sm" data-act="p-load" data-id="${r.id}">Mở</button>`}<button class="btn sm" data-act="p-del" data-id="${r.id}" aria-label="Xoá dự án ${esc(r.name)}">✕</button></div>`).join(''):'<p class="note">Chưa có dự án nào được lưu.</p>'}

@@ -79,7 +79,7 @@ function renderProps(){renderTabs();const s=cur(),pp=$('#pp');if(!s){pp.innerHTM
   h+=`<div class="grp"><h3>📦 Gói mô hình AI</h3><div class="layers">${PACKS.map(([k,l])=>`<div class="ly"><span>${PACK_ST[k]===true?'✓':PACK_ST[k]===false?'✗':'…'} ${k}<small class="note" style="display:block">${esc(l)}</small></span></div>`).join('')}</div><p class="note">Bản nhẹ chỉ có bộ chạy; tải gói cần dùng rồi giải nén vào thư mục công cụ (cạnh index.html) và mở lại. Bản đầy đủ đã có sẵn gói camera và video.</p></div>`;
   if(PACKS.some(([k])=>PACK_ST[k]===undefined))Promise.all(PACKS.map(([k])=>packCheck(k))).then(()=>{if(tab==='proj'){renderProps();fillProjList()}});
   h+=`<div class="grp"><h3>⚖️ Giấy phép mô hình AI</h3><label class="ck"><input type="checkbox" data-act="safe-mode"${SAFE()?' checked':''}> Chỉ dùng mô hình có giấy phép thương mại rõ ràng</label><p class="note">${SAFE()?'Đang bật: tách chủ thể dựa trên chiều sâu (không dùng IS-Net), tắt làm mượt khung hình bằng RIFE, phụ đề chỉ dùng mô hình tiếng Anh (LibriSpeech). Vẫn dùng: Depth Anything V2 Small (Apache-2.0), MI-GAN (MIT), Real-ESRGAN (BSD-3).':'Đang tắt: dùng mọi mô hình. Bật lên nếu video dùng cho mục đích thương mại và bạn chưa tự kiểm tra giấy phép của IS-Net, RIFE và mô hình nhận giọng tiếng Việt (xem GIAY-PHEP.md).'}</p></div>`;
-  h+=`<div class="grp"><h3>Dự án của bạn</h3>${F.inp('g:name','Tên dự án đang mở')}<p class="note">Tự lưu trong trình duyệt này, gồm cả ảnh, video, nhạc và giọng đã tạo.</p><div class="layers" id="projList"><p class="note">Đang tải…</p></div><div class="bar"><button class="btn sm" data-act="p-new">＋ Dự án mới</button><button class="btn sm" data-act="p-dup">Nhân bản dự án này</button><button class="btn sm" data-act="p-sample">Dự án mẫu</button></div><div class="bar"><button class="btn sm" data-act="p-save">Xuất dự án (.json)</button><button class="btn sm" data-act="p-save-full">📦 Xuất trọn gói (.json)</button><button class="btn sm" data-act="p-open">Nhập dự án (.json)</button><button class="btn sm" data-act="script">Tạo từ kịch bản</button></div><p class="note">“Xuất dự án” chỉ chứa nội dung (nhẹ). “Xuất trọn gói” kèm ảnh, video, nhạc, giọng và kết quả AI (chiều sâu, vùng chủ thể đã sửa, nền đã vá): mở trên máy khác không phải chèn lại tệp hay chạy lại AI. Nhập dự án nhận cả hai loại.</p></div>`;
+  h+=`<div class="grp"><h3>Dự án của bạn</h3>${F.inp('g:name','Tên dự án đang mở')}<p class="note">Tự lưu trong trình duyệt này, gồm cả ảnh, video, nhạc và giọng đã tạo.</p><div class="layers" id="projList"><p class="note">Đang tải…</p></div><div class="bar"><button class="btn sm" data-act="p-new">＋ Dự án mới</button><button class="btn sm" data-act="p-dup">Nhân bản dự án này</button><button class="btn sm" data-act="p-sample">Dự án mẫu</button></div><div class="bar"><button class="btn sm" data-act="p-save">Xuất dự án (.json)</button><button class="btn sm" data-act="p-save-full">📦 Xuất trọn gói (.zip)</button><button class="btn sm" data-act="p-open">Nhập dự án (.json / .zip)</button><button class="btn sm" data-act="script">Tạo từ kịch bản</button></div><p class="note">“Xuất dự án” chỉ chứa nội dung (nhẹ). “Xuất trọn gói” kèm ảnh, video, nhạc, giọng và kết quả AI (chiều sâu, vùng chủ thể đã sửa, nền đã vá): mở trên máy khác không phải chèn lại tệp hay chạy lại AI. Nhập dự án nhận cả hai loại.</p></div>`;
   h+=`<div class="grp adv"><h3>Làm hàng loạt</h3><p class="note">Dán bảng (từ Excel hoặc Google Sheets): mỗi dòng thành một video, dùng khung hình, nhạc, giọng và phong cách của dự án đang mở. Tải về một file .zip.</p><button class="btn" data-act="batch">Mở công cụ làm hàng loạt</button></div>`}
  pp.innerHTML=h}
 function setVal(el){const[pre,k]=el.dataset.b.split(':'),o=tgt(pre);if(!o)return;if(pre==='ck'&&k==='at'){o.t=clamp((parseFloat(el.value)||0)/cur().dur);cur().bg.keys.sort((a,b)=>a.t-b.t);CK_SEL=cur().bg.keys.indexOf(o);dirty=true;return}if(pre==='s'&&k==='dur')o.manualDur=true;if(/^c\d+$/.test(pre))queueMicrotask(()=>syncCharTags(o));let v=el.type==='checkbox'?el.checked:el.value;if(el.type==='range'||el.type==='number'||typeof o[k]==='number')v=parseFloat(v)||0;o[k]=v;
@@ -103,7 +103,7 @@ async function toggleRec(s){if(REC){const r=REC;REC=null;clearInterval(r.iv);try
  const mr=new MediaRecorder(stream,mime?{mimeType:mime}:undefined),chunks=[],idx=P.scenes.indexOf(s);
  mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
  mr.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());try{const type=mr.mimeType||mime||'audio/webm',blob=new Blob(chunks,{type}),ext=/mp4/.test(type)?'m4a':/ogg/.test(type)?'ogg':'webm';
-   if(blob.size<800)throw new Error('Bản ghi quá ngắn');const f=new File([blob],`ghi-am-canh-${idx+1}.${ext}`,{type}),id=await loadAudio(f);const old=MEDIA[s.voice.media];if(old&&old.ai)delete MEDIA[s.voice.media];s.voice.media=id;s.manualDur=false;
+   if(blob.size<800)throw new Error('Bản ghi quá ngắn');const f=new File([blob],`ghi-am-canh-${idx+1}.${ext}`,{type}),id=await loadAudio(f);s.voice.media=id;s.manualDur=false;
    if(P.autoFit)fitVoice(s);commit();renderAll();toast('Đã ghi giọng · '+MEDIA[id].dur.toFixed(1)+' giây')}catch(e){toast('Không lưu được bản ghi: '+(e.message||e));renderProps()}};
  REC={mr,scene:s,t0:performance.now(),iv:setInterval(()=>{const b=document.querySelector('[data-act="rec"]');if(b&&REC)b.textContent='■ Dừng ghi ('+Math.round((performance.now()-REC.t0)/1000)+'s)'},500)};mr.start(250);renderProps()}
 
@@ -160,7 +160,7 @@ $('#pp').addEventListener('click',async e=>{const s=cur();if(tab==='kids'&&s&&e.
  case'ck-del':{if(s.bg.keys&&CK_SEL>=0)s.bg.keys.splice(CK_SEL,1);CK_SEL=Math.min(CK_SEL,(s.bg.keys||[]).length-1);break}
  case'ck-from':{modal(`<h2>Lấy đường máy quay từ kiểu có sẵn</h2><p class="note">Chọn một kiểu; công cụ tạo 3 điểm khoá (đầu, giữa, cuối) để bạn chỉnh tiếp.</p><div class="tg">${CINE.filter(c=>!['none','path'].includes(c[0])).map(c=>`<button data-m="ckf:${c[0]}">${esc(c[1])}</button>`).join('')}</div><div class="bar"><button class="btn" data-m="close">Đóng</button></div>`);return}
  case'brush-undo':{const f=s.bg.flow;if(f){if(f.arrows&&f.arrows.length&&f.lastA)f.arrows.pop();else if(f.strokes&&f.strokes.length){const g=f.groups||[];const n=g.pop()||1;f.strokes.splice(-n)}f.lastA=false}break}
- case'voice':{const[f]=await pick($('#fVoice'));if(!f)return;const old=MEDIA[s.voice.media];if(old&&old.ai)delete MEDIA[s.voice.media];s.voice.media=await loadAudio(f);if(P.autoFit&&fitVoice(s))toast('Cảnh dài '+s.dur.toFixed(1)+' giây cho khớp giọng');break}
+ case'voice':{const[f]=await pick($('#fVoice'));if(!f)return;s.voice.media=await loadAudio(f);if(P.autoFit&&fitVoice(s))toast('Cảnh dài '+s.dur.toFixed(1)+' giây cho khớp giọng');break}
  case'voice-x':s.voice.media='';break;
  case'rec':await toggleRec(s);return;
  case'v-play':{const m=MEDIA[s.voice.media];if(m&&m.buf)playBuf(m.buf);return}
@@ -204,11 +204,12 @@ $('#pp').addEventListener('click',async e=>{const s=cur();if(tab==='kids'&&s&&e.
  case'subs-vtt':await saveSubs('vtt');return;
  case'subs-copy':{const t=buildSubs('srt');if(!t){toast('Chưa có lời đọc để làm phụ đề');return}navigator.clipboard?.writeText(t).then(()=>toast('Đã sao chép phụ đề .SRT'),()=>toast('Không sao chép được'));return}
  case'p-save':{const data=JSON.stringify(P,null,1);const ok=await saveFile(baseName()+'.json',new Blob([data],{type:'application/json'}));if(!ok){navigator.clipboard?.writeText(data).then(()=>toast('Đã chép dự án vào bộ nhớ tạm'),()=>{})}return}
- case'p-save-full':{modal(`<h2>Đang xuất trọn gói…</h2><p class="note" id="ex-full"></p>`);try{await saveProjectNow();const data=await exportFull(t=>{const e=$('#ex-full');if(e)e.textContent=t});hideModal();await saveFile(baseName()+'-tron-goi.json',new Blob([data],{type:'application/json'}));toast('Đã xuất trọn gói · '+(data.length/1048576).toFixed(1)+' MB')}catch(err){hideModal();throw err}return}
- case'p-open':{const[f]=await pick($('#fProj'));if(!f)return;let d=JSON.parse(await f.text());
-  if(d&&d.format===FULL_FMT){modal(`<h2>Đang mở dự án trọn gói…</h2><p class="note" id="ex-full"></p>`);try{await saveProjectNow();d=await importFull(d,t=>{const e=$('#ex-full');if(e)e.textContent=t})}finally{hideModal()}}
-  if(!d||!Array.isArray(d.scenes))throw new Error('Tệp không hợp lệ');cleanProject(d);await saveProjectNow();P={...sample(),...d,id:uid(),name:d.name||f.name.replace(/\.json$/i,'')};HS=[];HI=-1;selS=0;selT=0;setupPreview();break}
- case'p-new':await saveProjectNow();P={...sample(),id:uid(),name:'',scenes:[newScene({texts:[newText({text:'Tiêu đề video'})]})]};HS=[];HI=-1;selS=0;selT=0;setupPreview();break;
+ case'p-save-full':{modal(`<h2>Đang xuất trọn gói…</h2><p class="note" id="ex-full"></p>`);try{await saveProjectNow();const zip=await exportFull(t=>{const e=$('#ex-full');if(e)e.textContent=t});hideModal();await saveFile(baseName()+'-tron-goi.zip',zip);toast('Đã xuất trọn gói · '+(zip.size/1048576).toFixed(1)+' MB')}catch(err){hideModal();throw err}return}
+ case'p-open':{const[f]=await pick($('#fProj'));if(!f)return;const isZip=new TextDecoder().decode(await f.slice(0,2).arrayBuffer())==='PK';let Z=null,d;
+  if(isZip){Z=await readZip(f);const pj=Z.get('project.json');if(!pj)throw new Error('Tệp .zip không phải dự án trọn gói');d=JSON.parse(await pj.text())}else d=JSON.parse(await f.text());
+  if(d&&d.format===FULL_FMT){modal(`<h2>Đang mở dự án trọn gói…</h2><p class="note" id="ex-full"></p>`);try{await saveProjectNow();d=await importFull(d,t=>{const e=$('#ex-full');if(e)e.textContent=t},Z)}finally{hideModal()}}
+  if(!d||!Array.isArray(d.scenes))throw new Error('Tệp không hợp lệ');cleanProject(d);await saveProjectNow();P={...sample(),...d,id:uid(),name:d.name||f.name.replace(/(-tron-goi)?\.(json|zip)$/i,'')};HS=[];HI=-1;pruneMedia();selS=0;selT=0;setupPreview();break}
+ case'p-new':await saveProjectNow();P={...sample(),id:uid(),name:'',scenes:[newScene({texts:[newText({text:'Tiêu đề video'})]})]};HS=[];HI=-1;pruneMedia();selS=0;selT=0;setupPreview();break;
  case'p-dup':await saveProjectNow();P={...JSON.parse(JSON.stringify(P)),id:uid(),name:(P.name||'Dự án')+' (bản sao)'};HS=[];HI=-1;break;
  case'p-load':await saveProjectNow();await openProject(e.target.closest('[data-id]').dataset.id);return;
  case'p-del':{const b=e.target.closest('[data-act]'),id=b.dataset.id;
@@ -217,7 +218,7 @@ $('#pp').addEventListener('click',async e=>{const s=cur();if(tab==='kids'&&s&&e.
   await saveQ;const rec=await pdb.get('projects',id);if(!rec)return;await pdb.del('projects',id);const keep=new Set((await pdb.all('projects')).flatMap(r=>r.media||[]));for(const x of rec.media||[])if(!keep.has(x)){try{await pdb.del('media',x)}catch(z){}if(MEDIA[x])MEDIA[x].stored=false;for(const k of['depth:','seg:','bg:','segd:','bgd:'])try{await idb.del(k+x)}catch(z){}}PROJ_LIST=null;if(id===P.id){P.id=uid()}toast('Đã xoá dự án '+rec.name);fillProjList();return}
  case'thumb':{const c=document.createElement('canvas');c.width=P.w;c.height=P.h;for(const[m,want]of videoTargets(T))await seekVideo(m.el,want);renderFrame(c.getContext('2d'),mkR(1),T,null,false);const blob=await new Promise(r=>c.toBlob(r,'image/png'));await saveFile(baseName()+'-thumbnail.png',blob);return}
  case'batch':batchDialog();return;
- case'p-sample':await saveProjectNow();P={...sample(),id:uid()};HS=[];HI=-1;selS=0;selT=0;setupPreview();break}}catch(err){if(/^(say|gen|pv|ch-say|dict-say)/.test(a))showErr(a==='pv-load'?'Không nạp được giọng':'Không tạo được giọng đọc',err);else toast('Lỗi: '+(err.message||err));renderProps();return}
+ case'p-sample':await saveProjectNow();P={...sample(),id:uid()};HS=[];HI=-1;pruneMedia();selS=0;selT=0;setupPreview();break}}catch(err){if(/^(say|gen|pv|ch-say|dict-say)/.test(a))showErr(a==='pv-load'?'Không nạp được giọng':'Không tạo được giọng đọc',err);else toast('Lỗi: '+(err.message||err));renderProps();return}
  commit();renderAll();dirty=true});
 
 function renderAll(){renderAspects();renderScenes();renderProps();renderTimeline();dirty=true;if(tab==='proj')fillProjList()}
@@ -254,7 +255,7 @@ $('#modal').addEventListener('click',async e=>{const a=e.target.closest('[data-m
  if(a==='sk-go'){try{await stickGo()}catch(err){hideModal();toast('Lỗi: '+(err.message||err))}return}
  if(a==='pd-go'){try{await productGo()}catch(err){hideModal();toast('Lỗi: '+(err.message||err))}return}
  if(a.startsWith('ckf:')){const s=cur();if(s){const b=s.bg,D=depthFor(b.media,b);b.keys=camKeysFrom({...b,cine:a.slice(4)},D,{W:P.w,H:P.h});b.cine='path';b.pathPin=a.slice(4)!=='truckL'&&a.slice(4)!=='truckR';CK_SEL=0;commit();renderProps();dirty=true}hideModal();return}if(a==='cancel')cancel=true;if(a==='batch-go'){batchRun();return}if(a==='kd-go'){kidsGo();return}if(a==='kd-batch'){kidsBatch();return}if(a==='batch-stop'){batchStop=true;return}if(a==='close'){closeModal()}if(a==='gen-export'){hideModal();await genAll();exportMP4(true);return}if(a==='export-anyway'){exportMP4(true);return}if(a==='save'&&lastBlob)saveFile(lastName,lastBlob);if(a==='srt')saveSubs('srt');if(a==='credit'&&lastCredit)saveFile(lastName.replace(/\.mp4$/,'')+'-ghi-nguon.txt',new Blob([lastCredit],{type:'text/plain'}));if(a==='credit-copy'&&lastCredit){navigator.clipboard?.writeText(lastCredit).then(()=>toast('Đã sao chép phần ghi nguồn'),()=>toast('Không sao chép được, hãy bôi đen và sao chép thủ công'))}if(a==='script-go')scriptGo();if(a==='ai-go'){if(aiCtl)aiCtl.abort();else aiWrite()}if(a==='ai-all'&&!aiCtl){if(await aiWrite())scriptGo()}});
-let lastBlob=null,lastName='',lastCredit='';
+let lastBlob=null,lastName='',lastCredit='',lastURL='';
 /* ---------- voice attribution notes (written next to the MP4 when a voice needs credit) ---------- */
 const QD_NAMES=/^(giahieu|yennhi|lolem|quockhanh|quynhtrang|tuongvy|baohan|chauanh|chinguyen|mailinh|nguyenhieu|nhat|thanhduy|thuminh)/i;
 function voiceLicense(model){const n=String(model);
@@ -295,7 +296,7 @@ async function exportMP4(force){
  const st=m=>{const e=$('#ex-st');if(e)e.textContent=m},pg=q=>{const e=$('#ex-pg');if(e)e.style.width=(q*100).toFixed(1)+'%'};
  try{const{blob,acodec,W,H,fps,tot}=await encodeVideo(st,pg);
   lastBlob=blob;lastName=`${baseName()}-${P.aspect.replace(':','x')}-${new Date().toISOString().slice(0,16).replace(/[:T]/g,'')}.mp4`;
-  lastCredit=buildCredits(lastName);const mb=(lastBlob.size/1048576).toFixed(1),url=URL.createObjectURL(lastBlob);
+  lastCredit=buildCredits(lastName);const mb=(lastBlob.size/1048576).toFixed(1),url=(lastURL&&URL.revokeObjectURL(lastURL),lastURL=URL.createObjectURL(lastBlob));
   modal(RESULT_TPL(url,W,H,fps,tot,mb,acodec));
  }catch(e){if(String(e&&e.message)==='cancel'){hideModal();toast('Đã huỷ xuất video')}else modal(`<h2>Không xuất được</h2><p>${esc(e&&e.message||e)}</p><button class="btn" data-m="close">Đóng</button>`)}
  finally{exporting=false;dirty=true}}
@@ -347,7 +348,7 @@ async function encodeVideo(st,pg){const W=P.w,H=P.h,fps=+P.fps,tot=total(),N=Mat
   const R=mkR(1),ec=document.createElement('canvas');ec.width=W;ec.height=H;const ex=ec.getContext('2d',{alpha:false});
   for(const m of Object.values(MEDIA))if(m.kind==='video')m.el.pause();
   /* one decoder per background clip that is used in the project */
-  const srcs=new Map();for(const s of P.scenes){const m=MEDIA[s.bg.media];if(s.bg.type==='media'&&m&&m.kind==='video'&&!srcs.has(m)){st('Đang chuẩn bị video nền…');srcs.set(m,await makeFrameSource(m))}}
+  const srcs=new Map();for(const s of P.scenes){const m=bgVideo(s);if(m&&!srcs.has(m)){st('Đang chuẩn bị video nền…');srcs.set(m,await makeFrameSource(m))}}
   await stReady();await drReady(st);await cineReady(st);let rifeOK=!SAFE(),nRife=0;
   const t0=performance.now();
   try{
@@ -359,7 +360,7 @@ async function encodeVideo(st,pg){const W=P.w,H=P.h,fps=+P.fps,tot=total(),N=Mat
    renderFrame(ex,R,t,null,false);const vf=new VideoFrame(ec,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});ve.encode(vf,{keyFrame:i%(fps*2)===0});vf.close();
    while(ve.encodeQueueSize>6)await new Promise(r=>setTimeout(r,1));
    if(i%4===0){pg(i/N);const el=(performance.now()-t0)/1000,eta=el/(i+1)*(N-i-1);st(`Khung ${i+1}/${N}${nRife?' · AI làm mượt '+nRife+' khung':''} · còn khoảng ${Math.ceil(eta)} giây`);await new Promise(r=>setTimeout(r,0))}}
-  }finally{for(const[m,fs]of srcs){m.exFrame=null;if(fs)fs.close()}}
+  }catch(e){try{if(ve.state!=='closed')ve.close()}catch(z){}throw e}finally{for(const[m,fs]of srcs){m.exFrame=null;if(fs)fs.close()}}
   st('Đang hoàn tất tệp…');await ve.flush();ve.close();if(err)throw err;muxer.finalize();
   return{blob:new Blob([muxer.target.buffer],{type:'video/mp4'}),acodec,W,H,fps,tot}}
 const RESULT_TPL=(url,W,H,fps,tot,mb,acodec)=>`<h2>Video đã sẵn sàng</h2><video src="${url}" controls playsinline></video><p class="note">${W}×${H} · ${fps} fps · ${fmt(tot)} · ${mb} MB · H.264${acodec?' + '+acodec.toUpperCase():''}${acodec==='opus'?' (trình duyệt không có AAC; một số ứng dụng có thể không nhận âm thanh Opus)':''}</p><div class="bar"><button class="btn pri" data-m="save">Tải về MP4</button>${subCues().length?'<button class="btn" data-m="srt">Tải phụ đề .SRT</button>':''}${lastCredit?'<button class="btn" data-m="credit">Tải file ghi nguồn (.txt)</button>':''}<button class="btn" data-m="close">Đóng</button></div>${lastCredit?`<div class="grp"><h3>Video có dùng giọng cần ghi nguồn</h3><p class="note">Tải file ghi nguồn cùng video, rồi dán phần đầu vào mô tả khi đăng.</p><pre style="white-space:pre-wrap;font-size:12px;max-height:180px;overflow:auto;margin:0;color:var(--mut)">${esc(lastCredit)}</pre><button class="btn sm" data-m="credit-copy">Sao chép</button></div>`:''}${dl?'':'<p class="note">Nếu nút tải không hoạt động: nhấp chuột phải vào video và chọn “Lưu video thành…”.</p>'}`;
