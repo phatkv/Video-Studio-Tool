@@ -2890,25 +2890,34 @@ const pdb=(()=>{let dbp=null;const open=()=>dbp||(dbp=new Promise((res,rej)=>{co
 function wavBlob(buf){const ch=buf.getChannelData(0),n=ch.length,sr=buf.sampleRate,ab=new ArrayBuffer(44+n*2),v=new DataView(ab),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
  for(let i=0;i<n;i++){const x=Math.max(-1,Math.min(1,ch[i]));v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}return new Blob([ab],{type:'audio/wav'})}
-const usedMedia=()=>[...new Set([...P.scenes.flatMap(s=>[s.bg.type==='media'||s.bg.type==='sketch'?s.bg.media:'',s.bg.type==='stick'?s.bg.bgMedia:'',s.voice.media]),...(P.chars||[]).flatMap(c=>[c.face,c.sprite,...clFrameIds(c)]),P.music.media,...(P.assets||[]).map(a=>a.id)].filter(id=>id&&MEDIA[id]))];
+const refMedia=()=>[...new Set([...P.scenes.flatMap(s=>[s.bg.type==='media'||s.bg.type==='sketch'?s.bg.media:'',s.bg.type==='stick'?s.bg.bgMedia:'',s.voice.media]),...(P.chars||[]).flatMap(c=>[c.face,c.sprite,...clFrameIds(c)]),P.music.media,...(P.assets||[]).map(a=>a.id)].filter(Boolean))];
+/* refMedia: every media id the project points at, loaded or not (a clip this browser cannot decode must not be dropped from storage) */
+const usedMedia=()=>refMedia().filter(id=>MEDIA[id]);
 function makeThumb(){try{const R=mkR(200/Math.max(P.w,P.h)),c=document.createElement('canvas');c.width=R.a.width;c.height=R.a.height;renderFrame(c.getContext('2d'),R,Math.min(1.2,total()*.3),null,false);return c.toDataURL('image/jpeg',.7)}catch(e){return''}}
-let saveT=0,saving=false,saveWarned=false,PROJ_LIST=null,dbOK=true;const LASTKEY='xuong-video-last';
+let saveT=0,saving=0,saveWarned=false,PROJ_LIST=null,dbOK=true;const LASTKEY='xuong-video-last';
 function saveSt(cls,txt){const el=$('#saveSt');if(!el)return;el.className='save-st '+cls;el.textContent=txt}
 function scheduleSave(){clearTimeout(saveT);saveSt('busy','Chưa lưu');saveT=setTimeout(saveProjectNow,1200)}
-async function saveProjectNow(){clearTimeout(saveT);if(saving){scheduleSave();return}saving=true;saveSt('busy','Đang lưu…');try{
+/* Saves run one after another (saveQ). Each works on a snapshot taken when it was asked for, so switching
+   project while a large video is still being written cannot mix two projects. Callers can await it. */
+let saveQ=Promise.resolve();
+function saveProjectNow(){clearTimeout(saveT);
  if(!P.id)P.id=uid();if(!P.name)P.name='Dự án '+new Date().toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
- const ids=usedMedia();for(const id of ids){const m=MEDIA[id];if(m.stored)continue;const blob=m.file||(m.kind==='audio'&&m.buf?wavBlob(m.buf):null);if(!blob)continue;
+ const snap={id:P.id,name:P.name,state:JSON.stringify(P),ids:refMedia(),thumb:makeThumb(),scenes:P.scenes.length,dur:total()};
+ saving++;const job=saveQ.then(()=>writeProject(snap)).finally(()=>saving--);saveQ=job.catch(()=>{});return job}
+async function writeProject(snap){saveSt('busy','Đang lưu…');try{
+ const ids=snap.ids;for(const id of ids){const m=MEDIA[id];if(!m||m.stored)continue;/* not loaded: whatever copy is stored stays untouched */const blob=m.file||(m.kind==='audio'&&m.buf?wavBlob(m.buf):null);if(!blob)continue;
   await pdb.put('media',id,{kind:m.kind,name:m.name,type:blob.type||'',blob,ai:!!m.ai,model:m.model||'',spk:m.spk||0,segs:m.segs||null});m.stored=true}
- const old=await pdb.get('projects',P.id);await pdb.put('projects',P.id,{id:P.id,name:P.name,updated:Date.now(),thumb:makeThumb(),scenes:P.scenes.length,dur:total(),state:JSON.stringify(P),media:ids});
- try{localStorage.setItem(LASTKEY,P.id);localStorage.removeItem(KEY)}catch(e){}
- if(old&&old.media){const gone=old.media.filter(x=>!ids.includes(x));if(gone.length){const keep=new Set((await pdb.all('projects')).flatMap(r=>r.media||[]));for(const x of gone)if(!keep.has(x))await pdb.del('media',x)}}
+ const old=await pdb.get('projects',snap.id);await pdb.put('projects',snap.id,{id:snap.id,name:snap.name,updated:Date.now(),thumb:snap.thumb,scenes:snap.scenes,dur:snap.dur,state:snap.state,media:ids});
+ try{localStorage.setItem(LASTKEY,snap.id);localStorage.removeItem(KEY)}catch(e){}
+ if(old&&old.media){const gone=old.media.filter(x=>!ids.includes(x));if(gone.length){const keep=new Set((await pdb.all('projects')).flatMap(r=>r.media||[]));for(const x of gone)if(!keep.has(x)){await pdb.del('media',x);if(MEDIA[x])MEDIA[x].stored=false}}}
  dbOK=true;saveSt('ok','Đã lưu '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}));
- PROJ_LIST=null;if(tab==='proj')fillProjList()}catch(e){dbOK=false;/* fall back to a text-only copy so work is not lost */try{localStorage.setItem(KEY,JSON.stringify(P))}catch(z){}saveSt('err','Chưa lưu được');if(!saveWarned){saveWarned=true;toast('Không lưu được dự án vào trình duyệt (có thể hết dung lượng)')}}finally{saving=false}}
+ PROJ_LIST=null;if(tab==='proj')fillProjList()}catch(e){dbOK=false;/* fall back to a text-only copy so work is not lost */try{localStorage.setItem(KEY,snap.state)}catch(z){}saveSt('err','Chưa lưu được');if(!saveWarned){saveWarned=true;toast('Không lưu được dự án vào trình duyệt (có thể hết dung lượng)')}}}
 async function loadMediaFromDb(id){if(MEDIA[id])return;const r=await pdb.get('media',id);if(!r)return;const f=new File([r.blob],r.name||id,{type:r.type||r.blob.type});
  if(r.kind==='audio'){await loadAudio(f,id);Object.assign(MEDIA[id],{ai:r.ai,model:r.model,spk:r.spk,segs:r.segs,stored:true});if(r.ai)MEDIA[id].file=null}else{await loadVisual(f,id);MEDIA[id].stored=true}}
 async function openProject(id){const rec=await pdb.get('projects',id);if(!rec)throw new Error('Không tìm thấy dự án');
  modal(`<h2>Đang mở dự án</h2><p class="note">${esc(rec.name)}</p><div class="prog"><i style="width:50%"></i></div>`);
- try{for(const m of rec.media||[]){try{await loadMediaFromDb(m)}catch(e){}}const d=JSON.parse(rec.state);P={...sample(),...d,id:rec.id,name:rec.name};HS=[];HI=-1;selS=0;selT=0;T=0;setupPreview();commit(true);renderAll();saveSt('ok','Đã mở');try{localStorage.setItem(LASTKEY,rec.id)}catch(e){}}
+ try{for(const m of rec.media||[]){try{await loadMediaFromDb(m)}catch(e){console.warn('media',m,e)}}
+ {const miss=(rec.media||[]).filter(m=>!MEDIA[m]).length;if(miss)toast(miss+' ảnh/video/âm thanh không mở được trên trình duyệt này. Tệp gốc vẫn được giữ nguyên trong kho.')}const d=JSON.parse(rec.state);P={...sample(),...d,id:rec.id,name:rec.name};HS=[];HI=-1;selS=0;selT=0;T=0;setupPreview();commit(true);renderAll();saveSt('ok','Đã mở');try{localStorage.setItem(LASTKEY,rec.id)}catch(e){}}
  finally{hideModal()}}
 async function fillProjList(){const el=$('#projList');if(!el)return;try{if(!PROJ_LIST)PROJ_LIST=(await pdb.all('projects')).sort((a,b)=>b.updated-a.updated)}catch(e){el.innerHTML='<p class="note">Trình duyệt này không cho lưu dự án.</p>';return}
  el.innerHTML=PROJ_LIST.length?PROJ_LIST.map(r=>`<div class="ly" style="align-items:center"${r.id===P.id?' aria-current="true"':''}>${r.thumb?`<img src="${r.thumb}" alt="" style="width:34px;height:48px;object-fit:cover;border-radius:4px;flex:none">`:''}<span>${esc(r.name)}<small class="note" style="display:block">${r.scenes||0} cảnh · ${fmt(r.dur||0)} · ${new Date(r.updated).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}${r.id===P.id?' · đang mở':''}</small></span>${r.id===P.id?'':`<button class="btn sm" data-act="p-load" data-id="${r.id}">Mở</button>`}<button class="btn sm" data-act="p-del" data-id="${r.id}" aria-label="Xoá dự án ${esc(r.name)}">✕</button></div>`).join(''):'<p class="note">Chưa có dự án nào được lưu.</p>'}
@@ -3257,7 +3266,7 @@ $('#pp').addEventListener('click',async e=>{const s=cur();if(tab==='kids'&&s&&e.
  case'p-del':{const b=e.target.closest('[data-act]'),id=b.dataset.id;
   /* two-step delete: first click arms the button, second click within 4 s deletes */
   if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Xoá hẳn?';b.classList.add('warn');setTimeout(()=>{if(document.body.contains(b)){b.dataset.armed='';b.textContent='✕';b.classList.remove('warn')}},4000);return}
-  const rec=await pdb.get('projects',id);if(!rec)return;await pdb.del('projects',id);const keep=new Set((await pdb.all('projects')).flatMap(r=>r.media||[]));for(const x of rec.media||[])if(!keep.has(x)){try{await pdb.del('media',x)}catch(z){}for(const k of['depth:','seg:','bg:','segd:','bgd:'])try{await idb.del(k+x)}catch(z){}}PROJ_LIST=null;if(id===P.id){P.id=uid()}toast('Đã xoá dự án '+rec.name);fillProjList();return}
+  await saveQ;const rec=await pdb.get('projects',id);if(!rec)return;await pdb.del('projects',id);const keep=new Set((await pdb.all('projects')).flatMap(r=>r.media||[]));for(const x of rec.media||[])if(!keep.has(x)){try{await pdb.del('media',x)}catch(z){}if(MEDIA[x])MEDIA[x].stored=false;for(const k of['depth:','seg:','bg:','segd:','bgd:'])try{await idb.del(k+x)}catch(z){}}PROJ_LIST=null;if(id===P.id){P.id=uid()}toast('Đã xoá dự án '+rec.name);fillProjList();return}
  case'thumb':{const c=document.createElement('canvas');c.width=P.w;c.height=P.h;for(const[m,want]of videoTargets(T))await seekVideo(m.el,want);renderFrame(c.getContext('2d'),mkR(1),T,null,false);const blob=await new Promise(r=>c.toBlob(r,'image/png'));await saveFile(baseName()+'-thumbnail.png',blob);return}
  case'batch':batchDialog();return;
  case'p-sample':await saveProjectNow();P={...sample(),id:uid()};HS=[];HI=-1;selS=0;selT=0;setupPreview();break}}catch(err){if(/^(say|gen|pv|ch-say|dict-say)/.test(a))showErr(a==='pv-load'?'Không nạp được giọng':'Không tạo được giọng đọc',err);else toast('Lỗi: '+(err.message||err));renderProps();return}
