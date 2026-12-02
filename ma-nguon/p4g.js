@@ -12,21 +12,25 @@ function clParse(files){const map=new Map();
  for(const f of files){if(!/^image\//.test(f.type))continue;const parts=(f.webkitRelativePath||f.name).split('/'),stem=parts[parts.length-1].replace(/\.[^.]+$/,'');let name,role;
   if(parts.length>=3){name=parts[parts.length-2];const fs=clFold(stem),fn=clFold(name);role=fs===fn?'base':fs.startsWith(fn)?clRole(fs.slice(fn.length)):clRole(stem)}
   else{const m=stem.match(/^(.+?)[_\-\s]+([^_\-\s]+)$/),r=m&&clRole(m[2]);if(r){name=m[1];role=r}else{name=stem;role='base'}}
-  if(!role||!clFold(name))continue;const key=clFold(name),e=map.get(key)||{key,name:name.trim(),files:{}};if(!e.files[role])e.files[role]=f;map.set(key,e)}
+  if(!role||!clFold(name))continue;const key=clFold(name),e=map.get(key)||{key,name:name.trim(),files:{}};if(!e.gender)e.gender=clGenderOf(parts);if(!e.files[role])e.files[role]=f;map.set(key,e)}
  const out=[];for(const e of map.values()){if(!e.files.base){const k=Object.keys(e.files)[0];e.files.base=e.files[k];delete e.files[k]}out.push(e)}return out}
+/* gender from the picture's folders or file name: "nam/", "nu/", "boy", "girl", "Lan_nu.png"…; else from a well-known first name */
+const CL_F=['nu','female','girl','woman','gai','cogai','begai','women','girls'],CL_M=['nam','male','boy','man','trai','contrai','betrai','men','boys'];
+function clGenderOf(parts){const toks=parts.flatMap(p=>String(p).replace(/\.[^.]+$/,'').split(/[_\-\s.]+/)).map(clFold);return toks.some(t=>CL_F.includes(t))?'f':toks.some(t=>CL_M.includes(t))?'m':''}
+const clGender=e=>e&&(e.gender||genderOfPerson(e.name))||'';
 let CL=null;
 async function clLoad(){if(CL)return CL;try{CL=(await idb.get('charlib'))||[]}catch(e){CL=[]}return CL}
 async function clImport(files){const add=clParse(files),L=await clLoad();for(const e of add){const i=L.findIndex(x=>x.key===e.key);if(i>=0)L[i]=e;else L.push(e)}await idb.put('charlib',L);return add}
 async function clClear(){CL=[];await idb.del('charlib')}
 const clFind=name=>(CL||[]).find(e=>e.key===clFold(name));
 const clByKey=key=>(CL||[]).find(e=>e.key===key);
-function clInfoHtml(){const L=CL||[];if(!L.length)return'Chưa có. Đặt tên ảnh trùng tên nhân vật trong kịch bản (Nam.png, Nam_blink.png, Nam_talk.png, Nam_vay.png…), chọn thư mục một lần là xong.';
+function clInfoHtml(){const L=CL||[];if(!L.length)return'Chưa có. Đặt tên ảnh trùng tên nhân vật trong kịch bản (Nam.png, Nam_blink.png, Nam_talk.png, Nam_vay.png…), chọn thư mục một lần là xong. Để ảnh trong thư mục <b>nam/</b> hoặc <b>nu/</b> (hoặc thêm _nam, _nu vào tên) là tool tự chọn giọng nam/nữ.';
  return `Đã lưu ${L.length} nhân vật: ${L.map(e=>`<b>${esc(e.name)}</b> (${Object.keys(e.files).length} ảnh)`).join(', ')} · tự dùng cho nhân vật trùng tên. <button class="btn sm" data-m="cl-clear">Xoá thư viện</button>`}
 /* give a character the pictures of a library entry (the project keeps its own copies, so it still opens if the library changes) */
 const CL_IDS={};async function clPic(e,role,f){const k=e.key+'|'+role+'|'+f.size+'|'+(f.lastModified||'');if(CL_IDS[k]&&MEDIA[CL_IDS[k]])return CL_IDS[k];return CL_IDS[k]=await loadVisual(f)}
 async function clApply(ch,e){if(!e)return;const id=await clPic(e,'base',e.files.base),frames={poses:{}};await stSprite(id);
  for(const[role,f]of Object.entries(e.files)){if(role==='base')continue;const fid=await clPic(e,role,f);await stSprite(fid,id);if(role.startsWith('pose:'))frames.poses[role.slice(5)]=fid;else frames[role]=fid}
- Object.assign(ch,{sprite:id,face:'',frames,lib:e.key,preset:'lib:'+e.key})}
+ Object.assign(ch,{sprite:id,face:'',frames,lib:e.key,preset:'lib:'+e.key});const g=clGender(e);if(g&&!ch.genderManual)ch.gender=g;charFitVoice(ch)}
 const clFrameIds=c=>c&&c.frames?[c.frames.blink,c.frames.talk,...Object.values(c.frames.poses||{})].filter(Boolean):[];
 /* which picture to show now: a pose picture for the scene's action, else eyes closed on a blink, else mouth open with the voice */
 function clFrame(ch,o){const F=ch.frames,ok=id=>id&&MEDIA[id]?id:'';if(!F)return ch.sprite;const pose=ok(F.poses&&F.poses[o.act]);if(pose)return pose;

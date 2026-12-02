@@ -204,6 +204,10 @@ function spkOptions(name,n){const g=spkMap(name);if(!g)return null;return[...g.m
 /* every voice entry a character could use: AI voices (each speaker of a multi-speaker model) then device voices */
 function voiceEntries(lang){const out=[];for(const m of Object.values(PIPER.stored)){if(lang&&m.lang!==lang||isHidden('piper:'+m.name))continue;const g=genderOfName(m.name),sm=spkMap(m.name),qq=(m.builtin?0:20)+(/high/.test(m.name)?3:/medium/.test(m.name)?2:/x_low/.test(m.name)?0:/low/.test(m.name)?1:1);if(sm){[['m',sm.m],['f',sm.f]].forEach(([gg,list])=>list.forEach((k,i)=>{if(k<(m.speakers||1))out.push({sel:'piper:'+m.name,spk:k,g:gg,ai:1,q:qq-i*.01})}))}else for(let k=0;k<Math.min(m.speakers||1,12);k++)out.push({sel:'piper:'+m.name,spk:k,g:(m.speakers||1)>1?'':g,ai:1,q:qq})}
  for(const v of VOICES){if(lang&&!v.lang.toLowerCase().startsWith(lang)||isHidden('dev:'+v.name))continue;out.push({sel:'dev:'+v.name,spk:0,g:genderOfName(v.name),ai:0,q:vQ(v)})}return out}
+/* a character's gender became known or changed (gender select, preset, library picture): if its voice was picked
+   automatically and does not fit, pick a fitting one and re-read its lines. A voice the user picked by hand is kept. */
+function charFitVoice(c){if(!c||c.voiceManual||!c.gender)return false;const e=voiceEntries(c.lang||'').find(x=>x.sel===c.voice&&(x.spk|0)===(c.spk|0));if(e&&(!e.g||e.g===c.gender))return false;
+ c.voice='';c.spk=0;assignVoices([c]);dropStaleVoices();return true}
 function assignVoices(list,aiOnly){const used=new Set(P.chars.filter(c=>c.voice&&!list.includes(c)).map(c=>c.voice+'#'+(c.spk|0)));
  for(const c of list){const ents=voiceEntries(c.lang||'').filter(e=>!aiOnly||e.ai),score=e=>(e.ai?100:0)+(e.q||0)+(c.gender&&e.g===c.gender?50:0)-(c.gender&&e.g&&e.g!==c.gender?60:0)-(used.has(e.sel+'#'+e.spk)?80:0);ents.sort((a,b)=>score(b)-score(a));const e=ents[0];if(e){c.voice=e.sel;c.spk=e.spk;used.add(e.sel+'#'+e.spk)}}voiceDistinct(list)}
 
