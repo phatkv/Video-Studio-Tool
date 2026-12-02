@@ -152,3 +152,17 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
   - Bố mẹ: mẹ (áo dài), mẹ (tạp dề nấu ăn), mẹ đi làm (công sở), bố đi làm (vest, cà vạt), bố (áo phông, ở nhà), bố (râu quai nón), cùng mẹ và bố như cũ.
   - Thầy cô: cô giáo (áo dài), cô giáo mầm non (tạp dề, nơ), thầy giáo (vest), thầy giáo lớn tuổi (tóc bạc), cùng cô giáo và thầy giáo như cũ.
   - Trang phục mới: áo vest có sơ mi trắng, cà vạt, khăn túi ngực.
+
+## Đợt 14 — Ảnh nhân vật chibi, thư viện nhân vật, ảnh biến thể
+- Sửa: ảnh chibi PNG nền trong suốt chọn ở "📷 Ảnh mặt thật" không còn bị cắt đôi ở miệng; ảnh nguyên thân tự dùng làm ảnh nhân vật.
+- Sửa: ảnh nhân vật PNG đôi khi không hiện (bộ nhớ đệm giữ lời hứa thay vì ảnh).
+- Sửa: chọn 16:9 trong hộp thoại nhưng dự án vẫn ra 9:16.
+- Sửa: ảnh nền chọn ở lần mở hộp thoại trước bị dùng ngầm cho video sau (ảnh nhân vật thành nền).
+- Mới: nhân vật bằng ảnh tự quay mặt về phía người đang nói; ô "Ảnh quay về" để chỉnh tay.
+- Mới: 📁 Thư viện nhân vật — chọn thư mục ảnh một lần, lưu trong trình duyệt, nhân vật trùng tên tự dùng ảnh ở mọi video sau.
+- Mới: ảnh biến thể `_blink` (nhắm mắt), `_talk` (há miệng), `_vay`/`_wave`… (tư thế) → nhân vật chớp mắt, mấp máy miệng theo giọng, đổi tư thế theo hành động.
+- Mới: ảnh đơn được uốn theo dải: thở, đung đưa, gật đầu khi nói (chân đứng yên).
+- Mới: gói sẵn 3 giọng AI dùng được thương mại — `vi_VN-vais1000-medium` (Việt, nữ, CC BY 4.0), `en_US-kristin-medium` (Anh, nữ, public domain), `en_US-joe-medium` (Anh, nam, CC0).
+- Sửa: bấm Xuất MP4 khi các cảnh chỉ có giọng của máy (nghe thử) → tự đọc lại bằng giọng AI rồi xuất, video luôn có giọng; giọng máy đang chọn được đổi sang giọng AI.
+- Sửa: `them-giong.py` không còn xoá nhầm các mô hình AI của app trong `embed/` (chỉ dọn giọng cũ ghi trong manifest).
+- Sửa: giọng AI bạn tự import luôn được ưu tiên hơn giọng gói sẵn (giọng mặc định và khi chia giọng cho nhân vật).

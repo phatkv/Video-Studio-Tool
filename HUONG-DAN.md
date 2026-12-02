@@ -98,6 +98,12 @@ Mẹo cho video học: thêm dòng `Tiêu đề: Bé học đếm` ở đầu k�
 1. Ô **Kiểu video** → **🎬 Hoạt hình nhân vật dễ thương (cho bé)**. Chọn một **kịch bản mẫu** hoặc bấm **🎲 Kịch bản ngẫu nhiên**, rồi sửa tuỳ ý.
    - **Kiểu nhân vật:** Hoạt hình (có áo quần, mặt biểu cảm) hoặc Người que.
    - **📷 Ảnh mặt thật:** chọn mỗi nhân vật 1 ảnh chân dung (đặt tên tệp trùng tên nhân vật, ví dụ `Nam.jpg`, hoặc chọn theo thứ tự xuất hiện). Ảnh nhìn thẳng, rõ mặt cho kết quả đẹp nhất.
+   - **📁 Thư viện nhân vật:** chọn **một lần** thư mục chứa ảnh nhân vật (PNG nền trong suốt). Ảnh được lưu trong trình duyệt; lần sau nhân vật nào trùng tên trong kịch bản sẽ tự dùng ảnh đó, không phải chọn lại. Đặt tên ảnh như sau (hoặc mỗi nhân vật một thư mục con `Lan/` chứa `Lan.png`, `nham.png`, `noi.png`…):
+     - `Nam.png` — ảnh chính (bắt buộc)
+     - `Nam_blink.png` (hoặc `_nham`) — nhắm mắt → nhân vật chớp mắt
+     - `Nam_talk.png` (hoặc `_noi`) — há miệng → mấp máy miệng theo giọng
+     - `Nam_vay.png`, `Nam_nhay.png`, `Nam_buon.png`… (hoặc tên tiếng Anh `_wave`, `_jump`, `_sad`) — tư thế dùng khi cảnh có hành động đó
+     Ảnh biến thể nên cùng kích thước khung với ảnh chính để không bị lệch. Chọn lại thư mục để cập nhật; **Xoá thư viện** để làm lại từ đầu.
    - **🖼 Nền là ảnh / video của bạn:** thay bối cảnh vẽ sẵn bằng ảnh / video thật.
 2. Viết mỗi dòng dạng `Tên: lời thoại`, thêm hành động bằng `[vẫy]`, `[chạy]`, `[nhảy]`, `[hoan hô]`, `[múa]`, `[nghĩ]`, `[chỉ]`, `[buồn]`, `[giận]`, `[nhún vai]`, `[ngạc nhiên]`, `[cười]`, `[ngồi]`. Dòng `Nhân vật: Nam (nam), Lan (nữ)` khai báo giới tính để chọn giọng; dòng `Bối cảnh: công viên` chọn sân khấu.
 3. Bật "Tạo giọng AI" (cần giọng AI ở thẻ Giọng & nhạc) để người que nói và mấp máy miệng theo giọng.

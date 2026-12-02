@@ -18,6 +18,17 @@ EMBED = os.path.join(ROOT, "embed")
 NC_VOICE = re.compile(r"(ryan|lessac|vivos|25hours)", re.I)
 
 
+def previous_voice_embeds():
+    """embed/ file names of the voices listed in the current voices/manifest.js"""
+    try:
+        with open(os.path.join(VOICES, "manifest.js"), encoding="utf-8") as f:
+            txt = f.read()
+        data = json.loads(txt[txt.index("=") + 1:].strip().rstrip(";"))
+        return [v["file"] + ".js" for v in data if isinstance(v, dict) and v.get("file")]
+    except (OSError, ValueError):
+        return []
+
+
 def main():
     os.makedirs(VOICES, exist_ok=True)
     os.makedirs(EMBED, exist_ok=True)
@@ -52,10 +63,11 @@ def main():
             "cfg": cfg,
         })
         print(f"  + {name}  ({len(data) / 1048576:.0f} MB)")
-    # remove embeds of voices that are no longer in voices/
+    # remove embeds of voices that were bundled before but are no longer in voices/
+    # (only files listed in the previous manifest: embed/ also holds the app's own AI models)
     keep = {v["file"] + ".js" for v in found}
-    for fn in os.listdir(EMBED):
-        if fn.endswith(".onnx.js") and fn not in keep:
+    for fn in previous_voice_embeds():
+        if fn not in keep and os.path.exists(os.path.join(EMBED, fn)):
             os.remove(os.path.join(EMBED, fn))
     with open(os.path.join(VOICES, "manifest.js"), "w", encoding="utf-8") as f:
         f.write("/* written by them-giong.py */\nwindow.__VOICES=" + json.dumps(found, ensure_ascii=False) + ";\n")

@@ -115,7 +115,7 @@ const defCfg=name=>({audio:{sample_rate:/x_low/.test(name)?16000:22050},espeak:{
 const BUILTIN=Array.isArray(window.__VOICES)?window.__VOICES.filter(v=>v&&v.name&&v.file&&!NC_VOICE.test(v.name)):[];
 function addBuiltins(){for(const b of BUILTIN)if(!PIPER.stored[b.name])PIPER.stored[b.name]={name:b.name,lang:b.lang,size:b.size,speakers:b.speakers||1,builtin:true}}
 addBuiltins();
-const aiVoices=vi=>Object.values(PIPER.stored).filter(m=>m.lang===LANG(vi)&&!isHidden('piper:'+m.name));
+const aiVoices=vi=>Object.values(PIPER.stored).filter(m=>m.lang===LANG(vi)&&!isHidden('piper:'+m.name)).sort((a,b)=>!!a.builtin-!!b.builtin);
 const hasAI=()=>PIPER_OK!==false&&Object.keys(PIPER.stored).length>0;
 /* which voice a language uses: the chosen one, else the first AI voice, else the best device voice */
 function resolveVoice(vi){let sel=P.voice[LANG(vi)]||'';if(isHidden(sel))sel='';
@@ -178,7 +178,7 @@ const SPK_GENDER={vivos:{m:[8, 45, 55, 46, 33, 50, 43, 41, 51, 38, 54, 25, 47, 4
 const spkMap=name=>{for(const k in SPK_GENDER)if(String(name).includes(k))return SPK_GENDER[k];return null};
 function spkOptions(name,n){const g=spkMap(name);if(!g)return null;return[...g.m.map((k,i)=>[k,'Nam '+(i+1)]),...g.f.map((k,i)=>[k,'Nữ '+(i+1)])].filter(o=>o[0]<n)}
 /* every voice entry a character could use: AI voices (each speaker of a multi-speaker model) then device voices */
-function voiceEntries(lang){const out=[];for(const m of Object.values(PIPER.stored)){if(lang&&m.lang!==lang||isHidden('piper:'+m.name))continue;const g=genderOfName(m.name),sm=spkMap(m.name),qq=/high/.test(m.name)?3:/medium/.test(m.name)?2:/x_low/.test(m.name)?0:/low/.test(m.name)?1:1;if(sm){[['m',sm.m],['f',sm.f]].forEach(([gg,list])=>list.forEach((k,i)=>{if(k<(m.speakers||1))out.push({sel:'piper:'+m.name,spk:k,g:gg,ai:1,q:qq-i*.01})}))}else for(let k=0;k<Math.min(m.speakers||1,12);k++)out.push({sel:'piper:'+m.name,spk:k,g:(m.speakers||1)>1?'':g,ai:1,q:qq})}
+function voiceEntries(lang){const out=[];for(const m of Object.values(PIPER.stored)){if(lang&&m.lang!==lang||isHidden('piper:'+m.name))continue;const g=genderOfName(m.name),sm=spkMap(m.name),qq=(m.builtin?0:20)+(/high/.test(m.name)?3:/medium/.test(m.name)?2:/x_low/.test(m.name)?0:/low/.test(m.name)?1:1);if(sm){[['m',sm.m],['f',sm.f]].forEach(([gg,list])=>list.forEach((k,i)=>{if(k<(m.speakers||1))out.push({sel:'piper:'+m.name,spk:k,g:gg,ai:1,q:qq-i*.01})}))}else for(let k=0;k<Math.min(m.speakers||1,12);k++)out.push({sel:'piper:'+m.name,spk:k,g:(m.speakers||1)>1?'':g,ai:1,q:qq})}
  for(const v of VOICES){if(lang&&!v.lang.toLowerCase().startsWith(lang)||isHidden('dev:'+v.name))continue;out.push({sel:'dev:'+v.name,spk:0,g:genderOfName(v.name),ai:0,q:vQ(v)})}return out}
 function assignVoices(list){const used=new Set(P.chars.filter(c=>c.voice&&!list.includes(c)).map(c=>c.voice+'#'+(c.spk|0)));
  for(const c of list){const ents=voiceEntries(c.lang||''),score=e=>(e.ai?100:0)+(e.q||0)+(c.gender&&e.g===c.gender?50:0)-(c.gender&&e.g&&e.g!==c.gender?60:0)-(used.has(e.sel+'#'+e.spk)?80:0);ents.sort((a,b)=>score(b)-score(a));const e=ents[0];if(e){c.voice=e.sel;c.spk=e.spk;used.add(e.sel+'#'+e.spk)}}}

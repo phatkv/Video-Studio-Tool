@@ -1,0 +1,7 @@
+# raw Piper voices: only needed to re-run them-giong.py; the bundled copies live in embed/
+voices/*.onnx
+voices/*.onnx.json
+# test runs
+ma-nguon/kiem-thu/__pycache__/
+ma-nguon/kiem-thu/ket-qua/
+.DS_Store
