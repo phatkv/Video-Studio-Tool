@@ -60,7 +60,7 @@ function stickDrawLg(ctx,R,sc,lt){const b=sc.bg,W=R.W,H=R.H,port=H>W*1.2,gy=H*(p
   let x0=xs[i];if(act==='walk'||act==='run'){const dur=act==='run'?1.1:2.2,q=Math.min(1,lt/dur),from=x0-f*W*(act==='run'?.55:.3);x0=drMix(from,x0,q<1?q*(2-q):1)}
   const moving=(act==='walk'||act==='run')&&lt<(act==='run'?1.1:2.2),a=moving?act:act==='walk'||act==='run'?(isSp?'talk':'idle'):act;
   const pose=stMixPose(stPose('idle',lt+i,f),stPose(a,lt,f,{toward:sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):f}),Math.min(1,lt/.3));
-  let mk=0;if(isSp&&vm&&vm.buf){const tt=lt-(+sc.voice.delay||0);if(tt>=0&&tt<vm.dur){const e=stEnv(vm);mk=e[Math.min(e.length-1,Math.floor(tt*30))]||0}}else if(isSp&&!vm){const tt=lt-.2,ed=Math.max(.5,estDur(sc.script||'')-.6);if(tt>0&&tt<ed)mk=Math.max(0,sn(tt*13))*.8}
+  let mk=0;if(isSp&&vm&&vm.buf){const tt=lt-voStart(sc);if(tt>=0&&tt<vm.dur){const e=stEnv(vm);mk=e[Math.min(e.length-1,Math.floor(tt*30))]||0}}else if(isSp&&!vm){const tt=lt-.2,ed=Math.max(.5,estDur(sc.script||'')-.6);if(tt>0&&tt<ed)mk=Math.max(0,sn(tt*13))*.8}
   const look=sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):a==='think'?.3:0,blink=((lt+i*1.7)%3.4)<.12;
   const r=stFigureLg(ctx,{cx:x0,gy,H:FH,pose,ch,boil,look,mouthK:mk,blink,seed:i*101+7});if(isSp)speakHead=r});
  /* speech bubble (or narration card) */

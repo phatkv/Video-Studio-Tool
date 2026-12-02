@@ -111,7 +111,7 @@ async function exportFull(st){const ids=usedMedia(),media={},analysis={};let k=0
   if(m.kind==='image'||m.kind==='video'){const a={};for(const key of['depth','seg']){try{const r=await idb.get(key+':'+id);if(r&&r.data)a[key]={...r,data:u8B64(r.data)}}catch(e){}}try{const bg=await idb.get('bg:'+id);if(bg instanceof Blob)a.bg=await blobB64(bg)}catch(e){}if(Object.keys(a).length)analysis[id]=a}}
  return JSON.stringify({format:FULL_FMT,v:1,project:P,media,analysis})}
 async function importFull(d,st){const ids=Object.keys(d.media||{});let k=0;
- for(const id of ids){const x=d.media[id];st&&st(`Đang mở tệp ${++k}/${ids.length}…`);const f=new File([b64U8(x.b64)],x.name,{type:x.type});
+ for(const id of ids){if(!SAFE_ID.test(id))continue;const x=d.media[id];st&&st(`Đang mở tệp ${++k}/${ids.length}…`);const f=new File([b64U8(x.b64)],x.name,{type:x.type});
   try{if(x.kind==='audio'){await loadAudio(f,id);Object.assign(MEDIA[id],{ai:x.ai,model:x.model,name:x.name})}else await loadVisual(f,id)}catch(e){console.warn('media',id,e)}}
  for(const[id,a]of Object.entries(d.analysis||{})){for(const key of['depth','seg'])if(a[key])try{await idb.put(key+':'+id,{...a[key],data:b64U8(a[key].data)})}catch(e){}if(a.bg)try{await idb.put('bg:'+id,new Blob([b64U8(a.bg)],{type:'image/jpeg'}))}catch(e){}delete DEPTH[id]}
  return d.project}

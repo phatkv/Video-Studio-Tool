@@ -221,6 +221,8 @@ function speechWin(idx,tl){const sc=P.scenes[idx];if(!sc)return null;const vo=vo
  const d=speechEst(sc);return d>0?{vo,t0:vo,t1:vo+d,segs:null,media:false}:null}
 function applyAutoDur(){if(P.autoDur===false)return false;let ch=false;P.scenes.forEach((s,i)=>{if(s.manualDur)return;const d=autoDur(s,i);if(Math.abs(d-s.dur)>.04){s.dur=d;ch=true}});return ch}
 const pIn=()=>P.pauseIn??.3,pOut=()=>P.pauseOut??.45;
+/* scene-relative time the voice actually starts playing (same as buildAudio): mouths, bubbles and the timeline use it */
+function voStart(sc){const i=P.scenes.indexOf(sc);return i<0?(+sc.voice.delay||0):voiceOffset(i,TL())}
 function voiceOffset(i,tl){const prev=i>0?P.scenes[i-1]:null,inT=tl&&i>0?tl[i-1].td:(prev&&prev.trans.type!=='none'?prev.trans.d:0);return inT+pIn()+(P.scenes[i].voice.delay||0)}
 function fitVoice(s){const m=MEDIA[s.voice.media];if(m&&m.buf){s.dur=Math.max(1.5,Math.round((s.voice.delay+m.dur+tailPad(s))*10)/10);return true}return false}
 /* preview speech for scenes without a generated voice; resumes mid-line instead of restarting it */
