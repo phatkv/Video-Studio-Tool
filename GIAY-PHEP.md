@@ -16,6 +16,7 @@
 | Nhận giọng tiếng Việt Zipformer (VietASR), trong gói phụ đề AI tách riêng | `embed/asr-vi-*.js` | Apache-2.0 (`giay-phep/vietasr-LICENSE.txt`); mô hình được huấn luyện thêm trên dữ liệu gán nhãn tự động | github.com/zzasdf/VietASR · bản ONNX: github.com/k2-fsa/sherpa-onnx |
 | Nhận giọng tiếng Anh Zipformer small (icefall, LibriSpeech), trong gói phụ đề AI | `embed/asr-en-*.js` | Apache-2.0; dữ liệu LibriSpeech CC BY 4.0 (ghi nguồn: Panayotov và cộng sự, 2015) | github.com/k2-fsa/icefall · bản ONNX: github.com/k2-fsa/sherpa-onnx |
 | Dò khuôn mặt Ultra-Light-Fast-Generic-Face-Detector-1MB (RFB-320), trong gói camera AI | `embed/face-rfb320.onnx.js` | MIT (Linzai, 2019) | github.com/Linzaer/Ultra-Light-Fast-Generic-Face-Detector-1MB |
+| Giọng AI tiếng Anh Piper `en_US-ljspeech-high` (trọng số lưu fp16) | `embed/en_US-ljspeech-high.onnx.js` | Dữ liệu LJ Speech: public domain | huggingface.co/rhasspy/piper-voices (en/en_US/ljspeech/high) |
 | 25 font (Fontsource) | `fonts/` | SIL Open Font License 1.1 / Apache 2.0 | fontsource.org |
 
 Dữ liệu espeak-ng theo GPL-3.0: mã nguồn có tại địa chỉ trên. Nếu bạn phân phối lại gói này, hãy giữ file này đi kèm.

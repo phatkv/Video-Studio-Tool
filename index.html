@@ -3687,7 +3687,9 @@ const defCfg=name=>({audio:{sample_rate:/x_low/.test(name)?16000:22050},espeak:{
 const BUILTIN=Array.isArray(window.__VOICES)?window.__VOICES.filter(v=>v&&v.name&&v.file&&!NC_VOICE.test(v.name)):[];
 function addBuiltins(){for(const b of BUILTIN)if(!PIPER.stored[b.name])PIPER.stored[b.name]={name:b.name,lang:b.lang,size:b.size,speakers:b.speakers||1,builtin:true}}
 addBuiltins();
-const aiVoices=vi=>Object.values(PIPER.stored).filter(m=>m.lang===LANG(vi)&&!isHidden('piper:'+m.name)).sort((a,b)=>!!a.builtin-!!b.builtin);
+/* the user's own voices first, then the best-sounding bundled ones (high > medium > low): the first one is the language's automatic voice */
+const vQual=n=>/high/.test(n)?3:/medium/.test(n)?2:/low/.test(n)?1:2;
+const aiVoices=vi=>Object.values(PIPER.stored).filter(m=>m.lang===LANG(vi)&&!isHidden('piper:'+m.name)).sort((a,b)=>(!!a.builtin-!!b.builtin)||(vQual(b.name)-vQual(a.name)));
 const hasAI=()=>PIPER_OK!==false&&Object.keys(PIPER.stored).length>0;
 /* which voice a language uses: the chosen one, else the first AI voice, else the best device voice */
 function resolveVoice(vi){let sel=P.voice[LANG(vi)]||'';if(isHidden(sel))sel='';
