@@ -183,3 +183,4 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 
 ## Đợt 16 — sửa lỗi đổi giọng
 - Đổi giọng (giọng mặc định của ngôn ngữ, giọng hoặc người đọc của nhân vật) sau khi đã tạo giọng AI: các cảnh đã đọc bằng giọng cũ được bỏ clip cũ và đọc lại bằng giọng mới khi xuất video hoặc bấm Tạo giọng. Trước đây clip cũ (ví dụ giọng nam `en_US-joe-medium`) vẫn được dùng dù đã chọn giọng nữ `en_US-kristin-medium`. Hoàn tác vẫn lấy lại được clip cũ. Kiểm thử: `t26_doi_giong_doc_lai.py`.
+- Hội thoại người que/hoạt hình: nhân vật đứng yên tại chỗ giữa các câu thoại (trước đây người nói bước tới người nghe rồi câu sau đi về chỗ cũ, nên quay lưng lại); người nói quay mặt về phía người nghe; chữ như "chạy", "nhảy" trong lời thoại không còn làm người nói chạy/nhảy (vẫn dùng được thẻ `[chạy]`, `[nhảy]`). Kiểm thử: `t27_nguoi_noi_dung_yen.py`.

@@ -4342,6 +4342,8 @@ function stApplyPreset(c,id){const p=ST_PRESETS.find(x=>x[0]===id);if(!p)return;
 const ST_SFX={jump:'boing',surprise:'pop',cheer:'tada',clap:'clap',scared:'boing',laugh:'pop',run:'whoosh',facepalm:'boing',sleep:'tick'};
 const ST_LOVE=/(yêu|thương quá|thích quá|dễ thương|❤|♥|\blove)/i;
 const stCard=t=>{const m=String(t||'').match(/\[(?:bảng|chữ|thẻ|board|card)\s*:\s*([^\]]+)\]/i);return m?m[1].trim():''};
+/* whole-body moves a speaker only does when asked with a [tag], never from a word in the line */
+const ST_BODY_MOVES=['run','walk','jump','dance'];
 function stAct(text){const t=String(text||'');for(const[a,re]of ST_KW)if(re.test(t))return a;return 'talk'}
 function stTags(text){const out=[];String(text||'').replace(/\[([^\]]+)\]/g,(_,x)=>{const k=x.trim().toLowerCase();if(/^(bảng|chữ|thẻ|board|card)\s*:/.test(k))return'';const a=ST_TAG[k]||(ST_ACTS.find(z=>z[0]===k)||[])[0];if(a)out.push(a);return''});return out}
 const stClean=t=>String(t||'').replace(/\[[^\]]*\]/g,'').replace(/\s+/g,' ').trim();
@@ -4744,13 +4746,13 @@ function stCardDraw(x,text,W,H,lt){const k=stEase((lt-.25)/.45);if(k<=0)return 0
 /* the episode title or the goodbye, letters bouncing in */
 function stBigTitle(x,text,W,H,lt,col2){const fs=Math.min(W,H)*.11;x.save();x.font=`900 ${fs}px "Be Vietnam Pro",sans-serif`;const words=String(text).split(/\s+/),lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(x.measureText(t).width>W*.86&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);
  const cols=['#ff5c8a','#ffb703','#4cc9f0','#80ed99','#b388ff','#ff9f1c'];let n=0;lines.forEach((l,li)=>{const tw=x.measureText(l).width;let px=W/2-tw/2;const py=H*.2+li*fs*1.2;for(const c of l){const w=x.measureText(c).width,k=stEase((lt-.15-n*.04)/.4);if(k>0){x.save();x.translate(px+w/2,py+sn(lt*4+n*.5)*fs*.06);x.scale(k,k);x.textAlign='center';x.textBaseline='middle';x.lineWidth=fs*.22;x.strokeStyle='#fff';x.lineJoin='round';x.strokeText(c,0,0);x.fillStyle=cols[n%cols.length];x.fillText(c,0,0);x.restore()}px+=w;n++}});x.restore()}
-/* wide frames: the cast uses the whole width and moves. Each character keeps its spot from the previous scene,
-   the speaker steps toward the listener, entrances walk or run in from the frame edge. Returns per scene {id:[from,to,moving]}. */
-function stBlocking(){const out=new Map(),pos={};let prevSp='';for(const s of P.scenes){const b=s.bg;if(b.type!=='stick'||b.legacy)continue;const cast=b.cast||[],n=cast.length,m={};
-  const base=i=>n===1?.5:.12+.76*i/Math.max(1,n-1);const sp=cast.findIndex(c=>c.id===b.who),lis=cast.findIndex(c=>c.id===prevSp&&c.id!==b.who);
-  cast.forEach((c,i)=>{let to=base(i);if(i===sp&&n>1){const other=lis>=0?base(lis):.5,dir=Math.sign(other-to)||1;to=Math.max(.08,Math.min(.92,to+dir*Math.min(.14,Math.abs(other-to)-.2)))}
-   const act=c.act&&c.act!=='auto'?c.act:'';let from=pos[c.id]!=null?pos[c.id]:to;if(pos[c.id]==null&&(act==='walk'||act==='run'))from=to<.5?-.12:1.12;if(act==='run'&&pos[c.id]!=null)from=to<.5?1.1:-.1;
-   if(b.title)from=to;m[c.id]=[from,to];pos[c.id]=to});if(b.who)prevSp=b.who;out.set(s,m)}return out}
+/* wide frames: the cast uses the whole width. While the same people are on stage everyone keeps their spot
+   (no stepping back and forth between lines, so nobody turns away mid-conversation); only a changed line-up re-spaces,
+   and newcomers with walk/run enter from the frame edge. Returns per scene {id:[from,to]}. */
+function stBlocking(){const out=new Map();let pos={},prevIds='';for(const s of P.scenes){const b=s.bg;if(b.type!=='stick'||b.legacy)continue;const cast=b.cast||[],n=cast.length,m={},ids=cast.map(c=>c.id).join('|'),same=ids===prevIds,next={};
+  const base=i=>n===1?.5:.12+.76*i/Math.max(1,n-1);
+  cast.forEach((c,i)=>{const to=same&&pos[c.id]!=null?pos[c.id]:base(i),act=c.act&&c.act!=='auto'?c.act:'';let from=pos[c.id]!=null?pos[c.id]:to;if(pos[c.id]==null&&(act==='walk'||act==='run'))from=to<.5?-.12:1.12;
+   if(b.title)from=to;m[c.id]=[from,to];next[c.id]=to});pos=next;prevIds=ids;out.set(s,m)}return out}
 /* direction from character i toward the middle of everyone else on stage (0 when alone) */
 function stTowardOthers(xs,i){let s=0,n=0;xs.forEach((v,j)=>{if(j!==i){s+=v;n++}});return n?Math.sign(s/n-xs[i]):0}
 function stickDraw(ctx,R,sc,lt){if(sc.bg.legacy)return stickDrawLg(ctx,R,sc,lt);const b=sc.bg,W=R.W,H=R.H,port=H>W*1.2,place=b.place||'park',k=Math.min(2,R.scale||1),stick=(P.chars||[]).every(c=>(c.look||'cute')==='stick'),gy=H*(port?.84:.88),cast=b.cast||[],nC=cast.length,FH=stick?Math.min(H*(port?.44:.6),W*.5):Math.min(H*(port?.5:.62),W*(nC>=4?.47:nC===3?.56:.66)),boil=stick?Math.floor(lt*8):0;
@@ -4762,7 +4764,7 @@ function stickDraw(ctx,R,sc,lt){if(sc.bg.legacy)return stickDrawLg(ctx,R,sc,lt);
  else{const kw=Math.max(8,Math.round(W*Math.min(k,.75))),kh=Math.max(8,Math.round(H*Math.min(k,.75))),blur=z>1.2&&place!=='none',far=bkCacheSt(`far|${place}|${kw}|${kh}|${blur}`,()=>{const c=stSetFar(place,kw,kh,gy*kh/H);if(!blur)return c;const o=drC(kw,kh),ox=o.getContext('2d');ox.filter=`blur(${Math.max(2,kw*.006)}px)`;ox.drawImage(c,0,0);return o}),near=bkCacheSt(`near|${place}|${kw}|${kh}`,()=>stSetNear(place,kw,kh,gy*kh/H)),par=(fx-W/2)*.35;
   ctx.drawImage(far,par,0,W,H);if(par)ctx.drawImage(far,par>0?par-W+1:par+W-1,0,W,H);stSetLive(ctx,place,W,H,gy,tl);ctx.drawImage(near,0,0,W,H)}
  /* the cast: pop in on the first scene, soft ground shadows, effects above heads */
- const heads=[],fxList=[];cast.forEach((c,i)=>{const ch=P.chars.find(z=>z.id===c.id)||{color:'#888',acc:'none'},isSp=i===sp,act=c.act&&c.act!=='auto'?c.act:isSp?'talk':'idle',f=c.face||(sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i])||1:1);
+ const heads=[],fxList=[];cast.forEach((c,i)=>{const ch=P.chars.find(z=>z.id===c.id)||{color:'#888',acc:'none'},isSp=i===sp,act=c.act&&c.act!=='auto'?c.act:isSp?'talk':'idle',f=c.face||(sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i])||1:stTowardOthers(xs,i)||1);
   let x0=xs[i],moving=false,mdur=act==='run'?1.1:2.2,fdir=f;
   if(BL&&BL[c.id]){const[fr,to]=BL[c.id],dist=Math.abs(to-fr)*W,spd=W*(act==='run'?.75:.32);mdur=Math.min(act==='run'?1.6:2.4,Math.max(.01,dist/spd));const q=Math.min(1,lt/mdur),e=q*q*(3-2*q);x0=W*drMix(fr,to,e);moving=dist>W*.02&&lt<mdur;if(moving)fdir=Math.sign(to-fr)||f}
   else{if(act==='walk'||act==='run'){const q=Math.min(1,lt/mdur),from=x0-f*W*(act==='run'?.55:.3);x0=drMix(from,x0,q<1?q*(2-q):1)}moving=(act==='walk'||act==='run')&&lt<mdur}
@@ -4806,7 +4808,7 @@ function stickBuild(raw,o={}){const d=stParse(raw);if(!d.lines.length)throw new 
   if(o.look&&!c.look)c.look=o.look;stLookFor(c,i,R);if(o.look)c.look=o.look;const mine=d.lines.filter(x=>x.kind==='say'&&x.name===n).map(x=>x.text).join(' ');if(mine)c.lang=isVi(mine)?'vi':'en';if(!c.voice&&!fresh.includes(c))fresh.push(c);return c});try{assignVoices(fresh)}catch(e){console.warn('assignVoices',e);toast('Không tự chọn được giọng cho nhân vật: '+(e.message||e))}
  const place=o.legacy?stPlaceOfLg(d.place+' '+raw,o.place):stPlaceOf(d.place+' '+raw,o.place),shown=chars.slice(0,4),scenes=[];
  d.lines.forEach((ln,i)=>{const who=ln.kind==='say'?(chars.find(c=>c.name.toLowerCase()===ln.name.toLowerCase())||{}).id||'':'';let cast=shown.map(c=>({id:c.id,act:'auto'}));if(who&&!cast.some(c=>c.id===who))cast=[...cast.slice(0,3),{id:who,act:'auto'}];
-  let main='';if(ln.kind==='say'){const k=cast.find(c=>c.id===who);k.act=ln.tags[0]||stAct(ln.raw);main=k.act}
+  let main='';if(ln.kind==='say'){const k=cast.find(c=>c.id===who),kw=stAct(ln.raw);k.act=ln.tags[0]||(ST_BODY_MOVES.includes(kw)?'talk':kw);main=k.act}
   else{const act=(ln.tags&&ln.tags[0])||stAct(ln.text);const named=cast.filter(c=>{const ch=P.chars.find(z=>z.id===c.id);return ch&&new RegExp('(^|\\s)'+ch.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(\\s|$|,)','i').test(ln.text)});(named.length?named:ln.kind==='dir'?cast:[]).forEach(c=>c.act=act==='talk'?'idle':act);main=act}
   const text=ln.kind==='dir'?'':ln.text,s=newScene({dur:ln.kind==='dir'?2.2:estDur(text)+.4,trans:{type:'none',d:0},bg:{...newScene().bg,type:'stick',place,cast,who,bubble:o.bubble!==false,shot:'auto',motion:'none',bgMedia:o.bgMedia||'',...(o.legacy?{legacy:1}:{card:ln.card||'',mood:ST_LOVE.test(ln.raw||ln.text||'')?'love':'',enter:i===0?1:0})},texts:[]});s.script=text;s.speaker=who;
   const fx=ST_SFX[main];if(fx)s.ksfx=[{t:main==='run'?.05:.25,type:fx}];
@@ -5361,7 +5363,7 @@ Promise.all(FONTS.slice(0,3).map(f=>document.fonts.load(`900 40px "${f[0]}"`,'Ti
 {const used=new Set(P.scenes.flatMap(s=>s.texts.map(t=>`${t.weight} 40px "${t.font}"`)));Promise.all([...used].map(f=>document.fonts.load(f,'Tiếng Việt'))).catch(()=>{}).finally(()=>{dirty=true;drawThumbs()})}
 window.addEventListener('beforeunload',e=>{if(saving||REC){e.preventDefault();e.returnValue=''}});
 /* debug handle for automated tests */
-window.__app={phonemize,phonemizeAll,piperInit,get P(){return P},MEDIA,total,seek,buildAudio,TL,renderAll,commit,encodeVideo,buildSubs,subCues,moveScene,makeFrameSource,seekVideo,synth,piperAddFiles,loadVisual,newScene,newText,DEPTH,cineAnalyze,cineReady,AI,aiRun,cineCam,renderFrame,mkR,setP:x=>{P=x},setView:v=>{CINE_VIEW=v},transcribe,captionScene,detectBeats,beatSync,timelineBeats,upscaleMedia,productGo,setPD:f=>{PD_FILES=f},loadAudio,saveProjectNow,memInfo:()=>({emb:Object.keys(EMB),bgRes:BG_RES.length,lru:GLX&&GLX.lru?GLX.lru.size:0,depth:Object.keys(DEPTH).length}),idbGet:k=>idb.get(k),exportFull,importFull,genAll,drawGo,drAnalyze,drStrokes,DR_ST,DR_STYLES,drReady,sketchDraw,stickGo,stickBuild,stParse,stHead,stRandomScript,ST_TEMPLATES,setStPick:v=>{ST_PICK=v},ST_PRESETS,stImportVoices};
+window.__app={phonemize,phonemizeAll,piperInit,get P(){return P},MEDIA,total,seek,buildAudio,TL,renderAll,commit,encodeVideo,buildSubs,subCues,moveScene,makeFrameSource,seekVideo,synth,piperAddFiles,loadVisual,newScene,newText,DEPTH,cineAnalyze,cineReady,AI,aiRun,cineCam,renderFrame,mkR,setP:x=>{P=x},setView:v=>{CINE_VIEW=v},transcribe,captionScene,detectBeats,beatSync,timelineBeats,upscaleMedia,productGo,setPD:f=>{PD_FILES=f},loadAudio,saveProjectNow,memInfo:()=>({emb:Object.keys(EMB),bgRes:BG_RES.length,lru:GLX&&GLX.lru?GLX.lru.size:0,depth:Object.keys(DEPTH).length}),idbGet:k=>idb.get(k),exportFull,importFull,genAll,drawGo,drAnalyze,drStrokes,DR_ST,DR_STYLES,drReady,sketchDraw,stickGo,stickBuild,stParse,stHead,stRandomScript,ST_TEMPLATES,setStPick:v=>{ST_PICK=v},ST_PRESETS,stImportVoices,stBlocking};
 requestAnimationFrame(tick);
 
 }
