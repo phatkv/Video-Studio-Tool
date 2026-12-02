@@ -79,7 +79,7 @@ Giọng ryan, lessac, vivos, 25hours bị từ chối vì dữ liệu huấn luy
 - **Bầu trời & ánh sáng:** thẻ Cảnh, nhóm 🌅 dưới Camera điện ảnh AI.
 
 ### Bổ sung (Đợt 8)
-- **Mang dự án sang máy khác:** thẻ Xuất → **📦 Xuất trọn gói (.json)**; máy kia: **Nhập dự án (.json)**. Tệp lớn hơn (chứa ảnh, video, âm thanh) nhưng mở ra là dùng được ngay.
+- **Mang dự án sang máy khác:** thẻ Xuất → **📦 Xuất trọn gói (.zip)**; máy kia: **Nhập dự án (.json / .zip)**. Tệp lớn hơn (chứa ảnh, video, âm thanh) nhưng mở ra là dùng được ngay. Tệp trọn gói .json của bản cũ vẫn mở được.
 - **Phụ đề tiếng Anh:** thẻ Giọng & nhạc → Ngôn ngữ của giọng → English (hoặc Tự nhận).
 - **Camera điện ảnh cho video nền:** chọn cảnh dùng video → nhóm Camera điện ảnh AI → chọn chuyển động máy quay.
 - **Phách nhạc:** sau khi chọn nhạc nền, dòng thời gian hiện vạch phách; kéo mép cảnh sẽ hít vào phách (giữ Alt để tắt).

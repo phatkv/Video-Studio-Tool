@@ -170,3 +170,13 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 - Mới: nhân vật phải dùng chung một giọng AI được đổi cao độ để phân biệt (bé trai dùng giọng nữ → trầm hơn; cùng giới → lệch nhẹ). Cao độ bạn tự chỉnh được giữ nguyên.
 - Sửa: khi xuất, giọng AI bạn đã chọn cho từng nhân vật luôn được giữ; chỉ nhân vật chưa có giọng / dùng giọng máy / giọng không có trong trình duyệt mới được chia lại (có thông báo).
 - Mới: nhận biết giới tính các giọng Việt quangdung (minhkhang, giahieu… nam; lolem, tuongvy, yennhi… nữ) để chia giọng đúng cho nhân vật.
+
+## Đợt 15 — Timeline nhiều lớp, sửa lỗi mất dữ liệu, ổn định
+- Mới: dưới hàng cảnh có thêm các lớp Chữ, Giọng, Tiếng hiệu ứng, Nhạc nền. Kéo khối để dời, kéo mép khối chữ để đổi lúc hiện/ẩn, nhấp để mở thuộc tính; mỗi lần kéo hoàn tác được.
+- Sửa (mất dữ liệu): ảnh/video không mở được trên trình duyệt này không còn bị xoá khỏi kho khi tự lưu; hoàn tác sau khi xoá cảnh không còn làm mất ảnh; xoá dự án đang mở không còn làm mất media của nó; chuyển dự án lúc đang lưu video lớn không còn ghi lẫn hai dự án.
+- Sửa: miệng nhân vật và tô sáng bong bóng khớp đúng lúc giọng phát (trước đây sớm khoảng 0,3 giây).
+- Sửa: cảnh nhân vật đặt trên video của bạn không còn giật/đứng hình trong MP4 xuất ra.
+- Sửa: mở tệp dự án của người khác không thể chạy mã ẩn trong tệp.
+- Sửa: hoàn tác sau "Tạo lại giọng AI" lấy lại được giọng cũ; báo rõ khi tạo giọng / cắt theo nhịp không được thay vì im lặng.
+- Đổi: 📦 Xuất trọn gói giờ là tệp .zip (không còn giới hạn ~380 MB video); tệp .json trọn gói cũ vẫn mở được.
+- Nhanh hơn, nhẹ hơn: phân tích phát âm cả đoạn trong một lần (nhanh hơn 3–5 lần); giải phóng mô hình AI, ảnh/video của dự án cũ khi chuyển dự án; không vẽ lại liên tục khi tạm dừng ở cảnh video; dùng lại ảnh thư viện nhân vật thay vì nạp lại.
