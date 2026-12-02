@@ -56,11 +56,31 @@ function normVi(text){let t=' '+String(text)+' ';
 
 const escRe=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 function applyDict(t){for(const d of P.dict||[]){const a=(d.a||'').trim();if(!a)continue;t=t.replace(new RegExp('(^|[^\\p{L}\\p{N}])'+escRe(a)+'(?=$|[^\\p{L}\\p{N}])','giu'),'$1'+(d.b||''))}return t}
-const prepText=(t,vi)=>{t=applyDict(String(t));return vi&&P.voice.norm!==false?normVi(t):t};
+/* read like a person, not a parser: laughs, hesitations, chat shorthand, emoji, symbols (both languages; English also gets abbreviations) */
+const LAUGH_EMO=/[\u{1F602}\u{1F923}\u{1F606}\u{1F605}\u{1F639}]/gu,EMO=/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{1F3FB}-\u{1F3FF}]/gu;
+function laughWord(w,vi){const l=w.toLowerCase(),n=Math.min(3,Math.max(2,Math.round(l.length/2))),syl=/^(?:h[ie])+h?$/.test(l)?(l[1]==='i'?(vi?'hì':'hee'):(vi?'hê':'heh')):/^(?:ho)+h?$/.test(l)?(vi?'hô':'ho'):'ha';return Array(n).fill(syl).join(' ')}
+function normTalk(t,vi){t=String(t).replace(LAUGH_EMO,vi?' ha ha! ':' ha ha! ').replace(EMO,' ');
+ t=t.replace(/(^|[^\p{L}])((?:ha|he|hi|ho|kh|ak){2,}h?|(?:há|hí|hé|hì|hè){2,}|k{3,})(?=$|[^\p{L}])/giu,(m,p,w)=>p+(/^k+$|^(kh|ak)/i.test(w)?(vi?'ha ha':'ha ha'):laughWord(w.normalize('NFD').replace(/\p{M}/gu,''),vi))+'!');
+ t=t.replace(/(^|[^\p{L}])(lol|lmao|lmfao|rofl)(?=$|[^\p{L}])/giu,'$1ha ha!');
+ t=t.replace(/(^|[^\p{L}])h(m{2,}|mm+)(?=$|[^\p{L}])/giu,'$1hmm,').replace(/(^|[^\p{L}])(u+h+m*|u+m+|e+r+m+)(?=$|[^\p{L}])/giu,'$1$2,').replace(/(^|[^\p{L}])(ừ+m+|ờ+m*|ơ+)(?=$|[^\p{L}])/giu,'$1$2,');
+ t=t.replace(/\.{4,}/g,'...').replace(/,\s*(\.\.\.|[,.])/g,',').replace(/([!?])\s*[,.]+/g,'$1');
+ return t.replace(/([!?])(\s*[!?])+/g,'$1')}
+const EN_ABBR={'e.g.':'for example','i.e.':'that is','etc.':'et cetera','vs.':'versus','vs':'versus','w/':'with','w/o':'without','omg':'oh my god','btw':'by the way','idk':'I don\'t know','imo':'in my opinion','tbh':'to be honest','thx':'thanks','pls':'please','plz':'please','asap':'as soon as possible','diy':'D I Y','faq':'F A Q','approx.':'approximately','mr.':'mister','mrs.':'missus','dr.':'doctor','u':'you','ur':'your','b4':'before','gr8':'great','tmr':'tomorrow','msg':'message','ok':'okay','min':'minutes','mins':'minutes','sec':'seconds','hr':'hour','hrs':'hours'};
+function normEn(t){t=' '+t+' ';
+ t=t.replace(/(^|[\s(])([a-z0-9.\/]+)(?=$|[\s,!?;:)])/gi,(m,p,w)=>{const k=w.toLowerCase(),k2=k.replace(/[.,]$/,'');const v=EN_ABBR[k]??EN_ABBR[k2];return v==null?m:p+v+(k!==k2&&EN_ABBR[k]==null?k.slice(-1):'')});
+ t=t.replace(/\$\s?(\d[\d,]*(?:\.\d+)?)\s?(k|m|bn)?\b/gi,(m,n,u)=>n+(u?{k:' thousand',m:' million',bn:' billion'}[u.toLowerCase()]:'')+' dollars').replace(/(\d)\s?%/g,'$1 percent').replace(/(\d)\s?k\b/gi,'$1 thousand')
+  .replace(/&/g,' and ').replace(/\s\+\s/g,' plus ').replace(/@(\w+)/g,'at $1').replace(/#(\w+)/g,'hashtag $1').replace(/(\d)\s?[x×]\s?(\d)/g,'$1 by $2')
+  .replace(/[*_~^|<>\[\]{}"“”«»]/g,' ').replace(/…/g,'...').replace(/\s[-–—]\s/g,', ');
+ /* ALL-CAPS shouting is read as a word, short acronyms (NASA stays, FBI is spelled by espeak) are left alone */
+ t=t.replace(/\b[A-Z]{4,}\b/g,w=>/[AEIOUY]/.test(w)?w.toLowerCase():w);
+ return t.replace(/\s+([,.!?;:])/g,'$1').replace(/,\s*,/g,',').replace(/\s+/g,' ').trim()}
+const prepText=(t,vi)=>{t=applyDict(String(t));if(P.voice.norm===false)return t;t=normTalk(t,vi);return vi?normVi(t):normEn(t)};
 /* ---------- voices: AI voices (Piper, rendered into the MP4) + device voices (preview only) ---------- */
 const SY=window.speechSynthesis||null;let VOICES=[],lastSpoken=-1;
 function softRender(){const ae=document.activeElement;if((tab==='audio'||tab==='scene')&&!(ae&&ae.closest('#pp')&&/^(TEXTAREA|INPUT)$/.test(ae.tagName)&&ae.type!=='checkbox'&&ae.type!=='range'))renderProps()}
-function loadVoices(){if(!SY)return;let list=[];try{list=SY.getVoices().filter(v=>/^(vi|en)/i.test(v.lang))}catch(e){}const sig=v=>v.map(x=>x.name).join('|');if(sig(list)===sig(VOICES))return;VOICES=list;softRender()}
+/* device voices that sound like toys or 1990s robots (macOS novelty + Eloquence voices): never offered */
+const JUNK_VOICE=/^(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|junior|kathy|organ|pipe organ|princess|ralph|superstar|trinoids|whisper|wobble|zarvox|fred|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley|agnes|bruce|vicki|victoria)\b/i;
+function loadVoices(){if(!SY)return;let list=[];try{list=SY.getVoices().filter(v=>/^(vi|en)/i.test(v.lang)&&!JUNK_VOICE.test(v.name))}catch(e){}const sig=v=>v.map(x=>x.name).join('|');if(sig(list)===sig(VOICES))return;VOICES=list;softRender()}
 /* voices arrive late and some frames never fire voiceschanged: listen and also poll for a while */
 if(SY){try{loadVoices();SY.addEventListener('voiceschanged',loadVoices)}catch(e){}let n=0;const iv=setInterval(()=>{loadVoices();if(++n>40)clearInterval(iv)},500);document.addEventListener('pointerdown',()=>loadVoices(),{passive:true})}
 const isVi=t=>/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹáàãéèíìóòõúùý]/i.test(t);

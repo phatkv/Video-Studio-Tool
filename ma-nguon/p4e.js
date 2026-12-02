@@ -469,17 +469,19 @@ function stCardDraw(x,text,W,H,lt){const k=stEase((lt-.25)/.45);if(k<=0)return 0
 /* the episode title or the goodbye, letters bouncing in */
 function stBigTitle(x,text,W,H,lt,col2){const fs=Math.min(W,H)*.11;x.save();x.font=`900 ${fs}px "Be Vietnam Pro",sans-serif`;const words=String(text).split(/\s+/),lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(x.measureText(t).width>W*.86&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);
  const cols=['#ff5c8a','#ffb703','#4cc9f0','#80ed99','#b388ff','#ff9f1c'];let n=0;lines.forEach((l,li)=>{const tw=x.measureText(l).width;let px=W/2-tw/2;const py=H*.2+li*fs*1.2;for(const c of l){const w=x.measureText(c).width,k=stEase((lt-.15-n*.04)/.4);if(k>0){x.save();x.translate(px+w/2,py+sn(lt*4+n*.5)*fs*.06);x.scale(k,k);x.textAlign='center';x.textBaseline='middle';x.lineWidth=fs*.22;x.strokeStyle='#fff';x.lineJoin='round';x.strokeText(c,0,0);x.fillStyle=cols[n%cols.length];x.fillText(c,0,0);x.restore()}px+=w;n++}});x.restore()}
-/* wide frames: the cast uses the whole width. While the same people are on stage everyone keeps their spot
+/* where character i of n stands (0..1 of the frame width): grouped around the centre, close enough to read as a conversation */
+function stSpot(n,i){if(n<=1)return .5;const gap=n===2?.34:n===3?.28:.25,span=Math.min(.76,gap*(n-1));return .5-span/2+span*i/(n-1)}
+/* wide frames: while the same people are on stage everyone keeps their spot
    (no stepping back and forth between lines, so nobody turns away mid-conversation); only a changed line-up re-spaces,
    and newcomers with walk/run enter from the frame edge. Returns per scene {id:[from,to]}. */
 function stBlocking(){const out=new Map();let pos={},prevIds='';for(const s of P.scenes){const b=s.bg;if(b.type!=='stick'||b.legacy)continue;const cast=b.cast||[],n=cast.length,m={},ids=cast.map(c=>c.id).join('|'),same=ids===prevIds,next={};
-  const base=i=>n===1?.5:.12+.76*i/Math.max(1,n-1);
+  const base=i=>stSpot(n,i);
   cast.forEach((c,i)=>{const to=same&&pos[c.id]!=null?pos[c.id]:base(i),act=c.act&&c.act!=='auto'?c.act:'';let from=pos[c.id]!=null?pos[c.id]:to;if(pos[c.id]==null&&(act==='walk'||act==='run'))from=to<.5?-.12:1.12;
    if(b.title)from=to;m[c.id]=[from,to];next[c.id]=to});pos=next;prevIds=ids;out.set(s,m)}return out}
 /* direction from character i toward the middle of everyone else on stage (0 when alone) */
 function stTowardOthers(xs,i){let s=0,n=0;xs.forEach((v,j)=>{if(j!==i){s+=v;n++}});return n?Math.sign(s/n-xs[i]):0}
 function stickDraw(ctx,R,sc,lt){if(sc.bg.legacy)return stickDrawLg(ctx,R,sc,lt);const b=sc.bg,W=R.W,H=R.H,port=H>W*1.2,place=b.place||'park',k=Math.min(2,R.scale||1),stick=(P.chars||[]).every(c=>(c.look||'cute')==='stick'),gy=H*(port?.84:.88),cast=b.cast||[],nC=cast.length,FH=stick?Math.min(H*(port?.44:.6),W*.5):Math.min(H*(port?.5:.62),W*(nC>=4?.47:nC===3?.56:.66)),boil=stick?Math.floor(lt*8):0;
- const n=cast.length,BL=port?null:stBlocking().get(sc)||null,xs=cast.map((c,i)=>BL&&BL[c.id]?W*BL[c.id][1]:W*(n===1?.5:n===2?(i?.72:.28):.16+(.68*i/Math.max(1,n-1)))),sp=cast.findIndex(c=>c.id===b.who),vm=MEDIA[sc.voice&&sc.voice.media],tl=(TL().find(x=>x.s===sc)||{start:0}).start+lt;
+ const n=cast.length,BL=port?null:stBlocking().get(sc)||null,xs=cast.map((c,i)=>W*(BL&&BL[c.id]?BL[c.id][1]:stSpot(n,i))),sp=cast.findIndex(c=>c.id===b.who),vm=MEDIA[sc.voice&&sc.voice.media],tl=(TL().find(x=>x.s===sc)||{start:0}).start+lt;
  /* camera: wide shot or a slow push on the speaker */
  const shot=stShot(sc);if(!port&&sp>=0&&BL&&BL[cast[sp].id]){const[fr,to]=BL[cast[sp].id];xs[sp]=W*drMix(fr,to,Math.min(1,lt/1.2))}let z=1+.03*Math.min(1,lt/Math.max(1,sc.dur)),fx=W/2,fy=H/2;if(shot==='close'&&sp>=0){z=(port?1.6:1.3)+.06*Math.min(1,lt/Math.max(1,sc.dur));fx=xs[sp];fy=gy-FH*.62}fx=Math.min(W-W/(2*z),Math.max(W/(2*z),fx));fy=Math.min(H-H/(2*z),Math.max(H/(2*z),fy));
  ctx.save();ctx.translate(W/2,H/2);ctx.scale(z,z);ctx.translate(-fx,-fy);
