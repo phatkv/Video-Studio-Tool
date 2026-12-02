@@ -10,7 +10,7 @@ function drawSnap(){if(!SNAP.v&&!SNAP.h)return;cx.save();cx.setTransform(PR.scal
 function tick(now){if(playing){T=t0+(now-n0)/1000;const tot=total();if(stopAt&&T>=stopAt){T=stopAt;pause()}if(T>=tot){T=tot;pause()}if(playing)speechTick();syncVideos();dirty=true}
  else if(videoTargets(T).length)dirty=true;
  if(dirty&&!exporting){dirty=false;hits={};renderFrame(cx,PR,T,hits,P.guides);drawSnap();updClock()}requestAnimationFrame(tick)}
-let lastLbl=-1;function updClock(){const tot=total();$('#time').textContent=fmt(T)+' / '+fmt(tot);const ph=$('#tl .ph');if(ph)ph.style.left=(tot?T/tot*100:0)+'%';const pb=$('#play');pb.textContent=playing?'❚❚':'▶';pb.setAttribute('aria-label',playing?'Tạm dừng':'Phát');
+let lastLbl=-1;function updClock(){const tot=total();$('#time').textContent=fmt(T)+' / '+fmt(tot);document.querySelectorAll('#tl .ph,#tracks .ph').forEach(ph=>ph.style.left=(tot?T/tot*100:0)+'%');const pb=$('#play');pb.textContent=playing?'❚❚':'▶';pb.setAttribute('aria-label',playing?'Tạm dừng':'Phát');
  const tl=$('#tl');tl.setAttribute('aria-valuemax',tot.toFixed(1));tl.setAttribute('aria-valuenow',T.toFixed(1));tl.setAttribute('aria-valuetext',fmt(T)+' trên '+fmt(tot));
  const s=at(T);if(s&&s.a!==lastLbl&&!playing){lastLbl=s.a;const sc=P.scenes[s.a];cv.setAttribute('aria-label','Xem trước cảnh '+(s.a+1)+(sc&&sc.texts[0]?': '+sc.texts.map(t=>t.text).join(' · ').slice(0,140):''))}}
 function play(){if(playing)return;if(T>=total()-.02)T=0;playing=true;lastSpoken=-1;t0=T;n0=performance.now();startAudio(T);updClock()}
@@ -84,7 +84,7 @@ async function fillProjList(){const el=$('#projList');if(!el)return;try{if(!PROJ
  el.innerHTML=PROJ_LIST.length?PROJ_LIST.map(r=>`<div class="ly" style="align-items:center"${r.id===P.id?' aria-current="true"':''}>${r.thumb?`<img src="${r.thumb}" alt="" style="width:34px;height:48px;object-fit:cover;border-radius:4px;flex:none">`:''}<span>${esc(r.name)}<small class="note" style="display:block">${r.scenes||0} cảnh · ${fmt(r.dur||0)} · ${new Date(r.updated).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}${r.id===P.id?' · đang mở':''}</small></span>${r.id===P.id?'':`<button class="btn sm" data-act="p-load" data-id="${r.id}">Mở</button>`}<button class="btn sm" data-act="p-del" data-id="${r.id}" aria-label="Xoá dự án ${esc(r.name)}">✕</button></div>`).join(''):'<p class="note">Chưa có dự án nào được lưu.</p>'}
 /* ---------- history ---------- */
 let HS=[],HI=-1,ht=0;const KEY='xuong-video-shorts-v1';
-function commit(noSave){if(applyAutoDur()){renderScenes();renderTimeline();const el=document.querySelector('[data-b="s:dur"]');if(el&&document.activeElement!==el&&cur())el.value=cur().dur}const s=JSON.stringify(P);if(HS[HI]===s)return;if(!noSave)scheduleSave();HS=HS.slice(0,HI+1);HS.push(s);if(HS.length>60)HS.shift();HI=HS.length-1;updUndo()}
+function commit(noSave){if(applyAutoDur()){renderScenes();renderTimeline();const el=document.querySelector('[data-b="s:dur"]');if(el&&document.activeElement!==el&&cur())el.value=cur().dur}renderTracks();const s=JSON.stringify(P);if(HS[HI]===s)return;if(!noSave)scheduleSave();HS=HS.slice(0,HI+1);HS.push(s);if(HS.length>60)HS.shift();HI=HS.length-1;updUndo()}
 function hist(){clearTimeout(ht);ht=setTimeout(commit,350)}
 function restore(s){P=JSON.parse(s);selS=clamp(selS,0,Math.max(0,P.scenes.length-1));selT=0;selSp=0;setupPreview();T=clamp(T,0,total());renderAll();scheduleSave();updUndo()}
 function updUndo(){$('#undo').disabled=HI<=0;$('#redo').disabled=HI>=HS.length-1}
@@ -137,7 +137,7 @@ scEl.addEventListener('drop',e=>{e.preventDefault();scEl.classList.remove('drop'
 
 /* ---------- UI: timeline (seek, select, drag a block's right edge to change its length) ---------- */
 function renderTimeline(){const tl=TL(),tot=total()||1,cols=['#c2185b','#5e35b1','#0270b0','#a85500','#1b7a52','#a3124f'];
- $('#tl').innerHTML=tl.map((x,i)=>`<div data-i="${i}" title="Cảnh ${i+1} · ${x.s.dur.toFixed(1)}s · nhấp đúp để chọn" style="width:${((i<tl.length-1?x.s.dur-x.td:x.s.dur)/tot*100).toFixed(3)}%;background:${cols[i%cols.length]}${i===selS?'':'99'}">${i+1}${x.s.dur/tot>.08?' · '+x.s.dur.toFixed(1)+'s':''}<span class="rh" data-rh="${i}" title="Kéo để đổi thời lượng"></span></div>`).join('')+beatTicks(tot)+'<i class="ph"></i>';updClock()}
+ $('#tl').innerHTML=tl.map((x,i)=>`<div data-i="${i}" title="Cảnh ${i+1} · ${x.s.dur.toFixed(1)}s · nhấp đúp để chọn" style="width:${((i<tl.length-1?x.s.dur-x.td:x.s.dur)/tot*100).toFixed(3)}%;background:${cols[i%cols.length]}${i===selS?'':'99'}">${i+1}${x.s.dur/tot>.08?' · '+x.s.dur.toFixed(1)+'s':''}<span class="rh" data-rh="${i}" title="Kéo để đổi thời lượng"></span></div>`).join('')+beatTicks(tot)+'<i class="ph"></i>';renderTracks()}
 /* music beats on the timeline (only when they were detected), every 4th beat a little taller */
 function beatTicks(tot){const mm=MEDIA[P.music.media];if(!mm||!mm.beatInfo)return'';let B;try{B=timelineBeats()}catch(e){return''}if(!B)return'';const first=B.list[0]||0;
  return '<b class="beats" aria-hidden="true">'+B.list.filter(t=>t<=tot).map((t,k)=>`<u style="left:${(t/tot*100).toFixed(3)}%"${Math.round((t-first)/B.period)%4===0?' class="bar"':''}></u>`).join('')+'</b>'}

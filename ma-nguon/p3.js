@@ -89,7 +89,7 @@ function setVal(el){const[pre,k]=el.dataset.b.split(':'),o=tgt(pre);if(!o)return
  if(k==='aspect')setupPreview();
  if(pre==='g'&&k==='guides')$('#bGuides').setAttribute('aria-pressed',!!v);
  if(pre==='b'&&k==='keepAudio'&&v){const m=MEDIA[o.media];if(m&&m.audioP)m.audioP.then(()=>softRender())}
- dirty=true;hist();drawThumbs(selS);if(['dur','d','vin'].includes(k)||(pre==='tr')){renderTimeline();renderScenes()}
+ dirty=true;hist();drawThumbs(selS);if(['dur','d','vin','start','end','delay'].includes(k)||(pre==='tr')){renderTimeline();renderScenes()}
  if(pre==='t'&&k==='text'){const ly=document.querySelector(`[data-ly="${selT}"] span`);if(ly)ly.textContent=v||'(trống)'}}
 $('#pp').addEventListener('input',e=>{const el=e.target.closest('[data-b]');if(el)setVal(el)});
 $('#pp').addEventListener('change',e=>{const sc2=e.target.closest('[data-stchar]');if(sc2){const ch=P.chars.find(c=>c.id===sc2.dataset.stchar);if(ch){const k=sc2.dataset.k,v=sc2.value;if(k==='preset'){if(v.startsWith('lib:')){clApply(ch,clByKey(v.slice(4))).then(()=>{commit();dirty=true;drawThumbs();renderProps()});return}if(v)stApplyPreset(ch,v)}else if(k==='rate')ch.rate=parseFloat(v)||1;else ch[k]=v;if(k==='voice'||k==='rate')toast('Bấm 🔊 Đọc lại lời các cảnh để nghe giọng mới');commit();dirty=true;drawThumbs();renderProps()}return}const sa=e.target.closest('[data-stact]');if(sa){const s=cur();if(s&&s.bg.cast&&s.bg.cast[+sa.dataset.stact]){s.bg.cast[+sa.dataset.stact].act=sa.value;commit();dirty=true;drawThumbs(selS)}return}const el=e.target.closest('[data-b]');if(!el)return;setVal(el);if(el.hasAttribute('data-r')||el.dataset.b==='s:dur'||el.dataset.b==='s:script'){renderProps();renderScenes();renderTimeline()}});

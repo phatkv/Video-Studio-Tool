@@ -66,7 +66,7 @@ aside{background:var(--pn);overflow:auto}
 .mon{flex:1;min-height:0;display:grid;place-items:center;position:relative;background:repeating-conic-gradient(#16161b 0 25%,#141418 0 50%) 0 0/24px 24px;border-radius:14px}
 .mon:fullscreen{background:#000;border-radius:0}
 .mon:fullscreen #cv{max-height:100dvh}
-#cv{max-width:100%;max-height:calc(100dvh - 260px);width:auto;height:auto;border-radius:6px;box-shadow:0 20px 60px #000a;touch-action:none;background:#000}
+#cv{max-width:100%;max-height:calc(100dvh - 260px - var(--tk-h,0px));width:auto;height:auto;border-radius:6px;box-shadow:0 20px 60px #000a;touch-action:none;background:#000}
 .trans{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .play{width:46px;height:46px;border-radius:50%;border:0;background:var(--acf);color:#fff;font-size:18px;display:grid;place-items:center}
 .time{font-variant-numeric:tabular-nums;color:var(--mut);white-space:nowrap}
@@ -126,6 +126,15 @@ kbd{font:11px/1 ui-monospace,monospace;border:1px solid var(--ln);border-bottom-
 .skip{position:absolute;left:8px;top:-60px;z-index:40;background:var(--acf);color:#fff;padding:10px 14px;border-radius:8px;font-weight:700}
 .skip:focus{top:8px}
 .kbtn:focus-visible{outline:2px solid var(--ac2);outline-offset:2px;border-radius:6px}
+.tracks{position:relative;margin-top:4px;display:flex;flex-direction:column;gap:3px;touch-action:none;user-select:none}
+.tk-row{position:relative;background:var(--pn);border:1px solid var(--ln);border-radius:6px;padding:2px 0}
+.tk-lbl{position:absolute;left:4px;top:50%;transform:translateY(-50%);font-size:11px;opacity:.55;pointer-events:none;z-index:2}
+.tk-b{position:absolute;margin-top:2px;height:18px;border-radius:4px;padding:0 8px;font-size:11px;line-height:18px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:grab;box-sizing:border-box;margin-left:1px}
+.tk-b.sel,.tk-dot.sel{outline:2px solid #fff;z-index:1}
+.tk-text .tk-b{background:#0a7d8c}.tk-voice .tk-b{background:#7b3fb8}.tk-music .tk-b{background:#2e6b3a;cursor:pointer}
+.tk-e{position:absolute;top:0;bottom:0;width:6px;cursor:ew-resize}.tk-e.l{left:0}.tk-e.r{right:0}.tk-e:hover{background:#fff8}
+.tk-dot{position:absolute;top:50%;width:11px;height:11px;margin:-6px 0 0 -6px;background:#e0a800;transform:rotate(45deg);cursor:grab}
+.tracks .ph{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 0 1px #0006;pointer-events:none;z-index:3}
 .tl:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
 .welcome{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .welcome button{display:grid;gap:4px;text-align:left;padding:14px;border:1px solid var(--ln);border-radius:14px;background:var(--pn2);min-height:110px;align-content:start}
@@ -181,6 +190,7 @@ kbd{font:11px/1 ui-monospace,monospace;border:1px solid var(--ln);border-bottom-
       <span class="note hide-s" style="margin-left:auto">Kéo chữ để đổi vị trí · kéo mép khối dưới để đổi thời lượng · <kbd>Space</kbd> phát</span>
     </div>
     <div class="tl" id="tl" role="slider" tabindex="0" aria-label="Dòng thời gian, dùng phím mũi tên để tua" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></div>
+    <div class="tracks" id="tracks" aria-label="Các lớp chữ, giọng, tiếng hiệu ứng, nhạc" hidden></div>
   </section>
   <aside id="props" aria-label="Thuộc tính">
     <div class="tabs" role="tablist" id="tabs"></div>
