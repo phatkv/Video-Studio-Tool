@@ -162,7 +162,11 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 - Mới: 📁 Thư viện nhân vật — chọn thư mục ảnh một lần, lưu trong trình duyệt, nhân vật trùng tên tự dùng ảnh ở mọi video sau.
 - Mới: ảnh biến thể `_blink` (nhắm mắt), `_talk` (há miệng), `_vay`/`_wave`… (tư thế) → nhân vật chớp mắt, mấp máy miệng theo giọng, đổi tư thế theo hành động.
 - Mới: ảnh đơn được uốn theo dải: thở, đung đưa, gật đầu khi nói (chân đứng yên).
-- Mới: gói sẵn 3 giọng AI dùng được thương mại — `vi_VN-vais1000-medium` (Việt, nữ, CC BY 4.0), `en_US-kristin-medium` (Anh, nữ, public domain), `en_US-joe-medium` (Anh, nam, CC0).
+- Mới: gói sẵn 7 giọng AI, dùng được trên mọi trình duyệt/host không cần import: tiếng Việt `minhkhang`, `giahieu` (nam), `lolem`, `tuongvy`, `yennhi` (nữ) — model của quangdung (MIT, tinh chỉnh từ VAIS-1000 CC BY 4.0); tiếng Anh `en_US-joe-medium` (nam, CC0), `en_US-kristin-medium` (nữ, public domain).
 - Sửa: bấm Xuất MP4 khi các cảnh chỉ có giọng của máy (nghe thử) → tự đọc lại bằng giọng AI rồi xuất, video luôn có giọng; giọng máy đang chọn được đổi sang giọng AI.
 - Sửa: `them-giong.py` không còn xoá nhầm các mô hình AI của app trong `embed/` (chỉ dọn giọng cũ ghi trong manifest).
 - Sửa: giọng AI bạn tự import luôn được ưu tiên hơn giọng gói sẵn (giọng mặc định và khi chia giọng cho nhân vật).
+- Sửa: xuất video khi các nhân vật chỉ có giọng của máy → mỗi nhân vật được chia một giọng AI riêng theo giới tính (trước đây cả hai dùng chung 1 giọng).
+- Mới: nhân vật phải dùng chung một giọng AI được đổi cao độ để phân biệt (bé trai dùng giọng nữ → trầm hơn; cùng giới → lệch nhẹ). Cao độ bạn tự chỉnh được giữ nguyên.
+- Sửa: khi xuất, giọng AI bạn đã chọn cho từng nhân vật luôn được giữ; chỉ nhân vật chưa có giọng / dùng giọng máy / giọng không có trong trình duyệt mới được chia lại (có thông báo).
+- Mới: nhận biết giới tính các giọng Việt quangdung (minhkhang, giahieu… nam; lolem, tuongvy, yennhi… nữ) để chia giọng đúng cho nhân vật.
