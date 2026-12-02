@@ -180,3 +180,6 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 - Sửa: hoàn tác sau "Tạo lại giọng AI" lấy lại được giọng cũ; báo rõ khi tạo giọng / cắt theo nhịp không được thay vì im lặng.
 - Đổi: 📦 Xuất trọn gói giờ là tệp .zip (không còn giới hạn ~380 MB video); tệp .json trọn gói cũ vẫn mở được.
 - Nhanh hơn, nhẹ hơn: phân tích phát âm cả đoạn trong một lần (nhanh hơn 3–5 lần); giải phóng mô hình AI, ảnh/video của dự án cũ khi chuyển dự án; không vẽ lại liên tục khi tạm dừng ở cảnh video; dùng lại ảnh thư viện nhân vật thay vì nạp lại.
+
+## Đợt 16 — sửa lỗi đổi giọng
+- Đổi giọng (giọng mặc định của ngôn ngữ, giọng hoặc người đọc của nhân vật) sau khi đã tạo giọng AI: các cảnh đã đọc bằng giọng cũ được bỏ clip cũ và đọc lại bằng giọng mới khi xuất video hoặc bấm Tạo giọng. Trước đây clip cũ (ví dụ giọng nam `en_US-joe-medium`) vẫn được dùng dù đã chọn giọng nữ `en_US-kristin-medium`. Hoàn tác vẫn lấy lại được clip cũ. Kiểm thử: `t26_doi_giong_doc_lai.py`.
