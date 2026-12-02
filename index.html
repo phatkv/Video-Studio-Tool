@@ -3125,7 +3125,7 @@ $('#pp').addEventListener('click',async e=>{const s=cur();if(tab==='kids'&&s&&e.
  case'asr-one':{modal(`<h2>AI đang nghe giọng đọc…</h2><p class="note">Lần đầu cần nạp mô hình nhận giọng (khoảng 80 MB), mất vài giây đến nửa phút.</p><div class="prog"><i id="asr-pg" style="width:5%"></i></div>`);try{const n=await captionScene(s,p=>{const e=$('#asr-pg');if(e)e.style.width=(5+p*95)+'%'});toast(n?'Đã thêm phụ đề khớp '+n+' từ':'AI không nghe thấy lời nào')}finally{hideModal()}break}
  case'asr-all':{const list=P.scenes.filter(x=>MEDIA[x.voice.media]&&MEDIA[x.voice.media].buf);if(!list.length){toast('Chưa cảnh nào có giọng đọc');return}modal(`<h2>Đang làm phụ đề cho ${list.length} cảnh…</h2><p class="note" id="asr-st"></p><div class="prog"><i id="asr-pg" style="width:2%"></i></div>`);
   try{let k=0,w=0;for(const x of list){$('#asr-st')&&($('#asr-st').textContent='Cảnh '+(P.scenes.indexOf(x)+1));w+=await captionScene(x,p=>{const e=$('#asr-pg');if(e)e.style.width=((k+p)/list.length*100)+'%'});k++}toast('Đã làm phụ đề '+list.length+' cảnh · '+w+' từ')}finally{hideModal()}break}
- case'st-face':{const ch=P.chars.find(c=>c.id===e.target.closest('[data-act]').dataset.ch);const f=(await pick($('#fMulti'))).find(f=>/^image\//.test(f.type));if(!ch||!f)return;modal('<h2>AI đang cắt đầu từ ảnh…</h2><div class="prog"><i style="width:50%"></i></div>');try{ch.face=await loadVisual(f);await stHead(ch.face)}finally{hideModal()}break}
+ case'st-face':{const ch=P.chars.find(c=>c.id===e.target.closest('[data-act]').dataset.ch);const f=(await pick($('#fMulti'))).find(f=>/^image\//.test(f.type));if(!ch||!f)return;modal('<h2>AI đang cắt đầu từ ảnh…</h2><div class="prog"><i style="width:50%"></i></div>');try{if(await stSetPic(ch,await loadVisual(f))==='sprite')toast('Ảnh là nhân vật hoạt hình nguyên thân → dùng làm ảnh nhân vật thay cho hình vẽ')}finally{hideModal()}break}
  case'st-sprite':{const ch=P.chars.find(c=>c.id===e.target.closest('[data-act]').dataset.ch);const f=(await pick($('#fMulti'))).find(f=>/^image\//.test(f.type));if(!ch||!f)return;modal('<h2>AI đang tách nhân vật khỏi ảnh…</h2><div class="prog"><i style="width:50%"></i></div>');try{ch.sprite=await loadVisual(f);await stSprite(ch.sprite)}finally{hideModal()}break}
  case'st-nosprite':{const ch=P.chars.find(c=>c.id===e.target.closest('[data-act]').dataset.ch);if(ch)ch.sprite='';break}
  case'st-regen':{modal('<h2>Đang đọc lại lời các cảnh…</h2><div class="prog"><i style="width:50%"></i></div>');try{await genAll(true);for(const x of P.scenes)if(x.bg.type==='stick'&&MEDIA[x.voice.media]){x.voice.delay=x.voice.delay||.15;fitVoice(x)}}finally{hideModal()}break}
@@ -4254,9 +4254,13 @@ function stJoints(cx,gy,H,p,headR,LL){const L=LL||{tor:.3,ua:.15,fa:.14,th:.19,s
 
 /* ---------- photo heads: cut the head and hair out of a photo, remember where the mouth is ---------- */
 const ST_HEAD={};
+/* a transparent PNG (chibi / cartoon cut-out) or a picture without a detectable face is a whole character, not a face photo */
+function stHasAlpha(m){const S=96,c=drC(S,S),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(m.el,0,0,S,S);const d=x.getImageData(0,0,S,S).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]<200)n++;return n>S*S*.03}
+/* give a character a picture: a real face photo becomes a talking head, a full-body figure replaces the whole drawn character */
+async function stSetPic(ch,id){const hd=await stHead(id);if(hd&&hd.fig){ch.face='';ch.sprite=id;await stSprite(id);return'sprite'}ch.face=id;ch.sprite='';return'face'}
 async function stHead(id){if(ST_HEAD[id])return ST_HEAD[id];const m=MEDIA[id];if(!m||m.kind!=='image')return null;
- return ST_HEAD[id]=(async()=>{const b={type:'media',media:id,cineDepth:'ai',cineLayer:'on'};depthFor(id,b);const E=DEPTH[id];for(let k=0;k<3&&E&&(E.aiP||!E.mask&&!E.noLayer)&&!E.err;k++){try{await(E.aiP||cineAnalyze(id,true))}catch(e){}if(E.aiP&&!E.busy)E.aiP=null}
-  let face=null;try{face=await drFace(m.el,m.w,m.h)}catch(e){}if(!face){const s=Math.min(m.w,m.h)*.5;face={x0:m.w/2-s/2,y0:m.h*.25,x1:m.w/2+s/2,y1:m.h*.25+s}}
+ return ST_HEAD[id]=(async()=>{await 0;/* let the promise land in the cache first, so the result below replaces it */if(stHasAlpha(m))return ST_HEAD[id]={fig:1};const b={type:'media',media:id,cineDepth:'ai',cineLayer:'on'};depthFor(id,b);const E=DEPTH[id];for(let k=0;k<3&&E&&(E.aiP||!E.mask&&!E.noLayer)&&!E.err;k++){try{await(E.aiP||cineAnalyze(id,true))}catch(e){}if(E.aiP&&!E.busy)E.aiP=null}
+  let face=null;try{face=await drFace(m.el,m.w,m.h)}catch(e){}if(!face)return ST_HEAD[id]={fig:1};
   const fw=face.x1-face.x0,fh=face.y1-face.y0,x0=face.x0-fw*.55,y0=face.y0-fh*.75,x1=face.x1+fw*.55,y1=face.y1+fh*.12,S=Math.min(3,420/Math.max(x1-x0,y1-y0)),w=Math.round((x1-x0)*S),h=Math.round((y1-y0)*S);
   const c=drC(w,h),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(m.el,x0,y0,x1-x0,y1-y0,0,0,w,h);const d=x.getImageData(0,0,w,h),M=E&&E.mask,fcx=(face.x0+face.x1)/2,chin=face.y1;let sr=0,sg=0,sb=0,sn2=0;
   for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const sx=x0+(xx+.5)/S,sy=y0+(yy+.5)/S,i=(yy*w+xx)*4;let a=1;if(M)a=Math.min(1,Math.max(0,(drSample(M.data,M.w,M.h,sx/m.w*M.w-.5,sy/m.h*M.h-.5)/255-.3)/.4));
@@ -4268,7 +4272,7 @@ async function stHead(id){if(ST_HEAD[id])return ST_HEAD[id];const m=MEDIA[id];if
 /* a whole character from any picture: cut out by its alpha or by the AI subject mask, cropped to the figure */
 const ST_SPR={};
 async function stSprite(id){if(ST_SPR[id])return ST_SPR[id];const m=MEDIA[id];if(!m||m.kind!=='image')return null;
- return ST_SPR[id]=(async()=>{const W0=m.w,H0=m.h,c0=drC(W0,H0),x0=c0.getContext('2d',{willReadFrequently:true});x0.drawImage(m.el,0,0);let d=x0.getImageData(0,0,W0,H0),hasA=false;for(let i=3;i<d.data.length;i+=4*97)if(d.data[i]<200){hasA=true;break}
+ return ST_SPR[id]=(async()=>{await 0;const W0=m.w,H0=m.h,c0=drC(W0,H0),x0=c0.getContext('2d',{willReadFrequently:true});x0.drawImage(m.el,0,0);let d=x0.getImageData(0,0,W0,H0),hasA=false;for(let i=3;i<d.data.length;i+=4*97)if(d.data[i]<200){hasA=true;break}
   if(!hasA){const b={type:'media',media:id,cineDepth:'ai',cineLayer:'on'};depthFor(id,b);const E=DEPTH[id];for(let k=0;k<3&&E&&(E.aiP||!E.mask&&!E.noLayer)&&!E.err;k++){try{await(E.aiP||cineAnalyze(id,true))}catch(e){}if(E.aiP&&!E.busy)E.aiP=null}
    const M=E&&E.mask;if(M){for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const v=drSample(M.data,M.w,M.h,x/W0*M.w-.5,y/H0*M.h-.5)/255;d.data[(y*W0+x)*4+3]=Math.round(Math.min(1,Math.max(0,(v-.3)/.4))*255)}x0.putImageData(d,0,0)}}
   let a=W0,b2=H0,c=0,e=0;for(let y=0;y<H0;y+=2)for(let x=0;x<W0;x+=2)if(d.data[(y*W0+x)*4+3]>60){if(x<a)a=x;if(x>c)c=x;if(y<b2)b2=y;if(y>e)e=y}if(c<=a){a=0;b2=0;c=W0-1;e=H0-1}
@@ -4312,9 +4316,11 @@ function stFacePhoto(x,o){const{hc,r,p,mk,tilt,ol}=o,hd=o.photo,k=r*2.15/hd.fw;x
  const open=Math.min(1,Math.max(mk,p.mouth==='open'?.55:p.mouth==='o'?.5:0)),gap=open*hd.fh*.12,my=hd.mouth;
  x.drawImage(hd.c,0,0,hd.w,my,0,0,hd.w,my);if(gap>.5){x.fillStyle='#3a1218';x.beginPath();x.ellipse(hd.fx,my+gap*.45,hd.fw*.18,gap*.6+1,0,0,7);x.fill()}x.drawImage(hd.c,0,my,hd.w,hd.h-my,0,my+gap,hd.w,hd.h-my);
  if(p.eyes==='happy'||p.mouth==='open'){}x.restore()}
-function stCharacter(x,o){const{cx,gy,H,pose:p,ch,boil,look,mk,blink,seed}=o,look2=ch.look||'cartoon',photo=ch.face&&ST_HEAD[ch.face]&&!ST_HEAD[ch.face].then?ST_HEAD[ch.face]:null;
+function stCharacter(x,o){const{cx,gy,H,pose:p,ch,boil,look,mk,blink,seed}=o,look2=ch.look||'cartoon',hd=ch.face&&ST_HEAD[ch.face]&&!ST_HEAD[ch.face].then?ST_HEAD[ch.face]:null,photo=hd&&!hd.fig?hd:null;
  if(ch.face&&MEDIA[ch.face]&&!ST_HEAD[ch.face])stHead(ch.face).then(()=>{dirty=true});
- if(ch.sprite&&MEDIA[ch.sprite]){const sp=ST_SPR[ch.sprite];if(sp&&!sp.then)return stSpriteDraw(x,o,sp);if(!sp)stSprite(ch.sprite).then(()=>{dirty=true})}
+ /* full-body picture (also an old project whose chibi PNG was set as a face photo) replaces the drawn character */
+ const fig=ch.sprite&&MEDIA[ch.sprite]?ch.sprite:hd&&hd.fig&&MEDIA[ch.face]?ch.face:'';
+ if(fig){const sp=ST_SPR[fig];if(sp&&!sp.then)return stSpriteDraw(x,o,sp);if(!sp)stSprite(fig).then(()=>{dirty=true})}
  if(look2==='stick')return stStick(x,{...o,photo});
  if(look2==='cute')return stCute(x,{...o,photo});
  const r=H*(photo?.17:.135),J0=stJoints(cx,gy,H,p,r),ol='#2a2230',skin=photo?photo.skin:ch.skin||ST_SKIN[1],shirt=ch.color||'#ff3d6e',pants=ch.pants||ST_PANTS[0],lw=H*.072;x.save();
@@ -4816,7 +4822,7 @@ async function stickGo(o){o=o||{};const raw=o.text!=null?o.text:($('#st-txt')?$(
   const r=stickBuild(raw,{place,bubble:show!=='cap',captions:show!=='bubble',look,bgMedia,legacy:o.legacy,bookends:o.bookends,title:o.title,endText:o.endText});
   /* photo heads: match by file name, otherwise in order of appearance */
   for(const c of r.chars){const pk=ST_PICK[c.name.toLowerCase()];if(!pk)continue;if(pk.preset&&pk.preset!=='img')stApplyPreset(c,pk.preset);if(pk.preset==='img'&&pk.img){say('AI đang tách nhân vật khỏi ảnh…');c.sprite=await loadVisual(pk.img);await stSprite(c.sprite)}if(pk.voice)c.voice=pk.voice;if(pk.rate)c.rate=pk.rate}
-  if(faces&&faces.length){say('AI đang cắt đầu từ ảnh…');const left=[...faces],fold=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]/g,'');const named=left.some(f=>r.chars.some(c=>fold(f.name.replace(/\.[^.]+$/,'')).includes(fold(c.name))));for(const c of r.chars){let k=left.findIndex(f=>fold(f.name.replace(/\.[^.]+$/,'')).includes(fold(c.name)));if(k<0){if(named)continue;k=0}const f=left.splice(k,1)[0];if(!f)break;c.face=await loadVisual(f);await stHead(c.face)}}
+  if(faces&&faces.length){say('AI đang cắt đầu từ ảnh…');const left=[...faces],fold=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]/g,'');const named=left.some(f=>r.chars.some(c=>fold(f.name.replace(/\.[^.]+$/,'')).includes(fold(c.name))));for(const c of r.chars){let k=left.findIndex(f=>fold(f.name.replace(/\.[^.]+$/,'')).includes(fold(c.name)));if(k<0){if(named)continue;k=0}const f=left.splice(k,1)[0];if(!f)break;await stSetPic(c,await loadVisual(f))}}
   const first=P.scenes.length;P.scenes.push(...r.scenes);selS=first;commit();renderAll();
   if(voice){say('Đang tạo giọng AI…');try{await genAll(true)}catch(e){}for(const s of r.scenes)if(MEDIA[s.voice.media]){s.voice.delay=.15;fitVoice(s)}commit();renderAll()}
   if(!o.quiet)hideModal();toast(`Đã dựng ${r.scenes.length} cảnh · ${r.chars.length} nhân vật`);return r}catch(e){if(!o.quiet)hideModal();throw e}}
