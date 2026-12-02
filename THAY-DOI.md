@@ -1,0 +1,154 @@
+# Những gì đã thay đổi so với bản gốc
+
+## Đợt 1 — sửa lỗi
+- Header xuống dòng không còn làm vỡ bố cục (bố cục dạng cột flex).
+- Xoá dự án cần bấm 2 lần ("Xoá hẳn?").
+- Kéo dòng thời gian không còn tự đổi cảnh đang sửa; nhấp đúp vào khối để chọn cảnh.
+- Bỏ lưu trùng: chỉ lưu IndexedDB; localStorage chỉ còn là bản dự phòng khi lỗi. Lịch sử hoàn tác giảm từ 100 xuống 60 bản.
+- Khi gõ chỉ vẽ lại thumbnail của cảnh đang sửa.
+- Báo rõ khi thiếu bộ chạy giọng AI.
+- Thẻ cảnh, tab, lớp chữ dùng được bằng bàn phím.
+
+## Đợt 1 — tính năng mới
+- Dòng thời gian: kéo mép khối để đổi thời lượng.
+- Kéo thả để sắp xếp cảnh; Alt+↑/↓ bằng bàn phím.
+- 🎙 Ghi âm giọng cho từng cảnh.
+- Xuất phụ đề .SRT/.VTT; làm hàng loạt có kèm .SRT.
+- Kiểu chữ "Shorts cụm từ": hiện từng cụm 1–5 từ theo nhịp giọng.
+- Video nền: cắt đầu clip, giữ tiếng gốc và chỉnh âm lượng.
+- Trạng thái lưu trên header, Ctrl+S; nút vùng an toàn, toàn màn hình; chữ tự hít vào đường giữa khi kéo.
+- Phím tắt J/K/L, Ctrl+D, mũi tên, Delete, Esc; nút ⌨ liệt kê phím tắt.
+
+## Đợt 2 — nâng phần điểm thấp
+- **Hiệu năng:** xuất video có video nền bằng WebCodecs + mp4box.js. Clip 720p dài 11 giây: từ 126 giây còn 7,5 giây (~16 lần). Tự quay về cách cũ nếu trình duyệt không hỗ trợ.
+- **Khả năng tiếp cận:** 0 lỗi WCAG 2 A/AA theo axe-core trên cả 6 thẻ. Gồm: tương phản màu đạt chuẩn; hộp thoại giữ Tab bên trong và trả con trỏ về chỗ cũ; dòng thời gian là thanh trượt dùng phím mũi tên; link "Tới bảng thuộc tính"; nhãn cho trình đọc màn hình; chữ ghi chú tối thiểu 13px.
+- **Giao diện:** nút ⚙ Nâng cao (chế độ Cơ bản ẩn thẻ Hoạt hình và nhóm ít dùng); màn hình chào lần đầu với 4 cách bắt đầu.
+
+## Đợt 3 — gói offline
+- Kèm ONNX Runtime 1.17.3, Piper phonemize (wasm) và dữ liệu espeak-ng, nhúng dạng embed/*.js để chạy khi mở thẳng từ ổ đĩa.
+- Kèm 25 font tiếng Việt (Fontsource) và mp4box.js.
+- `them-giong.py` cài giọng AI vào gói; giọng cài sẵn tự hiện trong công cụ.
+- Nút ⬇ tải giọng đã nạp (.onnx + .onnx.json) để mang sang gói hoặc máy khác.
+
+## Đợt 4 — 🎬 Camera điện ảnh AI (2.5D)
+Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn toàn trong trình duyệt.
+- **Bản đồ chiều sâu bằng AI:** kèm sẵn Depth Anything V2 Small (int8, ~35 MB) chạy bằng ONNX Runtime. Mỗi ảnh phân tích 1 lần (khoảng 5–20 giây), kết quả được nhớ trong trình duyệt. Có chế độ "Ước lượng nhanh" không cần mô hình.
+- **Máy quay ảo 3D (WebGL):** 11 kiểu: đẩy máy vào, kéo lùi, xoay quanh chủ thể (2 chiều), trượt ngang (2 chiều), cẩu máy lên, dolly zoom kiểu Hitchcock, bay xuyên cảnh FPV, chuyển nét gần → xa, lơ lửng. Vật gần di chuyển nhanh hơn vật xa (thị sai thật), có che khuất.
+- **Không khí trong không gian 3D:** bụi nắng, bokeh, tuyết, mưa, tàn lửa, cánh hoa, đom đóm; hạt di chuyển cùng máy quay.
+- **Hiệu ứng ống kính:** xoá phông theo chiều sâu, sương theo chiều sâu, cảnh sống động (gió/nước/mây ở vùng xa), rung tay máy, vệt sáng light leak, hạt phim, 5 tông màu điện ảnh.
+- **6 kiểu dựng sẵn một chạm** và nút "Áp dụng cho mọi cảnh ảnh" (mỗi cảnh một kiểu máy quay).
+- Xem trước và video xuất ra giống nhau từng khung; trước khi xuất, công cụ tự chờ phân tích chiều sâu xong.
+
+## Đợt 5 — Tách lớp chủ thể, chữ sau chủ thể, cọ chuyển động
+- **AI chạy ở luồng nền:** ONNX Runtime 1.31 trong Web Worker, giao diện không đứng khi AI đang chạy. Dùng **WebGPU** (GPU của máy, Mac Apple Silicon dùng Metal) khi có, tự quay về WebAssembly nếu GPU lỗi hoặc treo.
+- **Tách chủ thể + vá nền:** IS-Net tách người/vật chính khỏi nền, MI-GAN vẽ lại phần nền phía sau. Ảnh được dựng thành 2 lớp 3D (nền đã vá + chủ thể có mép mềm) nên khi máy quay di chuyển, phần nền lộ ra trông tự nhiên, hết vệt kéo dài ở mép. Lấy nét và xoay quanh đúng chủ thể AI tìm được.
+- **Chữ phía sau chủ thể:** thẻ Chữ → "Đặt chữ phía sau chủ thể". Chạy cả khi không bật camera điện ảnh (khi đó giữ chuyển động zoom/lia thường).
+- **Cọ chuyển động (cinemagraph):** tô vùng (nước, mây, khói, tóc), vẽ mũi tên chỉ hướng, vùng đó chảy lặp liền mạch. Có "Mây trời tự trôi" dùng bản đồ chiều sâu để tìm bầu trời.
+- **Xem trước theo lớp:** Ảnh / Chiều sâu / Chủ thể / Nền đã vá.
+- Mô hình chiều sâu đổi sang bản lượng tử hoá trọng số int8 (27 MB, chạy được trên GPU). Kết quả phân tích mỗi ảnh lưu trong trình duyệt, mở lại không phải chạy lại.
+- Sửa: ảnh bị mờ nhẹ do chọn sai mức mipmap khi lấy mẫu trong nhánh rẽ của shader.
+- Thêm `ma-nguon/demo/`: kịch bản 2 video demo (Đợt 4, Đợt 5) dạng tệp dự án, và `dung-video-demo.py` để dựng lại video demo trên máy bạn, có báo AI chạy bằng GPU hay CPU.
+
+## Đợt 5.1 — Sửa chỗ còn yếu của Đợt 5
+- **Vùng chủ thể chính xác hơn:** sau khi AI tách, công cụ tự bỏ đốm lẻ, lấp lỗ bên trong chủ thể, và nối thêm phần cùng độ sâu mà AI chỉ thấy mờ (ví dụ nhuỵ hoa hướng dương). Hết lỗi một nửa chủ thể bị vá mất.
+- **✂️ Sửa vùng chủ thể bằng cọ:** tô Thêm / Bớt trên khung xem trước (vùng xanh), có Hoàn tác; bấm Xong là AI vá lại nền theo vùng mới. Vùng đã sửa được nhớ theo từng ảnh; có nút "Để AI tách lại".
+- **Vá nền nét hơn:** MI-GAN vá vùng quanh chủ thể ở độ phân giải cao nhất (cắt sát chủ thể) thay vì cả ảnh.
+- **Cọ chuyển động bớt nhoè:** trộn 3 pha lệch nhau thay cho 2, không còn nhịp mờ giữa mỗi vòng.
+- **Một bộ chạy AI duy nhất:** giọng AI (Piper) chuyển sang ONNX Runtime 1.31 trong luồng nền, cùng với Camera điện ảnh. Bỏ ONNX Runtime 1.17 (thư mục `ort/`, khoảng 14 MB). Đã thử giọng tiếng Việt vi_VN-vais1000-medium.
+- **Bộ kiểm thử chạy lại được:** `ma-nguon/kiem-thu/chay-tat-ca.py` chạy toàn bộ bài thử trên mọi máy (tự tìm Chrome/Edge, tự tạo video mẫu bằng ffmpeg). Thêm bài t12 cho vùng chủ thể.
+
+## Đợt 6 — Đường máy quay, chuyển cảnh bay xuyên 3D, quay chậm mượt bằng AI
+- **✏️ Tự vẽ đường máy quay:** chọn "Tự vẽ đường máy quay" trong Camera điện ảnh AI. Đặt điểm khoá ở các thời điểm, chỉnh Dời ngang/dọc, Tiến/lùi, Zoom, Nghiêng; kéo trên khung xem trước để dời máy (giữ Shift để tiến/lùi). Máy quay đi mượt qua các điểm (đường cong Catmull-Rom). "Lấy từ kiểu có sẵn…" chuyển 11 kiểu máy quay thành 3 điểm khoá để chỉnh tiếp. Có tuỳ chọn giữ chủ thể đứng yên trên khung.
+- **Chuyển cảnh "Bay xuyên 3D":** máy quay lao sâu vào cảnh trước theo bản đồ chiều sâu (vật gần lao qua nhanh hơn), cảnh sau hiện ra từ cận cảnh rồi lùi về, kèm nhoè chuyển động. Cảnh không phải ảnh (màu, video) dùng phóng to 2D tương đương.
+- **Quay chậm ×2 / ×4 cho video nền, làm mượt bằng AI (RIFE v4.6):** khi xuất MP4, AI tạo khung hình chen giữa 2 khung thật nên chuyển động mượt, không giật. Cũng làm mượt khi xuất 60 fps từ clip 24–30 fps. Xem trước phát chậm thường; tiếng gốc tắt khi quay chậm.
+- Kịch bản demo mới `ma-nguon/demo/kich-ban-dot-6.json`; bài kiểm thử t13.
+
+## Đợt 7 — Công cụ làm video bán hàng
+- **💬 Phụ đề tự động (AI nghe lời, offline):** nhận giọng tiếng Việt (mô hình Zipformer của VietASR) từ ghi âm, mp3 hoặc giọng AI, lấy thời điểm từng từ. Thêm lớp phụ đề kiểu Shorts (từng cụm từ, nảy theo đúng lúc nói), chữ karaoke và tệp .SRT khớp từng từ. Nút ở thẻ Cảnh (từng cảnh) và thẻ Giọng & nhạc (mọi cảnh). Mô hình nằm trong **gói phụ đề AI** tách riêng (`goi-phu-de-AI.zip`, ~105 MB) để gói chính không quá nặng.
+- **🥁 Cắt cảnh theo nhịp nhạc:** dò nhịp bài nhạc nền (BPM và vị trí từng phách), đặt mỗi điểm cắt (hoặc giữa mỗi chuyển cảnh) đúng phách, 2/4/8 phách mỗi cảnh; cảnh có lời đọc được giữ đủ dài.
+- **🛍 Dựng video từ ảnh sản phẩm:** chọn 3–30 ảnh, nhập "Tên | Giá" mỗi dòng, tên shop và lời kêu gọi. Mỗi ảnh thành một cảnh với kiểu máy quay khác nhau, tên + giá, tên shop nằm sau sản phẩm ở cảnh đầu, lời kêu gọi ở cảnh cuối. 3 phong cách: Sang trọng, Tươi tắn, Tối giản. Có thể cắt theo nhịp nhạc luôn.
+- **✨ Làm nét ảnh (Real-ESRGAN ×4):** cho ảnh nhỏ hơn 1600 px; ảnh mới thay cho mọi cảnh dùng ảnh cũ.
+- **🌅 Bầu trời & ánh sáng:** thay vùng trời (AI tìm theo bản đồ chiều sâu) bằng trời xanh, hoàng hôn, giờ vàng, đêm đầy sao hoặc mây giông, có mây trôi; ánh sáng cảnh chỉnh theo bầu trời (hoặc chọn riêng: nắng vàng chiều, giờ xanh, ban đêm).
+- Bài kiểm thử t14.
+
+## Đợt 7.1 — Sửa lỗi sau đợt rà soát
+- **Bớt tốn bộ nhớ:** mỗi mô hình AI chỉ còn một bản (trong luồng nền), trang không giữ bản sao sau khi nạp. Nền đã vá lưu dạng JPEG, chỉ giải nén tối đa 6 ảnh cùng lúc; GPU giữ tối đa 6 ảnh lớn, ảnh khác nạp lại khi cần. Ảnh không còn dùng trong dự án được giải phóng. Dựng 20–30 ảnh sản phẩm không còn phình RAM theo số ảnh.
+- **Xuất video chờ đủ AI:** cảnh chỉ thay bầu trời, chỉ dùng cọ chuyển động hoặc chỉ đổi ánh sáng cũng được chờ AI phân tích xong trước khi xuất; mỗi khung chờ lớp nền cần dùng được giải nén xong.
+- **Phụ đề tự động không còn hỏng trên GPU:** nếu WebGPU không chạy được mô hình nhận giọng, công cụ tự chạy lại bằng CPU.
+- **Dựng từ ảnh sản phẩm giữ nhạc nền** (và cài đặt giọng đọc) khi làm dự án mới, nên "Cắt theo nhịp" chạy đúng.
+- **Xoá dự án xoá luôn kết quả phân tích ảnh** (chiều sâu, vùng chủ thể, nền đã vá) trong trình duyệt.
+- **Cảnh dùng đường máy quay tự vẽ:** bấm trúng chữ trên khung xem trước thì kéo chữ, không dời máy quay.
+- Bài kiểm thử t15 (bộ nhớ, xuất video, nhạc, xoá dự án); t13 thêm phần kéo chữ; t14 thêm phần phụ đề chạy lại bằng CPU.
+
+## Đợt 8 — Bổ sung còn thiếu
+- **📦 Xuất trọn gói (.json):** kèm ảnh, video, nhạc, giọng (cả giọng AI) và kết quả AI của từng ảnh (chiều sâu, vùng chủ thể đã sửa tay, nền đã vá). Mở trên máy khác không phải chèn lại tệp, AI không phải chạy lại. "Nhập dự án" nhận cả tệp thường lẫn tệp trọn gói.
+- **Phụ đề tiếng Anh:** thêm mô hình Zipformer tiếng Anh (LibriSpeech). Chọn "Ngôn ngữ của giọng" ở thẻ Giọng & nhạc (Tự nhận / Tiếng Việt / English).
+- **Camera điện ảnh 2.5D cho video nền:** AI đo chiều sâu ở khung đầu của cảnh và dùng cho cả đoạn; máy quay ảo, xoá phông, sương, tông màu, hạt phim chạy trên video (kể cả khi quay chậm). Đẹp nhất với cảnh đứng máy hoặc chuyển động chậm.
+- **Phách nhạc trên dòng thời gian:** vạch trắng cho mỗi phách, vạch vàng mỗi 4 phách; kéo mép cảnh tự hít vào phách gần nhất (giữ Alt để kéo tự do).
+- **Gói nhẹ + gói mô hình tách riêng:** `xuong-video-shorts-nhe.zip` chỉ có bộ chạy; các mô hình nằm trong `goi-camera-AI`, `goi-video-AI`, `goi-phu-de-AI` (giải nén vào thư mục công cụ). Bản `day-du` có sẵn gói camera và video. Thẻ Xuất hiện gói nào đã cài; thiếu gói thì công cụ báo đúng tên gói cần tải.
+- **⚖️ Chế độ "chỉ dùng mô hình có giấy phép thương mại rõ ràng"** (thẻ Xuất): tách chủ thể dựa trên chiều sâu thay cho IS-Net, tắt RIFE, phụ đề chỉ tiếng Anh. Vẫn dùng Depth Anything V2 Small (Apache-2.0), MI-GAN (MIT), Real-ESRGAN (BSD-3), mô hình tiếng Anh (Apache-2.0, dữ liệu LibriSpeech CC BY 4.0).
+- Sửa: lần đầu mở thẻ Xuất, danh sách dự án có thể đứng ở "Đang tải…".
+- Bài kiểm thử t16.
+
+## Đợt 9 — Video vẽ phác thảo + Hoạt hình người que (làm trên nền Đợt 8)
+- **Ô "Kiểu video"** ở đầu cột cảnh: Tự dựng từng cảnh · ✏️ Video vẽ phác thảo từ ảnh · 🕴 Hoạt hình người que từ kịch bản · 🛍 Bán hàng từ ảnh sản phẩm · 📝 Từ kịch bản · 🧸 Video học cho bé.
+- **✏️ Video vẽ phác thảo từ ảnh:** công cụ vẽ lại ảnh từng nét như hoạ sĩ: dựng khung đầu → nét viền → chi tiết mặt → gạch bóng → miết bóng / tô màu, có cây bút chạy theo nét và tiếng bút. Ảnh gốc (đã tách nền) hiện to rồi thu vào góc. Chạy offline.
+  - 14 phong cách: Chì chân dung, Biếm hoạ đầu to (đầu và bàn tay giơ lên được phóng to), Bút mực, Bút bi xanh, Chì than, Chì màu, Truyện tranh, Chibi đầu siêu to, Sticker viền trắng, Pop-art, Chì + vẽ nghịch (sao, tim, lấp lánh, chữ), Nét đơn tối giản, Phấn nâu đỏ, Màu nước + chì.
+  - Chọn nhiều phong cách cùng lúc để làm video "1 ảnh – nhiều phong cách".
+  - Ảnh nhỏ (dưới 900 px) được AI làm nét ×4 trước khi vẽ để nét rõ hơn (cần gói video AI).
+  - Thêm mô hình dò khuôn mặt rất nhỏ (Ultra-Light Face Detector, ~1,2 MB, MIT) vào gói camera AI để biết đầu nằm đâu.
+- **🕴 Hoạt hình người que từ kịch bản:** mỗi dòng "Tên: lời" thành một cảnh; người que đứng trên sân khấu vẽ tay (công viên, trong nhà, văn phòng, lớp học, đường phố, bãi biển, ban đêm — tự chọn theo kịch bản), nét "rung" như hoạt hình vẽ tay, miệng mấp máy theo giọng AI, lời trong bong bóng thoại (hoặc phụ đề).
+  - 16 hành động: đứng, nói + cử chỉ, vẫy tay, đi vào, chạy vào, nhảy, hoan hô, nhảy múa, suy nghĩ (bong bóng ý nghĩ), chỉ tay, buồn, tức giận, nhún vai, ngạc nhiên, cười lớn, ngồi. Tự chọn theo lời thoại hoặc ghi [vẫy] [chạy]…
+  - Dòng không tên là lời dẫn; dòng trong ngoặc tròn là chỉ dẫn hành động, ví dụ (Minh nhảy lên).
+  - Mỗi nhân vật có phụ kiện màu riêng (mũ, nơ, kính, cà vạt, tóc dựng).
+- Bài kiểm thử t17, t18.
+
+## Đợt 10 — Hoạt hình nhân vật đẹp hơn
+- **Nhân vật dễ thương kiểu chibi cho bé** (mặc định): đầu tròn to, mắt to long lanh có đốm sáng, lông mi cho bé gái, má hồng, miệng nhỏ xinh (khi nói há tròn có lưỡi hồng), tay chân ngắn mũm mĩm, viền mềm cùng tông, màu pastel, dáng nhún nhảy; tóc mái bằng, hai chỏm buộc nơ, búi, xoăn, chỏm dựng; tai mèo / thỏ / gấu. Người lớn (mẹ, bố, cô giáo, thầy, bác, sếp…) tự cao hơn các bé.
+- **Nhân vật hoạt hình thường:** áo theo màu nhân vật, quần, giày, tay chân tròn, mặt biểu cảm (mắt có tròng, mày, má hồng, miệng mở theo giọng), 6 kiểu tóc, mũ / nơ / kính / cà vạt. Kiểu **người que** vẫn còn, chọn được cho từng nhân vật.
+- **📷 Đầu ảnh thật:** chọn ảnh cho nhân vật, AI cắt đầu + tóc khỏi nền và gắn lên thân hoạt hình; hàm dưới mở ra theo giọng nói, đầu gật / nghiêng theo cử chỉ. Màu da cổ tay lấy theo ảnh. Cần gói camera AI.
+- **12 bối cảnh minh hoạ:** công viên, đường phố, phòng khách, văn phòng, lớp học, quán cà phê, cửa hàng, nhà bếp, khu rừng, bãi biển, phố đêm, giấy trắng; có mây trôi, sóng biển, sao lấp lánh, khói bốc, đom đóm. Hoặc dùng **ảnh / video của bạn** làm nền. Tự chọn bối cảnh theo từ khoá trong kịch bản.
+- **Máy quay tự đổi góc:** toàn cảnh xen kẽ cận người đang nói, có đẩy máy chậm và hậu cảnh trôi nhẹ (parallax). Chỉnh từng cảnh: Tự đổi / Toàn cảnh / Cận người nói.
+- **Hành động mới:** vỗ tay, gật đầu, cúi chào, sợ hãi, ôm mặt (tổng 21), kèm âm thanh: nhảy → boing, ngạc nhiên → pop, hoan hô → tada, vỗ tay, chạy → vút.
+- **10 kịch bản mẫu** (gặp bạn cũ, bán hàng, review sản phẩm, phỏng vấn đường phố, văn phòng, lớp học, cổ tích, vào bếp, quán cà phê, phố đêm) và nút **🎲 Kịch bản ngẫu nhiên** (ghép ngẫu nhiên nhân vật, bối cảnh, tình huống, cú twist, câu kết).
+- Thẻ Cảnh → nhóm "Ngoại hình nhân vật": đổi kiểu (hoạt hình / người que), tóc, phụ kiện, màu áo, màu da, ảnh mặt.
+
+## Đợt 11 — Hoạt hình dễ thương cho bé: đẹp và cuốn hơn
+- Ô "Kiểu video" có hai mục riêng: **🎬 Hoạt hình nhân vật dễ thương (cho bé)** (mới) và **🕴 Hoạt hình người que từ kịch bản** (giữ nguyên như Đợt 9: giấy trắng, nét rung vẽ tay, bong bóng đơn giản).
+- **Hiệu ứng cảm xúc trên đầu:** pháo giấy + sao khi hoan hô / vỗ tay, tim bay khi nói "yêu / thương / thích quá", chữ "Haha!", dấu "!" bật ra khi ngạc nhiên, nước mắt khi buồn, dấu giận + hơi nước, giọt mồ hôi khi sợ / ôm mặt / nhún vai, nốt nhạc khi nhảy múa, "Zzz" khi ngủ, dấu "?" khi suy nghĩ, sao lấp lánh khi nhảy / vẫy / gật / cúi chào. Thêm hành động **[ngủ]**.
+- **Chữ trong bong bóng sáng dần theo giọng đọc** (từ đang đọc tô hồng, từ chưa đọc màu nhạt) để bé vừa nghe vừa tập đọc.
+- **Thẻ học:** viết `[bảng: 2 + 2 = 4]` trong lời thoại để hiện một tấm bảng chữ to nhiều màu bật lên phía trên.
+- **Mở đầu và kết thúc:** dòng `Tiêu đề: …` (hoặc ô Tiêu đề) tạo cảnh mở đầu với chữ nhảy nhót từng chữ; cảnh kết "Hẹn gặp lại các bé!" với pháo giấy; chuyển cảnh khép vòng tròn kiểu phim hoạt hình.
+- **Chuyển động:** nhân vật bật vào cảnh đầu, tóc hai chỏm đung đưa, bóng dưới chân co lại khi nhảy.
+- **Hình ảnh:** nền mờ khi quay cận, viền tối nhẹ quanh khung, hạt bay trong không khí (cánh hoa ở công viên / phố, lá ở rừng, bong bóng ở biển, bụi nắng trong nhà), bóng đổ mềm trên mặt và áo, cổ áo trắng.
+
+## Đợt 12 — Chọn giọng, chọn hình nhân vật, khung ngang 16:9
+- **Khung hình ngay trong hộp thoại:** Shorts dọc 9:16 · Video dài ngang 16:9 · Vuông 1:1 (cả hoạt hình dễ thương, người que và vẽ phác thảo). Khung nào cũng lấp đầy, không có viền đen.
+- **Khung ngang dùng hết bề rộng:** nhân vật dàn ra cả khung và di chuyển thật: người nói bước lên về phía người nghe, vị trí nối tiếp giữa các cảnh, [đi] / [chạy] đi vào từ mép khung, máy quay đi theo người nói và cận nhẹ hơn để giữ cảm giác rộng. Khung dọc giữ như cũ.
+- **👥 Nhân vật, hình & giọng** (trong hộp thoại): mỗi nhân vật chọn hình, giọng và tốc độ đọc; bỏ trống thì dùng mặc định như trước.
+- **16 nhân vật mẫu:** bé trai, bé gái, bé trai đeo kính, bé gái tai thỏ, mẹ, bố, cô giáo, ông, bà, mèo con, thỏ con, gấu con, cún con, heo con, gấu trúc, cáo con (con vật có tai, mõm, râu, đuôi vẫy).
+- **9 chibi theo vai:** công chúa (vương miện, váy), siêu nhân (áo choàng bay, mặt nạ), bác sĩ (áo blouse, ống nghe), đầu bếp (mũ đầu bếp, tạp dề), cảnh sát (mũ có huy hiệu, sao), phi hành gia (mũ kính), ninja (khăn buộc đầu bay), cô tiên (cánh vỗ), **mèo Chipi** (rảnh là nhảy múa). Tổng 25 nhân vật mẫu.
+- **🖼 Ảnh nhân vật của bạn:** linh vật, đồ chơi, nhân vật vẽ sẵn… (PNG nền trong dùng luôn, ảnh thường thì AI tách nền); nhân vật nhún nhảy, phồng nhẹ khi nói, lắc lư, nhảy theo hành động.
+- Thẻ Cảnh → "Ngoại hình & giọng nhân vật": đổi mẫu, giọng, tốc độ, ảnh nhân vật, ảnh mặt; nút **🔊 Đọc lại lời các cảnh** sau khi đổi giọng.
+
+## Đợt 13 — Nhiều giọng cho từng nhân vật, chibi dễ thương hơn
+- **➕ Thêm giọng AI ngay trong bảng nhân vật:** chọn một lần nhiều file `.onnx` + `.onnx.json` (nhiều giọng cùng lúc). Công cụ tự ghép theo tên, báo giọng nào thiếu file. Bảng nhân vật mở lại đúng như cũ (kịch bản, khung hình, ảnh đã chọn vẫn giữ).
+- Mỗi nhân vật có danh sách đủ các giọng đã nhập để chọn. Nhân vật để "Theo giọng mặc định" thì vẫn tự gán giọng như trước.
+- **Chibi kiểu hình nền chibi:** đầu rất to, thân tròn ngắn, tay chân mũm mĩm. Mặt hình bánh mochi (má phúng phính), tóc có khối phía sau, mái tóc tỉa nhọn từng lọn che trán, lọn tóc hai bên má, vệt bóng trên tóc. Mắt to đặt thấp, tròng màu chuyển sắc (tím, xanh, xanh lá cho mèo), con ngươi, 3 đốm sáng, viền mi dày, mi cong cho bé gái. Má hồng có vạch ửng.
+- **Con vật mặc lông thật:** thân, tay, chân cùng màu lông, bụng sáng màu, nơ ở cổ (màu chọn được). Mèo có vằn trên trán, mắt xanh lá, ria. Mèo Chipi trắng kem, nơ vàng.
+- **3 nhân vật mẫu mới:** bé gái áo dài Tết (hoa cài tóc, họa tiết vàng), bé trai ngầu (áo hoodie, tai nghe), bé idol (tóc hồng, kẹp sao, micro). Tổng 28 nhân vật mẫu.
+- Phụ kiện mới chọn được cho mọi nhân vật: tai nghe, kẹp sao + micro, hoa cài tóc.
+- **52 nhân vật chibi, xếp theo nhóm** trong ô chọn hình:
+  - Em bé: bé sơ sinh trai (ti giả), bé sơ sinh gái (mũ sơ sinh viền ren), em bé trai, em bé gái. Em bé có tỉ lệ riêng: đầu rất to, tay chân ngắn.
+  - Trẻ em: thêm bé trai / bé gái đi học (khăn quàng đỏ), bé cầu thủ (áo số 10).
+  - Thiếu niên: anh học sinh (áo trắng, cà vạt), chị học sinh (áo dài trắng).
+  - Gia đình & người lớn: thêm anh thanh niên, chị thanh niên, ông râu bạc.
+  - Nghề nghiệp: thầy giáo, bác sĩ, cô y tá, lính cứu hoả, chú công nhân (mũ bảo hộ, áo phản quang), cô nông dân (nón lá), hoạ sĩ (mũ nồi, tạp dề dính màu), tân cử nhân (mũ tốt nghiệp), ông già Noel.
+  - Con vật: thêm hổ con, chuột nhắt, gà con.
+- Người lớn và thiếu niên cũng theo tỉ lệ chibi (đầu to, chân ngắn) thay vì cao gầy.
+- Nhân vật không chọn mẫu: tên bắt đầu bằng "em bé", "bé sơ sinh", "baby" tự thành em bé; "anh", "chị" thành thiếu niên.
+- Phụ kiện mới: ti giả, mũ sơ sinh, nón lá, mũ Noel, mũ cứu hoả, mũ bảo hộ, mũ nồi, mũ tốt nghiệp, mũ y tá; kiểu tóc "chỏm sơ sinh".
+- **Thêm bố mẹ, thầy cô (tổng 62 nhân vật)**, mỗi nhóm có ô riêng trong danh sách:
+  - Bố mẹ: mẹ (áo dài), mẹ (tạp dề nấu ăn), mẹ đi làm (công sở), bố đi làm (vest, cà vạt), bố (áo phông, ở nhà), bố (râu quai nón), cùng mẹ và bố như cũ.
+  - Thầy cô: cô giáo (áo dài), cô giáo mầm non (tạp dề, nơ), thầy giáo (vest), thầy giáo lớn tuổi (tóc bạc), cùng cô giáo và thầy giáo như cũ.
+  - Trang phục mới: áo vest có sơ mi trắng, cà vạt, khăn túi ngực.

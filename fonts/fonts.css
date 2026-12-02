@@ -1,0 +1,1217 @@
+/* Fonts from Fontsource (SIL Open Font License / Apache 2.0), subsets: vietnamese, latin-ext, latin */
+/* be-vietnam-pro-vietnamese-400-normal */
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/be-vietnam-pro-vietnamese-400-normal.woff2) format('woff2');
+}
+/* be-vietnam-pro-latin-ext-400-normal */
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/be-vietnam-pro-latin-ext-400-normal.woff2) format('woff2');
+}
+/* be-vietnam-pro-latin-400-normal */
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/be-vietnam-pro-latin-400-normal.woff2) format('woff2');
+}
+/* be-vietnam-pro-vietnamese-700-normal */
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/be-vietnam-pro-vietnamese-700-normal.woff2) format('woff2');
+}
+/* be-vietnam-pro-latin-ext-700-normal */
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/be-vietnam-pro-latin-ext-700-normal.woff2) format('woff2');
+}
+/* be-vietnam-pro-latin-700-normal */
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/be-vietnam-pro-latin-700-normal.woff2) format('woff2');
+}
+/* be-vietnam-pro-vietnamese-900-normal */
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url(files/be-vietnam-pro-vietnamese-900-normal.woff2) format('woff2');
+}
+/* be-vietnam-pro-latin-ext-900-normal */
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url(files/be-vietnam-pro-latin-ext-900-normal.woff2) format('woff2');
+}
+/* be-vietnam-pro-latin-900-normal */
+@font-face {
+  font-family: 'Be Vietnam Pro';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url(files/be-vietnam-pro-latin-900-normal.woff2) format('woff2');
+}
+/* montserrat-vietnamese-400-normal */
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/montserrat-vietnamese-400-normal.woff2) format('woff2');
+}
+/* montserrat-latin-ext-400-normal */
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/montserrat-latin-ext-400-normal.woff2) format('woff2');
+}
+/* montserrat-latin-400-normal */
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/montserrat-latin-400-normal.woff2) format('woff2');
+}
+/* montserrat-vietnamese-700-normal */
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/montserrat-vietnamese-700-normal.woff2) format('woff2');
+}
+/* montserrat-latin-ext-700-normal */
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/montserrat-latin-ext-700-normal.woff2) format('woff2');
+}
+/* montserrat-latin-700-normal */
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/montserrat-latin-700-normal.woff2) format('woff2');
+}
+/* montserrat-vietnamese-900-normal */
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url(files/montserrat-vietnamese-900-normal.woff2) format('woff2');
+}
+/* montserrat-latin-ext-900-normal */
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url(files/montserrat-latin-ext-900-normal.woff2) format('woff2');
+}
+/* montserrat-latin-900-normal */
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url(files/montserrat-latin-900-normal.woff2) format('woff2');
+}
+/* roboto-vietnamese-400-normal */
+@font-face {
+  font-family: 'Roboto';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/roboto-vietnamese-400-normal.woff2) format('woff2');
+}
+/* roboto-latin-ext-400-normal */
+@font-face {
+  font-family: 'Roboto';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/roboto-latin-ext-400-normal.woff2) format('woff2');
+}
+/* roboto-latin-400-normal */
+@font-face {
+  font-family: 'Roboto';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/roboto-latin-400-normal.woff2) format('woff2');
+}
+/* roboto-vietnamese-700-normal */
+@font-face {
+  font-family: 'Roboto';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/roboto-vietnamese-700-normal.woff2) format('woff2');
+}
+/* roboto-latin-ext-700-normal */
+@font-face {
+  font-family: 'Roboto';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/roboto-latin-ext-700-normal.woff2) format('woff2');
+}
+/* roboto-latin-700-normal */
+@font-face {
+  font-family: 'Roboto';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/roboto-latin-700-normal.woff2) format('woff2');
+}
+/* roboto-vietnamese-900-normal */
+@font-face {
+  font-family: 'Roboto';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url(files/roboto-vietnamese-900-normal.woff2) format('woff2');
+}
+/* roboto-latin-ext-900-normal */
+@font-face {
+  font-family: 'Roboto';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url(files/roboto-latin-ext-900-normal.woff2) format('woff2');
+}
+/* roboto-latin-900-normal */
+@font-face {
+  font-family: 'Roboto';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url(files/roboto-latin-900-normal.woff2) format('woff2');
+}
+/* inter-vietnamese-400-normal */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/inter-vietnamese-400-normal.woff2) format('woff2');
+}
+/* inter-latin-ext-400-normal */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/inter-latin-ext-400-normal.woff2) format('woff2');
+}
+/* inter-latin-400-normal */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/inter-latin-400-normal.woff2) format('woff2');
+}
+/* inter-vietnamese-700-normal */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/inter-vietnamese-700-normal.woff2) format('woff2');
+}
+/* inter-latin-ext-700-normal */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/inter-latin-ext-700-normal.woff2) format('woff2');
+}
+/* inter-latin-700-normal */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/inter-latin-700-normal.woff2) format('woff2');
+}
+/* inter-vietnamese-900-normal */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url(files/inter-vietnamese-900-normal.woff2) format('woff2');
+}
+/* inter-latin-ext-900-normal */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url(files/inter-latin-ext-900-normal.woff2) format('woff2');
+}
+/* inter-latin-900-normal */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url(files/inter-latin-900-normal.woff2) format('woff2');
+}
+/* lexend-vietnamese-400-normal */
+@font-face {
+  font-family: 'Lexend';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/lexend-vietnamese-400-normal.woff2) format('woff2');
+}
+/* lexend-latin-ext-400-normal */
+@font-face {
+  font-family: 'Lexend';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/lexend-latin-ext-400-normal.woff2) format('woff2');
+}
+/* lexend-latin-400-normal */
+@font-face {
+  font-family: 'Lexend';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/lexend-latin-400-normal.woff2) format('woff2');
+}
+/* lexend-vietnamese-700-normal */
+@font-face {
+  font-family: 'Lexend';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/lexend-vietnamese-700-normal.woff2) format('woff2');
+}
+/* lexend-latin-ext-700-normal */
+@font-face {
+  font-family: 'Lexend';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/lexend-latin-ext-700-normal.woff2) format('woff2');
+}
+/* lexend-latin-700-normal */
+@font-face {
+  font-family: 'Lexend';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/lexend-latin-700-normal.woff2) format('woff2');
+}
+/* lexend-vietnamese-900-normal */
+@font-face {
+  font-family: 'Lexend';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url(files/lexend-vietnamese-900-normal.woff2) format('woff2');
+}
+/* lexend-latin-ext-900-normal */
+@font-face {
+  font-family: 'Lexend';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url(files/lexend-latin-ext-900-normal.woff2) format('woff2');
+}
+/* lexend-latin-900-normal */
+@font-face {
+  font-family: 'Lexend';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url(files/lexend-latin-900-normal.woff2) format('woff2');
+}
+/* nunito-vietnamese-400-normal */
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/nunito-vietnamese-400-normal.woff2) format('woff2');
+}
+/* nunito-latin-ext-400-normal */
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/nunito-latin-ext-400-normal.woff2) format('woff2');
+}
+/* nunito-latin-400-normal */
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/nunito-latin-400-normal.woff2) format('woff2');
+}
+/* nunito-vietnamese-700-normal */
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/nunito-vietnamese-700-normal.woff2) format('woff2');
+}
+/* nunito-latin-ext-700-normal */
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/nunito-latin-ext-700-normal.woff2) format('woff2');
+}
+/* nunito-latin-700-normal */
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/nunito-latin-700-normal.woff2) format('woff2');
+}
+/* nunito-vietnamese-900-normal */
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url(files/nunito-vietnamese-900-normal.woff2) format('woff2');
+}
+/* nunito-latin-ext-900-normal */
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url(files/nunito-latin-ext-900-normal.woff2) format('woff2');
+}
+/* nunito-latin-900-normal */
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url(files/nunito-latin-900-normal.woff2) format('woff2');
+}
+/* oswald-vietnamese-400-normal */
+@font-face {
+  font-family: 'Oswald';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/oswald-vietnamese-400-normal.woff2) format('woff2');
+}
+/* oswald-latin-ext-400-normal */
+@font-face {
+  font-family: 'Oswald';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/oswald-latin-ext-400-normal.woff2) format('woff2');
+}
+/* oswald-latin-400-normal */
+@font-face {
+  font-family: 'Oswald';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/oswald-latin-400-normal.woff2) format('woff2');
+}
+/* oswald-vietnamese-700-normal */
+@font-face {
+  font-family: 'Oswald';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/oswald-vietnamese-700-normal.woff2) format('woff2');
+}
+/* oswald-latin-ext-700-normal */
+@font-face {
+  font-family: 'Oswald';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/oswald-latin-ext-700-normal.woff2) format('woff2');
+}
+/* oswald-latin-700-normal */
+@font-face {
+  font-family: 'Oswald';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/oswald-latin-700-normal.woff2) format('woff2');
+}
+/* anton-vietnamese-400-normal */
+@font-face {
+  font-family: 'Anton';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/anton-vietnamese-400-normal.woff2) format('woff2');
+}
+/* anton-latin-ext-400-normal */
+@font-face {
+  font-family: 'Anton';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/anton-latin-ext-400-normal.woff2) format('woff2');
+}
+/* anton-latin-400-normal */
+@font-face {
+  font-family: 'Anton';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/anton-latin-400-normal.woff2) format('woff2');
+}
+/* paytone-one-vietnamese-400-normal */
+@font-face {
+  font-family: 'Paytone One';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/paytone-one-vietnamese-400-normal.woff2) format('woff2');
+}
+/* paytone-one-latin-ext-400-normal */
+@font-face {
+  font-family: 'Paytone One';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/paytone-one-latin-ext-400-normal.woff2) format('woff2');
+}
+/* paytone-one-latin-400-normal */
+@font-face {
+  font-family: 'Paytone One';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/paytone-one-latin-400-normal.woff2) format('woff2');
+}
+/* baloo-2-vietnamese-400-normal */
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/baloo-2-vietnamese-400-normal.woff2) format('woff2');
+}
+/* baloo-2-latin-ext-400-normal */
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/baloo-2-latin-ext-400-normal.woff2) format('woff2');
+}
+/* baloo-2-latin-400-normal */
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/baloo-2-latin-400-normal.woff2) format('woff2');
+}
+/* baloo-2-vietnamese-700-normal */
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/baloo-2-vietnamese-700-normal.woff2) format('woff2');
+}
+/* baloo-2-latin-ext-700-normal */
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/baloo-2-latin-ext-700-normal.woff2) format('woff2');
+}
+/* baloo-2-latin-700-normal */
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/baloo-2-latin-700-normal.woff2) format('woff2');
+}
+/* baloo-2-vietnamese-800-normal */
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 800;
+  src: url(files/baloo-2-vietnamese-800-normal.woff2) format('woff2');
+}
+/* baloo-2-latin-ext-800-normal */
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 800;
+  src: url(files/baloo-2-latin-ext-800-normal.woff2) format('woff2');
+}
+/* baloo-2-latin-800-normal */
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 800;
+  src: url(files/baloo-2-latin-800-normal.woff2) format('woff2');
+}
+/* quicksand-vietnamese-400-normal */
+@font-face {
+  font-family: 'Quicksand';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/quicksand-vietnamese-400-normal.woff2) format('woff2');
+}
+/* quicksand-latin-ext-400-normal */
+@font-face {
+  font-family: 'Quicksand';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/quicksand-latin-ext-400-normal.woff2) format('woff2');
+}
+/* quicksand-latin-400-normal */
+@font-face {
+  font-family: 'Quicksand';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/quicksand-latin-400-normal.woff2) format('woff2');
+}
+/* quicksand-vietnamese-700-normal */
+@font-face {
+  font-family: 'Quicksand';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/quicksand-vietnamese-700-normal.woff2) format('woff2');
+}
+/* quicksand-latin-ext-700-normal */
+@font-face {
+  font-family: 'Quicksand';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/quicksand-latin-ext-700-normal.woff2) format('woff2');
+}
+/* quicksand-latin-700-normal */
+@font-face {
+  font-family: 'Quicksand';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/quicksand-latin-700-normal.woff2) format('woff2');
+}
+/* comfortaa-vietnamese-400-normal */
+@font-face {
+  font-family: 'Comfortaa';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/comfortaa-vietnamese-400-normal.woff2) format('woff2');
+}
+/* comfortaa-latin-ext-400-normal */
+@font-face {
+  font-family: 'Comfortaa';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/comfortaa-latin-ext-400-normal.woff2) format('woff2');
+}
+/* comfortaa-latin-400-normal */
+@font-face {
+  font-family: 'Comfortaa';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/comfortaa-latin-400-normal.woff2) format('woff2');
+}
+/* comfortaa-vietnamese-700-normal */
+@font-face {
+  font-family: 'Comfortaa';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/comfortaa-vietnamese-700-normal.woff2) format('woff2');
+}
+/* comfortaa-latin-ext-700-normal */
+@font-face {
+  font-family: 'Comfortaa';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/comfortaa-latin-ext-700-normal.woff2) format('woff2');
+}
+/* comfortaa-latin-700-normal */
+@font-face {
+  font-family: 'Comfortaa';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/comfortaa-latin-700-normal.woff2) format('woff2');
+}
+/* josefin-sans-vietnamese-400-normal */
+@font-face {
+  font-family: 'Josefin Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/josefin-sans-vietnamese-400-normal.woff2) format('woff2');
+}
+/* josefin-sans-latin-ext-400-normal */
+@font-face {
+  font-family: 'Josefin Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/josefin-sans-latin-ext-400-normal.woff2) format('woff2');
+}
+/* josefin-sans-latin-400-normal */
+@font-face {
+  font-family: 'Josefin Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/josefin-sans-latin-400-normal.woff2) format('woff2');
+}
+/* josefin-sans-vietnamese-700-normal */
+@font-face {
+  font-family: 'Josefin Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/josefin-sans-vietnamese-700-normal.woff2) format('woff2');
+}
+/* josefin-sans-latin-ext-700-normal */
+@font-face {
+  font-family: 'Josefin Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/josefin-sans-latin-ext-700-normal.woff2) format('woff2');
+}
+/* josefin-sans-latin-700-normal */
+@font-face {
+  font-family: 'Josefin Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/josefin-sans-latin-700-normal.woff2) format('woff2');
+}
+/* chakra-petch-vietnamese-400-normal */
+@font-face {
+  font-family: 'Chakra Petch';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/chakra-petch-vietnamese-400-normal.woff2) format('woff2');
+}
+/* chakra-petch-latin-ext-400-normal */
+@font-face {
+  font-family: 'Chakra Petch';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/chakra-petch-latin-ext-400-normal.woff2) format('woff2');
+}
+/* chakra-petch-latin-400-normal */
+@font-face {
+  font-family: 'Chakra Petch';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/chakra-petch-latin-400-normal.woff2) format('woff2');
+}
+/* chakra-petch-vietnamese-700-normal */
+@font-face {
+  font-family: 'Chakra Petch';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/chakra-petch-vietnamese-700-normal.woff2) format('woff2');
+}
+/* chakra-petch-latin-ext-700-normal */
+@font-face {
+  font-family: 'Chakra Petch';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/chakra-petch-latin-ext-700-normal.woff2) format('woff2');
+}
+/* chakra-petch-latin-700-normal */
+@font-face {
+  font-family: 'Chakra Petch';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/chakra-petch-latin-700-normal.woff2) format('woff2');
+}
+/* playfair-display-vietnamese-400-normal */
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/playfair-display-vietnamese-400-normal.woff2) format('woff2');
+}
+/* playfair-display-latin-ext-400-normal */
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/playfair-display-latin-ext-400-normal.woff2) format('woff2');
+}
+/* playfair-display-latin-400-normal */
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/playfair-display-latin-400-normal.woff2) format('woff2');
+}
+/* playfair-display-vietnamese-700-normal */
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/playfair-display-vietnamese-700-normal.woff2) format('woff2');
+}
+/* playfair-display-latin-ext-700-normal */
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/playfair-display-latin-ext-700-normal.woff2) format('woff2');
+}
+/* playfair-display-latin-700-normal */
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/playfair-display-latin-700-normal.woff2) format('woff2');
+}
+/* playfair-display-vietnamese-900-normal */
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url(files/playfair-display-vietnamese-900-normal.woff2) format('woff2');
+}
+/* playfair-display-latin-ext-900-normal */
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url(files/playfair-display-latin-ext-900-normal.woff2) format('woff2');
+}
+/* playfair-display-latin-900-normal */
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url(files/playfair-display-latin-900-normal.woff2) format('woff2');
+}
+/* merriweather-vietnamese-400-normal */
+@font-face {
+  font-family: 'Merriweather';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/merriweather-vietnamese-400-normal.woff2) format('woff2');
+}
+/* merriweather-latin-ext-400-normal */
+@font-face {
+  font-family: 'Merriweather';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/merriweather-latin-ext-400-normal.woff2) format('woff2');
+}
+/* merriweather-latin-400-normal */
+@font-face {
+  font-family: 'Merriweather';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/merriweather-latin-400-normal.woff2) format('woff2');
+}
+/* merriweather-vietnamese-700-normal */
+@font-face {
+  font-family: 'Merriweather';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/merriweather-vietnamese-700-normal.woff2) format('woff2');
+}
+/* merriweather-latin-ext-700-normal */
+@font-face {
+  font-family: 'Merriweather';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/merriweather-latin-ext-700-normal.woff2) format('woff2');
+}
+/* merriweather-latin-700-normal */
+@font-face {
+  font-family: 'Merriweather';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/merriweather-latin-700-normal.woff2) format('woff2');
+}
+/* merriweather-vietnamese-900-normal */
+@font-face {
+  font-family: 'Merriweather';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url(files/merriweather-vietnamese-900-normal.woff2) format('woff2');
+}
+/* merriweather-latin-ext-900-normal */
+@font-face {
+  font-family: 'Merriweather';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url(files/merriweather-latin-ext-900-normal.woff2) format('woff2');
+}
+/* merriweather-latin-900-normal */
+@font-face {
+  font-family: 'Merriweather';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 900;
+  src: url(files/merriweather-latin-900-normal.woff2) format('woff2');
+}
+/* lobster-vietnamese-400-normal */
+@font-face {
+  font-family: 'Lobster';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/lobster-vietnamese-400-normal.woff2) format('woff2');
+}
+/* lobster-latin-ext-400-normal */
+@font-face {
+  font-family: 'Lobster';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/lobster-latin-ext-400-normal.woff2) format('woff2');
+}
+/* lobster-latin-400-normal */
+@font-face {
+  font-family: 'Lobster';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/lobster-latin-400-normal.woff2) format('woff2');
+}
+/* pacifico-vietnamese-400-normal */
+@font-face {
+  font-family: 'Pacifico';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/pacifico-vietnamese-400-normal.woff2) format('woff2');
+}
+/* pacifico-latin-ext-400-normal */
+@font-face {
+  font-family: 'Pacifico';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/pacifico-latin-ext-400-normal.woff2) format('woff2');
+}
+/* pacifico-latin-400-normal */
+@font-face {
+  font-family: 'Pacifico';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/pacifico-latin-400-normal.woff2) format('woff2');
+}
+/* dancing-script-vietnamese-400-normal */
+@font-face {
+  font-family: 'Dancing Script';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/dancing-script-vietnamese-400-normal.woff2) format('woff2');
+}
+/* dancing-script-latin-ext-400-normal */
+@font-face {
+  font-family: 'Dancing Script';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/dancing-script-latin-ext-400-normal.woff2) format('woff2');
+}
+/* dancing-script-latin-400-normal */
+@font-face {
+  font-family: 'Dancing Script';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/dancing-script-latin-400-normal.woff2) format('woff2');
+}
+/* dancing-script-vietnamese-700-normal */
+@font-face {
+  font-family: 'Dancing Script';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/dancing-script-vietnamese-700-normal.woff2) format('woff2');
+}
+/* dancing-script-latin-ext-700-normal */
+@font-face {
+  font-family: 'Dancing Script';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/dancing-script-latin-ext-700-normal.woff2) format('woff2');
+}
+/* dancing-script-latin-700-normal */
+@font-face {
+  font-family: 'Dancing Script';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/dancing-script-latin-700-normal.woff2) format('woff2');
+}
+/* charm-vietnamese-400-normal */
+@font-face {
+  font-family: 'Charm';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/charm-vietnamese-400-normal.woff2) format('woff2');
+}
+/* charm-latin-ext-400-normal */
+@font-face {
+  font-family: 'Charm';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/charm-latin-ext-400-normal.woff2) format('woff2');
+}
+/* charm-latin-400-normal */
+@font-face {
+  font-family: 'Charm';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/charm-latin-400-normal.woff2) format('woff2');
+}
+/* charm-vietnamese-700-normal */
+@font-face {
+  font-family: 'Charm';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/charm-vietnamese-700-normal.woff2) format('woff2');
+}
+/* charm-latin-ext-700-normal */
+@font-face {
+  font-family: 'Charm';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/charm-latin-ext-700-normal.woff2) format('woff2');
+}
+/* charm-latin-700-normal */
+@font-face {
+  font-family: 'Charm';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/charm-latin-700-normal.woff2) format('woff2');
+}
+/* patrick-hand-vietnamese-400-normal */
+@font-face {
+  font-family: 'Patrick Hand';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/patrick-hand-vietnamese-400-normal.woff2) format('woff2');
+}
+/* patrick-hand-latin-ext-400-normal */
+@font-face {
+  font-family: 'Patrick Hand';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/patrick-hand-latin-ext-400-normal.woff2) format('woff2');
+}
+/* patrick-hand-latin-400-normal */
+@font-face {
+  font-family: 'Patrick Hand';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/patrick-hand-latin-400-normal.woff2) format('woff2');
+}
+/* mali-vietnamese-400-normal */
+@font-face {
+  font-family: 'Mali';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/mali-vietnamese-400-normal.woff2) format('woff2');
+}
+/* mali-latin-ext-400-normal */
+@font-face {
+  font-family: 'Mali';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/mali-latin-ext-400-normal.woff2) format('woff2');
+}
+/* mali-latin-400-normal */
+@font-face {
+  font-family: 'Mali';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/mali-latin-400-normal.woff2) format('woff2');
+}
+/* mali-vietnamese-700-normal */
+@font-face {
+  font-family: 'Mali';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/mali-vietnamese-700-normal.woff2) format('woff2');
+}
+/* mali-latin-ext-700-normal */
+@font-face {
+  font-family: 'Mali';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/mali-latin-ext-700-normal.woff2) format('woff2');
+}
+/* mali-latin-700-normal */
+@font-face {
+  font-family: 'Mali';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(files/mali-latin-700-normal.woff2) format('woff2');
+}
+/* itim-vietnamese-400-normal */
+@font-face {
+  font-family: 'Itim';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/itim-vietnamese-400-normal.woff2) format('woff2');
+}
+/* itim-latin-ext-400-normal */
+@font-face {
+  font-family: 'Itim';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/itim-latin-ext-400-normal.woff2) format('woff2');
+}
+/* itim-latin-400-normal */
+@font-face {
+  font-family: 'Itim';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/itim-latin-400-normal.woff2) format('woff2');
+}
+/* bungee-vietnamese-400-normal */
+@font-face {
+  font-family: 'Bungee';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/bungee-vietnamese-400-normal.woff2) format('woff2');
+}
+/* bungee-latin-ext-400-normal */
+@font-face {
+  font-family: 'Bungee';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/bungee-latin-ext-400-normal.woff2) format('woff2');
+}
+/* bungee-latin-400-normal */
+@font-face {
+  font-family: 'Bungee';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/bungee-latin-400-normal.woff2) format('woff2');
+}
+/* bebas-neue-latin-ext-400-normal */
+@font-face {
+  font-family: 'Bebas Neue';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/bebas-neue-latin-ext-400-normal.woff2) format('woff2');
+}
+/* bebas-neue-latin-400-normal */
+@font-face {
+  font-family: 'Bebas Neue';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(files/bebas-neue-latin-400-normal.woff2) format('woff2');
+}

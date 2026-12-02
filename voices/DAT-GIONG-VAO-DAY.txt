@@ -1,0 +1,2 @@
+Đặt mỗi giọng AI gồm 2 file <tên>.onnx và <tên>.onnx.json vào thư mục này,
+rồi chạy them-giong.py ở thư mục gốc. Xem HUONG-DAN.md.

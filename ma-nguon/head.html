@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xưởng Video Shorts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- offline bundle only: these files exist in the .zip, a missing file is ignored -->
+<script src="embed/bundle.js"></script>
+<script src="voices/manifest.js"></script>
+<link id="gf" rel="stylesheet" href="">
+<style>
+/* VOICE: a focused editing suite — quiet chrome so the video is the loudest thing on screen.
+   IDEA: a vertical film strip on a dark cutting table; scenes are frames, the canvas is the monitor.
+   COLOUR and TYPE: graphite table (#121216), panels a step lighter, one hot coral accent (#ff3d6e); Be Vietnam Pro throughout.
+   LAYOUT: header + app fill the viewport as a flex column (header may wrap without breaking the layout);
+   scenes | monitor + timeline | properties; below 1100px scenes become a strip, below 760px everything stacks. */
+:root{color-scheme:dark;--bg:#121216;--pn:#1a1a20;--pn2:#22222a;--ln:#2e2e38;--ink:#ececf2;--mut:#9b9bab;--ac:#ff3d6e;--ac2:#ff6b8e;--acf:#d0174c;--ok:#3ddc97}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;height:100dvh;display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+header{flex:none;display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--ln);background:var(--pn);flex-wrap:wrap}
+.brand{font-weight:800;font-size:17px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;margin-right:auto}
+.brand i{width:14px;height:24px;border-radius:4px;background:linear-gradient(160deg,var(--ac),#ff9f1c);display:inline-block}
+.save-st{font-size:12px;color:var(--mut);white-space:nowrap}
+.save-st.ok::before{content:"● ";color:var(--ok)}
+.save-st.busy::before{content:"● ";color:#ffb21a}
+.save-st.err{color:var(--ac2)}
+.chips{display:flex;gap:4px;flex-wrap:wrap}
+.chip{border:1px solid var(--ln);background:var(--pn2);border-radius:999px;padding:6px 12px;min-height:36px;font-size:13px}
+.chip[aria-pressed=true]{background:var(--acf);border-color:var(--acf);color:#fff;font-weight:700}
+.btn{border:1px solid var(--ln);background:var(--pn2);border-radius:10px;padding:8px 12px;min-height:40px;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn:hover{border-color:#4a4a58}
+.ly:focus-visible,.btn:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.sc:focus-visible,.tabs button:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
+.btn.pri{background:var(--acf);border-color:var(--acf);color:#fff;font-weight:700}
+.btn.pri:hover{background:#e01f58}
+.btn.sm{min-height:32px;padding:4px 9px;font-size:13px;border-radius:8px}
+.btn.warn{border-color:var(--ac);color:var(--ac2);font-weight:700}
+.btn.rec{background:#c4002f;border-color:#c4002f;color:#fff;font-weight:700;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.7}}
+.btn[aria-pressed=true]{border-color:var(--ac);color:#fff;background:#ff3d6e33}
+.btn:disabled{opacity:.4;cursor:default}
+.app{flex:1;min-height:0;display:grid;grid-template-columns:240px minmax(0,1fr) 360px}
+aside{background:var(--pn);overflow:auto}
+#scenes{border-right:1px solid var(--ln);padding:12px;display:flex;flex-direction:column;gap:8px}
+#props{border-left:1px solid var(--ln)}
+.h{font-size:13px;color:var(--mut);font-weight:600;margin:4px 0 2px}
+.sc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;padding:8px;border:1px solid var(--ln);border-radius:12px;background:var(--pn2);cursor:pointer;position:relative}
+.sc[aria-current=true]{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac) inset}
+.sc.dragging{opacity:.4}
+.sc.dropbefore{box-shadow:0 -3px 0 var(--ac)}
+.sc.dropafter{box-shadow:0 3px 0 var(--ac)}
+.sc canvas{border-radius:6px;background:#000;display:block}
+.sc b{display:block;font-size:13px}
+.sc small{color:var(--mut);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc .ops{display:flex;gap:2px;margin-top:4px}
+.sc .ops button{border:0;background:transparent;color:var(--mut);width:28px;height:28px;border-radius:6px;font-size:14px}
+.sc .ops button:hover{background:var(--ln);color:var(--ink)}
+.tr-pill{font-size:11px;color:var(--mut);text-align:center;margin:-4px 0;cursor:pointer}
+.tr-pill span{background:var(--bg);border:1px dashed var(--ln);padding:2px 8px;border-radius:999px}
+.stage{display:flex;flex-direction:column;min-height:0;padding:12px 16px;gap:10px}
+.mon{flex:1;min-height:0;display:grid;place-items:center;position:relative;background:repeating-conic-gradient(#16161b 0 25%,#141418 0 50%) 0 0/24px 24px;border-radius:14px}
+.mon:fullscreen{background:#000;border-radius:0}
+.mon:fullscreen #cv{max-height:100dvh}
+#cv{max-width:100%;max-height:calc(100dvh - 260px);width:auto;height:auto;border-radius:6px;box-shadow:0 20px 60px #000a;touch-action:none;background:#000}
+.trans{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.play{width:46px;height:46px;border-radius:50%;border:0;background:var(--acf);color:#fff;font-size:18px;display:grid;place-items:center}
+.time{font-variant-numeric:tabular-nums;color:var(--mut);white-space:nowrap}
+.tl{position:relative;height:50px;display:flex;border-radius:10px;overflow:hidden;background:var(--pn);border:1px solid var(--ln);cursor:pointer;touch-action:none;user-select:none}
+.tl>div{position:relative;border-right:2px solid var(--bg);display:flex;align-items:flex-end;padding:4px 6px;font-size:12px;color:#fff;font-weight:600;overflow:hidden;white-space:nowrap;text-shadow:0 1px 2px #0008}
+.tl .rh{position:absolute;top:0;right:-2px;bottom:0;width:10px;cursor:ew-resize;background:linear-gradient(90deg,transparent 3px,#fff8 3px,#fff8 5px,transparent 5px)}
+.tl .rh:hover{background:linear-gradient(90deg,transparent 2px,#fff 2px,#fff 6px,transparent 6px)}
+.tl .ph{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 0 1px #0006;pointer-events:none;border:0;padding:0}
+.tabs{display:flex;position:sticky;top:0;background:var(--pn);z-index:2;border-bottom:1px solid var(--ln);overflow-x:auto}
+.tabs button{flex:1 0 auto;border:0;background:none;padding:12px 8px;font-size:12.5px;min-height:44px;color:var(--mut);border-bottom:2px solid transparent;white-space:nowrap;font-weight:600}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ac)}
+.pp{padding:14px;display:flex;flex-direction:column;gap:12px}
+.grp{border:1px solid var(--ln);border-radius:12px;padding:12px;display:grid;gap:10px;background:var(--pn2)}
+.grp>h3{margin:0;font-size:14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.f{display:grid;gap:4px}
+.f>span{font-size:12px;color:var(--mut)}
+.f output{font-variant-numeric:tabular-nums;color:var(--ink);float:right}
+input[type=number],input[type=text],select,textarea{width:100%;background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:8px 10px;min-height:40px;font-size:16px}
+@media(min-width:761px){input[type=number],input[type=text],select,textarea{font-size:14px}}
+textarea{resize:vertical;min-height:72px}
+input[type=color]{width:100%;height:40px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);padding:3px}
+input[type=range]{width:100%;accent-color:var(--ac);height:28px}
+.ck{display:flex;align-items:center;gap:8px;min-height:32px}
+.ck input{width:20px;height:20px;accent-color:var(--ac)}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px}
+.tg button{border:1px solid var(--ln);background:var(--bg);border-radius:10px;padding:8px 6px;min-height:44px;font-size:12.5px;line-height:1.2}
+.tg button[aria-pressed=true]{border-color:var(--ac);background:#ff3d6e22;color:#fff;font-weight:700}
+.layers{display:grid;gap:6px}
+.ly{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);cursor:pointer;min-height:42px}
+.ly[aria-current=true]{border-color:var(--ac)}
+.ly span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{display:flex;gap:6px;flex-wrap:wrap}
+.sw{display:flex;gap:6px;flex-wrap:wrap}
+.sw button{width:34px;height:34px;border-radius:8px;border:1px solid var(--ln)}
+.note{font-size:13px;color:var(--mut);margin:0}
+.tag{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--ln);color:var(--mut);margin-top:-4px}
+.chr{border:1px solid var(--ln);border-left:4px solid var(--c);border-radius:10px;padding:10px;display:grid;gap:8px;background:var(--bg)}
+.tag.ok{border-color:#3ddc9766;color:var(--ok)}
+.tag.bad{border-color:#ff3d6e66;color:var(--ac2)}
+.ly .btn.sm{flex:none}
+.file{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.file small{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.empty{color:var(--mut);text-align:center;padding:18px;border:1px dashed var(--ln);border-radius:12px}
+kbd{font:11px/1 ui-monospace,monospace;border:1px solid var(--ln);border-bottom-width:2px;border-radius:4px;padding:2px 5px;background:var(--bg);color:var(--ink)}
+#modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;z-index:20;padding:16px}
+#modal.on{display:grid}
+.dlg{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:20px;width:min(460px,100%);display:grid;gap:12px;max-height:94dvh;overflow:auto}
+.dlg h2{margin:0;font-size:20px}
+.prog{height:10px;background:var(--bg);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),#ff9f1c);transition:width .2s}
+.dlg video{width:100%;max-height:52dvh;background:#000;border-radius:10px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#000;border:1px solid var(--ln);padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+#toast.on{opacity:1}
+.drop{outline:2px dashed var(--ac);outline-offset:-6px}
+.simple .adv{display:none!important}
+.skip{position:absolute;left:8px;top:-60px;z-index:40;background:var(--acf);color:#fff;padding:10px 14px;border-radius:8px;font-weight:700}
+.skip:focus{top:8px}
+.kbtn:focus-visible{outline:2px solid var(--ac2);outline-offset:2px;border-radius:6px}
+.tl:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
+.welcome{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.welcome button{display:grid;gap:4px;text-align:left;padding:14px;border:1px solid var(--ln);border-radius:14px;background:var(--pn2);min-height:110px;align-content:start}
+.welcome button:hover{border-color:var(--ac)}
+.welcome b{font-size:15px}.welcome span{font-size:13px;color:var(--mut)}
+.welcome i{font-style:normal;font-size:24px}
+@media(max-width:480px){.welcome{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1100px){
+ body{height:auto;min-height:100dvh}
+ .app{grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr)}
+ #scenes{grid-column:1/-1;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--ln);align-items:flex-start}
+ #scenes .sc{flex:none;width:210px}
+ #scenes .h,.tr-pill{display:none}
+ #scenes .addbox{flex:none;display:flex;flex-direction:column;gap:6px;width:150px}
+ .sc.dropbefore{box-shadow:-3px 0 0 var(--ac)}
+ .sc.dropafter{box-shadow:3px 0 0 var(--ac)}
+ #cv{max-height:72dvh}
+}
+@media(max-width:760px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ #props{border-left:0;border-top:1px solid var(--ln)}
+ #cv{max-height:64dvh}
+ .stage{padding:10px}
+ header .hide-s,.trans .hide-s{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#vtype{width:100%}.vtype{margin-bottom:.4em}.drst{display:grid;grid-template-columns:1fr 1fr;gap:.15em .9em}.drst .ck{align-items:flex-start}
+#tl .beats{position:absolute;inset:0;pointer-events:none}#tl .beats u{position:absolute;bottom:0;width:1px;height:28%;background:#ffffffaa}#tl .beats u.bar{height:55%;background:#ffd400}
+</style>
+</head>
+<body>
+<a class="skip" href="#props">Tới bảng thuộc tính</a>
+<header>
+  <div class="brand"><i></i>Xưởng Video Shorts</div>
+  <span class="save-st" id="saveSt" role="status"></span>
+  <div class="chips" id="aspects" role="group" aria-label="Khung hình"></div>
+  <button class="btn sm" id="modeBtn" aria-pressed="false" title="Hiện tất cả tuỳ chọn nâng cao">⚙<span class="hide-s"> Nâng cao</span></button>
+  <button class="btn sm" id="undo" title="Hoàn tác (Ctrl+Z)" aria-label="Hoàn tác">↶<span class="hide-s"> Hoàn tác</span></button>
+  <button class="btn sm" id="redo" title="Làm lại (Ctrl+Shift+Z)" aria-label="Làm lại">↷<span class="hide-s"> Làm lại</span></button>
+  <button class="btn sm" id="keysBtn" title="Phím tắt" aria-label="Phím tắt">⌨</button>
+  <button class="btn" id="hdrScript">✨<span class="hide-s"> Tạo từ kịch bản</span></button>
+  <button class="btn pri" id="exportBtn">Xuất MP4</button>
+</header>
+<div class="app">
+  <aside id="scenes" aria-label="Danh sách cảnh"></aside>
+  <section class="stage">
+    <div class="mon" id="mon"><canvas id="cv" aria-label="Màn hình xem trước video"></canvas></div>
+    <div class="trans">
+      <button class="play" id="play" aria-label="Phát / tạm dừng">▶</button>
+      <span class="time" id="time">0:00.0 / 0:00.0</span>
+      <button class="btn sm" id="bGuides" aria-pressed="false" title="Vùng bị giao diện TikTok/Shorts che">▦<span class="hide-s"> Vùng an toàn</span></button>
+      <button class="btn sm" id="bFull" title="Toàn màn hình">⛶<span class="hide-s"> Toàn màn hình</span></button>
+      <span class="note hide-s" style="margin-left:auto">Kéo chữ để đổi vị trí · kéo mép khối dưới để đổi thời lượng · <kbd>Space</kbd> phát</span>
+    </div>
+    <div class="tl" id="tl" role="slider" tabindex="0" aria-label="Dòng thời gian, dùng phím mũi tên để tua" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></div>
+  </section>
+  <aside id="props" aria-label="Thuộc tính">
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="pp" id="pp" role="tabpanel"></div>
+  </aside>
+</div>
+<div id="modal"><div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="fMedia" accept="image/*,video/*" hidden>
+<input type="file" id="fDepth" accept=".onnx" hidden>
+<input type="file" id="fMulti" accept="image/*,video/*" multiple hidden>
+<input type="file" id="fMusic" accept="audio/*,video/*" hidden>
+<input type="file" id="fVoice" accept="audio/*,video/*" hidden>
+<input type="file" id="fFont" accept=".ttf,.otf,.woff,.woff2" hidden>
+<input type="file" id="fProj" accept=".json,application/json" hidden>
+<input type="file" id="fModel" accept=".onnx,.json" multiple hidden>

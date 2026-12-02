@@ -1,0 +1,118 @@
+# Xưởng Video Shorts — bản chạy offline
+
+Công cụ dựng video dọc (Shorts/TikTok/Reels) chạy hoàn toàn trong trình duyệt. Không cần cài đặt, không cần mạng sau khi giải nén. Riêng tính năng ✨ Claude viết kịch bản chỉ chạy khi mở trong Claude.
+
+## Chọn bản tải về
+| Tệp | Dùng khi |
+|---|---|
+| `xuong-video-shorts-day-du.zip` | Muốn dùng ngay mọi tính năng camera và video (đã có sẵn gói camera + video) |
+| `xuong-video-shorts-nhe.zip` | Chỉ cần dựng video cơ bản, giọng AI; tải thêm gói khi cần |
+| `goi-camera-AI.zip` | Camera điện ảnh AI: chiều sâu, tách chủ thể, vá nền |
+| `goi-video-AI.zip` | Quay chậm mượt (RIFE), làm nét ảnh (Real-ESRGAN) |
+| `goi-phu-de-AI.zip` | Phụ đề tự động tiếng Việt + tiếng Anh |
+
+Mỗi gói giải nén **vào cùng chỗ** với thư mục công cụ (các tệp vào `embed/`). Thẻ **Xuất → 📦 Gói mô hình AI** cho biết gói nào đã có.
+
+## Mở công cụ
+1. Giải nén file .zip, **giữ nguyên cấu trúc thư mục**.
+2. Mở `index.html` bằng **Chrome hoặc Edge** trên máy tính (nhấp đúp, hoặc kéo file vào trình duyệt).
+3. Dự án tự lưu trong trình duyệt, kèm cả ảnh, video, nhạc và giọng đã tạo. Muốn mang sang máy khác: thẻ **Xuất → Xuất dự án (.json)**. File .json chỉ có nội dung, không kèm ảnh/video.
+
+> Dữ liệu lưu theo từng “nơi mở”. Mở `index.html` ở thư mục khác, hoặc ở trình duyệt khác, sẽ là một kho dự án riêng.
+
+## Có sẵn trong gói
+| Thư mục | Nội dung |
+|---|---|
+| `index.html` | Toàn bộ công cụ |
+| `embed/asr-vi-*.js` | (không có sẵn) Gói phụ đề AI tách riêng, giải nén `goi-phu-de-AI.zip` vào đây |
+| `piper/`, `embed/` | Bộ chạy AI offline: ONNX Runtime 1.31 (WebGPU/WebAssembly, chạy ở luồng nền), giọng Piper + dữ liệu phát âm espeak-ng, mô hình chiều sâu Depth Anything V2 |
+| `vendor/` | mp4box.js, giúp xuất video có video nền nhanh hơn khoảng 16 lần |
+| `fonts/` | 25 font có dấu tiếng Việt, dùng khi không có mạng |
+| `voices/` | Nơi đặt giọng AI để cài sẵn vào gói |
+| `them-giong.py` | Lệnh cài giọng AI vào gói |
+| `ma-nguon/` | Mã nguồn từng phần, lệnh build và các bài kiểm thử |
+| `ma-nguon/kiem-thu/` | Bộ kiểm thử: `python3 chay-tat-ca.py` (cần `pip install playwright`, Chrome/Edge, ffmpeg). Ảnh demo đặt ở `ma-nguon/demo/anh` hoặc biến `ANH_DEMO`; giọng thử ở `du-lieu/giong` hoặc biến `GIONG_THU` |
+| `ma-nguon/demo/` | Kịch bản 2 video demo (.json, mở bằng Xuất → Nhập dự án) và script dựng lại video demo tự động; xem `DOC-TRUOC.md` |
+
+## Giọng AI (có trong video xuất ra)
+Giọng của máy (Windows/macOS) chỉ để nghe thử. Muốn giọng có trong MP4, có 3 cách:
+
+**Cách 1 — cài sẵn vào gói (khuyên dùng, mở lên là có).**
+1. Tải giọng: mỗi giọng gồm 2 file `<tên>.onnx` và `<tên>.onnx.json`. Gợi ý giọng cho phép dùng thương mại:
+   - Tiếng Việt: `vi_VN-vais1000-medium` (CC BY 4.0, cần ghi nguồn), tại huggingface.co/rhasspy/piper-voices → vi/vi_VN/vais1000/medium
+   - Tiếng Việt nhiều giọng: huggingface.co/quangdung/Piper_checkpoint (MIT, cần đăng nhập)
+   - Tiếng Anh: `en_US-ljspeech-high` (public domain), tại huggingface.co/rhasspy/piper-voices → en/en_US/ljspeech/high
+2. Chép cả 2 file vào thư mục `voices/`.
+3. Chạy `python3 them-giong.py` (Windows: `py them-giong.py`).
+4. Mở lại `index.html`. Giọng hiện trong thẻ **Giọng & nhạc** với nhãn “Có sẵn”.
+
+**Cách 2 — nạp trong công cụ:** thẻ Giọng & nhạc → **＋ Thêm giọng AI**, chọn cả 2 file. Giọng được nhớ trong trình duyệt đó.
+
+**Cách 3 — mang giọng đã nạp sang gói:** ở bản công cụ đã nạp giọng, bấm **⬇** cạnh giọng trong Thư viện giọng AI để tải 2 file. Sau đó làm theo Cách 1.
+
+Giọng ryan, lessac, vivos, 25hours bị từ chối vì dữ liệu huấn luyện không cho phép dùng thương mại. Khi xuất video, công cụ tự tạo file **ghi nguồn** cho giọng cần ghi nguồn.
+
+## 🎬 Camera điện ảnh AI (biến ảnh tĩnh thành cảnh quay)
+1. Tạo cảnh có **ảnh** làm nền (thẻ Cảnh → Loại nền: Ảnh / video).
+2. Ở nhóm **Camera điện ảnh AI**, bấm một kiểu dựng sẵn (Quảng cáo sản phẩm, Du lịch, Kịch tính…) hoặc chọn **Chuyển động máy quay**.
+3. Lần đầu, AI đo chiều sâu ảnh (5–20 giây, chỉ một lần cho mỗi ảnh). Trong lúc chờ, xem trước dùng bản ước lượng nhanh.
+4. Tinh chỉnh: độ mạnh, không khí (bụi, tuyết, mưa, cánh hoa…), tông màu, xoá phông, sương, rung tay máy, vệt sáng, hạt phim.
+5. Bấm **👁 Xem bản đồ chiều sâu** để kiểm tra: trắng là gần, đen là xa.
+
+### Tách chủ thể, chữ sau chủ thể, cọ chuyển động (Đợt 5)
+- **Tách chủ thể & vá nền** (mặc định Bật): lần đầu AI cần thêm vài giây để tách và vá nền. Bấm **Chủ thể** / **Nền đã vá** để xem kết quả.
+- **Sửa vùng chủ thể:** trong nhóm Camera điện ảnh AI → ✂️ Sửa vùng chủ thể → ＋ Thêm / － Bớt, tô trên khung xem trước (vùng xanh là chủ thể) → ✓ Xong, vá lại nền.
+- **Chữ sau chủ thể:** chọn lớp chữ ở thẻ Chữ → tick "Đặt chữ phía sau chủ thể". Đặt chữ to ở phía trên, chỗ đầu người/vật chồng lên chữ là đẹp nhất.
+- **Cọ chuyển động:** thẻ Cảnh → 🌊 Cọ chuyển động → 🖌 Tô vùng (kéo trên khung xem trước) → ➜ Vẽ hướng chảy (kéo theo hướng nước/mây đi) → ✓ Xong, xem thử. Mũi tên dài = chảy xa hơn mỗi vòng; chỉnh "Tốc độ chảy".
+- **Máy chạy AI:** mục "Bộ chạy AI" cho biết đang dùng GPU (WebGPU) hay CPU. Trên Mac chip M, Chrome/Edge dùng GPU, nhanh hơn nhiều.
+
+### Đường máy quay, bay xuyên 3D, quay chậm (Đợt 6)
+- **Tự vẽ đường máy quay:** Chuyển động máy quay → "✏️ Tự vẽ đường máy quay". Kéo thanh thời gian tới chỗ cần, bấm ＋ Điểm khoá, rồi chỉnh thanh trượt hoặc kéo trên khung xem trước (Shift + kéo lên/xuống = tiến/lùi). Bấm một điểm trong danh sách để nhảy tới và sửa nó. Muốn nhanh: "Lấy từ kiểu có sẵn…".
+- **Bay xuyên 3D:** thẻ Chuyển → "Bay xuyên 3D (theo chiều sâu)". Đẹp nhất giữa hai cảnh ảnh có bật Camera điện ảnh AI; đặt thời gian chuyển khoảng 0,8–1 giây.
+- **Quay chậm mượt:** cảnh dùng video nền → Quay chậm ×2 hoặc ×4, Làm mượt bằng AI: Bật. AI tạo khung chen giữa khi xuất MP4 (mỗi khung mất một chút, xem tiến độ trong hộp xuất).
+
+### Công cụ video bán hàng (Đợt 7)
+- **Phụ đề tự động:** cần **gói phụ đề AI**: giải nén `goi-phu-de-AI.zip` vào thư mục công cụ (các tệp vào `embed/`). Sau đó ở thẻ Cảnh, cảnh có giọng → **💬 Phụ đề tự động**; hoặc thẻ Giọng & nhạc → **Phụ đề cho mọi cảnh có giọng**. Sửa chữ của lớp phụ đề thoải mái: thời điểm từng cụm vẫn theo giọng.
+- **Cắt theo nhịp:** thẻ Giọng & nhạc → chọn nhạc nền → **🥁 Cắt cảnh theo nhịp**, chọn số phách mỗi cảnh.
+- **Video từ ảnh sản phẩm:** cột cảnh → **🛍 Từ ảnh sản phẩm**.
+- **Làm nét ảnh:** thẻ Cảnh → Ảnh / video nền → **✨ Làm nét ảnh (AI ×4)** (hiện với ảnh nhỏ hơn 1600 px).
+- **Bầu trời & ánh sáng:** thẻ Cảnh, nhóm 🌅 dưới Camera điện ảnh AI.
+
+### Bổ sung (Đợt 8)
+- **Mang dự án sang máy khác:** thẻ Xuất → **📦 Xuất trọn gói (.json)**; máy kia: **Nhập dự án (.json)**. Tệp lớn hơn (chứa ảnh, video, âm thanh) nhưng mở ra là dùng được ngay.
+- **Phụ đề tiếng Anh:** thẻ Giọng & nhạc → Ngôn ngữ của giọng → English (hoặc Tự nhận).
+- **Camera điện ảnh cho video nền:** chọn cảnh dùng video → nhóm Camera điện ảnh AI → chọn chuyển động máy quay.
+- **Phách nhạc:** sau khi chọn nhạc nền, dòng thời gian hiện vạch phách; kéo mép cảnh sẽ hít vào phách (giữ Alt để tắt).
+- **Giấy phép:** nếu làm video bán hàng mà chưa tự kiểm tra giấy phép của IS-Net, RIFE và mô hình nhận giọng tiếng Việt, bật **⚖️ Chỉ dùng mô hình có giấy phép thương mại rõ ràng** ở thẻ Xuất.
+
+### Video vẽ phác thảo (Đợt 9)
+1. Ô **Kiểu video** (đầu cột cảnh bên trái) → **✏️ Video vẽ phác thảo từ ảnh**.
+2. **Chọn ảnh…** — ảnh có một người / vật rõ ràng, càng nét càng tốt.
+3. Tick một hay nhiều phong cách, chọn thời gian vẽ mỗi bức và cách hiện ảnh gốc → **Vẽ và dựng video**.
+4. Đổi phong cách, màu giấy, thời gian giữ bức hoàn chỉnh ở thẻ **Cảnh** → nhóm **✏️ Bức vẽ phác thảo**. Thời gian vẽ = thời lượng cảnh − thời gian giữ.
+
+### Hoạt hình nhân vật dễ thương cho bé (Đợt 10–13)
+Chọn **Khung hình** (Shorts dọc 9:16 hoặc Video dài ngang 16:9) ngay trong hộp thoại. Bấm **👥 Nhân vật, hình & giọng** để chọn hình (62 mẫu chibi xếp theo nhóm: Em bé, Trẻ em, Thiếu niên, Bố mẹ, Thầy cô, Gia đình & người lớn, Nghề nghiệp, Chibi theo vai, Con vật; hoặc ảnh của bạn) và giọng cho từng nhân vật.
+Mẹo cho video học: thêm dòng `Tiêu đề: Bé học đếm` ở đầu kịch bản, chèn `[bảng: 1 2 3]` vào lời thoại để hiện thẻ chữ to; chữ trong bong bóng sẽ sáng dần theo giọng đọc. Muốn người que như cũ thì chọn **🕴 Hoạt hình người que từ kịch bản**.
+
+1. Ô **Kiểu video** → **🎬 Hoạt hình nhân vật dễ thương (cho bé)**. Chọn một **kịch bản mẫu** hoặc bấm **🎲 Kịch bản ngẫu nhiên**, rồi sửa tuỳ ý.
+   - **Kiểu nhân vật:** Hoạt hình (có áo quần, mặt biểu cảm) hoặc Người que.
+   - **📷 Ảnh mặt thật:** chọn mỗi nhân vật 1 ảnh chân dung (đặt tên tệp trùng tên nhân vật, ví dụ `Nam.jpg`, hoặc chọn theo thứ tự xuất hiện). Ảnh nhìn thẳng, rõ mặt cho kết quả đẹp nhất.
+   - **🖼 Nền là ảnh / video của bạn:** thay bối cảnh vẽ sẵn bằng ảnh / video thật.
+2. Viết mỗi dòng dạng `Tên: lời thoại`, thêm hành động bằng `[vẫy]`, `[chạy]`, `[nhảy]`, `[hoan hô]`, `[múa]`, `[nghĩ]`, `[chỉ]`, `[buồn]`, `[giận]`, `[nhún vai]`, `[ngạc nhiên]`, `[cười]`, `[ngồi]`. Dòng `Nhân vật: Nam (nam), Lan (nữ)` khai báo giới tính để chọn giọng; dòng `Bối cảnh: công viên` chọn sân khấu.
+3. Bật "Tạo giọng AI" (cần giọng AI ở thẻ Giọng & nhạc) để người que nói và mấp máy miệng theo giọng.
+   - **Giọng riêng cho từng nhân vật:** trong bảng 👥, bấm **➕ Thêm giọng AI** rồi chọn cùng lúc nhiều cặp `.onnx` + `.onnx.json`. Sau đó chọn giọng ở cột Giọng của nhân vật muốn đổi; nhân vật để "Theo giọng mặc định" thì công cụ tự gán.
+4. Sửa hành động, bối cảnh, góc máy ở thẻ **Cảnh** → nhóm **🎬 Hoạt hình nhân vật**; đổi tóc, phụ kiện, màu áo, ảnh mặt ở nhóm **Ngoại hình nhân vật**.
+
+Mẹo: ảnh có chủ thể rõ ở tiền cảnh và hậu cảnh xa (người, đồ vật, phong cảnh có lớp lang) cho hiệu ứng đẹp nhất. Độ mạnh quá cao có thể làm rách mép vật thể; giảm "Độ mạnh" nếu thấy vệt kéo dài. Đây là chuyển động máy quay trên ảnh có sẵn, không tạo ra hành động mới như mô hình tạo video (Seedance, Veo…).
+
+## Ghi âm giọng của bạn
+Thẻ **Cảnh → 🎙 Ghi âm giọng**. Bản offline này dùng được micro; trình duyệt sẽ hỏi quyền lần đầu. Trong Claude, micro bị chặn: hãy dùng bản này hoặc chèn file mp3.
+
+## Phím tắt
+Bấm nút ⌨ trên thanh trên cùng. Các phím chính: `Space`/`K` phát, `J`/`L` tua, `Ctrl+D` nhân bản cảnh, `Ctrl+S` lưu, mũi tên dịch chữ, `Esc` đóng hộp thoại.
+
+## Lỗi thường gặp
+- **Không xuất được MP4:** dùng Chrome/Edge bản mới trên máy tính. Safari và Firefox chưa đủ WebCodecs.
+- **Giọng AI báo lỗi:** kiểm tra đủ 2 file .onnx và .onnx.json cùng tên, rồi chạy lại `them-giong.py`.
+- **Font hiển thị khác:** đảm bảo thư mục `fonts/` nằm cạnh `index.html`.
