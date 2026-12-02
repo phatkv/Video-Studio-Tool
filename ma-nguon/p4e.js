@@ -126,12 +126,16 @@ async function stSprite(id){if(ST_SPR[id])return ST_SPR[id];const m=MEDIA[id];if
   if(!hasA){const b={type:'media',media:id,cineDepth:'ai',cineLayer:'on'};depthFor(id,b);const E=DEPTH[id];for(let k=0;k<3&&E&&(E.aiP||!E.mask&&!E.noLayer)&&!E.err;k++){try{await(E.aiP||cineAnalyze(id,true))}catch(e){}if(E.aiP&&!E.busy)E.aiP=null}
    const M=E&&E.mask;if(M){for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const v=drSample(M.data,M.w,M.h,x/W0*M.w-.5,y/H0*M.h-.5)/255;d.data[(y*W0+x)*4+3]=Math.round(Math.min(1,Math.max(0,(v-.3)/.4))*255)}x0.putImageData(d,0,0)}}
   let a=W0,b2=H0,c=0,e=0;for(let y=0;y<H0;y+=2)for(let x=0;x<W0;x+=2)if(d.data[(y*W0+x)*4+3]>60){if(x<a)a=x;if(x>c)c=x;if(y<b2)b2=y;if(y>e)e=y}if(c<=a){a=0;b2=0;c=W0-1;e=H0-1}
-  const w=c-a+1,h=e-b2+1,S=Math.min(1,700/Math.max(w,h)),o=drC(w*S,h*S);o.getContext('2d').drawImage(c0,a,b2,w,h,0,0,w*S,h*S);return ST_SPR[id]={c:o,w:o.width,h:o.height}})().catch(()=>{delete ST_SPR[id];return null})}
+  const w=c-a+1,h=e-b2+1,S=Math.min(1,700/Math.max(w,h)),o=drC(w*S,h*S);o.getContext('2d').drawImage(c0,a,b2,w,h,0,0,w*S,h*S);return ST_SPR[id]={c:o,w:o.width,h:o.height,dir:stSpriteDir(d.data,W0,a,b2,c,e)}})().catch(()=>{delete ST_SPR[id];return null})}
+/* which way a cut-out figure faces: in a 3/4 view the face and hands (skin) sit off-centre of the head and hair, toward the facing side.
+   Returns -1 (left), 1 (right) or 0 (can't tell). Pink or brown hair and white clothes are not counted as skin. */
+function stSpriteDir(D,W0,a,b,c,e){const top=b+(e-b)*.42;let sa=0,n=0,ss=0,sn=0;for(let y=b;y<top;y+=2)for(let x=a;x<=c;x+=2){const i=(y*W0+x)*4;if(D[i+3]<=60)continue;sa+=x;n++;const R=D[i],G=D[i+1],B=D[i+2];if(R>200&&G>160&&B>130&&R>G&&G>B&&R-B>18&&R-B<110){ss+=x;sn++}}
+ if(sn<40||!n)return 0;const k=(ss/sn-sa/n)/Math.max(1,c-a);return Math.abs(k)<.03?0:Math.sign(k)}
 function stSpriteDraw(x,o,spr){const{cx,gy,H,pose:p,mk}=o,lt=o.t||0,act=o.act||'idle',k=H*1.02/spr.h,w=spr.w*k,h=spr.h*k;let sx=1,sy=1,rot=0,dy=-p.jump*H;
  const tk=mk>.08?mk:0;sy*=1+.05*tk;sx*=1-.03*tk;rot+=(p.tilt||0)*.4*DEG+(p.lean||0)*.4*DEG;
  if(act==='wave'||act==='dance')rot+=.12*sn(lt*(act==='dance'?6:9));if(act==='sad'||act==='sleep'){sy*=.95;rot-=.08}if(act==='surprise'||act==='scared'){sy*=1.06;sx*=.96}if(act==='angry')rot+=.03*sn(lt*40);if(act==='walk'||act==='run')dy-=Math.abs(sn(lt*(act==='run'?11:7)))*H*.03;
  if(act==='idle'||act==='talk'){sy*=1+.015*sn(lt*3);sx*=1-.008*sn(lt*3)}if(act==='bow'||act==='nod')rot+=.1*sn(lt*6);
- x.save();x.translate(cx+p.dx*H*3,gy+dy);x.rotate(rot);x.scale(sx*(o.flip?-1:1),sy);x.drawImage(spr.c,-w/2,-h,w,h);x.restore();return{head:[cx,gy+dy-h*.88],r:Math.min(w,h)*.18}}
+ x.save();x.translate(cx+p.dx*H*3,gy+dy);x.rotate(rot);const fd=(o.ch||{}).faceDir,nat=fd==='l'?-1:fd==='r'?1:spr.dir||1,flip=o.want&&o.want!==nat;x.scale(sx*(flip?-1:1),sy);x.drawImage(spr.c,-w/2,-h,w,h);x.restore();return{head:[cx,gy+dy-h*.88],r:Math.min(w,h)*.18}}
 async function stReady(){for(const c of P.chars||[]){if(c.face&&MEDIA[c.face])await stHead(c.face);if(c.sprite&&MEDIA[c.sprite])await stSprite(c.sprite)}}
 
 /* ---------- drawing the characters ---------- */
@@ -467,6 +471,8 @@ function stBlocking(){const out=new Map(),pos={};let prevSp='';for(const s of P.
   cast.forEach((c,i)=>{let to=base(i);if(i===sp&&n>1){const other=lis>=0?base(lis):.5,dir=Math.sign(other-to)||1;to=Math.max(.08,Math.min(.92,to+dir*Math.min(.14,Math.abs(other-to)-.2)))}
    const act=c.act&&c.act!=='auto'?c.act:'';let from=pos[c.id]!=null?pos[c.id]:to;if(pos[c.id]==null&&(act==='walk'||act==='run'))from=to<.5?-.12:1.12;if(act==='run'&&pos[c.id]!=null)from=to<.5?1.1:-.1;
    if(b.title)from=to;m[c.id]=[from,to];pos[c.id]=to});if(b.who)prevSp=b.who;out.set(s,m)}return out}
+/* direction from character i toward the middle of everyone else on stage (0 when alone) */
+function stTowardOthers(xs,i){let s=0,n=0;xs.forEach((v,j)=>{if(j!==i){s+=v;n++}});return n?Math.sign(s/n-xs[i]):0}
 function stickDraw(ctx,R,sc,lt){if(sc.bg.legacy)return stickDrawLg(ctx,R,sc,lt);const b=sc.bg,W=R.W,H=R.H,port=H>W*1.2,place=b.place||'park',k=Math.min(2,R.scale||1),stick=(P.chars||[]).every(c=>(c.look||'cute')==='stick'),gy=H*(port?.84:.88),cast=b.cast||[],nC=cast.length,FH=stick?Math.min(H*(port?.44:.6),W*.5):Math.min(H*(port?.5:.62),W*(nC>=4?.47:nC===3?.56:.66)),boil=stick?Math.floor(lt*8):0;
  const n=cast.length,BL=port?null:stBlocking().get(sc)||null,xs=cast.map((c,i)=>BL&&BL[c.id]?W*BL[c.id][1]:W*(n===1?.5:n===2?(i?.72:.28):.16+(.68*i/Math.max(1,n-1)))),sp=cast.findIndex(c=>c.id===b.who),vm=MEDIA[sc.voice&&sc.voice.media],tl=(TL().find(x=>x.s===sc)||{start:0}).start+lt;
  /* camera: wide shot or a slow push on the speaker */
@@ -486,7 +492,7 @@ function stickDraw(ctx,R,sc,lt){if(sc.bg.legacy)return stickDrawLg(ctx,R,sc,lt);
   const look=sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):a==='think'?.3:0,blink=((lt+i*1.7)%3.4)<.12,pop=b.enter?stEase((lt-i*.18)/.5):1;if(pop<=0)return;
   ctx.save();if(pop<1){ctx.translate(x0,gy);ctx.scale(pop,pop);ctx.translate(-x0,-gy)}
   if(!stick&&place!=='none'){ctx.fillStyle='rgba(0,0,0,.16)';ctx.beginPath();ctx.ellipse(x0,gy+FH*.01,FH*.2*(1-pose.jump*1.5),FH*.03,0,0,7);ctx.fill()}
-  const r=stCharacter(ctx,{cx:x0,gy,H:FH,pose,ch,boil,look,mk,blink,seed:i*101+7,t:lt+i*.7,act:a,flip:look<0&&ch.flipOk});heads[i]=r;ctx.restore();
+  const r=stCharacter(ctx,{cx:x0,gy,H:FH,pose,ch,boil,look,mk,blink,seed:i*101+7,t:lt+i*.7,act:a,want:moving?fdir:sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):stTowardOthers(xs,i)});heads[i]=r;ctx.restore();
   const fxk=b.ending?'confetti':b.title?(i%2?'wave':'jump'):isSp&&b.mood==='love'?'love':['cheer','clap','laugh','surprise','sad','angry','scared','facepalm','dance','sleep','jump','shrug'].includes(a)?a:isSp&&a==='think'?'think':'';if(fxk)fxList.push([fxk,r,i])});
  for(const[kd,r,i]of fxList)stFx(ctx,kd,r.head,r.r,lt,FH,i*31+7);
  ctx.restore();
@@ -682,7 +688,7 @@ function stickProps(s){const b=s.bg,cast=b.cast||[];return `<div class="grp"><h3
   <label class="f"><span>Tóc</span><select data-stchar="${ch.id}" data-k="hair">${[['bangs','Mái bằng'],['pigtails','Hai chỏm'],['bun','Búi'],['curly','Xoăn'],['tuft','Chỏm dựng'],['short','Ngắn'],['long','Dài'],['bob','Bob'],['spiky','Dựng'],['bald','Trọc'],['sprout','Chỏm sơ sinh']].map(h=>`<option value="${h[0]}"${ch.hair===h[0]?' selected':''}>${h[1]}</option>`).join('')}</select></label>
   <label class="f"><span>Phụ kiện</span><select data-stchar="${ch.id}" data-k="acc">${[['none','Không'],['cap','Mũ'],['bow','Nơ'],['glasses','Kính'],['tie','Cà vạt'],['cat','Tai mèo'],['bunny','Tai thỏ'],['bear','Tai gấu'],['crown','Vương miện'],['tiara','Vương miện nhỏ'],['mask','Mặt nạ'],['chefhat','Mũ đầu bếp'],['policecap','Mũ cảnh sát'],['helmet','Mũ phi hành gia'],['headband','Khăn ninja'],['headphones','Tai nghe'],['starclips','Kẹp sao + micro'],['flower','Hoa cài tóc'],['pacifier','Ti giả'],['bonnet','Mũ sơ sinh'],['nonla','Nón lá'],['santahat','Mũ Noel'],['firehat','Mũ cứu hoả'],['hardhat','Mũ bảo hộ'],['beret','Mũ nồi hoạ sĩ'],['gradcap','Mũ tốt nghiệp'],['nursecap','Mũ y tá']].map(h=>`<option value="${h[0]}"${ch.acc===h[0]?' selected':''}>${h[1]}</option>`).join('')}</select></label>
   <label class="f"><span>Áo</span><input type="color" data-stchar="${ch.id}" data-k="color" value="${ch.color||'#ff3d6e'}"></label><label class="f"><span>Da</span><input type="color" data-stchar="${ch.id}" data-k="skin" value="${ch.skin||'#eebf98'}"></label>
-  <label class="f"><span>Mẫu</span><select data-stchar="${ch.id}" data-k="preset"><option value="">—</option>${stPresetOpts(ch.preset)}</select></label>
+  ${ch.sprite||ch.face?`<label class="f"><span>Ảnh quay về</span><select data-stchar="${ch.id}" data-k="faceDir">${[['','Tự nhận'],['l','Bên trái'],['r','Bên phải']].map(v=>`<option value="${v[0]}"${(ch.faceDir||'')===v[0]?' selected':''}>${v[1]}</option>`).join('')}</select></label>`:''}<label class="f"><span>Mẫu</span><select data-stchar="${ch.id}" data-k="preset"><option value="">—</option>${stPresetOpts(ch.preset)}</select></label>
   <label class="f"><span>Giọng</span><select data-stchar="${ch.id}" data-k="voice">${voiceOptsAll(ch.voice||'')}</select></label><label class="f"><span>Tốc độ</span><select data-stchar="${ch.id}" data-k="rate">${[.8,.9,1,1.1,1.2,1.3].map(v=>`<option value="${v}"${(ch.rate||1)==v?' selected':''}>${v}×</option>`).join('')}</select></label>
   <button class="btn sm" data-act="st-sprite" data-ch="${ch.id}">${ch.sprite?'🖼 Đổi ảnh nhân vật':'🖼 Ảnh nhân vật'}</button>${ch.sprite?`<button class="btn sm" data-act="st-nosprite" data-ch="${ch.id}">Bỏ ảnh NV</button>`:''}
   <button class="btn sm" data-act="st-face" data-ch="${ch.id}">${ch.face?'📷 Đổi ảnh mặt':'📷 Ảnh mặt thật'}</button>${ch.face?`<button class="btn sm" data-act="st-noface" data-ch="${ch.id}">Bỏ ảnh</button>`:''}</div>`}).join('')}</div>`}
