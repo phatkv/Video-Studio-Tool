@@ -26,10 +26,10 @@ function stuPlaceThumb(p){const k='place|'+p;if(STU_TH[k])return STU_TH[k];try{c
 
 /* script text <-> rows */
 const stuActWord=id=>Object.keys(ST_TAG).find(k=>ST_TAG[k]===id)||id;
-function stuFromText(raw){const cast=[],rows=[];let place='';const add=(name,g)=>{if(!name||cast.some(c=>c.name.toLowerCase()===name.toLowerCase())||cast.length>=STU_MAX)return;const e=clFind(name);cast.push({name,gender:g||'',preset:e?'lib:'+e.key:''})};
- for(const l0 of String(raw).split('\n')){const l=l0.trim();if(!l)continue;let m=l.match(/^(nhân vật|characters?|cast)\s*:\s*(.+)$/i);
-  if(m){m[2].split(/[,;]/).forEach(x=>{const q=x.trim().match(/^(.+?)\s*\(([^)]*)\)\s*$/);add((q?q[1]:x).trim(),q?(/nữ|gái|female|girl|f\b/i.test(q[2])?'f':/nam|trai|male|boy|m\b/i.test(q[2])?'m':''):'')});continue}
-  m=l.match(/^(bối cảnh|địa điểm|setting|place)\s*:\s*(.+)$/i);if(m){place=stPlaceOf(m[2],'');continue}if(/^(tiêu đề|tên tập|title)\s*:/i.test(l)){rows.push({who:'_t',text:l.replace(/^[^:]*:\s*/,'')});continue}
+function stuFromText(raw){const cast=[],rows=[];let place='';const add=(name,g,pre)=>{if(!name||cast.some(c=>c.name.toLowerCase()===name.toLowerCase())||cast.length>=STU_MAX)return;const e=clFind(name);cast.push({name,gender:g||'',preset:e?'lib:'+e.key:pre||''})};
+ for(const l0 of stNormScript(raw).split('\n')){const l=l0.trim();if(!l)continue;let m=l.match(/^(nhân vật|characters?|cast)\s*:\s*(.+)$/i);
+  if(m){m[2].split(/[,;]/).forEach(x=>{const q=x.trim().match(/^(.+?)\s*\(([^)]*)\)\s*$/);add((q?q[1]:x).trim(),q?(/nữ|gái|female|girl|f\b/i.test(q[2])?'f':/nam|trai|male|boy|m\b/i.test(q[2])?'m':''):'',q?stAnimalOf(q[2]):'')});continue}
+  m=l.match(/^(bối cảnh|địa điểm|setting|place)\s*:\s*(.+)$/i);if(m){if(rows.length)rows.push({who:'_p',text:m[2].trim()});else place=stPlaceGuess(m[2])||stPlaceOf(m[2],'');continue}if(/^(tiêu đề|tên tập|title)\s*:/i.test(l)){rows.push({who:'_t',text:l.replace(/^[^:]*:\s*/,'')});continue}
   if(/^\(.*\)$/.test(l)){rows.push({who:'_d',text:l.slice(1,-1).trim()});continue}
   m=l.match(/^([\p{L}][\p{L}\p{N} .'’-]{0,23}?)\s*(\[[^\]]+\])?\s*:\s*(.+)$/u);if(m){const nm=m[1].trim();add(nm);let t=m[2]?stTags(m[2])[0]||'':'',tx=m[3].trim();
    /* a gesture written inside the line ("Chào! [vẫy]") moves to the gesture box */
@@ -38,7 +38,7 @@ function stuFromText(raw){const cast=[],rows=[];let place='';const add=(name,g)=
   rows.push({who:'_n',text:l})}
  const used=[];for(const c of cast){if(!c.preset){c.preset=stuGuess(c.name,c.gender||genderOfPerson(c.name),used)}used.push(c.preset)}return{cast,rows,place}}
 function stuText(){const S=STU,g=c=>{const x=stuGender(c);return x==='f'?' (nữ)':x==='m'?' (nam)':''};let out=S.cast.length?'Nhân vật: '+S.cast.map(c=>c.name+g(c)).join(', ')+'\n':'';
- for(const r of S.rows){const t=String(r.text||'').trim();if(!t)continue;out+=r.who==='_t'?'Tiêu đề: '+t:r.who==='_n'?t:r.who==='_d'?'('+t+')':r.who+(r.act?' ['+stuActWord(r.act)+']':'')+': '+t;out+='\n'}return out.trim()}
+ for(const r of S.rows){const t=String(r.text||'').trim();if(!t)continue;out+=r.who==='_t'?'Tiêu đề: '+t:r.who==='_p'?'Bối cảnh: '+t:r.who==='_n'?t:r.who==='_d'?'('+t+')':r.who+(r.act?' ['+stuActWord(r.act)+']':'')+': '+t;out+='\n'}return out.trim()}
 function stuLoad(raw){const d=stuFromText(raw);STU.cast=d.cast;STU.rows=d.rows;STU.place=d.place||'auto';STU.text=raw}
 
 /* ---------- events of the studio dialog ---------- */

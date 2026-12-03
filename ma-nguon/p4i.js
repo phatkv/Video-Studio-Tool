@@ -54,3 +54,16 @@ function stFringe(x,hc,r,col,ol){x.fillStyle=col;x.strokeStyle=ol;x.lineWidth=Ma
 /* an elder's upper eyelid, drooping softly over the top of the eye, with its lid line */
 function stLid(x,cx,cy,ew,eh,skin,r){x.save();x.beginPath();x.ellipse(cx,cy,ew*1.12,eh*1.12,0,0,7);x.clip();x.fillStyle=skin;x.beginPath();x.moveTo(cx-ew*1.3,cy-eh*1.3);x.lineTo(cx+ew*1.3,cy-eh*1.3);x.lineTo(cx+ew*1.3,cy-eh*.3);x.quadraticCurveTo(cx,cy-eh*.58,cx-ew*1.3,cy-eh*.3);x.closePath();x.fill();x.restore();
  x.strokeStyle='#24141c';x.lineWidth=Math.max(2.5,r*.055);x.beginPath();x.moveTo(cx-ew*1.08,cy-eh*.28);x.quadraticCurveTo(cx,cy-eh*.6,cx+ew*1.08,cy-eh*.28);x.stroke()}
+
+/* ---------- real-life heights for characters drawn from your own pictures ----------
+   A picture is otherwise stretched to the full character height, so a dog or a cat stood as tall as the children.
+   size: the character's choice in the Cảnh tab, or 'auto' = guessed from its name, library folder or file name
+   (cún / chó, mèo, thỏ / gà… → animals of their own size) and its age (bố, mẹ, ông, bà → grown-ups). Drawn characters already
+   scale by age themselves. */
+const ST_SIZES=[['auto','Tự đoán theo tên'],['adult','Người lớn'],['teen','Thiếu niên'],['kid','Trẻ em'],['toddler','Em bé'],['bigpet','Thú to (chó lớn, gấu)'],['pet','Chó'],['cat','Mèo'],['tiny','Thú nhỏ (thỏ, gà, chuột)']];
+const ST_SIZE_K={adult:1.18,teen:1.08,kid:1,toddler:.78,bigpet:.74,pet:.6,cat:.48,tiny:.4};
+const ST_SIZE_RE=[['tiny',/^(tho|ga|gacon|chuot|chim|vit|ech|hamster|bunny|rabbit|chick|mouse|bird|duck|frog)$/],['bigpet',/^(gau|ngua|bo|trau|bear|horse|cow)$/],['cat',/^(meo|miu|meomeo|kitty|cat|kitten)$/],['pet',/^(cun|cho|chocon|dog|puppy|doggy|pet|heo|lon|pig|cao|fox)$/]];
+function stSizeGuess(ch){const toks=[ch.name,ch.lib,MEDIA[ch.sprite]&&MEDIA[ch.sprite].name].filter(Boolean).flatMap(s=>String(s).replace(/\.[^.]+$/,'').split(/[\s_\-.\/]+/)).map(clFold).filter(Boolean);
+ for(const[k,re]of ST_SIZE_RE)if(toks.some(t=>re.test(t)))return k;
+ if(ch.species)return 'pet';const a=ch.age||'';if(a==='baby'||a==='toddler')return 'toddler';if(a==='teen')return 'teen';if(a==='adult'||a==='elder'||ch.adult||ST_ADULT.test(ch.name||''))return 'adult';return 'kid'}
+const stSizeOf=ch=>ST_SIZE_K[ch.size&&ch.size!=='auto'?ch.size:stSizeGuess(ch)]||1;

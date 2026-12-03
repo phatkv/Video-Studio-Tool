@@ -166,7 +166,7 @@ $('#pp').addEventListener('click',async e=>{const s=cur();if(tab==='kids'&&s&&e.
  case'st-nosprite':{const ch=P.chars.find(c=>c.id===e.target.closest('[data-act]').dataset.ch);if(ch){ch.sprite='';ch.frames=null;ch.lib=''}break}
  case'st-regen':{modal('<h2>Đang đọc lại lời các cảnh…</h2><div class="prog"><i style="width:50%"></i></div>');try{await genAll(true);for(const x of P.scenes)if(x.bg.type==='stick'&&MEDIA[x.voice.media]){x.voice.delay=x.voice.delay||.15;fitVoice(x)}}finally{hideModal()}break}
  case'st-noface':{const ch=P.chars.find(c=>c.id===e.target.closest('[data-act]').dataset.ch);if(ch)ch.face='';break}
- case'st-bgm':{const f=(await pick($('#fMulti'))).find(f=>/^(image|video)\//.test(f.type));if(!f)return;s.bg.bgMedia=await loadVisual(f);for(const x of P.scenes)if(x.bg.type==='stick'&&x.bg.place==='media'&&!x.bg.bgMedia)x.bg.bgMedia=s.bg.bgMedia;break}
+ case'st-bgm':{const f=await pickVisual();if(!f)return;s.bg.bgMedia=f._mediaId;for(const x of P.scenes)if(x.bg.type==='stick'&&x.bg.place==='media'&&!x.bg.bgMedia)x.bg.bgMedia=s.bg.bgMedia;break}
  case'dr-img':{const f=(await pick($('#fMulti'))).find(f=>/^image\//.test(f.type));if(!f)return;s.bg.media=await loadVisual(f);drTiming(s);toast('Đang chuẩn bị nét vẽ cho ảnh mới…');break}
  case'beat':{const per=+($('#beat-per')&&$('#beat-per').value)||4;P.beatPer=per;const B=beatSync(per);toast('Nhạc '+B.bpm+' BPM · mỗi cảnh '+per+' phách, cắt đúng nhịp');break}
  case'upscale':{modal(`<h2>AI đang làm nét ảnh…</h2><p class="note">Ảnh được phóng ×4 rồi lưu thành ảnh mới cho cảnh. Vùng chủ thể đã sửa tay (nếu có) cần sửa lại.</p><div class="prog"><i id="up-pg" style="width:2%"></i></div>`);try{await upscaleMedia(s.bg.media,p=>{const e=$('#up-pg');if(e)e.style.width=(p*100)+'%'});toast('Ảnh đã được làm nét')}finally{hideModal()}break}
@@ -269,7 +269,7 @@ $('#modal').addEventListener('click',async e=>{const a=e.target.closest('[data-m
  if(a==='cl-pick'){const fs=await pick($('#fDir'));if(!fs.length)return;const add=await clImport(fs);const n=$('#cl-info');if(n)n.innerHTML=clInfoHtml();for(const k of Object.keys(ST_PICK))if(ST_PICK[k].preset==='')delete ST_PICK[k];stCastTable();stuRefresh();toast(add.length?'Đã lưu '+add.length+' nhân vật vào thư viện':'Không thấy ảnh nhân vật trong thư mục');return}
  if(a==='cl-clear'){await clClear();const n=$('#cl-info');if(n)n.innerHTML=clInfoHtml();stCastTable();toast('Đã xoá thư viện nhân vật');return}
  if(a==='st-faces'){ST_FACES=(await pick($('#fMulti'))).filter(f=>/^image\//.test(f.type));const n=$('#st-fn');if(n)n.textContent=ST_FACES.length?ST_FACES.map(f=>f.name).join(', '):'Chưa chọn ảnh';return}
- if(a==='st-bgm'){const f=(await pick($('#fMulti'))).find(f=>/^(image|video)\//.test(f.type));ST_BGM=f||null;const n=$('#st-bgn');if(n)n.innerHTML=f?esc(f.name)+' <button class="btn sm" data-m="st-nobgm">Bỏ nền</button>':'';stuRefresh();return}
+ if(a==='st-bgm'){const f=await pickVisual();if(!f)return;ST_BGM=f;const n=$('#st-bgn');if(n)n.innerHTML=f?esc(f.name)+' <button class="btn sm" data-m="st-nobgm">Bỏ nền</button>':'';stuRefresh();return}
  if(a==='st-nobgm'){ST_BGM=null;const n=$('#st-bgn');if(n)n.textContent='';stuRefresh();return}
  if(a==='stl-go'){try{await stickGoLg()}catch(err){hideModal();toast('Lỗi: '+(err.message||err))}return}
  if(a==='sk-go'){try{if($('#stu'))await stuGo();else await stickGo()}catch(err){hideModal();toast('Lỗi: '+(err.message||err))}return}

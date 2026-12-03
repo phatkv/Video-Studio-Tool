@@ -115,6 +115,7 @@ Mẹo cho video học: thêm dòng `Tiêu đề: Bé học đếm` ở đầu k�
      - `Nam_blink.png` (hoặc `_nham`) — nhắm mắt → nhân vật chớp mắt
      - `Nam_talk.png` (hoặc `_noi`) — há miệng → mấp máy miệng theo giọng
      - `Nam_vay.png`, `Nam_nhay.png`, `Nam_buon.png`… (hoặc tên tiếng Anh `_wave`, `_jump`, `_sad`) — tư thế dùng khi cảnh có hành động đó
+     **Chiều cao thật:** tool tự đoán theo tên nhân vật / tên tệp — trẻ em cao chuẩn, người lớn (Bố, Mẹ, Ông, Bà…) cao hơn, chó (Cún, Chó…) khoảng 6/10, mèo (Mèo…) khoảng một nửa, thú nhỏ (Thỏ, Gà, Chuột…) nhỏ hơn nữa. Tên không nói lên loài (ví dụ “Lu”) thì chọn ở thẻ **Cảnh → Ngoại hình & giọng nhân vật → Chiều cao**.
      Ảnh biến thể nên cùng kích thước khung với ảnh chính để không bị lệch. Chọn lại thư mục để cập nhật; **Xoá thư viện** để làm lại từ đầu.
    - **🖼 Nền là ảnh / video của bạn:** thay bối cảnh vẽ sẵn bằng ảnh / video thật.
 2. Ở chế độ **Sửa dạng văn bản**: viết mỗi dòng dạng `Tên: lời thoại`, thêm hành động bằng `[vẫy]`, `[chạy]`, `[nhảy]`, `[hoan hô]`, `[múa]`, `[nghĩ]`, `[chỉ]`, `[buồn]`, `[giận]`, `[nhún vai]`, `[ngạc nhiên]`, `[cười]`, `[ngồi]`. Dòng `Nhân vật: Nam (nam), Lan (nữ)` khai báo giới tính để chọn giọng; dòng `Bối cảnh: công viên` chọn sân khấu.

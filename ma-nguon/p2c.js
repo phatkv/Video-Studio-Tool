@@ -25,6 +25,9 @@ function posterT(){const s=P.scenes[0];if(!s)return 0;const st=(s.texts||[]).map
 /* ---------- sound checks ---------- */
 /* iPhone: let the page's sound play even when the ring/silent switch is on silent (Safari 16.4+) */
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+const VIS_ERR=f=>`Không mở được “${f.name}”${/\.(heic|heif)$/i.test(f.name)||/heic|heif/i.test(f.type||'')?' (ảnh HEIC của iPhone, trình duyệt này chưa mở được)':''}. Hãy dùng ảnh JPG, PNG, WEBP hoặc video MP4. Trên iPhone: Cài đặt → Camera → Định dạng → Tương thích nhất, hoặc gửi ảnh qua Zalo/Messenger rồi tải về (ảnh sẽ thành JPG).`;
+/* choose one picture or clip and check right away that it opens: returns its media id, or null after saying why */
+async function pickVisual(){const f=(await pick($('#fMulti'))).find(f=>/^(image|video)\//.test(f.type)||/\.(jpe?g|png|webp|gif|bmp|avif|heic|heif|mp4|m4v|mov|webm)$/i.test(f.name));if(!f)return null;try{const id=await loadVisual(f);f._mediaId=id;return f}catch(e){toast(e.message||String(e));return null}}
 const AUDIO_ERR=f=>`Không đọc được tệp âm thanh “${f.name}”. Hãy dùng MP3, M4A, AAC, WAV hoặc OGG (tệp ghi âm của Zalo/iPhone dạng .amr, .caf, .wma: đổi sang MP3 trước).`;
 const bufPeak=b=>{let p=0;for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i+=4){const v=Math.abs(d[i]);if(v>p)p=v}}return p};
 const projHasSound=()=>!!(MEDIA[P.music.media]||P.scenes.some(s=>MEDIA[s.voice.media]||s.bg.keepAudio)||(P.kids&&P.kids.music));

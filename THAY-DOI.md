@@ -249,4 +249,22 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 
 ## Đợt 25 — câu kết đúng ngôn ngữ
 - Hoạt hình kịch bản tiếng Anh không còn kết bằng "Hẹn gặp lại các bé!": câu kết theo ngôn ngữ lời thoại — "See you next time, kids!" / "Hẹn gặp lại các bé!" khi nhân vật vẽ kiểu dễ thương cho bé, "See you next time!" / "Hẹn gặp lại nhé!" với kiểu vẽ khác.
+- Video bán hàng: lời kêu gọi mặc định "Đặt ngay ở giỏ hàng 🛒" thành "Order now from the cart 🛒" khi tên sản phẩm viết tiếng Anh (tự gõ lời kêu gọi khác thì giữ nguyên).
+- Rà soát mọi cách làm video bằng nội dung tiếng Anh (hoạt hình dễ thương / thường + phụ đề, người que, kịch bản lời dẫn và hội thoại, 4 mẫu video học cho bé, bán hàng): không còn chữ tiếng Việt nào trên hình, trong lời đọc hay phụ đề (bài kiểm tra t39).
 - Sửa được chữ ở cảnh kết và tiêu đề mở đầu: chọn cảnh đó → thẻ Cảnh → nhóm 🎬 Hoạt hình nhân vật (dùng cho cả video đã dựng trước đây).
+
+## Đợt 26 — chiều cao thật cho nhân vật dùng ảnh
+- Nhân vật dùng ảnh của bạn (thư viện nhân vật, ảnh riêng) trước đây đều cao bằng nhau nên chó, mèo đứng cao ngang trẻ con. Nay có chiều cao theo loại: trẻ em 1, thiếu niên 1,08, người lớn 1,18, em bé 0,78, chó 0,6, mèo 0,48, thú nhỏ (thỏ, gà, chuột) 0,4, thú to (gấu) 0,74.
+- Tự đoán theo tên nhân vật, tên thư mục thư viện và tên tệp (Cún, Chó, Mèo Mun, Thỏ, Bố, Mẹ…); chọn tay ở thẻ Cảnh → Ngoại hình & giọng nhân vật → **Chiều cao** (chỉ hiện với nhân vật dùng ảnh). Khung xem trước của hộp thoại hoạt hình cũng theo tỉ lệ này. Nhân vật vẽ sẵn vẫn theo tuổi như trước.
+
+## Đợt 27 — hiểu kịch bản viết theo kiểu thông thường
+- Dán kịch bản viết kiểu ChatGPT / kịch bản phim vào hoạt hình giờ được hiểu đúng: bỏ chữ đậm (**Nam**), tiêu đề #, gạch đầu dòng; danh sách "NHÂN VẬT:" có mô tả thành dòng nhân vật (đọc giới tính và loài từ mô tả: "chú chó" → chó, "cô bé" → nữ); "Lời dẫn: / Narrator:" là lời dẫn (không còn thành nhân vật tên "Lời dẫn"); tên viết HOA "NAM:" → Nam; cảm xúc trong ngoặc "Nam (vui vẻ):" thành cử chỉ.
+- Mỗi tiêu đề cảnh ("CẢNH 2 – Bờ hồ", "SCENE 2 - INT. BEDROOM - NIGHT", "[Bối cảnh: …]") đổi bối cảnh cho các cảnh sau; mỗi cảnh chỉ có những nhân vật thật sự xuất hiện trong cảnh đó (người nói hoặc được nhắc trong lời dẫn). Trước đây cả video một bối cảnh và mọi nhân vật đứng ở mọi cảnh.
+- Đoán bối cảnh ưu tiên nơi chốn hơn thời gian ("Trong nhà, buổi tối" → trong nhà, không phải phố đêm); hồ, sông, vườn, bãi cỏ → công viên.
+- Hộp thoại Hoạt hình nhân vật: kịch bản dán vào cũng được hiểu như trên; thêm loại dòng "🏞 Đổi bối cảnh" và khung xem trước đổi nền theo dòng đang chạy.
+- Sửa đoán cử chỉ khớp nhầm giữa chữ: "rồi", "tối" không còn thành ngạc nhiên ("ồ", "ối"); "lập tức", "tức là" không còn thành tức giận; "dạy" không còn thành gật đầu; "không được" không còn thành gật đầu; "Ừ, …" nay được nhận là gật đầu.
+
+## Đợt 28 — thêm nền là ảnh / video của bạn
+- Ảnh HEIC của iPhone (trình duyệt Chrome chưa mở được) làm nền hoạt hình: trước đây hộp thoại vẫn nhận, bấm Dựng thì báo lỗi tiếng Anh "The source image cannot be decoded" và để lại một dự án trống 0 cảnh. Nay tệp được kiểm tra ngay lúc chọn: không mở được thì báo bằng tiếng Việt kèm cách khắc phục (dùng JPG/PNG/WEBP/MP4; iPhone: Cài đặt → Camera → Định dạng → Tương thích nhất); nền được nạp trước khi tạo dự án mới nên lỗi không còn làm mất gì.
+- Khung xem trước của hộp thoại hiện đúng ảnh nền bạn chọn (trước chỉ là ô xám ghi tên tệp, dễ tưởng là chưa thêm được).
+- Ảnh / video mà trình duyệt không báo loại tệp (hay gặp trên Windows, Android) vẫn được nhận theo đuôi tệp, cả khi kéo thả vào danh sách cảnh; ảnh không mở được báo rõ lý do thay vì "Lỗi tệp".

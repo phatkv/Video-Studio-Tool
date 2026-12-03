@@ -64,13 +64,16 @@ const PROD_MOVES=['orbitR','dolly','truckL','crane','orbitL','pullback','float',
 function productDialog(){pause();modal(`<h2>Dựng video từ ảnh sản phẩm</h2><p class="note">Chọn 3–30 ảnh. Mỗi ảnh thành một cảnh với một kiểu máy quay điện ảnh khác nhau, kèm tên và giá.</p>
  <div class="grp"><button class="btn" data-m="pd-pick">Chọn ảnh sản phẩm…</button> <small id="pd-n" class="note">Chưa chọn ảnh</small>
  <label class="f"><span>Tên | Giá, mỗi dòng một ảnh theo thứ tự (bỏ trống thì dùng tên tệp)</span><textarea id="pd-lines" rows="6" placeholder="Bó hồng giấy pastel | 189.000đ&#10;Hoa len tulip | 99.000đ"></textarea></label>
- <div class="row"><label class="f"><span>Tên shop (cảnh mở đầu, chữ nằm sau sản phẩm)</span><input type="text" id="pd-shop" placeholder="Mộc Có Hoa"></label><label class="f"><span>Lời kêu gọi ở cảnh cuối</span><input type="text" id="pd-cta" value="Đặt ngay ở giỏ hàng 🛒"></label></div>
+ <div class="row"><label class="f"><span>Tên shop (cảnh mở đầu, chữ nằm sau sản phẩm)</span><input type="text" id="pd-shop" placeholder="Mộc Có Hoa"></label><label class="f"><span>Lời kêu gọi ở cảnh cuối</span><input type="text" id="pd-cta" value="${PD_CTA_VI}" title="Để nguyên thì tên sản phẩm viết tiếng Anh sẽ dùng: Order now from the cart 🛒"></label></div>
  <div class="row"><label class="f"><span>Phong cách</span><select id="pd-style">${Object.entries(PROD_STYLES).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('')}</select></label><label class="f"><span>Giây mỗi ảnh</span><input type="number" id="pd-dur" value="2.8" min="1" max="10" step=".1"></label></div>
  <label class="ck"><input type="checkbox" id="pd-new" checked> Làm dự án mới (bỏ chọn để thêm vào cuối dự án đang mở)</label>
  <label class="ck"><input type="checkbox" id="pd-beat" ${MEDIA[P.music.media]?'checked':''}> Cắt cảnh theo nhịp nhạc nền (nếu có nhạc)</label></div>
  <div class="bar"><button class="btn pri" data-m="pd-go">Dựng video</button><button class="btn" data-m="close">Huỷ</button></div>`);PD_FILES=[]}
 let PD_FILES=[];
-async function productGo(){if(!PD_FILES.length){toast('Chưa chọn ảnh sản phẩm');return}const st=PROD_STYLES[$('#pd-style').value]||PROD_STYLES.sang,dur=Math.max(1,+$('#pd-dur').value||2.8),lines=$('#pd-lines').value.split('\n').map(l=>l.trim()),shop=$('#pd-shop').value.trim(),cta=$('#pd-cta').value.trim(),fresh=$('#pd-new').checked,beat=$('#pd-beat').checked;
+/* the call to action left as the Vietnamese default follows the language of the product names (English names → English) */
+const PD_CTA_VI='Đặt ngay ở giỏ hàng 🛒',PD_CTA_EN='Order now from the cart 🛒';
+const pdCta=(cta,names)=>cta===PD_CTA_VI&&/\p{L}/u.test(names)&&!isVi(names)?PD_CTA_EN:cta;
+async function productGo(){if(!PD_FILES.length){toast('Chưa chọn ảnh sản phẩm');return}const st=PROD_STYLES[$('#pd-style').value]||PROD_STYLES.sang,dur=Math.max(1,+$('#pd-dur').value||2.8),lines=$('#pd-lines').value.split('\n').map(l=>l.trim()),shop=$('#pd-shop').value.trim(),cta=pdCta($('#pd-cta').value.trim(),lines.join(' ')+' '+shop),fresh=$('#pd-new').checked,beat=$('#pd-beat').checked;
  modal(`<h2>Đang dựng video sản phẩm</h2><p class="note" id="pd-st">Đang nạp ảnh…</p><div class="prog"><i id="pd-pg"></i></div>`);const scenes=[];
  for(let i=0;i<PD_FILES.length;i++){const f=PD_FILES[i];let id;try{id=await loadVisual(f)}catch(e){continue}$('#pd-st')&&($('#pd-st').textContent=`Ảnh ${i+1}/${PD_FILES.length}`);$('#pd-pg')&&($('#pd-pg').style.width=((i+1)/PD_FILES.length*100)+'%');
   const[nm0,pr0]=(lines[i]||'').split('|').map(x=>(x||'').trim()),name=nm0||f.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' '),price=pr0||'';

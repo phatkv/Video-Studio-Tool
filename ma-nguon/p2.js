@@ -48,8 +48,8 @@ function stopAudio(){if(live){live.stop();live=null}}
 
 /* ---------- media ---------- */
 async function loadVisual(file,fixedId){const url=URL.createObjectURL(file),id=fixedId||uid();
- if(file.type.startsWith('image/')){const img=new Image();img.src=url;try{await img.decode()}catch(e){URL.revokeObjectURL(url);throw e}MEDIA[id]={kind:'image',name:file.name,el:img,w:img.naturalWidth,h:img.naturalHeight,file,url}}
- else{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=url;await new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('Không đọc được video'))}});v.addEventListener('seeked',()=>dirty=true);MEDIA[id]={kind:'video',name:file.name,el:v,w:v.videoWidth,h:v.videoHeight,dur:v.duration,file,url};
+ if(file.type.startsWith('image/')||!file.type&&!/\.(mp4|m4v|mov|webm)$/i.test(file.name)){const img=new Image();img.src=url;try{await img.decode()}catch(e){URL.revokeObjectURL(url);throw new Error(VIS_ERR(file))}MEDIA[id]={kind:'image',name:file.name,el:img,w:img.naturalWidth,h:img.naturalHeight,file,url}}
+ else{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=url;await new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=()=>{URL.revokeObjectURL(url);rej(new Error(VIS_ERR(file)))}});v.addEventListener('seeked',()=>dirty=true);MEDIA[id]={kind:'video',name:file.name,el:v,w:v.videoWidth,h:v.videoHeight,dur:v.duration,file,url};
   /* decode the clip's own sound in the background so "keep original audio" can use it */
   const m=MEDIA[id];m.audioP=file.arrayBuffer().then(b=>getDecoder().decodeAudioData(b)).then(b=>{m.abuf=b;return b},()=>{m.abuf=null;m.noAudio=true;return null}).finally(()=>{if(tab==='scene')softRender()})}
  return id}
@@ -65,7 +65,7 @@ async function addFromFiles(files){let first=-1;
  /* a sound file dropped on the scene list becomes the background music */
  const au=files.find(f=>/^audio\//.test(f.type)||/\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|weba)$/i.test(f.name));
  if(au){try{P.music.media=await loadAudio(au);commit();toast('Đã đặt nhạc nền: '+au.name);renderAll()}catch(e){toast(e.message||String(e))}}
- for(const f of files){if(!/^(image|video)\//.test(f.type))continue;try{const id=await loadVisual(f),m=MEDIA[id];const s=newScene({dur:m.kind==='video'?Math.min(60,Math.max(.5,Math.round(m.dur*10)/10)):3,bg:{...newScene().bg,type:'media',media:id,motion:m.kind==='video'?'none':'zoomIn',fit:'cover'}});P.scenes.push(s);if(first<0)first=P.scenes.length-1}catch(e){toast('Lỗi tệp: '+f.name)}}
+ for(const f of files){if(!/^(image|video)\//.test(f.type)&&!/\.(jpe?g|png|webp|gif|bmp|avif|heic|heif|mp4|m4v|mov|webm)$/i.test(f.name))continue;try{const id=await loadVisual(f),m=MEDIA[id];const s=newScene({dur:m.kind==='video'?Math.min(60,Math.max(.5,Math.round(m.dur*10)/10)):3,bg:{...newScene().bg,type:'media',media:id,motion:m.kind==='video'?'none':'zoomIn',fit:'cover'}});P.scenes.push(s);if(first<0)first=P.scenes.length-1}catch(e){toast(e.message||'Lỗi tệp: '+f.name)}}
  if(first>=0){selS=first;selT=0;commit();renderAll()}}
 
 /* ---------- project library (IndexedDB): state + media + generated voices ---------- */
