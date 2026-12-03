@@ -285,3 +285,7 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 ## Đợt 32 — dòng thời gian cuộn ngang, phóng to được
 - Dòng thời gian (dải cảnh + các dòng chữ, giọng, tiếng, nhạc) không còn bị nén vừa khung: mỗi cảnh rộng tối thiểu ~56 px, cuộn ngang để xem hết; nút − / + / **Vừa khung** để thu phóng, Ctrl (⌘) + cuộn chuột để phóng tại chỗ con trỏ, cuộn chuột thường để cuộn ngang. Chọn cảnh ở danh sách thì dòng thời gian tự cuộn tới cảnh đó; khi phát, vạch phát luôn nằm trong tầm nhìn. Kéo thả, kéo mép khối, bấm để tua vẫn đúng khi đã cuộn.
 - Khung xem trước lúc chưa phát của video hoạt hình không còn trống: hiện lúc nhân vật cảnh đầu đã bước vào.
+
+## Đợt 33 — hiểu prompt truyện viết cho công cụ AI làm video
+- Dán prompt kiểu "# TIÊU ĐỀ / **Duration:** … / ## MAIN CHARACTERS / ### Scene 1 – … (0:00–0:25) / đoạn văn + lời thoại trong ngoặc kép / ## ENDING MESSAGE / ## AUDIO & PRODUCTION" vào hoạt hình: trước đây tool báo lỗi không dựng được (các dòng Duration, Genre… bị coi là nhân vật). Nay: bỏ qua thông tin sản xuất (thời lượng, đối tượng, phong cách, âm nhạc, ghi chú); mục nhân vật thành danh sách (Bunny là thỏ, Mom là nữ…); mỗi Scene đổi bối cảnh, đoán theo tên cảnh và câu đầu (bỏ mốc thời gian); đoạn văn thành chỉ dẫn diễn xuất (nhân vật làm theo, không đọc to); lời trong ngoặc kép do người được nhắc ở câu "X says:" ngay trước nói, nếu không thì người được nhắc gần nhất (he / she theo giới tính); "Narrator:" + lời là lời dẫn; chữ sau "Show … text:" thành thẻ chữ lớn.
+- Sửa lỗi dựng hỏng khi kịch bản có hơn 6 người nói.
