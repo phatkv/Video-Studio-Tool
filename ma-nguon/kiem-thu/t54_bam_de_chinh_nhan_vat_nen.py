@@ -3,7 +3,7 @@ setup cho nền"): a click on a character in the preview shows only that charact
 background shows only background groups; "Hiện mọi cài đặt" or a tab click brings everything back."""
 import asyncio
 from playwright.async_api import async_playwright
-from chung import URL, launch_kw, prep, OUT
+from chung import URL, launch_kw, prep, OUT, HERE
 
 VIS = '''()=>[...document.querySelectorAll('#pp>.grp')].filter(g=>!g.hidden).map(g=>g.querySelector('h3').textContent.trim())'''
 ROWS = '''()=>[...document.querySelectorAll('#pp [data-pfc]')].filter(e=>!e.hidden&&!e.closest('[hidden]')).map(e=>e.dataset.pfc)'''
@@ -31,6 +31,21 @@ async def main():
         g = await pg.evaluate(VIS); print('background click ->', g)
         if not g or any('Ngoại hình' in x or 'Động tác' in x for x in g) or not any('Hoạt hình' in x for x in g):
             raise SystemExit('ERR background focus shows the wrong settings')
+        if not await pg.locator('[data-act="st-bgm"].pri').count(): raise SystemExit('ERR no change-background button on background focus')
+        # the frame is outlined while the background is being edited
+        px = await pg.evaluate('''()=>{const c=document.querySelector('#cv'),x=c.getContext('2d'),k=c.width/window.__app.P.w,d=x.getImageData(Math.round(8*k),Math.round(c.height*.4),1,200).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]>200&&d[i+1]<120&&d[i+2]<160)n++;return n}''')
+        print('pink pixels on the frame edge', px)
+        if px < 20: raise SystemExit('ERR no outline around the background')
+        # change the background to your own picture, then use it for every scene
+        async with pg.expect_file_chooser() as fc:
+            await pg.click('[data-act="st-bgm"].pri')
+        await (await fc.value).set_files(str(HERE.parent.parent / 'anh-huong-dan' / 'kieu-bong-bong.png')); await pg.wait_for_timeout(1500)
+        bgs = await pg.evaluate("window.__app.P.scenes.map(s=>s.bg.place+':'+!!s.bg.bgMedia)"); print('backgrounds', bgs)
+        if bgs[0] != 'media:true': raise SystemExit('ERR the picture did not become the background')
+        await pg.mouse.click(box['left'], box['top']); await pg.wait_for_timeout(300)
+        await pg.click('[data-act="bg-all"]'); await pg.wait_for_timeout(300)
+        bgs = await pg.evaluate("window.__app.P.scenes.map(s=>s.bg.place+':'+!!s.bg.bgMedia)"); print('after use-for-all', bgs)
+        if any(b != 'media:true' for b in bgs): raise SystemExit('ERR use-for-all did not copy the background')
         # back to everything
         await pg.click('[data-act="pf-x"]'); await pg.wait_for_timeout(200)
         n = len(await pg.evaluate(VIS)); print('all groups again', n)

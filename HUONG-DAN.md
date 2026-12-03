@@ -159,7 +159,7 @@ Trong hộp thoại Hoạt hình nhân vật → bước 4 → **Kiểu vẽ nh�
 
 ## Bấm vào khung xem trước để chỉnh đúng thứ cần chỉnh
 - **Bấm vào một nhân vật** (cảnh hoạt hình): bảng bên phải chỉ còn phần của nhân vật đó: ngoại hình, giọng, động tác trong cảnh, bong bóng thoại. Nhân vật được viền nét đứt hồng trên khung xem trước.
-- **Bấm vào nền** (chỗ trống): bảng chỉ còn phần nền và bối cảnh: loại nền, bối cảnh, góc máy, ảnh/video nền, màu sắc & lớp phủ.
+- **Bấm vào nền** (chỗ trống): cả khung có viền nét đứt; bảng chỉ còn phần nền. Nhóm **🖼 Đổi nền** ở đầu: **Chọn / Đổi ảnh / video nền…** để dùng ảnh hay video của bạn làm nền (cả với cảnh hoạt hình), **Dùng nền này cho mọi cảnh** để áp cho cả video; bên dưới là loại nền, bối cảnh vẽ sẵn, góc máy, màu sắc & lớp phủ.
 - **Bấm vào chữ:** mở thẻ Chữ của lớp chữ đó (kéo để dời chỗ); lớp chữ đang chọn có viền nét đứt.
 - Ở các nhóm nút chọn kiểu (Kiểu nhanh của chữ, chuyển cảnh, phong cách quay), nút đang dùng có nền hồng đậm, chữ trắng.
 - **Sửa lời ngay tại khung:** nhấp đúp vào bong bóng thoại hoặc vào chữ → gõ lời mới → Enter để lưu (Shift+Enter xuống dòng, Esc huỷ). Bấm vào nhân vật thì nhóm **✏️ Lời thoại của cảnh** ở đầu bảng cho đổi người nói và sửa lời.

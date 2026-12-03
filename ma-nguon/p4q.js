@@ -32,6 +32,7 @@ cv.addEventListener('pointermove',e=>{if(e.buttons)return;const s0=at(T);let c='
 /* the box being edited: the clicked character, or the selected text layer in the Chữ tab (paused only) */
 function pfBox(){const s0=at(T);if(playing||!s0||s0.b>=0)return null;const sc=P.scenes[s0.a];
  if(PF&&PF.k==='char'&&sc.id===PF.sc)return (ST_HIT[PF.sc]||[]).find(z=>z.id===PF.id)||null;
+ if(PF&&PF.k==='bg'&&sc.id===PF.sc)return{x:8,y:8,w:P.w-16,h:P.h-16};
  if(tab==='text'&&s0.a===selS){const L=curT();const h=L&&hits[L.id];if(h)return{x:h.x-12,y:h.y-10,w:h.w+24,h:h.h+20}}return null}
 {const _ds=drawSnap;drawSnap=function(){_ds();const h=pfBox();if(!h)return;
  cx.save();cx.setTransform(PR.scale,0,0,PR.scale,0,0);cx.strokeStyle='#ff3d6e';cx.lineWidth=4/PR.scale;cx.setLineDash([16/PR.scale,10/PR.scale]);cx.beginPath();cx.roundRect(h.x,h.y,h.w,h.h,20);cx.stroke();cx.restore()}}
@@ -53,3 +54,9 @@ cv.addEventListener('dblclick',e=>{const s0=at(T);if(!s0||s0.b>=0)return;const s
  for(let k=sc.texts.length-1;k>=0;k--){const L=sc.texts[k],h=hits[L.id];if(pfIn(h,x,y)){pfEdit(h,L.text,v=>{L.text=v});return}}
  const bub=ST_BUB[sc.id],ch=sc.bg.type==='stick'&&(ST_HIT[sc.id]||[]).find(h=>pfIn(h,x,y));
  if(pfIn(bub,x,y)||(ch&&(ch.id===sc.speaker||ch.id===sc.bg.who))){pfEdit(bub||ch,sc.script||'',v=>{sc.script=v});return}});
+
+/* background focus: changing the picture is the first thing offered */
+function pfBgGrp(s){const b=s.bg,stick=b.type==='stick',has=stick?b.place==='media'&&b.bgMedia:b.type==='media'&&b.media,m=MEDIA[stick?b.bgMedia:b.media];
+ return `<div class="grp" data-pf="bg"><h3>🖼 Đổi nền</h3>${has&&m?`<p class="note">Đang dùng: ${esc(m.name||'ảnh / video của bạn')}</p>`:''}<div class="bar"><button class="btn pri sm" data-act="${stick?'st-bgm':'media'}">🖼 ${has?'Đổi ảnh / video nền khác…':'Chọn ảnh / video làm nền…'}</button>${P.scenes.length>1?'<button class="btn sm" data-act="bg-all">Dùng nền này cho mọi cảnh</button>':''}</div>
+ ${stick?'<p class="note">Hoặc chọn bối cảnh vẽ sẵn ở ô <b>Bối cảnh</b> bên dưới.</p>':'<p class="note">Hoặc đổi <b>Loại nền</b> (chuyển sắc, màu trơn) bên dưới.</p>'}</div>`}
+{const _pa=pfApply;pfApply=function(){_pa();if(!PF||PF.k!=='bg')return;const s=cur(),g=$('#pp>.grp:not([hidden])');if(s&&g)g.insertAdjacentHTML('beforebegin',pfBgGrp(s))}}

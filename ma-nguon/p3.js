@@ -144,7 +144,7 @@ $('#pp').addEventListener('click',async e=>{const s=cur();if(tab==='kids'&&s&&e.
  const tr=e.target.closest('[data-trans]');if(tr){s.trans.type=tr.dataset.trans;(s.own=s.own||{}).trans=1;commit();renderProps();renderScenes();renderTimeline();const tl=TL(),x=tl[selS];if(x.td>0){pause();seek(Math.max(0,tl[selS+1].start-.5));stopAt=tl[selS+1].start+x.td+.5;play()}return}
  const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
  try{switch(a){
- case'media':{const[f]=await pick($('#fMedia'));if(!f)return;const id=await loadVisual(f),m=MEDIA[id];s.bg.media=id;s.bg.vin=0;if(m.kind==='video'){s.dur=Math.min(60,Math.max(.5,Math.round(m.dur*10)/10));s.bg.motion='none'}break}
+ case'media':{const[f]=await pick($('#fMedia'));if(!f)return;const id=await loadVisual(f),m=MEDIA[id];s.bg.type='media';s.bg.media=id;(s.own=s.own||{}).bg=1;s.bg.vin=0;if(m.kind==='video'){s.dur=Math.min(60,Math.max(.5,Math.round(m.dur*10)/10));s.bg.motion='none'}break}
  case'media-x':s.bg.media='';break;
  case'fr-reset':Object.assign(s.bg,FR_DEF);break;
  case'split':splitScene(selS);return;
@@ -180,7 +180,8 @@ $('#pp').addEventListener('click',async e=>{const s=cur();if(tab==='kids'&&s&&e.
  case'st-nosprite':{const ch=P.chars.find(c=>c.id===e.target.closest('[data-act]').dataset.ch);if(ch){ch.sprite='';ch.frames=null;ch.lib=''}break}
  case'st-regen':{modal('<h2>Đang đọc lại lời các cảnh…</h2><div class="prog"><i style="width:50%"></i></div>');try{await genAll(true);for(const x of P.scenes)if(x.bg.type==='stick'&&MEDIA[x.voice.media]){x.voice.delay=x.voice.delay||.15;fitVoice(x)}}finally{hideModal()}break}
  case'st-noface':{const ch=P.chars.find(c=>c.id===e.target.closest('[data-act]').dataset.ch);if(ch)ch.face='';break}
- case'st-bgm':{const f=await pickVisual();if(!f)return;s.bg.bgMedia=f._mediaId;for(const x of P.scenes)if(x.bg.type==='stick'&&x.bg.place==='media'&&!x.bg.bgMedia)x.bg.bgMedia=s.bg.bgMedia;break}
+ case'bg-all':{const n=P.scenes.filter(x=>x!==s&&x.bg.type===s.bg.type).map(x=>{x.own=x.own||{};x.own[s.bg.type==='stick'?'place':'bg']=1;if(s.bg.type==='stick'){x.bg.place=s.bg.place;x.bg.bgMedia=s.bg.bgMedia}else if(s.bg.type==='media')x.bg.media=s.bg.media;else{x.bg.c1=s.bg.c1;x.bg.c2=s.bg.c2;x.bg.angle=s.bg.angle}}).length;toast(n?'Đã dùng nền này cho '+n+' cảnh khác':'Không có cảnh nào khác cùng loại nền');break}
+ case'st-bgm':{const f=await pickVisual();if(!f)return;s.bg.bgMedia=f._mediaId;s.bg.place='media';(s.own=s.own||{}).place=1;for(const x of P.scenes)if(x.bg.type==='stick'&&x.bg.place==='media'&&!x.bg.bgMedia)x.bg.bgMedia=s.bg.bgMedia;break}
  case'dr-img':{const f=(await pick($('#fMulti'))).find(f=>/^image\//.test(f.type));if(!f)return;s.bg.media=await loadVisual(f);drTiming(s);toast('Đang chuẩn bị nét vẽ cho ảnh mới…');break}
  case'beat':{const per=+($('#beat-per')&&$('#beat-per').value)||4;P.beatPer=per;const B=beatSync(per);toast('Nhạc '+B.bpm+' BPM · mỗi cảnh '+per+' phách, cắt đúng nhịp');break}
  case'upscale':{modal(`<h2>AI đang làm nét ảnh…</h2><p class="note">Ảnh được phóng ×4 rồi lưu thành ảnh mới cho cảnh. Vùng chủ thể đã sửa tay (nếu có) cần sửa lại.</p><div class="prog"><i id="up-pg" style="width:2%"></i></div>`);try{await upscaleMedia(s.bg.media,p=>{const e=$('#up-pg');if(e)e.style.width=(p*100)+'%'});toast('Ảnh đã được làm nét')}finally{hideModal()}break}

@@ -327,3 +327,4 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 - Lớp chữ đang chọn ở thẻ Chữ có viền nét đứt trên khung xem trước, giống nhân vật.
 - Viền nhân vật bao trọn cả người (tai, mũ, tay giơ, chân) với mọi kiểu vẽ: dễ thương, hoạt hình, người que, 3D.
 - Sửa lời ngay: bấm vào nhân vật (hoặc bong bóng của người đang nói) → nhóm **✏️ Lời thoại của cảnh** đứng đầu bảng: đổi người nói, sửa lời thoại, nút "Cho … nói câu này". **Nhấp đúp** vào bong bóng thoại hoặc vào chữ trên khung xem trước → ô sửa hiện ngay tại chỗ; Enter lưu, Shift+Enter xuống dòng, Esc huỷ.
+- Bấm vào nền: khung xem trước có viền nét đứt quanh cả khung; nhóm **🖼 Đổi nền** đứng đầu bảng với nút **Chọn / Đổi ảnh / video nền…** (cảnh hoạt hình dùng ảnh của bạn thay bối cảnh vẽ sẵn) và **Dùng nền này cho mọi cảnh**. Ở thẻ Cảnh → 🎬 Hoạt hình nhân vật, nút "Dùng ảnh / video của bạn làm nền…" luôn hiện (trước chỉ hiện khi Bối cảnh = ảnh của bạn).

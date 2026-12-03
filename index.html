@@ -3387,7 +3387,7 @@ $('#pp').addEventListener('click',async e=>{const s=cur();if(tab==='kids'&&s&&e.
  const tr=e.target.closest('[data-trans]');if(tr){s.trans.type=tr.dataset.trans;(s.own=s.own||{}).trans=1;commit();renderProps();renderScenes();renderTimeline();const tl=TL(),x=tl[selS];if(x.td>0){pause();seek(Math.max(0,tl[selS+1].start-.5));stopAt=tl[selS+1].start+x.td+.5;play()}return}
  const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
  try{switch(a){
- case'media':{const[f]=await pick($('#fMedia'));if(!f)return;const id=await loadVisual(f),m=MEDIA[id];s.bg.media=id;s.bg.vin=0;if(m.kind==='video'){s.dur=Math.min(60,Math.max(.5,Math.round(m.dur*10)/10));s.bg.motion='none'}break}
+ case'media':{const[f]=await pick($('#fMedia'));if(!f)return;const id=await loadVisual(f),m=MEDIA[id];s.bg.type='media';s.bg.media=id;(s.own=s.own||{}).bg=1;s.bg.vin=0;if(m.kind==='video'){s.dur=Math.min(60,Math.max(.5,Math.round(m.dur*10)/10));s.bg.motion='none'}break}
  case'media-x':s.bg.media='';break;
  case'fr-reset':Object.assign(s.bg,FR_DEF);break;
  case'split':splitScene(selS);return;
@@ -3423,7 +3423,8 @@ $('#pp').addEventListener('click',async e=>{const s=cur();if(tab==='kids'&&s&&e.
  case'st-nosprite':{const ch=P.chars.find(c=>c.id===e.target.closest('[data-act]').dataset.ch);if(ch){ch.sprite='';ch.frames=null;ch.lib=''}break}
  case'st-regen':{modal('<h2>Đang đọc lại lời các cảnh…</h2><div class="prog"><i style="width:50%"></i></div>');try{await genAll(true);for(const x of P.scenes)if(x.bg.type==='stick'&&MEDIA[x.voice.media]){x.voice.delay=x.voice.delay||.15;fitVoice(x)}}finally{hideModal()}break}
  case'st-noface':{const ch=P.chars.find(c=>c.id===e.target.closest('[data-act]').dataset.ch);if(ch)ch.face='';break}
- case'st-bgm':{const f=await pickVisual();if(!f)return;s.bg.bgMedia=f._mediaId;for(const x of P.scenes)if(x.bg.type==='stick'&&x.bg.place==='media'&&!x.bg.bgMedia)x.bg.bgMedia=s.bg.bgMedia;break}
+ case'bg-all':{const n=P.scenes.filter(x=>x!==s&&x.bg.type===s.bg.type).map(x=>{x.own=x.own||{};x.own[s.bg.type==='stick'?'place':'bg']=1;if(s.bg.type==='stick'){x.bg.place=s.bg.place;x.bg.bgMedia=s.bg.bgMedia}else if(s.bg.type==='media')x.bg.media=s.bg.media;else{x.bg.c1=s.bg.c1;x.bg.c2=s.bg.c2;x.bg.angle=s.bg.angle}}).length;toast(n?'Đã dùng nền này cho '+n+' cảnh khác':'Không có cảnh nào khác cùng loại nền');break}
+ case'st-bgm':{const f=await pickVisual();if(!f)return;s.bg.bgMedia=f._mediaId;s.bg.place='media';(s.own=s.own||{}).place=1;for(const x of P.scenes)if(x.bg.type==='stick'&&x.bg.place==='media'&&!x.bg.bgMedia)x.bg.bgMedia=s.bg.bgMedia;break}
  case'dr-img':{const f=(await pick($('#fMulti'))).find(f=>/^image\//.test(f.type));if(!f)return;s.bg.media=await loadVisual(f);drTiming(s);toast('Đang chuẩn bị nét vẽ cho ảnh mới…');break}
  case'beat':{const per=+($('#beat-per')&&$('#beat-per').value)||4;P.beatPer=per;const B=beatSync(per);toast('Nhạc '+B.bpm+' BPM · mỗi cảnh '+per+' phách, cắt đúng nhịp');break}
  case'upscale':{modal(`<h2>AI đang làm nét ảnh…</h2><p class="note">Ảnh được phóng ×4 rồi lưu thành ảnh mới cho cảnh. Vùng chủ thể đã sửa tay (nếu có) cần sửa lại.</p><div class="prog"><i id="up-pg" style="width:2%"></i></div>`);try{await upscaleMedia(s.bg.media,p=>{const e=$('#up-pg');if(e)e.style.width=(p*100)+'%'});toast('Ảnh đã được làm nét')}finally{hideModal()}break}
@@ -5308,7 +5309,7 @@ async function stickGo(o){o=o||{};const raw=o.text!=null?o.text:($('#st-txt')?$(
   const first=P.scenes.length;P.scenes.push(...r.scenes);selS=first;commit();renderAll();
   if(voice){say('Đang tạo giọng AI…');try{await genAll(true)}catch(e){console.warn('genAll',e);toast('Không tạo được giọng AI: '+(e.message||e))}for(const s of r.scenes)if(MEDIA[s.voice.media]){s.voice.delay=.15;fitVoice(s)}commit();renderAll()}
   if(!o.quiet)hideModal();toast(`Đã dựng ${r.scenes.length} cảnh · ${r.chars.length} nhân vật`);return r}catch(e){if(!o.quiet)hideModal();throw e}}
-function stickProps(s){const b=s.bg,cast=b.cast||[];return `<div class="grp" data-pf="bg"><h3>🎬 Hoạt hình nhân vật</h3>${b.ending!=null?F.inp('b:ending','Chữ ở cảnh kết'):''}${b.title?F.inp('b:title','Tiêu đề mở đầu'):''}<div class="row">${F.sel('b:place','Bối cảnh',ST_PLACES.filter(p=>p[0]!=='auto'),0)}${F.sel('b:shot','Góc máy',[['auto','Tự đổi'],['wide','Toàn cảnh'],['close','Cận người nói']],0)}</div>${b.place==='media'?'<div class="bar"><button class="btn sm" data-act="st-bgm">🖼 Chọn ảnh / video nền…</button></div>':''}</div>
+function stickProps(s){const b=s.bg,cast=b.cast||[];return `<div class="grp" data-pf="bg"><h3>🎬 Hoạt hình nhân vật</h3>${b.ending!=null?F.inp('b:ending','Chữ ở cảnh kết'):''}${b.title?F.inp('b:title','Tiêu đề mở đầu'):''}<div class="row">${F.sel('b:place','Bối cảnh',ST_PLACES.filter(p=>p[0]!=='auto'),0)}${F.sel('b:shot','Góc máy',[['auto','Tự đổi'],['wide','Toàn cảnh'],['close','Cận người nói']],0)}</div><div class="bar"><button class="btn sm" data-act="st-bgm">🖼 ${b.place==='media'&&b.bgMedia?'Đổi ảnh / video nền…':'Dùng ảnh / video của bạn làm nền…'}</button></div></div>
  <div class="grp" data-pf="char" data-pfl><h3>💬 Bong bóng thoại</h3>${F.chk('b:bubble','Hiện bong bóng thoại')}${stBubbleAllBtns()}${b.bubble!==false?`<div class="bar" style="align-items:flex-end">${F.sel('b:bstyle','Kiểu bong bóng',ST_BSTYLES)}${F.sel('b:bhl','Màu chữ đang đọc',ST_BHL)}${F.sel('b:bfont','Font chữ',stBubbleFonts())}</div><div class="bar"><button class="btn sm" data-act="bst-all">Dùng kiểu, màu, font bong bóng này cho mọi cảnh</button></div>`:''}
 </div>
  ${cast.length?`<div class="grp" data-pf="char"><h3>🕺 Động tác trong cảnh</h3>`:''}${cast.map((c,i)=>{const ch=P.chars.find(z=>z.id===c.id);return `<label class="f" data-pfc="${esc(c.id)}"><span>${esc(ch?ch.name:'Nhân vật')}${c.id===b.who?' (đang nói)':''}</span><select data-stact="${i}">${ST_ACTS.map(a=>`<option value="${a[0]}"${(c.act||'auto')===a[0]?' selected':''}>${a[1]}</option>`).join('')}</select></label>`}).join('')}${cast.length?'</div>':''}
@@ -6051,6 +6052,7 @@ cv.addEventListener('pointermove',e=>{if(e.buttons)return;const s0=at(T);let c='
 /* the box being edited: the clicked character, or the selected text layer in the Chữ tab (paused only) */
 function pfBox(){const s0=at(T);if(playing||!s0||s0.b>=0)return null;const sc=P.scenes[s0.a];
  if(PF&&PF.k==='char'&&sc.id===PF.sc)return (ST_HIT[PF.sc]||[]).find(z=>z.id===PF.id)||null;
+ if(PF&&PF.k==='bg'&&sc.id===PF.sc)return{x:8,y:8,w:P.w-16,h:P.h-16};
  if(tab==='text'&&s0.a===selS){const L=curT();const h=L&&hits[L.id];if(h)return{x:h.x-12,y:h.y-10,w:h.w+24,h:h.h+20}}return null}
 {const _ds=drawSnap;drawSnap=function(){_ds();const h=pfBox();if(!h)return;
  cx.save();cx.setTransform(PR.scale,0,0,PR.scale,0,0);cx.strokeStyle='#ff3d6e';cx.lineWidth=4/PR.scale;cx.setLineDash([16/PR.scale,10/PR.scale]);cx.beginPath();cx.roundRect(h.x,h.y,h.w,h.h,20);cx.stroke();cx.restore()}}
@@ -6072,6 +6074,12 @@ cv.addEventListener('dblclick',e=>{const s0=at(T);if(!s0||s0.b>=0)return;const s
  for(let k=sc.texts.length-1;k>=0;k--){const L=sc.texts[k],h=hits[L.id];if(pfIn(h,x,y)){pfEdit(h,L.text,v=>{L.text=v});return}}
  const bub=ST_BUB[sc.id],ch=sc.bg.type==='stick'&&(ST_HIT[sc.id]||[]).find(h=>pfIn(h,x,y));
  if(pfIn(bub,x,y)||(ch&&(ch.id===sc.speaker||ch.id===sc.bg.who))){pfEdit(bub||ch,sc.script||'',v=>{sc.script=v});return}});
+
+/* background focus: changing the picture is the first thing offered */
+function pfBgGrp(s){const b=s.bg,stick=b.type==='stick',has=stick?b.place==='media'&&b.bgMedia:b.type==='media'&&b.media,m=MEDIA[stick?b.bgMedia:b.media];
+ return `<div class="grp" data-pf="bg"><h3>🖼 Đổi nền</h3>${has&&m?`<p class="note">Đang dùng: ${esc(m.name||'ảnh / video của bạn')}</p>`:''}<div class="bar"><button class="btn pri sm" data-act="${stick?'st-bgm':'media'}">🖼 ${has?'Đổi ảnh / video nền khác…':'Chọn ảnh / video làm nền…'}</button>${P.scenes.length>1?'<button class="btn sm" data-act="bg-all">Dùng nền này cho mọi cảnh</button>':''}</div>
+ ${stick?'<p class="note">Hoặc chọn bối cảnh vẽ sẵn ở ô <b>Bối cảnh</b> bên dưới.</p>':'<p class="note">Hoặc đổi <b>Loại nền</b> (chuyển sắc, màu trơn) bên dưới.</p>'}</div>`}
+{const _pa=pfApply;pfApply=function(){_pa();if(!PF||PF.k!=='bg')return;const s=cur(),g=$('#pp>.grp:not([hidden])');if(s&&g)g.insertAdjacentHTML('beforebegin',pfBgGrp(s))}}
 
 /* ---------- kids animation: image assets, sprites, particles, fun SFX, generated music, templates ---------- */
 const KDEF={music:false,mvol:.35,style:'happy',bpm:112,duck:true,sfx:true,svol:.7,cute:0,rmWhite:true};
