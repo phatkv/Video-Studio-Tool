@@ -48,7 +48,7 @@ function stopAudio(){if(live){live.stop();live=null}}
 
 /* ---------- media ---------- */
 async function loadVisual(file,fixedId){const url=URL.createObjectURL(file),id=fixedId||uid();
- if(file.type.startsWith('image/')||!file.type&&!/\.(mp4|m4v|mov|webm)$/i.test(file.name)){const img=new Image();img.src=url;try{await img.decode()}catch(e){URL.revokeObjectURL(url);throw new Error(VIS_ERR(file))}MEDIA[id]={kind:'image',name:file.name,el:img,w:img.naturalWidth,h:img.naturalHeight,file,url}}
+ if(file.type.startsWith('image/')||!file.type&&!/\.(mp4|m4v|mov|webm)$/i.test(file.name)){const img=new Image();img.src=url;try{await img.decode()}catch(e){URL.revokeObjectURL(url);/* iPhone HEIC: convert with the computer's HEVC decoder, then load the JPEG */if(isHeic(file)){let jpg=null;try{jpg=await heicToJpeg(file)}catch(e2){console.warn('HEIC:',e2);throw new Error(VIS_ERR(file,e2))}return loadVisual(jpg,fixedId)}throw new Error(VIS_ERR(file))}MEDIA[id]={kind:'image',name:file.name,el:img,w:img.naturalWidth,h:img.naturalHeight,file,url}}
  else{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=url;await new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=()=>{URL.revokeObjectURL(url);rej(new Error(VIS_ERR(file)))}});v.addEventListener('seeked',()=>dirty=true);MEDIA[id]={kind:'video',name:file.name,el:v,w:v.videoWidth,h:v.videoHeight,dur:v.duration,file,url};
   /* decode the clip's own sound in the background so "keep original audio" can use it */
   const m=MEDIA[id];m.audioP=file.arrayBuffer().then(b=>getDecoder().decodeAudioData(b)).then(b=>{m.abuf=b;return b},()=>{m.abuf=null;m.noAudio=true;return null}).finally(()=>{if(tab==='scene')softRender()})}

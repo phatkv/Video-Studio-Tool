@@ -34,6 +34,8 @@ async def main():
         except Exception: pass
         kept = await pg.evaluate("!!window.__app.MEDIA[window.__app.P.scenes[0].voice.media]")
         if not kept: print('toast:', await pg.evaluate("[...document.querySelectorAll('.toast,#toast')].map(x=>x.textContent).join('|')"))
+        try: await pg.wait_for_function("/không có tiếng/.test(document.querySelector('#modal.on h2')?.textContent||'')", timeout=5000)
+        except Exception: pass
         h2 = await pg.evaluate("document.querySelector('#modal.on h2')?.textContent||''")
         print('silent take kept', kept, '·', h2)
         if not (kept and 'không có tiếng' in h2): raise SystemExit('ERR silent recording not explained')

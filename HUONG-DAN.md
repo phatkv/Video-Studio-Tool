@@ -134,6 +134,9 @@ Thẻ **Cảnh → nhóm Giọng đọc của cảnh → 🎙 Ghi âm giọng**,
 - iPhone: tool vẫn phát tiếng khi máy gạt sang chế độ im lặng (Safari 16.4 trở lên).
 - Video xuất ra không có tiếng? Một số trình duyệt không ghi được âm thanh vào MP4; tool sẽ cảnh báo ngay ở hộp “Video đã sẵn sàng”. Hãy xuất bằng Chrome hoặc Edge bản mới.
 
+## Ảnh HEIC chụp từ iPhone
+Chrome / Edge không tự mở được ảnh HEIC (định dạng mặc định của iPhone, nén bằng chuẩn HEVC có bản quyền). Tool tự chuyển HEIC sang JPG bằng bộ giải mã HEVC có sẵn trong máy, nên cứ chọn hoặc kéo thả ảnh HEIC như ảnh thường (làm cảnh, làm nền hoạt hình…), ảnh chụp dọc được xoay đúng chiều. Máy Mac và đa số máy Windows đời mới có sẵn bộ giải mã; nếu tool báo "máy chưa có bộ giải mã HEVC": trên Windows cài **HEVC Video Extensions** từ Microsoft Store, hoặc đổi ảnh sang JPG (iPhone: Cài đặt → Camera → Định dạng → Tương thích nhất).
+
 ## Nhạc nền
 Thẻ **Giọng & nhạc → Nhạc nền → Chọn nhạc**, hoặc **kéo thả** tệp nhạc vào danh sách cảnh bên trái. Dùng MP3, M4A, AAC, WAV hoặc OGG; tệp ghi âm dạng .amr, .caf, .wma (Zalo, iPhone) cần đổi sang MP3 trước, tool sẽ báo rõ nếu không đọc được.
 

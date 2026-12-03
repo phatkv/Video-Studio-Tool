@@ -268,3 +268,7 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 - Ảnh HEIC của iPhone (trình duyệt Chrome chưa mở được) làm nền hoạt hình: trước đây hộp thoại vẫn nhận, bấm Dựng thì báo lỗi tiếng Anh "The source image cannot be decoded" và để lại một dự án trống 0 cảnh. Nay tệp được kiểm tra ngay lúc chọn: không mở được thì báo bằng tiếng Việt kèm cách khắc phục (dùng JPG/PNG/WEBP/MP4; iPhone: Cài đặt → Camera → Định dạng → Tương thích nhất); nền được nạp trước khi tạo dự án mới nên lỗi không còn làm mất gì.
 - Khung xem trước của hộp thoại hiện đúng ảnh nền bạn chọn (trước chỉ là ô xám ghi tên tệp, dễ tưởng là chưa thêm được).
 - Ảnh / video mà trình duyệt không báo loại tệp (hay gặp trên Windows, Android) vẫn được nhận theo đuôi tệp, cả khi kéo thả vào danh sách cảnh; ảnh không mở được báo rõ lý do thay vì "Lỗi tệp".
+
+## Đợt 29 — mở được ảnh HEIC của iPhone
+- Ảnh HEIC (iPhone) giờ dùng được ở mọi chỗ chọn / kéo thả ảnh: tool đọc tệp HEIF (các ô ảnh 512×512, vị trí, cỡ, góc xoay, lật gương), giải mã từng ô bằng bộ giải mã HEVC có sẵn trong máy qua WebCodecs, ghép lại và lưu thành JPG. Không nhúng thêm bộ giải mã nào (HEVC là chuẩn có bản quyền — lý do Chrome / Edge không tự mở HEIC). Ảnh 12 MP chuyển trong khoảng 0,3 giây.
+- Máy không có bộ giải mã HEVC: báo rõ cách khắc phục (Windows: cài HEVC Video Extensions; hoặc dùng JPG).
