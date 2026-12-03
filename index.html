@@ -190,7 +190,7 @@ kbd{font:11px/1 ui-monospace,monospace;border:1px solid var(--ln);border-bottom-
 .stu-row{grid-template-columns:30px minmax(0,1fr) minmax(0,1fr) auto auto auto!important;grid-template-areas:'av who act . . .' 'txt txt txt txt txt txt'!important;border-left:4px solid var(--c)!important}
 .stu-av{grid-area:av;width:30px;height:34px;object-fit:contain;display:grid;place-items:center;font-size:16px}
 .stu-ci{border-left:4px solid var(--c);padding-left:8px}.stu-ci+.stu-ci .f>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.stu-meta{display:flex;gap:6px;align-items:center;flex-basis:100%;padding-left:50px}
-.stu-row.playing{background:#3a1424;box-shadow:0 0 0 2px var(--c)}.stu-foot .btn.pri:disabled{opacity:.45;cursor:not-allowed}
+.stu-row.playing{background:#3a1424;box-shadow:0 0 0 2px var(--c)}.stu-dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid #fff6}.stu-foot .btn.pri:disabled{opacity:.45;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -3335,6 +3335,7 @@ $('#pp').addEventListener('click',async e=>{const s=cur();if(tab==='kids'&&s&&e.
  case'media-x':s.bg.media='';break;
  case'fr-reset':Object.assign(s.bg,FR_DEF);break;
  case'split':splitScene(selS);return;
+ case'bst-all':{for(const x of P.scenes)if(x.bg.type==='stick'){x.bg.bstyle=s.bg.bstyle||'auto';x.bg.bhl=s.bg.bhl||'auto';x.bg.bfont=s.bg.bfont||''}toast('Đã dùng kiểu, màu, font bong bóng này cho mọi cảnh');break}
  case'cine-look':{const L=CINE_LOOKS[+e.target.closest('[data-look]').dataset.look];if(L)Object.assign(s.bg,L[1]);break}
  case'cine-all':{const moves=['dolly','orbitR','truckL','pullback','crane','orbitL','float','vertigo','truckR','fpv'];let n=0;P.scenes.forEach((x,i)=>{const mm=MEDIA[x.bg.media];if(x.bg.type==='media'&&mm&&mm.kind==='image'){const L=CINE_LOOKS[s.bg.cine==='none'?1:0];const src=s.bg.cine==='none'?L[1]:Object.fromEntries(Object.keys(CINE_DEF).map(k=>[k,s.bg[k]]));Object.assign(x.bg,src,{cine:moves[n%moves.length]});n++}});toast(n?'Đã bật camera điện ảnh cho '+n+' cảnh ảnh':'Chưa có cảnh nào dùng ảnh');break}
  case'cine-off':s.bg.cine='none';break;
@@ -3542,7 +3543,7 @@ class FrameSource{constructor(d){this.d=d;this.cur=null;this.q=[];const S=d.samp
 async function makeFrameSource(m){if(!('VideoDecoder' in window)||!m.file)return null;try{const d=await demuxVideo(m.file);const cfg={codec:d.codec,codedWidth:d.w,codedHeight:d.h};if(d.desc)cfg.description=d.desc;if(!(await VideoDecoder.isConfigSupported(cfg)).supported)return null;return new FrameSource(d)}catch(e){console.warn('fast video path off:',e);return null}}
 /* render the current project to an MP4 blob; st/pg report status and progress */
 async function encodeVideo(st,pg){const W=P.w,H=P.h,fps=+P.fps,tot=total(),N=Math.max(1,Math.round(tot*fps));
-  const fonts=new Set(P.scenes.flatMap(s=>s.texts.map(t=>`${t.weight} 40px "${t.font}"`)));await cx_(Promise.all([...fonts].map(f=>document.fonts.load(f,'Tiếng Việt').catch(()=>{}))));await cx_(document.fonts.ready);
+  const fonts=new Set(P.scenes.flatMap(s=>[...s.texts.map(t=>`${t.weight} 40px "${t.font}"`),...(s.bg.bfont?[`600 40px "${s.bg.bfont}"`,`800 40px "${s.bg.bfont}"`]:[])]));await cx_(Promise.all([...fonts].map(f=>document.fonts.load(f,'Tiếng Việt').catch(()=>{}))));await cx_(document.fonts.ready);
   /* make sure background-video sound is decoded before mixing */
   await cx_(Promise.all(P.scenes.map(s=>{const m=MEDIA[s.bg.media];return s.bg.keepAudio&&m&&m.audioP?m.audioP:null}).filter(Boolean)));
   const br=Math.round({standard:6e6,high:10e6,max:16e6}[P.quality]*(fps>30?1.5:1)*Math.max(.35,W*H/(1080*1920)));
@@ -4891,15 +4892,7 @@ function stSetLive(x,place,W,H,gy,t){const S=Math.min(W,H);
  if(place==='forest'){x.fillStyle='rgba(255,250,200,.8)';for(let i=0;i<8;i++){const R=drRng(i+40);x.beginPath();x.arc((R()*W+t*20*R())%W,H*(.3+R()*.4)+sn(t*2+i)*H*.01,S*.005,0,7);x.fill()}}}
 
 /* ---------- speech bubble ---------- */
-function stBubble(x,text,hx,hy,W,H,k,think,prog,topY){if(!text||k<=0)return;if(prog==null)prog=1;const fs=Math.min(W,H)*.058,mw=W*.86;x.save();x.font=`600 ${fs}px "Be Vietnam Pro",sans-serif`;const words=String(text).split(/\s+/),lines=[];let cur='';
- for(const w of words){const t=cur?cur+' '+w:w;if(x.measureText(t).width>mw-fs*1.4&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);let f=fs;if(lines.length>5)f=fs*5/lines.length;
- x.font=`600 ${f}px "Be Vietnam Pro",sans-serif`;const lh=f*1.25,bw=Math.min(mw,Math.max(...lines.map(l=>x.measureText(l).width))+f*1.4),bh=lines.length*lh+f*.9,bx=Math.min(W-bw-W*.04,Math.max(W*.04,hx-bw/2)),by=Math.max(H*.04,(topY||0)+H*.015,hy-bh-H*.07);
- const s=.6+.4*Math.min(1,k*1.3)+.08*sn(Math.min(1,k)*Math.PI);x.translate(hx,hy-H*.05);x.scale(s,s);x.translate(-hx,-(hy-H*.05));x.globalAlpha=Math.min(1,k*2);
- x.shadowColor='rgba(0,0,0,.18)';x.shadowBlur=f*.5;x.shadowOffsetY=f*.15;x.fillStyle='#ffffff';x.strokeStyle='#2a2230';x.lineWidth=Math.min(W,H)*.006;x.beginPath();x.roundRect(bx,by,bw,bh,f*.7);x.fill();x.shadowColor='transparent';x.stroke();
- if(think){for(const[k2,rr]of[[.35,.018],[.6,.011]]){x.beginPath();x.arc(drMix(bx+bw/2,hx,k2+.2),drMix(by+bh,hy-H*.02,k2+.2),Math.min(W,H)*rr,0,7);x.fill();x.stroke()}}
- else{const tx=Math.min(bx+bw-f,Math.max(bx+f,hx));x.beginPath();x.moveTo(tx-f*.45,by+bh-1);x.lineTo(hx+(hx<tx?-f*.2:f*.2),hy-H*.035);x.lineTo(tx+f*.45,by+bh-1);x.fill();x.stroke();x.fillRect(tx-f*.42,by+bh-x.lineWidth*1.5,f*.84,x.lineWidth*2.5)}
- x.textAlign='left';x.textBaseline='middle';const total=lines.reduce((a,l)=>a+l.length+1,0),upto=Math.max(0,Math.min(1,prog))*total;let acc=0;
- lines.forEach((l,i)=>{const lw2=x.measureText(l).width;let px=bx+bw/2-lw2/2;const py=by+f*.45+lh*(i+.5);for(const w of l.split(' ')){const ww=x.measureText(w).width,done=acc+w.length<=upto,curw=!done&&acc<=upto;x.fillStyle=prog>=1||done?'#2a2230':curw?'#ff4f8b':'#a89aa8';x.fillText(w,px,py);if(curw){x.fillStyle='rgba(255,79,139,.25)';x.fillRect(px,py+f*.42,ww,f*.12)}px+=ww+x.measureText(' ').width;acc+=w.length+1}});x.restore()}
+/* speech bubbles: p4n.js */
 function stEnv(m){if(m.env30)return m.env30;const b=m.buf,ch=b.getChannelData(0),fps=30,n=Math.ceil(b.duration*fps),e=new Float32Array(n),step=Math.floor(b.sampleRate/fps);let mx=1e-6;for(let i=0;i<n;i++){let s=0;for(let j=0;j<step;j++){const v=ch[i*step+j]||0;s+=v*v}e[i]=Math.sqrt(s/step);mx=Math.max(mx,e[i])}for(let i=0;i<n;i++)e[i]=Math.min(1,e[i]/mx*1.6);return m.env30=e}
 
 /* ---------- the scene ---------- */
@@ -4983,7 +4976,7 @@ function stickDraw(ctx,R,sc,lt){if(sc.bg.legacy)return stickDrawLg(ctx,R,sc,lt);
  /* speech bubble in screen space with read-along highlight (or a narration card) */
  const txt=stClean(sc.script||''),kk=Math.max(0,Math.min(1,(lt-.1)/.25)),scr=p=>[(p[0]-fx)*z+W/2,(p[1]-fy)*z+H/2];
  let prog=1;if(txt){if(vm){const d0=voStart(sc);prog=(lt-d0)/Math.max(.3,vm.dur*.95)}else prog=(lt-.25)/Math.max(.5,estDur(txt)-.5)}
- if(txt&&b.bubble!==false){const hs=sp>=0&&heads[sp];if(hs){const hp=scr(hs.head);stBubble(ctx,txt,hp[0],hp[1]-hs.r*z,W,H,kk,(cast[sp]&&cast[sp].act)==='think',prog,topY)}
+ if(txt&&b.bubble!==false){const hs=sp>=0&&heads[sp];if(hs){const hp=scr(hs.head);stBubble(ctx,txt,hp[0],hp[1]-hs.r*z,W,H,kk,(cast[sp]&&cast[sp].act)==='think',prog,topY,stBubbleFor(b,cast[sp]),stBubbleOpt(b))}
   else{ctx.save();ctx.globalAlpha=kk;const fs=Math.min(W,H)*.05;ctx.font=`600 ${fs}px "Be Vietnam Pro",sans-serif`;const words=txt.split(/\s+/),lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(ctx.measureText(t).width>W*.78&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);
    const by=Math.max(H*.05,topY+H*.015),bh=lines.length*fs*1.3+fs,bw=W*.86;ctx.fillStyle='rgba(255,244,194,.96)';ctx.strokeStyle='#2a2230';ctx.lineWidth=Math.min(W,H)*.005;ctx.beginPath();ctx.roundRect(W*.07,by,bw,bh,fs*.5);ctx.fill();ctx.stroke();
    ctx.fillStyle='#2a2230';ctx.textAlign='center';ctx.textBaseline='middle';lines.forEach((l,i)=>ctx.fillText(l,W/2,by+fs*.5+fs*1.3*(i+.5)));ctx.restore()}}}
@@ -5014,7 +5007,7 @@ function stickBuild(raw,o={}){const d=stParse(raw);if(!d.lines.some(l=>l.kind!==
   {const mvs=stLineMoves(ln,chars,who);for(const c of cast){const mv=mvs[c.id];if(mv){c.mv=mv;c.act=stMoveAct(mv);if(mv.run)main='run'}}}
   {const t=ln.raw||ln.text||'';if(/(sang|về phía|về bên|qua|đi về)\s*(bên\s*)?(trái|left)|to the left|leftwards?/i.test(t))sdir=-1;else if(/(sang|về phía|về bên|qua|đi về)\s*(bên\s*)?(phải|right)|to the right|rightwards?/i.test(t))sdir=1;else if(!strolling)sdir=1}
   if(cast.some(c=>c.act==='stroll'))strolling=true;else if(strolling&&(cast.some(c=>c.mv)||/(dừng lại|đứng lại|dừng chân|\bstop)/i.test(ln.raw||ln.text||'')))strolling=false;
-  const text=ln.kind==='dir'?'':ln.text,s=newScene({dur:ln.kind==='dir'?2.2:estDur(text)+.4,trans:{type:'none',d:0},bg:{...newScene().bg,type:'stick',place:curPlace,cast,who,bubble:o.bubble!==false,shot:'auto',motion:'none',bgMedia:o.bgMedia||'',...(o.legacy?{legacy:1}:{stroll:strolling?1:0,...(strolling?{strollDir:sdir}:{}),card:ln.card||'',mood:ST_LOVE.test(ln.raw||ln.text||'')?'love':'',enter:i===0?1:0})},texts:[]});s.script=text;s.speaker=who;
+  const text=ln.kind==='dir'?'':ln.text,s=newScene({dur:ln.kind==='dir'?2.2:estDur(text)+.4,trans:{type:'none',d:0},bg:{...newScene().bg,type:'stick',place:curPlace,cast,who,bubble:o.bubble!==false,bstyle:o.bstyle||'auto',bhl:o.bhl||'auto',bfont:o.bfont||'',shot:'auto',motion:'none',bgMedia:o.bgMedia||'',...(o.legacy?{legacy:1}:{stroll:strolling?1:0,...(strolling?{strollDir:sdir}:{}),card:ln.card||'',mood:ST_LOVE.test(ln.raw||ln.text||'')?'love':'',enter:i===0?1:0})},texts:[]});s.script=text;s.speaker=who;
   const fx=ST_SFX[main];if(fx)s.ksfx=[{t:main==='run'?.05:.25,type:fx}];
   if(ln.card&&!text)s.dur=Math.max(s.dur,2.6);
   if(o.captions&&text)s.texts.push(newText({text,font:'Be Vietnam Pro',weight:800,size:56,color:'#ffffff',y:90,maxW:88,box:'box',boxColor:'#000000',boxOp:.6,shadow:'none',anIn:'fade',start:.1,inD:.25}));scenes.push(s)});
@@ -5147,19 +5140,19 @@ function stCastTable(){const box=$('#st-cast');if(!box)return;const d=stParse($(
  box.onchange=async e=>{const row=e.target.closest('[data-stp]');if(!row)return;const pk=ST_PICK[row.dataset.stp]||(ST_PICK[row.dataset.stp]={}),k=e.target.dataset.k,v=e.target.value;if(k==='rate')pk.rate=parseFloat(v);else pk[k]=v;
   if(k==='preset'&&v==='img'){const f=(await pick($('#fMulti'))).find(f=>/^image\//.test(f.type));if(f){pk.img=f;stCastTable()}else{pk.preset='';stCastTable()}}}}
 async function stickGo(o){o=o||{};const raw=o.text!=null?o.text:($('#st-txt')?$('#st-txt').value:'');if(!raw.trim()){toast('Chưa có kịch bản');return}const show=o.show||($('#st-show')&&$('#st-show').value)||'bubble',voice=o.voice!=null?o.voice:$('#st-voice')&&$('#st-voice').checked,fresh=o.fresh!=null?o.fresh:!$('#st-new')||$('#st-new').checked,
- look=o.look||($('#st-look')&&$('#st-look').value)||'cute',faces=o.faces||ST_FACES,bgFile=o.bgFile||ST_BGM,asp=o.aspect||($('#st-asp')&&$('#st-asp').value)||'';let place=o.place||($('#st-place')&&$('#st-place').value)||'auto';
+ look=o.look||($('#st-look')&&$('#st-look').value)||'cute',faces=o.faces||ST_FACES,bgFile=o.bgFile||ST_BGM,asp=o.aspect||($('#st-asp')&&$('#st-asp').value)||'',bstyle=o.bstyle||($('#st-bst')&&$('#st-bst').value)||'auto',bhl=o.bhl||($('#st-bhl')&&$('#st-bhl').value)||'auto',bfont=o.bfont!=null?o.bfont:($('#st-bfont')&&$('#st-bfont').value)||'';let place=o.place||($('#st-place')&&$('#st-place').value)||'auto';
  if(!o.quiet)modal(`<h2>Đang dựng hoạt hình…</h2><p class="note" id="st-st">Đang đọc kịch bản…</p><div class="prog"><i style="width:30%"></i></div>`);const say=t=>{const a=$('#st-st');if(a)a.textContent=t};
  try{let bgMedia='';if(bgFile){bgMedia=bgFile._mediaId&&MEDIA[bgFile._mediaId]?bgFile._mediaId:await loadVisual(bgFile);place='media'}
   if(fresh){await saveProjectNow();const keepMusic={...P.music},keepVoice={...P.voice};P={...sample(),id:uid(),name:'Hoạt hình nhân vật',scenes:[],autoDur:true,autoFit:true,music:keepMusic,voice:keepVoice,chars:[]};if(asp&&ASPECTS[asp]){P.aspect=asp;P.w=ASPECTS[asp][0];P.h=ASPECTS[asp][1]}HS=[];HI=-1;selS=0;selT=0;setupPreview()}
   else if(asp&&ASPECTS[asp]&&asp!==P.aspect){P.aspect=asp;P.w=ASPECTS[asp][0];P.h=ASPECTS[asp][1];setupPreview()}
-  const r=stickBuild(raw,{place,bubble:show!=='cap',captions:show!=='bubble',look,bgMedia,legacy:o.legacy,bookends:o.bookends,title:o.title,endText:o.endText});
+  const r=stickBuild(raw,{place,bstyle,bhl,bfont,bubble:show!=='cap',captions:show!=='bubble',look,bgMedia,legacy:o.legacy,bookends:o.bookends,title:o.title,endText:o.endText});
   /* photo heads: match by file name, otherwise in order of appearance */
   await clLoad();for(const c of r.chars){const pk=ST_PICK[c.name.toLowerCase()]||{preset:clFind(c.name)?'lib:'+clFind(c.name).key:''};if(pk.preset&&pk.preset.startsWith('lib:')){say('Đang nạp ảnh nhân vật từ thư viện…');await clApply(c,clByKey(pk.preset.slice(4)))}else if(pk.preset&&pk.preset!=='img')stApplyPreset(c,pk.preset);if(pk.preset==='img'&&pk.img){say('AI đang tách nhân vật khỏi ảnh…');c.sprite=await loadVisual(pk.img);await stSprite(c.sprite)}if(pk.voice){c.voice=pk.voice;c.voiceManual=1}if(pk.rate)c.rate=pk.rate}
   if(faces&&faces.length){say('AI đang cắt đầu từ ảnh…');const left=[...faces],fold=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]/g,'');const named=left.some(f=>r.chars.some(c=>fold(f.name.replace(/\.[^.]+$/,'')).includes(fold(c.name))));for(const c of r.chars){let k=left.findIndex(f=>fold(f.name.replace(/\.[^.]+$/,'')).includes(fold(c.name)));if(k<0){if(named)continue;k=0}const f=left.splice(k,1)[0];if(!f)break;await stSetPic(c,await loadVisual(f))}}
   const first=P.scenes.length;P.scenes.push(...r.scenes);selS=first;commit();renderAll();
   if(voice){say('Đang tạo giọng AI…');try{await genAll(true)}catch(e){console.warn('genAll',e);toast('Không tạo được giọng AI: '+(e.message||e))}for(const s of r.scenes)if(MEDIA[s.voice.media]){s.voice.delay=.15;fitVoice(s)}commit();renderAll()}
   if(!o.quiet)hideModal();toast(`Đã dựng ${r.scenes.length} cảnh · ${r.chars.length} nhân vật`);return r}catch(e){if(!o.quiet)hideModal();throw e}}
-function stickProps(s){const b=s.bg,cast=b.cast||[];return `<div class="grp"><h3>🎬 Hoạt hình nhân vật</h3>${b.ending!=null?F.inp('b:ending','Chữ ở cảnh kết'):''}${b.title?F.inp('b:title','Tiêu đề mở đầu'):''}<div class="row">${F.sel('b:place','Bối cảnh',ST_PLACES.filter(p=>p[0]!=='auto'),0)}${F.sel('b:shot','Góc máy',[['auto','Tự đổi'],['wide','Toàn cảnh'],['close','Cận người nói']],0)}</div>${b.place==='media'?'<div class="bar"><button class="btn sm" data-act="st-bgm">🖼 Chọn ảnh / video nền…</button></div>':''}${F.chk('b:bubble','Hiện bong bóng thoại')}
+function stickProps(s){const b=s.bg,cast=b.cast||[];return `<div class="grp"><h3>🎬 Hoạt hình nhân vật</h3>${b.ending!=null?F.inp('b:ending','Chữ ở cảnh kết'):''}${b.title?F.inp('b:title','Tiêu đề mở đầu'):''}<div class="row">${F.sel('b:place','Bối cảnh',ST_PLACES.filter(p=>p[0]!=='auto'),0)}${F.sel('b:shot','Góc máy',[['auto','Tự đổi'],['wide','Toàn cảnh'],['close','Cận người nói']],0)}</div>${b.place==='media'?'<div class="bar"><button class="btn sm" data-act="st-bgm">🖼 Chọn ảnh / video nền…</button></div>':''}${F.chk('b:bubble','Hiện bong bóng thoại')}${b.bubble!==false?`<div class="bar" style="align-items:flex-end">${F.sel('b:bstyle','Kiểu bong bóng',ST_BSTYLES)}${F.sel('b:bhl','Màu chữ đang đọc',ST_BHL)}${F.sel('b:bfont','Font chữ',stBubbleFonts())}</div><div class="bar"><button class="btn sm" data-act="bst-all">Dùng kiểu, màu, font bong bóng này cho mọi cảnh</button></div>`:''}
  ${cast.map((c,i)=>{const ch=P.chars.find(z=>z.id===c.id);return `<label class="f"><span>${esc(ch?ch.name:'Nhân vật')}${c.id===b.who?' (đang nói)':''}</span><select data-stact="${i}">${ST_ACTS.map(a=>`<option value="${a[0]}"${(c.act||'auto')===a[0]?' selected':''}>${a[1]}</option>`).join('')}</select></label>`}).join('')}</div>
  <div class="grp"><h3>Ngoại hình & giọng nhân vật (áp dụng cho mọi cảnh)</h3><div class="bar"><button class="btn sm" data-act="st-regen">🔊 Đọc lại lời các cảnh (sau khi đổi giọng)</button></div>${cast.map(c=>{const ch=P.chars.find(z=>z.id===c.id);if(!ch)return'';return `<div class="row" style="align-items:flex-end"><label class="f"><span>${esc(ch.name)}</span><select data-stchar="${ch.id}" data-k="look">${ST_LOOKS.map(l=>`<option value="${l[0]}"${(ch.look||'cartoon')===l[0]?' selected':''}>${l[1]}</option>`).join('')}</select></label>
   ${ch.sprite?`<label class="f"><span>Chiều cao</span><select data-stchar="${ch.id}" data-k="size">${ST_SIZES.map(s=>`<option value="${s[0]}"${(ch.size||'auto')===s[0]?' selected':''}>${s[0]==='auto'?s[1]+' ('+(ST_SIZES.find(z=>z[0]===stSizeGuess(ch))||[,''])[1]+')':s[1]}</option>`).join('')}</select></label>`:''}
@@ -5498,6 +5491,8 @@ async function stuClick(e){const b=e.target.closest('[data-su]');if(!b)return;co
   case'place':S.place=v;ST_BGM=null;break;
   case'mus':if(v==='file'){const[f]=await pick($('#fMusic'));if(!f)return;S.music.file=f}S.music.mode=v;break;
   case'asp':S.asp=v;break;
+  case'bst':S.bstyle=v;break;
+  case'bhl':S.bhl=v;break;
   case'play':stuPlay();return;
   case'hear':stuHear(+v,b);return;
   case'go':if(!stuReady())return;return stuGo()}
@@ -5508,19 +5503,19 @@ function stuChange(e){const S=STU,t=e.target,k=t.dataset.suCh,ci=t.closest('[dat
  if(ci&&k){const c=S.cast[+ci.dataset.ci];if(k==='rate')c.rate=parseFloat(t.value)||1;else if(k==='voice')c.voice=t.value;else if(k==='preset'&&t.value!=='img'){c.preset=t.value;c.img=null}stuRender();return}
  if(ri&&t.dataset.suR){S.rows[+ri.dataset.ri][t.dataset.suR]=t.value;stuRender();return}
  if(k==='tpl'){const tp=ST_TEMPLATES.find(x=>x[0]===t.value);if(tp){stuMerge(tp[2]);if(S.textMode)S.text=tp[2]}}
- else if(k==='look')S.look=t.value;else if(k==='show')S.show=t.value;else if(k==='style')S.music.style=t.value;else if(k==='voice2')S.voice=t.checked;else if(k==='fresh')S.fresh=t.checked;else return;
+ else if(k==='bfont')S.bfont=t.value;else if(k==='look')S.look=t.value;else if(k==='show')S.show=t.value;else if(k==='style')S.music.style=t.value;else if(k==='voice2')S.voice=t.checked;else if(k==='fresh')S.fresh=t.checked;else return;
  stuRender()}
 function stuInput(e){const t=e.target,ri=t.closest('[data-ri]');if(ri&&t.dataset.suRin){STU.rows[+ri.dataset.ri].text=t.value;stuSum()}else if(t.id==='st-txt')STU.text=t.value}
 async function stuGo(){const S=STU;if(S.textMode){stuMerge($('#st-txt').value);S.textMode=false}
  if(!S.rows.some(r=>stuIsChar(r.who)&&String(r.text).trim())&&!S.rows.some(r=>r.who==='_n'&&String(r.text).trim())){toast('Chưa có lời thoại nào — thêm ít nhất một câu');stuRender();return}
  const txt=stuText();ST_PICK={};for(const c of S.cast)ST_PICK[c.name.toLowerCase()]={preset:c.preset,voice:c.voice||'',rate:c.rate||1,img:c.img||null};const mus={...S.music};
- try{const r=await stickGo({text:txt,place:S.place,look:S.look,show:S.show,aspect:S.asp,voice:S.voice,fresh:S.fresh});if(!r)return;
+ try{const r=await stickGo({text:txt,place:S.place,bstyle:S.bstyle||'auto',bhl:S.bhl||'auto',bfont:S.bfont||'',look:S.look,show:S.show,aspect:S.asp,voice:S.voice,fresh:S.fresh});if(!r)return;
   if(mus.mode==='none'){P.music.media='';K().music=false}else if(mus.mode==='gen'){K().music=true;K().style=mus.style}else if(mus.mode==='file'&&mus.file){try{P.music.media=await loadAudio(mus.file);K().music=false}catch(err){toast(err.message||String(err))}}
   commit();renderAll()}catch(err){hideModal();toast('Lỗi: '+(err.message||err))}}
 
 /* ---------- cartoon studio: dialog layout and events (state and script helpers in p4j.js) ---------- */
 function stickDialog(){pause();if(!STU){ST_FACES=[];ST_PICK={};ST_BGM=null;
-  STU={cast:[],rows:[],place:'auto',group:'Trẻ em',look:'cute',show:'bubble',asp:P.aspect&&['9:16','16:9','1:1'].includes(P.aspect)?P.aspect:'9:16',voice:true,fresh:true,textMode:false,
+  STU={cast:[],rows:[],place:'auto',group:'Trẻ em',look:'cute',show:'bubble',asp:P.aspect&&['9:16','16:9','1:1'].includes(P.aspect)?P.aspect:'9:16',bstyle:'auto',bhl:'auto',bfont:'',voice:true,fresh:true,textMode:false,
    music:{mode:MEDIA[P.music.media]?'keep':'gen',style:'happy',file:null}};stuLoad(ST_TEMPLATES[0][2])}
  modal(`<h2>🎬 Hoạt hình nhân vật</h2><p class="note">Chọn nhân vật, viết lời cho từng người, chọn bối cảnh và nhạc — tool dựng cảnh, giọng AI, cử chỉ và góc máy.</p><div id="stu" class="stu"></div>`);$('#dlg').classList.add('wide');stuRender()}
 const stuRefresh=()=>{if($('#stu'))stuRender()};
@@ -5559,6 +5554,9 @@ function stuSceneHtml(){const S=STU,guess=stPlaceOf(stuText(),''),lab=p=>(ST_PLA
 function stuLookHtml(){const S=STU,ac=(a,l)=>`<button class="chip" data-su="asp" data-v="${a}" aria-pressed="${S.asp===a}">${l}</button>`;
  return stuSec(4,'Xem trước & hình thức','',`<div class="stu-stage"><canvas id="stu-stage" aria-label="Xem trước khung hình"></canvas><button class="btn sm" id="stu-play" data-su="play">▶ Chạy thử</button></div><div class="chips">${ac('9:16','📱 Dọc 9:16 (Shorts, TikTok)')}${ac('16:9','🖥 Ngang 16:9 (YouTube)')}${ac('1:1','⬛ Vuông 1:1')}</div><input type="hidden" id="st-asp" value="${S.asp}">
   <div class="row"><label class="f"><span>Kiểu vẽ nhân vật</span><select id="st-look" data-su-ch="look">${ST_LOOKS.map(l=>stuOpt(l[0],l[1],S.look)).join('')}</select></label><label class="f"><span>Hiện lời thoại</span><select id="st-show" data-su-ch="show">${[['bubble','Bong bóng thoại'],['cap','Phụ đề dưới'],['both','Cả hai']].map(o=>stuOpt(o[0],o[1],S.show)).join('')}</select></label></div>
+  ${S.show!=='cap'?`<div class="chips" role="group" aria-label="Kiểu bong bóng"><span class="note" style="align-self:center">Bong bóng:</span>${ST_BSTYLES.map(([k,l])=>`<button class="chip" data-su="bst" data-v="${k}" aria-pressed="${(S.bstyle||'auto')===k}">${l}</button>`).join('')}</div><input type="hidden" id="st-bst" value="${S.bstyle||'auto'}">
+  <div class="chips" role="group" aria-label="Màu chữ đang đọc"><span class="note" style="align-self:center">Chữ đang đọc:</span>${ST_BHL.map(([k,l])=>`<button class="chip" data-su="bhl" data-v="${k}" aria-pressed="${(S.bhl||'auto')===k}" title="${l}">${k.startsWith('#')?`<i class="stu-dot" style="background:${k}"></i>`:''}${l}</button>`).join('')}</div><input type="hidden" id="st-bhl" value="${S.bhl||'auto'}">
+  <label class="f" style="max-width:320px"><span>Font chữ bong bóng</span><select id="st-bfont" data-su-ch="bfont">${stBubbleFonts().map(([v,l])=>`<option value="${esc(v)}"${(S.bfont||'')===v?' selected':''} style="font-family:'${esc(v||'Be Vietnam Pro')}'">${esc(l)}</option>`).join('')}</select></label>`:''}
   <label class="ck"><input type="checkbox" id="st-voice" data-su-ch="voice2"${S.voice?' checked':''}> Đọc lời bằng giọng AI</label><label class="ck"><input type="checkbox" id="st-new" data-su-ch="fresh"${S.fresh?' checked':''}> Làm dự án mới (bỏ chọn để thêm vào cuối dự án đang mở)</label>`)}
 /* the bottom line: what will be made and what is missing */
 function stuSummary(){const S=STU,says=S.rows.filter(r=>stuIsChar(r.who)&&String(r.text).trim()),names=S.cast.map(c=>c.name),warn=[];
@@ -5595,7 +5593,7 @@ function stuStage(fr){const cv=$('#stu-stage');if(!cv)return;const S=STU,[W,H]=S
  const fit=(s,mw)=>{if(x.measureText(s).width<=mw)return s;while(s.length>3&&x.measureText(s+'…').width>mw)s=s.slice(0,-1);return s+'…'};
  const cap=s=>{const q=fit(s,W*.92);x.fillStyle='rgba(0,0,0,.62)';x.fillRect(0,H-22,W,22);x.fillStyle='#fff';x.fillText(q,W/2,H-11)};
  if(spk<0){cap((row.who==='_d'?'🎬 ':'')+txt);return}
- if(S.show!=='cap'){const s=fit(txt,W*.62),w=x.measureText(s).width+14,bx=clamp(pos[spk]-w/2,4,W-w-4),by=Math.max(4,gy-ch-30);x.fillStyle='#fff';x.strokeStyle='#333';x.lineWidth=1;x.beginPath();x.roundRect(bx,by,w,20,9);x.fill();x.stroke();x.fillStyle='#222';x.fillText(s,bx+w/2,by+10)}
+ if(S.show!=='cap')stBubble(x,txt,pos[spk],gy-ch*.92,W,H,1,(row.act||stuGuessAct(row.text))==='think',fr?Math.min(1,fr.t/stuSecs(row)):1,0,(S.bstyle||'auto')==='auto'&&S.look==='cute'?'autocute':S.bstyle||'auto',{font:S.bfont||'',hl:S.bhl||'auto'});
  if(S.show!=='bubble')cap(txt)}
 /* ▶ play the script in the preview box (silent, at about speaking speed); any change to the dialog stops it */
 function stuPlay(){if(STU_RUN){stuStop();return}const live=STU.rows.filter(r=>String(r.text).trim()&&r.who!=='_t'&&r.who!=='_p');if(!live.length){toast('Chưa có lời để chạy thử');return}
@@ -5655,6 +5653,75 @@ function stNormScript(raw){const L=String(raw||'').replace(/\r/g,'').split('\n')
  return out.join('\n')}
 /* a place named in a heading or "Bối cảnh:" line, or '' when it names none of the stages */
 function stPlaceGuess(text){const r=String(text||'');for(const[p,re]of ST_PLACE_KW)if(re.test(r))return p;return ''}
+
+/* ---------- speech bubble styles ----------
+   stBubble draws one speech bubble: words wrapped to fit, karaoke-style colouring as the line is read (prog 0..1),
+   a pop-in by k, a tail toward the speaker's head (hx, hy) and, under it, nothing drawn over topY (a card above).
+   sty: 'round' (default), 'cloud' (scalloped, thought-dot tail), 'shout' (yellow burst), 'comic' (square, thick
+   ink), 'pill' (soft pink), 'dark' (see-through dark, white words), or 'auto' = cloud when thinking, burst when
+   shouting ("!!", a word in capitals, "cứu"/"help"), round otherwise. */
+const ST_BSTYLES=[['auto','Tự chọn theo lời'],['round','Tròn'],['cloud','Đám mây'],['shout','Hét (nổ)'],['comic','Truyện tranh'],['pill','Kẹo ngọt'],['dark','Tối, chữ trắng'],
+ ['bunny','Tai thỏ 🐰'],['cat','Tai mèo 🐱'],['heart','Trái tim 💕'],['sparkle','Lấp lánh ✨'],['sticker','Sticker']];
+/* colour of the word being read (karaoke): the bubble style's own, a chosen one, or none (the whole line in ink) */
+const ST_BHL=[['auto','Theo kiểu bong bóng'],['#ff4f8b','Hồng'],['#ffb300','Vàng'],['#1e88e5','Xanh dương'],['#43a047','Xanh lá'],['#e53935','Đỏ'],['#8e24aa','Tím'],['none','Không tô (hiện cả câu)']];
+const stBubbleFonts=()=>[['','Be Vietnam Pro (mặc định)'],...FONTS.filter(f=>f[0]!=='Be Vietnam Pro').map(f=>[f[0],f[0]+(f[0]==='Bebas Neue'?' (không dấu)':'')]),...CUSTOM.map(f=>[f,f+' (tải lên)'])];
+const ST_FONT_ASKED=new Set();const stFontReady=(wt,fam)=>{const k=wt+' '+fam;if(fam&&!ST_FONT_ASKED.has(k)){ST_FONT_ASKED.add(k);document.fonts.load(`${wt} 40px "${fam}"`,'Tiếng Việt').then(()=>{dirty=true}).catch(()=>{})}};
+const stBubbleOpt=b=>({font:b.bfont||'',hl:b.bhl||'auto'});
+/* cute ones: soft pastel fill, rounder corners, a curly tail and a little decoration (ears, hearts, sparkles) */
+const ST_BCUTE=new Set(['bunny','cat','heart','sparkle','sticker','pill']);
+const ST_BCOL={round:['#ffffff','#2a2230','#2a2230','#a89aa8','#ff4f8b'],cloud:['#ffffff','#2a2230','#2a2230','#a89aa8','#ff4f8b'],shout:['#fff36b','#2a2230','#2a2230','#8f8346','#e0245e'],
+ comic:['#ffffff','#111111','#111111','#9a9a9a','#e0245e'],pill:['#ffe3ee','#ff8fb3','#5a2a40','#c59bb0','#e0367a'],dark:['rgba(22,20,32,.8)','','#ffffff','rgba(255,255,255,.5)','#ffd166'],
+ bunny:['#fff0f6','#f48fb1','#5a2a40','#d3a3b8','#e0367a'],cat:['#f3ecff','#b39ddb','#3e2a5a','#b5a6cf','#7c4dff'],heart:['#fffafc','#ff7aa8','#5a2a40','#d3a3b8','#ff3d7f'],
+ sparkle:['#eaf7ff','#7cc4ef','#1f3b57','#9bb7cc','#ff4f8b'],sticker:['#d9fbe8','#ffffff','#1b3a2a','#86a896','#ff4f8b']};
+function stBubbleStyle(sty,text,think){if(sty&&sty!=='auto'&&sty!=='autocute'&&ST_BCOL[sty])return sty;if(think||/^\s*(\.\.\.|…)|(\.\.\.|…)\s*$/.test(text))return 'cloud';
+ if(/!!|(?<!\p{L})\p{Lu}{3,}(?!\p{L})|(?<!\p{L})(cứu|cứu tôi|cứu với|help|aaa+)(?!\p{L})/u.test(text))return 'shout';if(ST_LOVE.test(text))return 'heart';return sty==='autocute'?'sparkle':'round'}
+/* the style for a scene's bubble: "Tự chọn" turns cute when the one speaking is drawn in the cute style */
+const stBubbleFor=(b,c)=>{const s=b.bstyle||'auto';if(s!=='auto')return s;const ch=c&&(P.chars||[]).find(z=>z.id===c.id);return ch&&(ch.look||'cute')==='cute'?'autocute':'auto'};
+/* little drawings for the cute bubbles */
+function stHeartPath(x,cx,cy,s){x.moveTo(cx,cy+s*.35);x.bezierCurveTo(cx-s*1.05,cy-s*.35,cx-s*.45,cy-s*1.05,cx,cy-s*.45);x.bezierCurveTo(cx+s*.45,cy-s*1.05,cx+s*1.05,cy-s*.35,cx,cy+s*.35);x.closePath()}
+function stStar4(x,cx,cy,s){x.moveTo(cx,cy-s);x.quadraticCurveTo(cx,cy,cx+s,cy);x.quadraticCurveTo(cx,cy,cx,cy+s);x.quadraticCurveTo(cx,cy,cx-s,cy);x.quadraticCurveTo(cx,cy,cx,cy-s);x.closePath()}
+function stBubbleDeco(x,sty,bx,by,bw,bh,f,lw,back){const[fill,ink]=ST_BCOL[sty];
+ if(back&&sty==='bunny'){for(const[ex,a]of[[bx+bw*.3,-.2],[bx+bw*.7,.2]]){x.save();x.translate(ex,by+f*.35);x.rotate(a);x.beginPath();x.ellipse(0,-f*1.35,f*.66,f*1.55,0,0,7);x.fillStyle=fill;x.fill();x.strokeStyle=ink;x.lineWidth=lw;x.stroke();x.beginPath();x.ellipse(0,-f*1.3,f*.32,f*1.12,0,0,7);x.fillStyle='#ffc2da';x.fill();x.restore()}}
+ if(back&&sty==='cat'){for(const[ex,d]of[[bx+bw*.22,-1],[bx+bw*.78,1]]){x.beginPath();x.moveTo(ex-f*1.05,by+f*.45);x.quadraticCurveTo(ex+d*f*.25,by-f*2.6,ex+f*1.05,by+f*.45);x.closePath();x.fillStyle=fill;x.fill();x.strokeStyle=ink;x.lineWidth=lw;x.lineJoin='round';x.stroke();
+  x.beginPath();x.moveTo(ex-f*.55,by+f*.15);x.quadraticCurveTo(ex+d*f*.12,by-f*1.55,ex+f*.55,by+f*.15);x.closePath();x.fillStyle='#f8c8e0';x.fill()}}
+ if(!back&&sty==='heart'){for(const[hx2,hy2,s,c]of[[bx+bw-f*.15,by+f*.15,f*.85,'#ff7aa8'],[bx+bw+f*.7,by-f*.55,f*.55,'#ffb3cd'],[bx+f*.1,by+bh-f*.05,f*.5,'#ffb3cd']]){x.beginPath();stHeartPath(x,hx2,hy2,s);x.fillStyle=c;x.fill()}}
+ if(!back&&sty==='sparkle'){for(const[sx,sy,s,c]of[[bx+bw-f*.1,by+f*.05,f*.85,'#ffcf3f'],[bx+bw+f*.65,by+f*.85,f*.45,'#ffe68a'],[bx+f*.05,by+bh-f*.05,f*.6,'#ffcf3f'],[bx-f*.5,by+bh*.3,f*.35,'#9fdcff']]){x.beginPath();stStar4(x,sx,sy,s);x.fillStyle=c;x.fill()}}
+ if(!back&&sty==='cat'){x.fillStyle='#f8a5c2';for(const dx of[-1,1]){x.beginPath();x.ellipse(bx+bw/2+dx*f*.55,by+bh-f*.32,f*.2,f*.12,0,0,7);x.globalAlpha*=.8;x.fill();x.globalAlpha/=.8}}}
+function stBubbleShape(x,sty,bx,by,bw,bh,f,hx,hy,W,H,lw){const soft=ST_BCUTE.has(sty)||sty==='round'||sty==='dark';
+ const tail=(w0,len)=>{const tx=Math.min(bx+bw-f,Math.max(bx+f,hx)),ex=hx+(hx<tx?-f*.2:f*.2)*len,ey=hy-H*.035;x.moveTo(tx-f*w0,by+bh-1);
+  if(soft){/* a curly tail: bends toward the speaker */const mx=(tx+ex)/2,my=(by+bh+ey)/2,bend=(hx<tx?-1:1)*f*.5;x.quadraticCurveTo(mx-f*w0*.4+bend,my,ex,ey);x.quadraticCurveTo(mx+f*w0*.6+bend,my,tx+f*w0,by+bh-1)}
+  else{x.lineTo(ex,ey);x.lineTo(tx+f*w0,by+bh-1)}};
+ x.lineJoin='round';x.lineCap='round';if(sty==='bunny'||sty==='cat')stBubbleDeco(x,sty,bx,by,bw,bh,f,lw*1.2,true);
+ if(sty==='heart'&&hy-H*.035>by+bh+f){/* the tail is a little heart toward the speaker */const tx=Math.min(bx+bw-f,Math.max(bx+f,hx)),ex=(tx+hx)/2,ey=by+bh+(hy-H*.035-by-bh)*.55;
+  x.save();x.beginPath();stHeartPath(x,ex,ey,f*.8);x.fillStyle='#ff7aa8';x.fill();x.restore();x.save();x.beginPath();stHeartPath(x,(ex+hx)/2,(ey+hy-H*.035)/2+f*.25,f*.45);x.fillStyle='#ffb3cd';x.fill();x.restore()}
+ const S=Math.min(W,H),[fill,ink]=ST_BCOL[sty];x.fillStyle=fill;x.strokeStyle=ink||'transparent';x.lineWidth=lw*(sty==='comic'?1.7:sty==='pill'?1.2:1);
+ if(sty==='cloud'){/* bumps all round: outline them, then fill them and the middle so only the outer edge shows */
+  const bumps=[],r=f*.62,nx=Math.max(3,Math.round(bw/(r*1.5))),ny=Math.max(2,Math.round(bh/(r*1.5)));
+  for(let i=0;i<=nx;i++){bumps.push([bx+bw*i/nx,by]);bumps.push([bx+bw*i/nx,by+bh])}for(let j=1;j<ny;j++){bumps.push([bx,by+bh*j/ny]);bumps.push([bx+bw,by+bh*j/ny])}
+  x.save();x.shadowColor='rgba(0,0,0,.16)';x.shadowBlur=f*.5;x.shadowOffsetY=f*.15;x.beginPath();x.roundRect(bx,by,bw,bh,f*.4);x.fill();x.restore();
+  for(const[cx,cy]of bumps){x.beginPath();x.arc(cx,cy,r,0,7);x.stroke()}for(const[cx,cy]of bumps){x.beginPath();x.arc(cx,cy,r-x.lineWidth*.6,0,7);x.fill()}x.beginPath();x.roundRect(bx,by,bw,bh,f*.4);x.fill();
+  for(const[k2,rr]of[[.3,.02],[.58,.013],[.8,.008]]){x.beginPath();x.arc(bx+bw/2+(hx-bx-bw/2)*(k2+.1),by+bh+r+(hy-H*.02-by-bh-r)*k2,S*rr,0,7);x.fill();x.stroke()}return}
+ if(sty==='shout'){/* a burst round the words with one long spike toward the speaker */
+  /* the spike ends at the speaker's head (at least a little below the burst) */
+  const cx=bx+bw/2,cy=by+bh/2,rx=bw/2*1.16,ry=bh/2*1.45,n=22,ty=Math.max(hy-H*.03,cy+ry*1.3),aim=Math.atan2(ty-cy,hx-cx);x.beginPath();let used=false;
+  for(let i=0;i<n*2;i++){const a=Math.PI*i/n,d=Math.abs(Math.atan2(Math.sin(a-aim),Math.cos(a-aim)));
+   if(i%2===0&&!used&&d<Math.PI/n*1.1){used=true;x.lineTo(hx,ty);continue}const R=i%2?.84:1+(i*37%7)/60;x.lineTo(cx+rx*R*Math.cos(a),cy+ry*R*Math.sin(a))}x.closePath();
+  x.save();x.shadowColor='rgba(0,0,0,.18)';x.shadowBlur=f*.5;x.shadowOffsetY=f*.15;x.fill();x.restore();x.stroke();return}
+const rad=sty==='pill'?bh/2:sty==='comic'?f*.12:sty==='dark'?f*.5:ST_BCUTE.has(sty)?Math.min(bh*.48,f*1.1):f*.7;if(ST_BCUTE.has(sty))x.lineWidth=lw*1.35;
+ if(sty==='sticker'){/* a sticker: thick white edge, soft drop shadow */x.save();x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=f*.2;x.shadowOffsetY=f*.28;x.beginPath();x.roundRect(bx,by,bw,bh,rad);x.lineWidth=lw*5;x.strokeStyle='#ffffff';x.stroke();x.restore();
+  x.beginPath();x.roundRect(bx,by,bw,bh,rad);x.fill();x.beginPath();tail(.4,1);x.lineWidth=lw*3;x.strokeStyle='#ffffff';x.stroke();x.fill();x.fillRect(Math.min(bx+bw-f,Math.max(bx+f,hx))-f*.4,by+bh-lw*3,f*.8,lw*4);return}
+ x.beginPath();x.roundRect(bx,by,bw,bh,rad);x.save();if(sty!=='dark'){x.shadowColor=ST_BCUTE.has(sty)?'rgba(200,80,140,.18)':'rgba(0,0,0,.18)';x.shadowBlur=f*.6;x.shadowOffsetY=f*.18}x.fill();x.restore();if(ink)x.stroke();
+ if(!(sty==='heart'&&hy-H*.035>by+bh+f)){x.beginPath();tail(sty==='comic'?.3:.45,sty==='comic'?1.6:1);x.fill();if(ink)x.stroke();x.fillRect(Math.min(bx+bw-f,Math.max(bx+f,hx))-f*.42,by+bh-x.lineWidth*1.5,f*.84,x.lineWidth*2.5)}
+ stBubbleDeco(x,sty,bx,by,bw,bh,f,lw,false)}
+function stBubble(x,text,hx,hy,W,H,k,think,prog,topY,sty,opt){if(!text||k<=0)return;if(prog==null)prog=1;sty=stBubbleStyle(sty,text,think);opt=opt||{};const fam=opt.font||'Be Vietnam Pro';
+ const big=sty==='shout',fs=Math.min(W,H)*(big?.062:.058),mw=W*(big?.8:.86),wt=big||sty==='comic'?800:600;stFontReady(wt,opt.font);x.save();x.font=`${wt} ${fs}px "${fam}","Be Vietnam Pro",sans-serif`;const words=String(text).split(/\s+/),lines=[];let cur='';
+ for(const w of words){const t=cur?cur+' '+w:w;if(x.measureText(t).width>mw-fs*1.4&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);let f=fs;if(lines.length>5)f=fs*5/lines.length;
+ x.font=`${wt} ${f}px "${fam}","Be Vietnam Pro",sans-serif`;const lh=f*1.25,bw=Math.min(mw,Math.max(...lines.map(l=>x.measureText(l).width))+f*1.4),bh=lines.length*lh+f*.9,pad=big?bh*.3:sty==='cloud'?f*.6:0,top=pad+(sty==='bunny'?f*2.5:sty==='cat'?f*1.8:0),
+  bx=Math.min(W-bw-W*.04-pad,Math.max(W*.04+pad,hx-bw/2)),by=Math.max(H*.04+top,(topY||0)+H*.015+top,hy-bh-H*.07-pad);
+ const s=.6+.4*Math.min(1,k*1.3)+.08*sn(Math.min(1,k)*Math.PI);x.translate(hx,hy-H*.05);x.scale(s,s);x.translate(-hx,-(hy-H*.05));x.globalAlpha=Math.min(1,k*2);
+ stBubbleShape(x,sty,bx,by,bw,bh,f,hx,hy,W,H,Math.min(W,H)*.006);
+ const[, ,txt,dim,hi0]=ST_BCOL[sty],hi=opt.hl&&opt.hl!=='auto'&&opt.hl!=='none'?opt.hl:hi0;if(opt.hl==='none')prog=1;x.textAlign='left';x.textBaseline='middle';const total=lines.reduce((a,l)=>a+l.length+1,0),upto=Math.max(0,Math.min(1,prog))*total;let acc=0;
+ lines.forEach((l,i)=>{const lw2=x.measureText(l).width;let px=bx+bw/2-lw2/2;const py=by+f*.45+lh*(i+.5);for(const w of l.split(' ')){const ww=x.measureText(w).width,done=acc+w.length<=upto,curw=!done&&acc<=upto;x.fillStyle=prog>=1||done?txt:curw?hi:dim;x.fillText(w,px,py);px+=ww+x.measureText(' ').width;acc+=w.length+1}});x.restore()}
 
 /* ---------- kids animation: image assets, sprites, particles, fun SFX, generated music, templates ---------- */
 const KDEF={music:false,mvol:.35,style:'happy',bpm:112,duck:true,sfx:true,svol:.7,cute:0,rmWhite:true};

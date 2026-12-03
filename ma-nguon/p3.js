@@ -144,6 +144,7 @@ $('#pp').addEventListener('click',async e=>{const s=cur();if(tab==='kids'&&s&&e.
  case'media-x':s.bg.media='';break;
  case'fr-reset':Object.assign(s.bg,FR_DEF);break;
  case'split':splitScene(selS);return;
+ case'bst-all':{for(const x of P.scenes)if(x.bg.type==='stick'){x.bg.bstyle=s.bg.bstyle||'auto';x.bg.bhl=s.bg.bhl||'auto';x.bg.bfont=s.bg.bfont||''}toast('Đã dùng kiểu, màu, font bong bóng này cho mọi cảnh');break}
  case'cine-look':{const L=CINE_LOOKS[+e.target.closest('[data-look]').dataset.look];if(L)Object.assign(s.bg,L[1]);break}
  case'cine-all':{const moves=['dolly','orbitR','truckL','pullback','crane','orbitL','float','vertigo','truckR','fpv'];let n=0;P.scenes.forEach((x,i)=>{const mm=MEDIA[x.bg.media];if(x.bg.type==='media'&&mm&&mm.kind==='image'){const L=CINE_LOOKS[s.bg.cine==='none'?1:0];const src=s.bg.cine==='none'?L[1]:Object.fromEntries(Object.keys(CINE_DEF).map(k=>[k,s.bg[k]]));Object.assign(x.bg,src,{cine:moves[n%moves.length]});n++}});toast(n?'Đã bật camera điện ảnh cho '+n+' cảnh ảnh':'Chưa có cảnh nào dùng ảnh');break}
  case'cine-off':s.bg.cine='none';break;
@@ -351,7 +352,7 @@ class FrameSource{constructor(d){this.d=d;this.cur=null;this.q=[];const S=d.samp
 async function makeFrameSource(m){if(!('VideoDecoder' in window)||!m.file)return null;try{const d=await demuxVideo(m.file);const cfg={codec:d.codec,codedWidth:d.w,codedHeight:d.h};if(d.desc)cfg.description=d.desc;if(!(await VideoDecoder.isConfigSupported(cfg)).supported)return null;return new FrameSource(d)}catch(e){console.warn('fast video path off:',e);return null}}
 /* render the current project to an MP4 blob; st/pg report status and progress */
 async function encodeVideo(st,pg){const W=P.w,H=P.h,fps=+P.fps,tot=total(),N=Math.max(1,Math.round(tot*fps));
-  const fonts=new Set(P.scenes.flatMap(s=>s.texts.map(t=>`${t.weight} 40px "${t.font}"`)));await cx_(Promise.all([...fonts].map(f=>document.fonts.load(f,'Tiếng Việt').catch(()=>{}))));await cx_(document.fonts.ready);
+  const fonts=new Set(P.scenes.flatMap(s=>[...s.texts.map(t=>`${t.weight} 40px "${t.font}"`),...(s.bg.bfont?[`600 40px "${s.bg.bfont}"`,`800 40px "${s.bg.bfont}"`]:[])]));await cx_(Promise.all([...fonts].map(f=>document.fonts.load(f,'Tiếng Việt').catch(()=>{}))));await cx_(document.fonts.ready);
   /* make sure background-video sound is decoded before mixing */
   await cx_(Promise.all(P.scenes.map(s=>{const m=MEDIA[s.bg.media];return s.bg.keepAudio&&m&&m.audioP?m.audioP:null}).filter(Boolean)));
   const br=Math.round({standard:6e6,high:10e6,max:16e6}[P.quality]*(fps>30?1.5:1)*Math.max(.35,W*H/(1080*1920)));

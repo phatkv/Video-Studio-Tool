@@ -1,7 +1,7 @@
 
 /* ---------- cartoon studio: dialog layout and events (state and script helpers in p4j.js) ---------- */
 function stickDialog(){pause();if(!STU){ST_FACES=[];ST_PICK={};ST_BGM=null;
-  STU={cast:[],rows:[],place:'auto',group:'Trẻ em',look:'cute',show:'bubble',asp:P.aspect&&['9:16','16:9','1:1'].includes(P.aspect)?P.aspect:'9:16',voice:true,fresh:true,textMode:false,
+  STU={cast:[],rows:[],place:'auto',group:'Trẻ em',look:'cute',show:'bubble',asp:P.aspect&&['9:16','16:9','1:1'].includes(P.aspect)?P.aspect:'9:16',bstyle:'auto',bhl:'auto',bfont:'',voice:true,fresh:true,textMode:false,
    music:{mode:MEDIA[P.music.media]?'keep':'gen',style:'happy',file:null}};stuLoad(ST_TEMPLATES[0][2])}
  modal(`<h2>🎬 Hoạt hình nhân vật</h2><p class="note">Chọn nhân vật, viết lời cho từng người, chọn bối cảnh và nhạc — tool dựng cảnh, giọng AI, cử chỉ và góc máy.</p><div id="stu" class="stu"></div>`);$('#dlg').classList.add('wide');stuRender()}
 const stuRefresh=()=>{if($('#stu'))stuRender()};
@@ -40,6 +40,9 @@ function stuSceneHtml(){const S=STU,guess=stPlaceOf(stuText(),''),lab=p=>(ST_PLA
 function stuLookHtml(){const S=STU,ac=(a,l)=>`<button class="chip" data-su="asp" data-v="${a}" aria-pressed="${S.asp===a}">${l}</button>`;
  return stuSec(4,'Xem trước & hình thức','',`<div class="stu-stage"><canvas id="stu-stage" aria-label="Xem trước khung hình"></canvas><button class="btn sm" id="stu-play" data-su="play">▶ Chạy thử</button></div><div class="chips">${ac('9:16','📱 Dọc 9:16 (Shorts, TikTok)')}${ac('16:9','🖥 Ngang 16:9 (YouTube)')}${ac('1:1','⬛ Vuông 1:1')}</div><input type="hidden" id="st-asp" value="${S.asp}">
   <div class="row"><label class="f"><span>Kiểu vẽ nhân vật</span><select id="st-look" data-su-ch="look">${ST_LOOKS.map(l=>stuOpt(l[0],l[1],S.look)).join('')}</select></label><label class="f"><span>Hiện lời thoại</span><select id="st-show" data-su-ch="show">${[['bubble','Bong bóng thoại'],['cap','Phụ đề dưới'],['both','Cả hai']].map(o=>stuOpt(o[0],o[1],S.show)).join('')}</select></label></div>
+  ${S.show!=='cap'?`<div class="chips" role="group" aria-label="Kiểu bong bóng"><span class="note" style="align-self:center">Bong bóng:</span>${ST_BSTYLES.map(([k,l])=>`<button class="chip" data-su="bst" data-v="${k}" aria-pressed="${(S.bstyle||'auto')===k}">${l}</button>`).join('')}</div><input type="hidden" id="st-bst" value="${S.bstyle||'auto'}">
+  <div class="chips" role="group" aria-label="Màu chữ đang đọc"><span class="note" style="align-self:center">Chữ đang đọc:</span>${ST_BHL.map(([k,l])=>`<button class="chip" data-su="bhl" data-v="${k}" aria-pressed="${(S.bhl||'auto')===k}" title="${l}">${k.startsWith('#')?`<i class="stu-dot" style="background:${k}"></i>`:''}${l}</button>`).join('')}</div><input type="hidden" id="st-bhl" value="${S.bhl||'auto'}">
+  <label class="f" style="max-width:320px"><span>Font chữ bong bóng</span><select id="st-bfont" data-su-ch="bfont">${stBubbleFonts().map(([v,l])=>`<option value="${esc(v)}"${(S.bfont||'')===v?' selected':''} style="font-family:'${esc(v||'Be Vietnam Pro')}'">${esc(l)}</option>`).join('')}</select></label>`:''}
   <label class="ck"><input type="checkbox" id="st-voice" data-su-ch="voice2"${S.voice?' checked':''}> Đọc lời bằng giọng AI</label><label class="ck"><input type="checkbox" id="st-new" data-su-ch="fresh"${S.fresh?' checked':''}> Làm dự án mới (bỏ chọn để thêm vào cuối dự án đang mở)</label>`)}
 /* the bottom line: what will be made and what is missing */
 function stuSummary(){const S=STU,says=S.rows.filter(r=>stuIsChar(r.who)&&String(r.text).trim()),names=S.cast.map(c=>c.name),warn=[];

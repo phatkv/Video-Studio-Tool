@@ -23,7 +23,7 @@ function stuStage(fr){const cv=$('#stu-stage');if(!cv)return;const S=STU,[W,H]=S
  const fit=(s,mw)=>{if(x.measureText(s).width<=mw)return s;while(s.length>3&&x.measureText(s+'…').width>mw)s=s.slice(0,-1);return s+'…'};
  const cap=s=>{const q=fit(s,W*.92);x.fillStyle='rgba(0,0,0,.62)';x.fillRect(0,H-22,W,22);x.fillStyle='#fff';x.fillText(q,W/2,H-11)};
  if(spk<0){cap((row.who==='_d'?'🎬 ':'')+txt);return}
- if(S.show!=='cap'){const s=fit(txt,W*.62),w=x.measureText(s).width+14,bx=clamp(pos[spk]-w/2,4,W-w-4),by=Math.max(4,gy-ch-30);x.fillStyle='#fff';x.strokeStyle='#333';x.lineWidth=1;x.beginPath();x.roundRect(bx,by,w,20,9);x.fill();x.stroke();x.fillStyle='#222';x.fillText(s,bx+w/2,by+10)}
+ if(S.show!=='cap')stBubble(x,txt,pos[spk],gy-ch*.92,W,H,1,(row.act||stuGuessAct(row.text))==='think',fr?Math.min(1,fr.t/stuSecs(row)):1,0,(S.bstyle||'auto')==='auto'&&S.look==='cute'?'autocute':S.bstyle||'auto',{font:S.bfont||'',hl:S.bhl||'auto'});
  if(S.show!=='bubble')cap(txt)}
 /* ▶ play the script in the preview box (silent, at about speaking speed); any change to the dialog stops it */
 function stuPlay(){if(STU_RUN){stuStop();return}const live=STU.rows.filter(r=>String(r.text).trim()&&r.who!=='_t'&&r.who!=='_p');if(!live.length){toast('Chưa có lời để chạy thử');return}

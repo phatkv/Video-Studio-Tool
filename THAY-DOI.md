@@ -275,3 +275,9 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 
 ## Đợt 30 — không đoán nhầm người thành con vật
 - Chiều cao nhân vật dùng ảnh: tên người trùng chữ con vật khi bỏ dấu (Miu, Thơ → "thỏ", Bơ → "bò", Cao → "cáo") bị đoán thành mèo / thú nhỏ nên vẽ bé xíu cạnh bạn. Nay chữ con vật phải có đúng dấu ("mèo", "thỏ"); chữ không dấu (thường là tên tệp, vd. meo.png) chỉ tính khi ảnh có dáng thú (ngang / gần vuông); ảnh cao hẹp (người hoặc nhân vật đứng thẳng) không bao giờ bị thu nhỏ thành thú.
+
+## Đợt 31 — chọn kiểu bong bóng thoại
+- 6 kiểu bong bóng: Tròn, Đám mây (viền gợn, đuôi chấm tròn), Hét (hình nổ vàng, mũi nhọn chỉ vào người nói), Truyện tranh (khung vuông nét đậm), Kẹo ngọt (bo tròn, nền hồng), Tối (nền tối trong, chữ trắng) và Tự chọn theo lời (đang nghĩ / câu bỏ lửng → đám mây; "!!", chữ viết hoa, "cứu" → hét; còn lại → tròn, mặc định).
+- Chọn ở bước 4 hộp thoại Hoạt hình nhân vật (khung xem trước hiện đúng kiểu); đổi từng cảnh ở thẻ Cảnh, nút "Áp dụng cho mọi cảnh".
+- Bong bóng dễ thương: thêm Tai thỏ 🐰 (đôi tai hồng phấn), Tai mèo 🐱 (lavender, tai mèo, má hồng), Trái tim 💕 (tim trang trí, đuôi là trái tim), Lấp lánh ✨ (xanh pastel, sao lấp lánh), Sticker (viền trắng dày, bóng đổ như hình dán). Mọi bong bóng mềm mại hơn: đuôi cong uốn về phía người nói, nét bo tròn, bóng đổ hồng nhạt. "Tự chọn theo lời" nay: câu yêu thương → trái tim; nhân vật vẽ kiểu dễ thương (cho bé) → lấp lánh.
+- Bong bóng: bỏ gạch chân dưới chữ đang đọc; chọn được **màu chữ đang đọc** (theo kiểu bong bóng, hồng, vàng, xanh dương, xanh lá, đỏ, tím, hoặc không tô — hiện cả câu) và **font chữ bong bóng** (25 font có sẵn + font tải lên). Có ở bước 4 hộp thoại (xem trước ngay) và thẻ Cảnh; nút áp cả kiểu, màu, font cho mọi cảnh. Font bong bóng được nạp sẵn khi xuất MP4.
