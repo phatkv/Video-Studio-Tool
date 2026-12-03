@@ -48,6 +48,7 @@ for k in ['asr-vi-encoder.onnx','asr-vi-decoder.onnx','asr-vi-joiner.onnx','asr-
 # Đợt 8: English ASR into the caption pack, a marker file per pack, and the split zips:
 #   nhe = runtime only; day-du = nhe + goi-camera-AI + goi-video-AI; packs separately.
 PACKS={'goi-camera-AI':['depth-anything-v2-s.onnx','isnet-general.onnx','migan-512.onnx','face-rfb320.onnx'],'goi-video-AI':['rife-v4.6.onnx','realesr-general-x4v3.onnx'],
+       'goi-nhan-vat-3D':['3d-'+k+'.glb' for k in ['casualM','casualF','casual2M','casual2F','casual3F','suitM','suitF','oldM','oldF','docF','chefM','workerM','pug','shiba','husky','fox','horse','cow']],  # Đợt 38: already embedded in embed/ as 3d-*.glb.js
        'goi-phu-de-AI':['asr-vi-encoder.onnx','asr-vi-decoder.onnx','asr-vi-joiner.onnx','asr-vi-tokens.txt','asr-en-encoder.onnx','asr-en-decoder.onnx','asr-en-joiner.onnx','asr-en-tokens.txt']}
 for pk,files in PACKS.items():
     d=f'/home/claude/dist/{pk}/xuong-video-shorts/embed';os.makedirs(d,exist_ok=True)

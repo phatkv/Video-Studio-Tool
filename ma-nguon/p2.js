@@ -75,7 +75,7 @@ const pdb=(()=>{let dbp=null;const open=()=>dbp||(dbp=new Promise((res,rej)=>{co
 function wavBlob(buf){const ch=buf.getChannelData(0),n=ch.length,sr=buf.sampleRate,ab=new ArrayBuffer(44+n*2),v=new DataView(ab),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
  for(let i=0;i<n;i++){const x=Math.max(-1,Math.min(1,ch[i]));v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}return new Blob([ab],{type:'audio/wav'})}
-const refMedia=()=>[...new Set([...P.scenes.flatMap(s=>[s.bg.type==='media'||s.bg.type==='sketch'?s.bg.media:'',s.bg.type==='stick'?s.bg.bgMedia:'',s.voice.media]),...(P.chars||[]).flatMap(c=>[c.face,c.sprite,...clFrameIds(c)]),P.music.media,...(P.assets||[]).map(a=>a.id)].filter(Boolean))];
+const refMedia=()=>[...new Set([...P.scenes.flatMap(s=>[s.bg.type==='media'||s.bg.type==='sketch'?s.bg.media:'',s.bg.type==='stick'?s.bg.bgMedia:'',s.voice.media]),...(P.chars||[]).flatMap(c=>[c.face,c.sprite,c.model3d,...clFrameIds(c)]),P.music.media,...(P.assets||[]).map(a=>a.id)].filter(Boolean))];
 /* refMedia: every media id the project points at, loaded or not (a clip this browser cannot decode must not be dropped from storage) */
 const usedMedia=()=>refMedia().filter(id=>MEDIA[id]);
 function makeThumb(){try{const R=mkR(200/Math.max(P.w,P.h)),c=document.createElement('canvas');c.width=R.a.width;c.height=R.a.height;renderFrame(c.getContext('2d'),R,Math.min(1.2,total()*.3),null,false);return c.toDataURL('image/jpeg',.7)}catch(e){return''}}
@@ -98,7 +98,7 @@ async function writeProject(snap){saveSt('busy','Đang lưu…');try{
  dbOK=true;saveSt('ok','Đã lưu '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}));
  PROJ_LIST=null;if(tab==='proj')fillProjList()}catch(e){dbOK=false;/* fall back to a text-only copy so work is not lost */try{localStorage.setItem(KEY,snap.state)}catch(z){}saveSt('err','Chưa lưu được');if(!saveWarned){saveWarned=true;toast('Không lưu được dự án vào trình duyệt (có thể hết dung lượng)')}}}
 async function loadMediaFromDb(id){if(MEDIA[id])return;const r=await pdb.get('media',id);if(!r)return;const f=new File([r.blob],r.name||id,{type:r.type||r.blob.type});
- if(r.kind==='audio'){await loadAudio(f,id);Object.assign(MEDIA[id],{ai:r.ai,model:r.model,spk:r.spk,segs:r.segs,stored:true});if(r.ai)MEDIA[id].file=null}else{await loadVisual(f,id);MEDIA[id].stored=true}}
+ if(r.kind==='audio'){await loadAudio(f,id);Object.assign(MEDIA[id],{ai:r.ai,model:r.model,spk:r.spk,segs:r.segs,stored:true});if(r.ai)MEDIA[id].file=null}else if(r.kind==='model'){await loadModel3D(f,id);MEDIA[id].stored=true}else{await loadVisual(f,id);MEDIA[id].stored=true}}
 /* Project files can come from other people. Ids, keys and colours end up inside HTML attributes and object keys,
    so anything that is not a plain id / hex colour is dropped before the project is used. */
 const SAFE_ID=/^[\w-]{1,64}$/,SAFE_COL=/^#[0-9a-f]{3,8}$/i;

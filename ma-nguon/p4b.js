@@ -121,7 +121,7 @@ async function exportFull(st){const ids=usedMedia(),media={},analysis={},files=[
 async function importFull(d,st,Z){const ids=Object.keys(d.media||{});let k=0;
  const bytes=async(x,b64)=>Z?(Z.get(x)?new Uint8Array(await Z.get(x).arrayBuffer()):null):b64U8(b64);
  for(const id of ids){if(!SAFE_ID.test(id))continue;const x=d.media[id];st&&st(`Đang mở tệp ${++k}/${ids.length}…`);const raw=Z?Z.get(x.file):b64U8(x.b64);if(!raw){console.warn('media missing in zip',id);continue}const f=new File([raw],x.name,{type:x.type});
-  try{if(x.kind==='audio'){await loadAudio(f,id);Object.assign(MEDIA[id],{ai:x.ai,model:x.model,name:x.name})}else await loadVisual(f,id)}catch(e){console.warn('media',id,e)}}
+  try{if(x.kind==='audio'){await loadAudio(f,id);Object.assign(MEDIA[id],{ai:x.ai,model:x.model,name:x.name})}else if(x.kind==='model')await loadModel3D(f,id);else await loadVisual(f,id)}catch(e){console.warn('media',id,e)}}
  for(const[id,a]of Object.entries(d.analysis||{})){if(!SAFE_ID.test(id))continue;for(const key of['depth','seg'])if(a[key])try{const data=await bytes(a[key].file,a[key].data);if(data){const{file,...meta}=a[key];await idb.put(key+':'+id,{...meta,data})}}catch(e){}
   if(a.bg)try{const data=await bytes(a.bg,a.bg);if(data)await idb.put('bg:'+id,new Blob([data],{type:'image/jpeg'}))}catch(e){}delete DEPTH[id]}
  return d.project}

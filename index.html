@@ -2445,8 +2445,8 @@ const AI={w:null,ready:null,seq:0,pend:{},ep:'',loaded:{}};
 function embFreeAll(){try{for(const k of Object.keys(EMB))if(/\.(onnx|wasm|mjs|js|txt)$/.test(k)&&!/^piper|espeak/.test(k))delete EMB[k]}catch(e){}}
 const embText=async n=>new TextDecoder().decode(new Uint8Array(await embBin(n)));
 /* which optional pack ships which file (the light bundle only has the runtime) */
-const PACK_OF=n=>/^(depth-anything|isnet|migan|face-)/.test(n)?'goi-camera-AI':/^(rife|realesr)/.test(n)?'goi-video-AI':/^asr-/.test(n)?'goi-phu-de-AI':'';
-const PACKS=[['goi-camera-AI','Camera điện ảnh AI: chiều sâu, tách chủ thể, vá nền'],['goi-video-AI','Làm mượt khung hình (RIFE), làm nét ảnh (Real-ESRGAN)'],['goi-phu-de-AI','Phụ đề tự động tiếng Việt và tiếng Anh']];
+const PACK_OF=n=>/^3d-/.test(n)?'goi-nhan-vat-3D':/^(depth-anything|isnet|migan|face-)/.test(n)?'goi-camera-AI':/^(rife|realesr)/.test(n)?'goi-video-AI':/^asr-/.test(n)?'goi-phu-de-AI':'';
+const PACKS=[['goi-camera-AI','Camera điện ảnh AI: chiều sâu, tách chủ thể, vá nền'],['goi-video-AI','Làm mượt khung hình (RIFE), làm nét ảnh (Real-ESRGAN)'],['goi-phu-de-AI','Phụ đề tự động tiếng Việt và tiếng Anh'],['goi-nhan-vat-3D','Nhân vật 3D: người lớn, người già, trẻ em, cún (Quaternius, CC0)']];
 const PACK_ST={};function packCheck(name){if(PACK_ST[name]!==undefined)return Promise.resolve(PACK_ST[name]);return loadScript(new URL('embed/'+name+'.js',document.baseURI).href).then(()=>PACK_ST[name]=true,()=>PACK_ST[name]=false)}
 async function embBin(n){if(USE_EMB){try{return await embedBuf(n)}catch(e){const pk=PACK_OF(n);throw new Error(pk?`thiếu ${pk}.zip (giải nén vào thư mục công cụ)`:e.message)}}const r=await fetch(new URL('ort/'+n,document.baseURI).href);if(!r.ok)throw new Error('thiếu '+n);return r.arrayBuffer()}
 function aiCall(msg,tr,ms,onp){return new Promise((res,rej)=>{const id=++AI.seq;AI.pend[id]={res,rej,onp};let to=0;if(ms)to=setTimeout(()=>{delete AI.pend[id];rej(new Error('timeout'));/* the worker is still stuck on that job: restart it so later calls do not queue behind it */aiReset()},ms);AI.pend[id].to=to;AI.w.postMessage({...msg,id},tr||[])})}
@@ -2959,7 +2959,7 @@ const pdb=(()=>{let dbp=null;const open=()=>dbp||(dbp=new Promise((res,rej)=>{co
 function wavBlob(buf){const ch=buf.getChannelData(0),n=ch.length,sr=buf.sampleRate,ab=new ArrayBuffer(44+n*2),v=new DataView(ab),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
  for(let i=0;i<n;i++){const x=Math.max(-1,Math.min(1,ch[i]));v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}return new Blob([ab],{type:'audio/wav'})}
-const refMedia=()=>[...new Set([...P.scenes.flatMap(s=>[s.bg.type==='media'||s.bg.type==='sketch'?s.bg.media:'',s.bg.type==='stick'?s.bg.bgMedia:'',s.voice.media]),...(P.chars||[]).flatMap(c=>[c.face,c.sprite,...clFrameIds(c)]),P.music.media,...(P.assets||[]).map(a=>a.id)].filter(Boolean))];
+const refMedia=()=>[...new Set([...P.scenes.flatMap(s=>[s.bg.type==='media'||s.bg.type==='sketch'?s.bg.media:'',s.bg.type==='stick'?s.bg.bgMedia:'',s.voice.media]),...(P.chars||[]).flatMap(c=>[c.face,c.sprite,c.model3d,...clFrameIds(c)]),P.music.media,...(P.assets||[]).map(a=>a.id)].filter(Boolean))];
 /* refMedia: every media id the project points at, loaded or not (a clip this browser cannot decode must not be dropped from storage) */
 const usedMedia=()=>refMedia().filter(id=>MEDIA[id]);
 function makeThumb(){try{const R=mkR(200/Math.max(P.w,P.h)),c=document.createElement('canvas');c.width=R.a.width;c.height=R.a.height;renderFrame(c.getContext('2d'),R,Math.min(1.2,total()*.3),null,false);return c.toDataURL('image/jpeg',.7)}catch(e){return''}}
@@ -2982,7 +2982,7 @@ async function writeProject(snap){saveSt('busy','Đang lưu…');try{
  dbOK=true;saveSt('ok','Đã lưu '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}));
  PROJ_LIST=null;if(tab==='proj')fillProjList()}catch(e){dbOK=false;/* fall back to a text-only copy so work is not lost */try{localStorage.setItem(KEY,snap.state)}catch(z){}saveSt('err','Chưa lưu được');if(!saveWarned){saveWarned=true;toast('Không lưu được dự án vào trình duyệt (có thể hết dung lượng)')}}}
 async function loadMediaFromDb(id){if(MEDIA[id])return;const r=await pdb.get('media',id);if(!r)return;const f=new File([r.blob],r.name||id,{type:r.type||r.blob.type});
- if(r.kind==='audio'){await loadAudio(f,id);Object.assign(MEDIA[id],{ai:r.ai,model:r.model,spk:r.spk,segs:r.segs,stored:true});if(r.ai)MEDIA[id].file=null}else{await loadVisual(f,id);MEDIA[id].stored=true}}
+ if(r.kind==='audio'){await loadAudio(f,id);Object.assign(MEDIA[id],{ai:r.ai,model:r.model,spk:r.spk,segs:r.segs,stored:true});if(r.ai)MEDIA[id].file=null}else if(r.kind==='model'){await loadModel3D(f,id);MEDIA[id].stored=true}else{await loadVisual(f,id);MEDIA[id].stored=true}}
 /* Project files can come from other people. Ids, keys and colours end up inside HTML attributes and object keys,
    so anything that is not a plain id / hex colour is dropped before the project is used. */
 const SAFE_ID=/^[\w-]{1,64}$/,SAFE_COL=/^#[0-9a-f]{3,8}$/i;
@@ -3339,7 +3339,7 @@ function setVal(el){const[pre,k]=el.dataset.b.split(':'),o=tgt(pre);if(!o)return
  dirty=true;hist();drawThumbs(selS);if(['dur','d','vin','start','end','delay'].includes(k)||(pre==='tr')){renderTimeline();renderScenes()}
  if(pre==='t'&&k==='text'){const ly=document.querySelector(`[data-ly="${selT}"] span`);if(ly)ly.textContent=v||'(trống)'}}
 $('#pp').addEventListener('input',e=>{const el=e.target.closest('[data-b]');if(el)setVal(el)});
-$('#pp').addEventListener('change',e=>{const sc2=e.target.closest('[data-stchar]');if(sc2){const ch=P.chars.find(c=>c.id===sc2.dataset.stchar);if(ch){const k=sc2.dataset.k,v=sc2.value;if(k==='preset'){if(v.startsWith('lib:')){clApply(ch,clByKey(v.slice(4))).then(()=>{commit();dirty=true;drawThumbs();renderProps()});return}if(v)stApplyPreset(ch,v)}else if(k==='rate')ch.rate=parseFloat(v)||1;else{ch[k]=v;if(k==='voice')ch.voiceManual=v?1:0}if(k==='voice'&&dropStaleVoices()){}else if(k==='voice'||k==='rate')toast('Bấm 🔊 Đọc lại lời các cảnh để nghe giọng mới');commit();dirty=true;drawThumbs();renderProps()}return}const sa=e.target.closest('[data-stact]');if(sa){const s=cur();if(s&&s.bg.cast&&s.bg.cast[+sa.dataset.stact]){s.bg.cast[+sa.dataset.stact].act=sa.value;commit();dirty=true;drawThumbs(selS)}return}const el=e.target.closest('[data-b]');if(!el)return;setVal(el);{const f=el.dataset.b;if(f.startsWith('d:')){defApply({bgType:'bg',c1:'bg',c2:'bg',angle:'bg',trType:'trans',trD:'trans'}[f.slice(2)]||f.slice(2));return}defMark(f)}if(/^(vo:(vi|en)|c\d+:(voice|spk))$/.test(el.dataset.b))dropStaleVoices();if(el.hasAttribute('data-r')||el.dataset.b==='s:dur'||el.dataset.b==='s:script'){renderProps();renderScenes();renderTimeline()}if(/^g:(res|vcodec|fps|quality)$/.test(el.dataset.b)){P.exPreset='';renderProps()}});
+$('#pp').addEventListener('change',e=>{const sc2=e.target.closest('[data-stchar]');if(sc2){const ch=P.chars.find(c=>c.id===sc2.dataset.stchar);if(ch){const k=sc2.dataset.k,v=sc2.value;if(k==='model3dSel'){if(!v){delete ch.model3dB;ch.model3d=''}else if(v.startsWith('b:')){ch.model3dB=v.slice(2);ch.model3d=''}commit();dirty=true;renderProps();return}if(k==='model3dTurn'){ch.model3dTurn=sc2.checked?1:0;commit();dirty=true;return}if(k==='preset'){if(v.startsWith('lib:')){clApply(ch,clByKey(v.slice(4))).then(()=>{commit();dirty=true;drawThumbs();renderProps()});return}if(v)stApplyPreset(ch,v)}else if(k==='rate')ch.rate=parseFloat(v)||1;else{ch[k]=v;if(k==='voice')ch.voiceManual=v?1:0}if(k==='voice'&&dropStaleVoices()){}else if(k==='voice'||k==='rate')toast('Bấm 🔊 Đọc lại lời các cảnh để nghe giọng mới');commit();dirty=true;drawThumbs();renderProps()}return}const sa=e.target.closest('[data-stact]');if(sa){const s=cur();if(s&&s.bg.cast&&s.bg.cast[+sa.dataset.stact]){s.bg.cast[+sa.dataset.stact].act=sa.value;commit();dirty=true;drawThumbs(selS)}return}const el=e.target.closest('[data-b]');if(!el)return;setVal(el);{const f=el.dataset.b;if(f.startsWith('d:')){defApply({bgType:'bg',c1:'bg',c2:'bg',angle:'bg',trType:'trans',trD:'trans'}[f.slice(2)]||f.slice(2));return}defMark(f)}if(/^(vo:(vi|en)|c\d+:(voice|spk))$/.test(el.dataset.b))dropStaleVoices();if(el.hasAttribute('data-r')||el.dataset.b==='s:dur'||el.dataset.b==='s:script'){renderProps();renderScenes();renderTimeline()}if(/^g:(res|vcodec|fps|quality)$/.test(el.dataset.b)){P.exPreset='';renderProps()}});
 $('#pp').addEventListener('keydown',e=>{const ly=e.target.closest('[data-ly]');if(ly&&(e.key==='Enter'||e.key===' ')){e.preventDefault();ly.click()}});
 
 /* ---------- microphone voice-over ---------- */
@@ -3378,6 +3378,8 @@ $('#pp').addEventListener('click',async e=>{const s=cur();if(tab==='kids'&&s&&e.
  case'media-x':s.bg.media='';break;
  case'fr-reset':Object.assign(s.bg,FR_DEF);break;
  case'split':splitScene(selS);return;
+ case'm3d-pick':{const ch=P.chars.find(c=>c.id===e.target.closest('[data-act]').dataset.ch),inp=document.createElement('input');inp.type='file';inp.accept='.glb,.gltf';const[f]=await pick(inp);if(!ch||!f)return;
+  const id=await loadModel3D(f);try{const M=await st3Load('m:'+id);ch.model3d=id;toast(`Đã nhập ${f.name}: ${M.clips.length} chuyển động${M.clips.length?' ('+M.clips.slice(0,5).map(c=>c.a.name).join(', ')+(M.clips.length>5?'…':'')+')':''}`)}catch(err){delete MEDIA[id];toast('Không đọc được mô hình '+f.name+': cần tệp .glb (hoặc .gltf một tệp) có khung xương')}break}
  case'def-reset':defReset(s);toast('Cảnh này đã về cài đặt chung');break;
  case'def-all':if(!confirm('Mọi cảnh sẽ dùng nền, chữ, bong bóng, chuyển cảnh chung (bỏ các chỉnh riêng). Tiếp tục?'))return;P.scenes.forEach(defReset);toast('Mọi cảnh đã dùng cài đặt chung');break;
  case'go-def':e.preventDefault();tab='all';break;
@@ -4315,7 +4317,7 @@ async function exportFull(st){const ids=usedMedia(),media={},analysis={},files=[
 async function importFull(d,st,Z){const ids=Object.keys(d.media||{});let k=0;
  const bytes=async(x,b64)=>Z?(Z.get(x)?new Uint8Array(await Z.get(x).arrayBuffer()):null):b64U8(b64);
  for(const id of ids){if(!SAFE_ID.test(id))continue;const x=d.media[id];st&&st(`Đang mở tệp ${++k}/${ids.length}…`);const raw=Z?Z.get(x.file):b64U8(x.b64);if(!raw){console.warn('media missing in zip',id);continue}const f=new File([raw],x.name,{type:x.type});
-  try{if(x.kind==='audio'){await loadAudio(f,id);Object.assign(MEDIA[id],{ai:x.ai,model:x.model,name:x.name})}else await loadVisual(f,id)}catch(e){console.warn('media',id,e)}}
+  try{if(x.kind==='audio'){await loadAudio(f,id);Object.assign(MEDIA[id],{ai:x.ai,model:x.model,name:x.name})}else if(x.kind==='model')await loadModel3D(f,id);else await loadVisual(f,id)}catch(e){console.warn('media',id,e)}}
  for(const[id,a]of Object.entries(d.analysis||{})){if(!SAFE_ID.test(id))continue;for(const key of['depth','seg'])if(a[key])try{const data=await bytes(a[key].file,a[key].data);if(data){const{file,...meta}=a[key];await idb.put(key+':'+id,{...meta,data})}}catch(e){}
   if(a.bg)try{const data=await bytes(a.bg,a.bg);if(data)await idb.put('bg:'+id,new Blob([data],{type:'image/jpeg'}))}catch(e){}delete DEPTH[id]}
  return d.project}
@@ -4594,7 +4596,7 @@ const ST_PLACES=[['auto','Tự chọn theo kịch bản'],['park','Công viên']
 const ST_PLACE_KW=[['beach',/(biển|bãi biển|beach)/i],['cafe',/(cà phê|cafe|coffee|trà sữa)/i],['shop',/(cửa hàng|shop|chốt đơn|khách hàng|mua hàng|giá bao nhiêu|sale)/i],['kitchen',/(bếp|nấu|món ăn|cơm|kitchen|cook)/i],
  ['office',/(văn phòng|công ty|sếp|họp|deadline|office|boss)/i],['school',/(lớp học|trường|cô giáo|thầy giáo|bài tập|kiểm tra|school|teacher)/i],['forest',/(rừng|cổ tích|ngày xửa|forest)/i],['park',/(công viên|ghế đá|hồ|bờ hồ|sông|bờ sông|suối|vườn|bãi cỏ|cánh đồng|lake|river|pond|garden|meadow|field|park)/i],['street',/(đường|phố|xe|street|road)/i],['home',/(nhà|phòng|home|house|bedroom|living room)/i],['night',/(ban đêm|buổi tối|đêm nay|tối nay|night)/i]];
 const ST_ACC=['cap','bow','glasses','tie','none','hair'];
-const ST_LOOKS=[['cute','Dễ thương (chibi, cho bé)'],['3d','3D (robot mẫu)'],['cartoon','Hoạt hình thường'],['stick','Người que']];
+const ST_LOOKS=[['cute','Dễ thương (chibi, cho bé)'],['3d','3D (người, thú, robot)'],['cartoon','Hoạt hình thường'],['stick','Người que']];
 const ST_HAIR=['short','long','bun','spiky','bald','bob'];
 const ST_SKIN=['#f6d2b4','#eebf98','#d99b6c','#b97a50','#8a5a3b'];
 const ST_PANTS=['#3b4a6b','#2d2d35','#5b6b3a','#6b4a3b','#1f3a5f'];
@@ -5287,6 +5289,7 @@ async function stickGo(o){o=o||{};const raw=o.text!=null?o.text:($('#st-txt')?$(
 function stickProps(s){const b=s.bg,cast=b.cast||[];return `<div class="grp"><h3>🎬 Hoạt hình nhân vật</h3>${b.ending!=null?F.inp('b:ending','Chữ ở cảnh kết'):''}${b.title?F.inp('b:title','Tiêu đề mở đầu'):''}<div class="row">${F.sel('b:place','Bối cảnh',ST_PLACES.filter(p=>p[0]!=='auto'),0)}${F.sel('b:shot','Góc máy',[['auto','Tự đổi'],['wide','Toàn cảnh'],['close','Cận người nói']],0)}</div>${b.place==='media'?'<div class="bar"><button class="btn sm" data-act="st-bgm">🖼 Chọn ảnh / video nền…</button></div>':''}${F.chk('b:bubble','Hiện bong bóng thoại')}${b.bubble!==false?`<div class="bar" style="align-items:flex-end">${F.sel('b:bstyle','Kiểu bong bóng',ST_BSTYLES)}${F.sel('b:bhl','Màu chữ đang đọc',ST_BHL)}${F.sel('b:bfont','Font chữ',stBubbleFonts())}</div><div class="bar"><button class="btn sm" data-act="bst-all">Dùng kiểu, màu, font bong bóng này cho mọi cảnh</button></div>`:''}
  ${cast.map((c,i)=>{const ch=P.chars.find(z=>z.id===c.id);return `<label class="f"><span>${esc(ch?ch.name:'Nhân vật')}${c.id===b.who?' (đang nói)':''}</span><select data-stact="${i}">${ST_ACTS.map(a=>`<option value="${a[0]}"${(c.act||'auto')===a[0]?' selected':''}>${a[1]}</option>`).join('')}</select></label>`}).join('')}</div>
  <div class="grp"><h3>Ngoại hình & giọng nhân vật (áp dụng cho mọi cảnh)</h3><div class="bar"><button class="btn sm" data-act="st-regen">🔊 Đọc lại lời các cảnh (sau khi đổi giọng)</button></div>${cast.map(c=>{const ch=P.chars.find(z=>z.id===c.id);if(!ch)return'';return `<div class="row" style="align-items:flex-end"><label class="f"><span>${esc(ch.name)}</span><select data-stchar="${ch.id}" data-k="look">${ST_LOOKS.map(l=>`<option value="${l[0]}"${(ch.look||'cartoon')===l[0]?' selected':''}>${l[1]}</option>`).join('')}</select></label>
+  ${ch.look==='3d'?`<label class="f"><span>Mô hình 3D</span><select data-stchar="${ch.id}" data-k="model3dSel">${st3Options(ch)}</select></label><button class="btn sm" data-act="m3d-pick" data-ch="${ch.id}" title="Tệp .glb có khung xương và chuyển động (Quaternius, Meshy, Mixamo…)">📦 Nhập .glb…</button><label class="ck"><input type="checkbox" data-stchar="${ch.id}" data-k="model3dTurn"${ch.model3dTurn?' checked':''}> Quay mặt lại</label>`:''}
   ${ch.sprite?`<label class="f"><span>Chiều cao</span><select data-stchar="${ch.id}" data-k="size">${ST_SIZES.map(s=>`<option value="${s[0]}"${(ch.size||'auto')===s[0]?' selected':''}>${s[0]==='auto'?s[1]+' ('+(ST_SIZES.find(z=>z[0]===stSizeGuess(ch))||[,''])[1]+')':s[1]}</option>`).join('')}</select></label>`:''}
   <label class="f"><span>Tóc</span><select data-stchar="${ch.id}" data-k="hair">${[['bangs','Mái bằng'],['pigtails','Hai chỏm'],['bun','Búi'],['curly','Xoăn'],['tuft','Chỏm dựng'],['short','Ngắn'],['long','Dài'],['bob','Bob'],['spiky','Dựng'],['bald','Trọc'],['sprout','Chỏm sơ sinh']].map(h=>`<option value="${h[0]}"${ch.hair===h[0]?' selected':''}>${h[1]}</option>`).join('')}</select></label>
   <label class="f"><span>Phụ kiện</span><select data-stchar="${ch.id}" data-k="acc">${[['none','Không'],['cap','Mũ'],['bow','Nơ'],['glasses','Kính'],['tie','Cà vạt'],['cat','Tai mèo'],['bunny','Tai thỏ'],['bear','Tai gấu'],['crown','Vương miện'],['tiara','Vương miện nhỏ'],['mask','Mặt nạ'],['chefhat','Mũ đầu bếp'],['policecap','Mũ cảnh sát'],['helmet','Mũ phi hành gia'],['headband','Khăn ninja'],['headphones','Tai nghe'],['starclips','Kẹp sao + micro'],['flower','Hoa cài tóc'],['pacifier','Ti giả'],['bonnet','Mũ sơ sinh'],['nonla','Nón lá'],['santahat','Mũ Noel'],['firehat','Mũ cứu hoả'],['hardhat','Mũ bảo hộ'],['beret','Mũ nồi hoạ sĩ'],['gradcap','Mũ tốt nghiệp'],['nursecap','Mũ y tá']].map(h=>`<option value="${h[0]}"${ch.acc===h[0]?' selected':''}>${h[1]}</option>`).join('')}</select></label>
@@ -5924,40 +5927,67 @@ function stPrevPose(sc,id,fdir){const a=stPrevAct(sc,id),pv=stPrevLink(sc);retur
    A character whose look is '3d' is drawn from a rigged glTF model instead of the 2D chibi: everything else about the
    cartoon stays the same (who stands where, walking, camera, bubbles, places). Each character is rendered alone into a
    small transparent frame by one shared WebGL renderer and pasted at its spot, so order, shadows and zoom work as for
-   2D characters. The gesture picks the model's animation (walk → Walking, wave → Wave, nod → Yes…), the mood sets
-   its face (sad / angry / surprised), the mouth opens with the voice, the body turns with the 3/4 turn, and each
-   character gets its own colour. The sample model is RobotExpressive (CC0); loading three.js and the model happens
-   the first time a 3D character is drawn, and before export. */
-const ST3={ready:null,gltf:null,R:null,scene:null,cam:null,pool:{},H:4.6};
-const ST3_CLIP={idle:'Idle',talk:'Idle',wave:'Wave',walk:'Walking',stroll:'Walking',run:'Running',jump:'Jump',cheer:'ThumbsUp',dance:'Dance',clap:'ThumbsUp',nod:'Yes',bow:'Yes',
- think:'Idle',point:'Wave',sad:'Idle',angry:'Idle',shrug:'No',surprise:'Idle',scared:'No',facepalm:'No',laugh:'Jump',sleep:'Idle',sit:'Sitting'};
-const ST3_FACE={sad:'Sad',angry:'Angry',surprise:'Surprised',scared:'Surprised',facepalm:'Sad',shrug:'Sad'};
-function st3Ready(){if(ST3.gltf)return Promise.resolve();return ST3.ready||(ST3.ready=(async()=>{await loadScript(new URL('vendor/three-bundle.js',document.baseURI).href);
- const buf=await embedBuf('robot-expressive.glb');ST3.gltf=await new THREE3.GLTFLoader().parseAsync(buf.slice(0),'');dirty=true})().catch(e=>{console.warn('3D:',e);ST3.ready=null;throw e}))}
+   2D characters.
+   Models: the built-in ones (ST3_BUILTIN, embedded so they work offline) or a .glb you import for a character
+   (ch.model3d = a media id, saved with the project). Animations are found by name, whatever the model calls them
+   ("Walk", "HumanArmature|Man_Walk", "Rabbit_Run"…); faces use the model's shape keys when it has them (sad / angry /
+   surprised, and a mouth-open key for speech). Each model is measured once so every character stands at its height. */
+const ST3={ready:null,R:null,scene:null,cam:null,pool:{},models:{},loading:{}};
+const ST3_BUILTIN={robot:{label:'Robot',embed:'robot-expressive.glb',tint:{Main:'color'}}};
+/* the people pack (Quaternius, CC0): shirt and trousers take the character's colours */
+for(const[k,l]of[['casualM','Anh / bố (áo thun)'],['casualF','Chị / mẹ (áo thun)'],['casual2M','Bé trai / anh (áo khoác)'],['casual2F','Bé gái / chị (áo khoác)'],['casual3F','Cô gái (váy)'],['suitM','Bố đi làm (vest)'],['suitF','Mẹ đi làm (công sở)'],
+ ['oldM','Ông'],['oldF','Bà'],['docF','Cô bác sĩ / y tá'],['chefM','Chú đầu bếp'],['workerM','Chú công nhân'],['pug','Cún Pug']])ST3_BUILTIN[k]={label:l,embed:'3d-'+k+'.glb',tint:{Shirt:'color',Pants:'pants',Skin:'skin',Hair:'hairCol'},pack:1};
+/* the animal pack (Quaternius, CC0): own colours, own size next to the people, standing a little sideways */
+for(const[k,l,h]of[['shiba','Chó Shiba',.5],['husky','Chó Husky',.55],['fox','Cáo',.45],['horse','Ngựa',1.15],['cow','Bò sữa',1]])ST3_BUILTIN[k]={label:l,embed:'3d-'+k+'.glb',pack:1,h,side:.85};
+/* a fitting model for a character when none is chosen: by kind, age and gender */
+function st3Auto(ch){const sp=ch.species||'',g=ch.gender,a=ch.age||(ch.adult?'adult':'kid');if(sp==='dog')return 'shiba';if(sp==='fox')return 'fox';if(sp)return 'robot';
+ if(a==='elder')return g==='f'?'oldF':'oldM';if(a==='adult')return ch.acc==='tie'?'suitM':g==='f'?'casualF':'casualM';return g==='f'?'casual2F':'casual2M'}
+/* children are drawn from the grown-up models, a little smaller */
+const st3Kid=ch=>{const a=ch.age||(ch.adult?'adult':'kid');return a==='elder'||a==='adult'||ch.species?1:a==='teen'?.92:a==='baby'||a==='toddler'?.62:.78};
+/* gesture → names an animation may have, in order of preference */
+const ST3_WANT={idle:['idle','stand','breath'],talk:['talk','idle','stand'],wave:['wave','hello','greet','victory'],walk:['walk(?!.*jump)','walking'],stroll:['walk(?!.*jump)'],run:['run','sprint','gallop(?!_jump)','trot'],
+ jump:['gallop_jump','jump(?!.*walk)','hop','jump'],cheer:['thumb','cheer','victory','celebrat','clap','yes','jump'],clap:['clap','thumb','cheer'],dance:['dance','victory'],nod:['yes','nod'],bow:['bow','yes','nod','pickup'],
+ shrug:['no\\b','shake','shrug','defeat'],scared:['no\\b','scare','fear','recievehit','receivehit'],facepalm:['no\\b','defeat'],laugh:['laugh','victory','jump','yes'],sit:['sit'],sleep:['sleep','lie','idle'],point:['point','wave'],
+ sad:['sad','cry','defeat','headlow','idle'],angry:['angry','punch','attack','idle'],surprise:['surpris','recievehit','receivehit','hitreact','idle'],think:['think','idle'],eat:['eat','idle']};ST3_WANT.scared.push('hitreact');ST3_WANT.cheer.push('gallop_jump');
+const ST3_FACE={sad:'sad',angry:'angry',surprise:'surpris',scared:'surpris',facepalm:'sad',shrug:'sad'};
 function st3Setup(){if(ST3.R)return;const{THREE}=THREE3,c=document.createElement('canvas');ST3.R=new THREE.WebGLRenderer({canvas:c,alpha:true,antialias:true,preserveDrawingBuffer:true});
  ST3.R.setClearColor(0x000000,0);ST3.R.outputColorSpace=THREE.SRGBColorSpace;ST3.R.toneMapping=THREE.ACESFilmicToneMapping;ST3.R.toneMappingExposure=1.05;
  const s=ST3.scene=new THREE.Scene();s.add(new THREE.HemisphereLight('#ffffff','#9db4d0',1.7));const sun=new THREE.DirectionalLight('#fff2dc',2.2);sun.position.set(-3,6,8);s.add(sun);const rim=new THREE.DirectionalLight('#cfe4ff',.9);rim.position.set(4,3,-5);s.add(rim);
  ST3.cam=new THREE.OrthographicCamera(-1,1,1,0,-50,50);ST3.cam.position.set(0,0,10)}
+const st3Lib=()=>ST3.lib||(ST3.lib=loadScript(new URL('vendor/three-bundle.js',document.baseURI).href));
+/* which model a character uses */
+const st3Key=ch=>{if(ch.model3d&&MEDIA[ch.model3d])return 'm:'+ch.model3d;const b=ST3_BUILTIN[ch.model3dB]?ch.model3dB:st3Auto(ch);return 'b:'+(ST3.failed&&ST3.failed['b:'+b]?'robot':b)};
+/* load + measure a model once: its scene, clips by name, height, the material to tint */
+function st3Load(key){if(ST3.models[key])return Promise.resolve(ST3.models[key]);return ST3.loading[key]||(ST3.loading[key]=(async()=>{await st3Lib();
+ const b=key.startsWith('b:')?ST3_BUILTIN[key.slice(2)]:null,buf=b?(await embedBuf(b.embed)).slice(0):await MEDIA[key.slice(2)].file.arrayBuffer(),g=await new THREE3.GLTFLoader().parseAsync(buf,'');
+ const{THREE}=THREE3,box=new THREE.Box3().setFromObject(g.scene),size=box.getSize(new THREE.Vector3());
+ /* matte, not metal: glTF materials default to fully metallic, which renders black without reflections around */
+ g.scene.traverse(o=>{if(o.isMesh)for(const m of[].concat(o.material)){if(m&&'metalness'in m){m.metalness=Math.min(m.metalness,.05);m.roughness=Math.max(m.roughness??1,.6)}}});
+ ST3.models[key]={g,H:size.y||1,y0:box.min.y,tint:b&&b.tint||null,h:b&&b.h||0,side:b&&b.side||0,clips:g.animations.map(a=>({a,n:a.name.toLowerCase().replace(/^.*[|:]/,'')}))};dirty=true;return ST3.models[key]})().catch(e=>{console.warn('3D model',key,e);delete ST3.loading[key];(ST3.failed=ST3.failed||{})[key]=1;dirty=true;throw e}))}
+function st3Ready(){const keys=new Set(['b:robot',...(P.chars||[]).filter(c=>c.look==='3d').map(st3Key)]);return Promise.all([...keys].map(k=>st3Load(k).catch(()=>null)))}
+function st3Clip(M,act){for(const w of ST3_WANT[act]||['idle']){const re=new RegExp(w,'i'),c=M.clips.find(x=>re.test(x.n));if(c)return c.a.name}const i=M.clips.find(x=>/idle|stand/.test(x.n))||M.clips[0];return i?i.a.name:''}
 /* one model instance per character: its own skeleton, animation mixer and tinted body material */
-function st3Inst(id){if(ST3.pool[id])return ST3.pool[id];const{THREE,SkeletonUtils}=THREE3,root=SkeletonUtils.clone(ST3.gltf.scene),mixer=new THREE.AnimationMixer(root),acts={},faces=[],tint=[];
- for(const c of ST3.gltf.animations)acts[c.name]=mixer.clipAction(c);if(acts.Sitting){acts.Sitting.setLoop(THREE.LoopOnce);acts.Sitting.clampWhenFinished=true}
- root.traverse(o=>{if(o.isMesh){if(o.material&&o.material.name==='Main'){o.material=o.material.clone();tint.push(o.material)}if(o.morphTargetDictionary)faces.push(o)}});
- return ST3.pool[id]={root,mixer,acts,faces,tint,cur:''}}
-function st3Draw(x,o){const{cx,gy,H,pose:p,ch,mk}=o;if(!ST3.gltf){st3Ready().catch(()=>{});return stCute(x,{...o,ch:{...ch,look:'cute'}})}st3Setup();
- const{THREE}=THREE3,I=st3Inst(ch.id),want=ST3_CLIP[o.act]||'Idle';
- /* animation: the gesture's clip at this moment (deterministic, so export frames match the preview) */
- /* blend in from the clip of the line before / standing, over the same short time the 2D characters use */
- const from=ST3_CLIP[o.prev3]||'Idle',k3=o.k3==null?1:Math.max(0,Math.min(1,o.k3)),w=k3*k3*(3-2*k3);
+function st3Inst(ch,key,M){const id=ch.id+'|'+key;if(ST3.pool[id])return ST3.pool[id];const{THREE,SkeletonUtils}=THREE3,root=SkeletonUtils.clone(M.g.scene),mixer=new THREE.AnimationMixer(root),acts={},faces=[],tint=[];
+ for(const c of M.g.animations){acts[c.name]=mixer.clipAction(c);if(/sit/i.test(c.name)&&c.duration<1){acts[c.name].setLoop(THREE.LoopOnce);acts[c.name].clampWhenFinished=true}}
+ root.traverse(o=>{if(o.isMesh){const mm=Array.isArray(o.material)?o.material:[o.material];o.material=mm.map(m=>{const f=M.tint&&m&&M.tint[m.name];if(!f)return m;const c=m.clone();tint.push([c,f]);return c});if(o.material.length===1)o.material=o.material[0];if(o.morphTargetDictionary)faces.push(o)}});
+ return ST3.pool[id]={root,mixer,acts,faces,tint,M}}
+function st3Draw(x,o){const{cx,gy,H,pose:p,ch,mk}=o,key=st3Key(ch),M=ST3.models[key];if(!M||!window.THREE3){st3Load(key).catch(()=>{});return stCute(x,{...o,ch:{...ch,look:'cute'}})}st3Setup();
+ const I=st3Inst(ch,key,M),want=st3Clip(M,o.act),from=st3Clip(M,o.prev3||'idle'),k3=o.k3==null?1:Math.max(0,Math.min(1,o.k3)),w=k3*k3*(3-2*k3);
+ /* animation: the gesture's clip at this moment, blended in from the line before (deterministic, so export frames match the preview) */
  for(const[n,a]of Object.entries(I.acts)){const wt=n===want?(from===want?1:w):n===from?1-w:0;if(wt>0){a.enabled=true;a.setEffectiveWeight(wt);if(!a.isRunning())a.play()}else a.stop()}I.mixer.setTime(Math.max(0,o.t||0));
- /* face: mood, and the mouth opening with the voice (the "Surprised" face opens the mouth) */
- const mood=ST3_FACE[o.act]||'';for(const m of I.faces){const d=m.morphTargetDictionary,inf=m.morphTargetInfluences;for(const k in d)inf[d[k]]=0;if(mood&&d[mood]!=null)inf[d[mood]]=.85;if(mk&&d.Surprised!=null)inf[d.Surprised]=Math.max(inf[d.Surprised],Math.min(1,mk*.9))}
- for(const m of I.tint)m.color.set(ch.color||'#ca9337');
+ /* face: mood, and the mouth opening with the voice (a mouth key, else the robot's "Surprised" face) */
+ const mood=ST3_FACE[o.act]||'';for(const m of I.faces){const d=m.morphTargetDictionary,inf=m.morphTargetInfluences;let mouth=null;for(const k in d){inf[d[k]]=0;if(/jaw.?open|mouth.?open|^aa$|v_aa/i.test(k))mouth=k}
+  if(mood)for(const k in d)if(k.toLowerCase().startsWith(mood))inf[d[k]]=.85;if(mk){const mk2=mouth||Object.keys(d).find(k=>/^surpris/i.test(k));if(mk2)inf[d[mk2]]=Math.max(inf[d[mk2]],Math.min(1,mk*(mouth?1:.9)))}}
+ for(const[m,f]of I.tint){const c=ch[f];if(c)m.color.set(c)}
  /* size and turn: feet on the ground at cx, as tall as the 2D character would be, turned 3/4 with the pose */
- const k=H*.88/ST3.H,bw=H*1.25,bh=H*1.22,sc=Math.min(2.4,Math.max(.25,Math.abs(x.getTransform().a))),pw=Math.min(1600,Math.max(96,Math.round(bw*sc/32)*32)),ph=Math.round(pw*bh/bw);
- I.root.scale.setScalar(k);I.root.rotation.y=(p&&p.yaw||0)*1.25;I.root.position.set(0,0,0);ST3.scene.add(I.root);
- const cam=ST3.cam;cam.left=-bw/2;cam.right=bw/2;cam.top=bh;cam.bottom=0;cam.near=-bh*6;cam.far=bh*6;cam.updateProjectionMatrix();/* depth range as big as the model (the model is in pixel units) */if(ST3.R.domElement.width!==pw||ST3.R.domElement.height!==ph)ST3.R.setSize(pw,ph,false);
+ const k=H*(M.h||.88*st3Kid(ch))/M.H,bw=H*1.25,bh=H*1.22,sc=Math.min(2.4,Math.max(.25,Math.abs(x.getTransform().a))),pw=Math.min(1600,Math.max(96,Math.round(bw*sc/32)*32)),ph=Math.round(pw*bh/bw);
+ I.root.scale.setScalar(k);I.root.rotation.y=(p&&p.yaw||0)*1.25+(ch.model3dTurn||0)*Math.PI+(M.side?M.side*(o.want<0?-1:1):0); /* four-legged animals stand side-on, facing the way they look */I.root.position.set(0,-M.y0*k,0);ST3.scene.add(I.root);
+ const cam=ST3.cam;cam.left=-bw/2;cam.right=bw/2;cam.top=bh;cam.bottom=0;cam.near=-bh*6;cam.far=bh*6;cam.updateProjectionMatrix();if(ST3.R.domElement.width!==pw||ST3.R.domElement.height!==ph)ST3.R.setSize(pw,ph,false);
  ST3.R.render(ST3.scene,cam);ST3.scene.remove(I.root);
- const lift=p&&p.jump&&ST3_CLIP[o.act]!=='Jump'?p.jump*H:0;x.drawImage(ST3.R.domElement,cx-bw/2,gy-bh-lift,bw,bh);return{head:[cx,gy-H*.88-lift],r:H*.13}}
+ const lift=p&&p.jump&&!/jump/i.test(want)?p.jump*H:0;x.drawImage(ST3.R.domElement,cx-bw/2,gy-bh-lift,bw,bh);return{head:[cx,gy-H*(M.h||.88*st3Kid(ch))-lift],r:H*.13}}
+/* importing a .glb for a character: kept in the project like pictures and sounds */
+async function loadModel3D(file,fixedId){const id=fixedId||uid();MEDIA[id]={kind:'model',name:file.name,file,w:0};return id}
+function st3Options(ch){const cur=ch.model3d&&MEDIA[ch.model3d]?'m:'+ch.model3d:ch.model3dB?'b:'+ch.model3dB:'';return [['','Tự chọn theo nhân vật ('+(ST3_BUILTIN[st3Auto(ch)]||{label:''}).label+')'],...Object.entries(ST3_BUILTIN).map(([k,v])=>['b:'+k,v.label]),...(ch.model3d&&MEDIA[ch.model3d]?[['m:'+ch.model3d,'📦 '+MEDIA[ch.model3d].name]]:[])].map(([v,l])=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`).join('')}
 
 /* ---------- kids animation: image assets, sprites, particles, fun SFX, generated music, templates ---------- */
 const KDEF={music:false,mvol:.35,style:'happy',bpm:112,duck:true,sfx:true,svol:.7,cute:0,rmWhite:true};

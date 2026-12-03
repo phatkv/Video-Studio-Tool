@@ -112,8 +112,8 @@ const AI={w:null,ready:null,seq:0,pend:{},ep:'',loaded:{}};
 function embFreeAll(){try{for(const k of Object.keys(EMB))if(/\.(onnx|wasm|mjs|js|txt)$/.test(k)&&!/^piper|espeak/.test(k))delete EMB[k]}catch(e){}}
 const embText=async n=>new TextDecoder().decode(new Uint8Array(await embBin(n)));
 /* which optional pack ships which file (the light bundle only has the runtime) */
-const PACK_OF=n=>/^(depth-anything|isnet|migan|face-)/.test(n)?'goi-camera-AI':/^(rife|realesr)/.test(n)?'goi-video-AI':/^asr-/.test(n)?'goi-phu-de-AI':'';
-const PACKS=[['goi-camera-AI','Camera điện ảnh AI: chiều sâu, tách chủ thể, vá nền'],['goi-video-AI','Làm mượt khung hình (RIFE), làm nét ảnh (Real-ESRGAN)'],['goi-phu-de-AI','Phụ đề tự động tiếng Việt và tiếng Anh']];
+const PACK_OF=n=>/^3d-/.test(n)?'goi-nhan-vat-3D':/^(depth-anything|isnet|migan|face-)/.test(n)?'goi-camera-AI':/^(rife|realesr)/.test(n)?'goi-video-AI':/^asr-/.test(n)?'goi-phu-de-AI':'';
+const PACKS=[['goi-camera-AI','Camera điện ảnh AI: chiều sâu, tách chủ thể, vá nền'],['goi-video-AI','Làm mượt khung hình (RIFE), làm nét ảnh (Real-ESRGAN)'],['goi-phu-de-AI','Phụ đề tự động tiếng Việt và tiếng Anh'],['goi-nhan-vat-3D','Nhân vật 3D: người lớn, người già, trẻ em, cún (Quaternius, CC0)']];
 const PACK_ST={};function packCheck(name){if(PACK_ST[name]!==undefined)return Promise.resolve(PACK_ST[name]);return loadScript(new URL('embed/'+name+'.js',document.baseURI).href).then(()=>PACK_ST[name]=true,()=>PACK_ST[name]=false)}
 async function embBin(n){if(USE_EMB){try{return await embedBuf(n)}catch(e){const pk=PACK_OF(n);throw new Error(pk?`thiếu ${pk}.zip (giải nén vào thư mục công cụ)`:e.message)}}const r=await fetch(new URL('ort/'+n,document.baseURI).href);if(!r.ok)throw new Error('thiếu '+n);return r.arrayBuffer()}
 function aiCall(msg,tr,ms,onp){return new Promise((res,rej)=>{const id=++AI.seq;AI.pend[id]={res,rej,onp};let to=0;if(ms)to=setTimeout(()=>{delete AI.pend[id];rej(new Error('timeout'));/* the worker is still stuck on that job: restart it so later calls do not queue behind it */aiReset()},ms);AI.pend[id].to=to;AI.w.postMessage({...msg,id},tr||[])})}

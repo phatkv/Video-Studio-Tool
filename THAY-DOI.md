@@ -306,3 +306,8 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 - Kiểu vẽ mới **3D** cho hoạt hình nhân vật: nhân vật là mô hình 3D có khung xương (mẫu RobotExpressive, CC0) dựng bằng three.js ngay trong trình duyệt, offline. Mọi thứ khác giữ nguyên: hiểu kịch bản, vị trí đứng, đi lại, máy quay lướt, bong bóng thoại, bối cảnh, xuất MP4.
 - Cử chỉ chọn chuyển động của mô hình (vẫy → Wave, đi → Walking, chạy → Running, nhảy → Jump, hoan hô / vỗ tay → giơ ngón cái, nhảy múa → Dance, gật đầu → Yes, lắc / sợ → No, ngồi → Sitting); tâm trạng đổi khuôn mặt (buồn, giận, ngạc nhiên); miệng mở theo giọng đọc; quay người 3/4 về phía người nói; mỗi nhân vật một màu; sang câu mới thì trộn dần từ chuyển động cũ.
 - Nhanh: một khung đầy đủ có hai nhân vật 3D khoảng 13 ms (máy có GPU). three.js và mô hình chỉ nạp khi dùng tới.
+
+## Đợt 38 — 3D: người, thú vật, nhập mô hình của bạn
+- Gói **goi-nhan-vat-3D** (Quaternius, CC0, khoảng 32 MB): 13 người (áo thun, áo khoác, váy, vest, công sở, ông, bà, bác sĩ, đầu bếp, công nhân, Pug) và 5 thú (chó Shiba, chó Husky, cáo, ngựa, bò sữa). Mỗi nhân vật 3D tự nhận mô hình theo vai (bố mẹ → người lớn, ông bà → người già, bé → mô hình nhỏ hơn, chó → Shiba); da, tóc, áo, quần theo màu nhân vật; thú vật đúng cỡ (chó cao khoảng nửa người lớn), đứng nghiêng thấy thân, dùng chuyển động riêng (phi, nhảy, ăn, cúi đầu, giật mình).
+- Thẻ Cảnh → Ngoại hình nhân vật → **Mô hình 3D** để đổi mô hình; **📦 Nhập .glb…** dùng mô hình của bạn (tự nhận chuyển động theo tên: Walk, Run, Wave, Idle, Jump…), lưu cùng dự án; ô **Quay mặt lại** cho mô hình xoay ngược.
+- Sửa: vật liệu kim loại / da mặc định đen của mô hình glTF được hiển thị đúng.

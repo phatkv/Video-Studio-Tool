@@ -152,7 +152,7 @@ Chọn cảnh có ảnh / video → thẻ **Cảnh → Ảnh / video nền**:
 - Ghép nhiều ảnh / video: kéo thả nhiều tệp vào danh sách cảnh, kéo cảnh để sắp xếp, chọn chuyển cảnh ở thẻ **Chuyển**.
 
 ## Hoạt hình 3D
-Trong hộp thoại Hoạt hình nhân vật → bước 4 → **Kiểu vẽ nhân vật: 3D (robot mẫu)** (hoặc thẻ Cảnh → Ngoại hình nhân vật). Nhân vật thành mô hình 3D: đi, chạy, vẫy, nhảy, nhảy múa, gật / lắc đầu, ngồi theo cử chỉ trong kịch bản; mặt buồn / giận / ngạc nhiên theo lời; miệng mở theo giọng; mỗi người một màu. Hiện có mẫu robot (miễn phí, CC0); nhân vật người và con vật 3D sẽ thêm ở đợt sau.
+Trong hộp thoại Hoạt hình nhân vật → bước 4 → **Kiểu vẽ nhân vật: 3D** (hoặc thẻ Cảnh → Ngoại hình nhân vật). Mỗi nhân vật tự nhận mô hình hợp vai: bố / mẹ / anh / chị → người lớn, ông / bà → người già, bé → mô hình nhỏ hơn, chó → chó Shiba, cáo → cáo; da, tóc, áo, quần theo màu của nhân vật. Nhân vật đi, chạy, vẫy, nhảy, ngồi… theo cử chỉ trong kịch bản; thú vật đi, phi, nhảy, ăn, cúi đầu theo kiểu của chúng. Đổi mô hình ở thẻ Cảnh → Ngoại hình nhân vật → **Mô hình 3D** (13 người, 5 thú, robot), hoặc **📦 Nhập .glb…** để dùng mô hình của bạn (Quaternius, Meshy, Mixamo… có khung xương và chuyển động; tool tự nhận chuyển động theo tên). Mô hình người và thú nằm trong gói **goi-nhan-vat-3D** (Quaternius, CC0); thiếu gói thì dùng robot mẫu.
 
 ## Cài đặt chung (thẻ Chung)
 Những thứ dùng lại cho cả video đặt một lần ở thẻ **Chung**: nền, bộ lọc màu, font chữ, bối cảnh hoạt hình, kiểu / màu / font bong bóng, chuyển cảnh. Mọi cảnh tự theo. Muốn một cảnh khác đi thì chọn cảnh đó và chỉnh ở thẻ Cảnh / Chữ / Chuyển — cảnh đó giữ cái riêng (thẻ Cảnh ghi rõ đã chỉnh riêng gì), bấm **↺ Về cài đặt chung** để nó theo lại.
