@@ -18,7 +18,7 @@ async def main():
         await pg.set_input_files('#tm', str(FIX / 'nhip-120.wav') if (FIX / 'nhip-120.wav').exists() else [])
         await pg.evaluate("async()=>{const a=window.__app,f=document.querySelector('#tm').files[0];if(f)a.P.music.media=await a.loadAudio(f)}")
         music_before = await pg.evaluate("window.__app.P.music.media")
-        await pg.click('#addProducts'); await pg.wait_for_timeout(200)
+        await pg.click('.addmore summary'); await pg.click('#addProducts'); await pg.wait_for_timeout(200)
         files = [str(DEMO_IMG / i) for i in IMGS] + [str(DEMO_IMG / IMGS[0]), str(DEMO_IMG / IMGS[1])]
         await pg.set_input_files('#tf', files); await pg.evaluate("window.__app.setPD([...document.querySelector('#tf').files])")
         await pg.click('[data-m="pd-go"]'); await pg.wait_for_function("!document.querySelector('#modal.on')", timeout=60000)

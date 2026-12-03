@@ -29,9 +29,9 @@ def launch_kw(args=()):
     return kw
 
 async def prep(pg, welcome=False, mode='pro'):
-    """Skip the first-run welcome screen (unless a test checks it) and pick the UI mode before the page loads."""
+    """Skip the first-run welcome screen (unless a test checks it), pick the UI mode and open every panel group before the page loads."""
     if not welcome:
-        await pg.add_init_script(f"try{{localStorage.setItem('xuong-video-welcomed','1');localStorage.setItem('xuong-video-ui','{mode}')}}catch(e){{}}")
+        await pg.add_init_script(f"try{{localStorage.setItem('xuong-video-welcomed','1');localStorage.setItem('xuong-video-ui','{mode}');localStorage.setItem('xuong-video-fold',JSON.stringify({{__all:true}}))}}catch(e){{}}")
 
 def make_fixtures():
     """Short test clips made with ffmpeg (colour bars + tone)."""

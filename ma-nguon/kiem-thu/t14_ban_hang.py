@@ -51,7 +51,7 @@ async def main():
         if not HAS_IMG:
             print('BỎ QUA phần ảnh: thiếu ảnh demo'); await b.close(); return
         # --- product batch through the dialog
-        await pg.click('#addProducts'); await pg.wait_for_timeout(200)
+        await pg.click('.addmore summary'); await pg.click('#addProducts'); await pg.wait_for_timeout(200)
         await pg.set_input_files('#tf', [str(DEMO_IMG / i) for i in IMGS])
         await pg.evaluate("window.__app.setPD([...document.querySelector('#tf').files])")
         await pg.fill('#pd-lines', 'Hoa hướng dương | 159.000đ\nQuả cầu pha lê | 89.000đ\nXe đạp hoàng hôn | 1.290.000đ')

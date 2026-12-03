@@ -76,11 +76,11 @@ aside{background:var(--pn);overflow:auto}
 .tl .rh:hover{background:linear-gradient(90deg,transparent 2px,#fff 2px,#fff 6px,transparent 6px)}
 .tl .ph{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 0 1px #0006;pointer-events:none;border:0;padding:0}
 .tabs{display:flex;position:sticky;top:0;background:var(--pn);z-index:2;border-bottom:1px solid var(--ln);overflow-x:auto}
-.tabs button{flex:1 0 auto;border:0;background:none;padding:12px 8px;font-size:12.5px;min-height:44px;color:var(--mut);border-bottom:2px solid transparent;white-space:nowrap;font-weight:600}
+.tabs button{flex:1 1 auto;min-width:0;border:0;background:none;padding:12px 5px;font-size:12px;min-height:44px;color:var(--mut);border-bottom:2px solid transparent;white-space:nowrap;font-weight:600}
 .tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ac)}
 .pp{padding:14px;display:flex;flex-direction:column;gap:12px}
 .grp{border:1px solid var(--ln);border-radius:12px;padding:12px;display:grid;gap:10px;background:var(--pn2)}
-.grp>h3{margin:0;font-size:14px}
+.grp>h3{margin:0;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:6px;user-select:none}.grp>h3::after{content:'▾';margin-left:auto;color:var(--mut);transition:transform .15s}.grp.fold>h3::after{transform:rotate(-90deg)}.grp.fold{gap:0;padding-block:10px}.grp.fold>:not(h3){display:none!important}.grp>h3:focus-visible{outline:2px solid var(--ac2);outline-offset:2px;border-radius:4px}.foldbar{display:flex;gap:6px;justify-content:flex-end}.foldbar button{border:0;background:none;color:var(--mut);font-size:12px;padding:4px 6px;cursor:pointer}.foldbar button:hover{color:var(--ink)}.asp-sel{appearance:auto;color:var(--ink);font-weight:600}.addmore>summary{list-style:none;cursor:pointer;text-align:center}.addmore>summary::-webkit-details-marker{display:none}.addmore[open]>summary{border-color:var(--ac)}.addmore>div{display:flex;flex-direction:column;gap:6px;margin-top:6px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .f{display:grid;gap:4px}
 .f>span{font-size:12px;color:var(--mut)}

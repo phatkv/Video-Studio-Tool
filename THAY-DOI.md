@@ -189,3 +189,9 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 - Danh sách giọng của máy bỏ các giọng đồ chơi/robot của macOS (Bubbles, Zarvox, Bad News, Fred, Grandpa…). Giọng AI tiếng Anh có sẵn giữ `en_US-kristin-medium` (nữ) và `en_US-joe-medium` (nam). Kiểm thử: `t28_doc_tu_nhien_dung_gan.py`.
 - Nhúng thêm giọng AI tiếng Anh `en_US-ljspeech-high` (nữ, chất lượng cao, dữ liệu LJ Speech public domain) và đặt làm giọng tiếng Anh tự động (giọng "high" được ưu tiên trước "medium"). Trọng số lưu dạng fp16 để file nhúng còn 77 MB (dưới giới hạn 100 MB của GitHub); phổ âm lệch so với bản gốc chỉ 0,06–0,17 dB. Kiểm thử: `t29_giong_ljspeech_high.py`.
 - Giọng theo giới tính: đổi ô Giới tính của nhân vật, chọn mẫu nhân vật (Mẹ, Bố, công chúa…) hay ảnh từ thư viện nhân vật thì giọng tự đổi sang giọng hợp giới tính (và các cảnh của nhân vật được đọc lại). Giọng bạn tự chọn thì giữ nguyên. Thư viện nhân vật đọc giới tính từ tên thư mục/ảnh (`nam/`, `nu/`, `boy`, `girl`, `Lan_nu.png`…), không có thì đoán theo tên. Giới tính ghi trong kịch bản (`Lan (nữ)`) được coi là bạn đã chọn. Kiểm thử: `t30_giong_theo_gioi_tinh.py`.
+
+## Đợt 17 — khung làm việc gọn hơn
+- Mọi nhóm trong khung bên phải thu gọn / mở ra được (bấm tiêu đề, hoặc Enter); tool nhớ nhóm nào đang mở theo từng thẻ. Lần đầu mỗi thẻ chỉ mở 2 nhóm đầu. Nút **Mở hết / Thu gọn hết** ở đầu thẻ. Thẻ Giọng & nhạc từ ~5.100px còn ~2.200px, thẻ Xuất từ ~2.000px còn ~770px.
+- Khung hình (9:16, 16:9, 1:1, 4:5) chuyển thành một ô chọn trên thanh trên cùng.
+- Nút thêm cảnh: giữ **＋ Từ ảnh/video**, các nút còn lại (cảnh trống, từ kịch bản, từ ảnh sản phẩm) gộp vào menu **＋ Thêm khác ▾**.
+- Hàng thẻ (Cảnh · Chữ · Hoạt hình · Chuyển · Giọng & nhạc · Xuất) co vừa khung, không còn bị cắt chữ "Xuất".
