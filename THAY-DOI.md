@@ -326,3 +326,4 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 - Nút đang được chọn đổi màu rõ (nền hồng đậm, chữ trắng): Kiểu nhanh của chữ, Kiểu chuyển cảnh, Phong cách quay điện ảnh; ô màu chuyển sắc đang dùng có viền trắng.
 - Lớp chữ đang chọn ở thẻ Chữ có viền nét đứt trên khung xem trước, giống nhân vật.
 - Viền nhân vật bao trọn cả người (tai, mũ, tay giơ, chân) với mọi kiểu vẽ: dễ thương, hoạt hình, người que, 3D.
+- Sửa lời ngay: bấm vào nhân vật (hoặc bong bóng của người đang nói) → nhóm **✏️ Lời thoại của cảnh** đứng đầu bảng: đổi người nói, sửa lời thoại, nút "Cho … nói câu này". **Nhấp đúp** vào bong bóng thoại hoặc vào chữ trên khung xem trước → ô sửa hiện ngay tại chỗ; Enter lưu, Shift+Enter xuống dòng, Esc huỷ.

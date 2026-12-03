@@ -495,7 +495,7 @@ function stBlocking(){const out=new Map();let pos={},prevIds='';const hold=stWai
 /* direction from character i toward the middle of everyone else on stage (0 when alone) */
 function stTowardOthers(xs,i){let s=0,n=0;xs.forEach((v,j)=>{if(j!==i){s+=v;n++}});return n?Math.sign(s/n-xs[i]):0}
 /* screen boxes of the characters drawn last in each scene (logical px), for click-to-select in the preview */
-const ST_HIT={};
+const ST_HIT={},ST_BUB={}; // ST_BUB: the speech bubble box of each scene
 function stickDraw(ctx,R,sc,lt){if(sc.bg.legacy)return stickDrawLg(ctx,R,sc,lt);const b=sc.bg,W=R.W,H=R.H,port=H>W*1.2,place=b.place||'park',k=Math.min(2,R.scale||1),stick=(P.chars||[]).every(c=>(c.look||'cute')==='stick'),gy=H*(port?.84:.88),cast=b.cast||[],nC=cast.length,FH=stick?Math.min(H*(port?.44:.6),W*.5):Math.min(H*(port?.5:.62),W*(nC>=4?.47:nC===3?.56:.66)),boil=stick?Math.floor(lt*8):0;
  const n=cast.length,BL=stBlocking().get(sc)||null,xs=cast.map((c,i)=>W*(BL&&BL[c.id]?BL[c.id][1]:stSpot(n,i))),sp=cast.findIndex(c=>c.id===b.who),vm=MEDIA[sc.voice&&sc.voice.media],tl=(TL().find(x=>x.s===sc)||{start:0}).start+lt;
  /* camera: wide shot or a slow push on the speaker */
@@ -531,7 +531,7 @@ function stickDraw(ctx,R,sc,lt){if(sc.bg.legacy)return stickDrawLg(ctx,R,sc,lt);
  const txt=stClean(sc.script||''),kk=Math.max(0,Math.min(1,(lt-.1)/.25)),scr=p=>[(p[0]-fx)*z+W/2,(p[1]-fy)*z+H/2];
  ST_HIT[sc.id]=heads.map((r,i)=>{if(!r||!r.head)return null;const cx0=r.x0!=null?r.x0:r.head[0],hw=Math.max(r.r*1.08,FH*.3),a=scr([Math.min(cx0,r.head[0])-hw,Math.min(r.head[1]-r.r*1.3,gy-FH*1.04)]),b2=scr([Math.max(cx0,r.head[0])+hw,gy+FH*.04]);return{id:cast[i].id,x:a[0],y:a[1],w:b2[0]-a[0],h:b2[1]-a[1]}}).filter(Boolean);
  let prog=1;if(txt){if(vm){const d0=voStart(sc);prog=(lt-d0)/Math.max(.3,vm.dur*.95)}else prog=(lt-.25)/Math.max(.5,estDur(txt)-.5)}
- if(txt&&b.bubble!==false){const hs=sp>=0&&heads[sp];if(hs){const hp=scr(hs.head);stBubble(ctx,txt,hp[0],hp[1]-hs.r*z,W,H,kk,(cast[sp]&&cast[sp].act)==='think',prog,topY,stBubbleFor(b,cast[sp]),stBubbleOpt(b))}
+ ST_BUB[sc.id]=null;if(txt&&b.bubble!==false){const hs=sp>=0&&heads[sp];if(hs){const hp=scr(hs.head);ST_BUB[sc.id]=stBubble(ctx,txt,hp[0],hp[1]-hs.r*z,W,H,kk,(cast[sp]&&cast[sp].act)==='think',prog,topY,stBubbleFor(b,cast[sp]),stBubbleOpt(b))}
   else{ctx.save();ctx.globalAlpha=kk;const fs=Math.min(W,H)*.05;ctx.font=`600 ${fs}px "Be Vietnam Pro",sans-serif`;const words=txt.split(/\s+/),lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(ctx.measureText(t).width>W*.78&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);
    const by=Math.max(H*.05,topY+H*.015),bh=lines.length*fs*1.3+fs,bw=W*.86;ctx.fillStyle='rgba(255,244,194,.96)';ctx.strokeStyle='#2a2230';ctx.lineWidth=Math.min(W,H)*.005;ctx.beginPath();ctx.roundRect(W*.07,by,bw,bh,fs*.5);ctx.fill();ctx.stroke();
    ctx.fillStyle='#2a2230';ctx.textAlign='center';ctx.textBaseline='middle';lines.forEach((l,i)=>ctx.fillText(l,W/2,by+fs*.5+fs*1.3*(i+.5)));ctx.restore()}}}

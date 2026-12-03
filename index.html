@@ -101,6 +101,7 @@ input[type=range]{width:100%;accent-color:var(--ac);height:28px}
 .tg button[aria-pressed=true]{border-color:var(--acf);background:var(--acf);color:#fff;font-weight:700}
 .layers{display:grid;gap:6px}
 .grp[hidden],#pp [data-pfc][hidden]{display:none!important}
+.pf-edit{position:fixed;z-index:60;font:600 18px/1.3 'Be Vietnam Pro',sans-serif;padding:8px 10px;border:2px solid var(--ac);border-radius:12px;background:#fff;color:#111;resize:none;box-shadow:0 8px 30px #0008}
 .pf-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--ac);border-radius:10px;background:var(--pn2);font-size:13px}.pf-bar .btn{margin-left:auto}
 .ly{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);cursor:pointer;min-height:42px}
 .ly[aria-current=true]{border-color:var(--ac)}
@@ -5092,7 +5093,7 @@ function stBlocking(){const out=new Map();let pos={},prevIds='';const hold=stWai
 /* direction from character i toward the middle of everyone else on stage (0 when alone) */
 function stTowardOthers(xs,i){let s=0,n=0;xs.forEach((v,j)=>{if(j!==i){s+=v;n++}});return n?Math.sign(s/n-xs[i]):0}
 /* screen boxes of the characters drawn last in each scene (logical px), for click-to-select in the preview */
-const ST_HIT={};
+const ST_HIT={},ST_BUB={}; // ST_BUB: the speech bubble box of each scene
 function stickDraw(ctx,R,sc,lt){if(sc.bg.legacy)return stickDrawLg(ctx,R,sc,lt);const b=sc.bg,W=R.W,H=R.H,port=H>W*1.2,place=b.place||'park',k=Math.min(2,R.scale||1),stick=(P.chars||[]).every(c=>(c.look||'cute')==='stick'),gy=H*(port?.84:.88),cast=b.cast||[],nC=cast.length,FH=stick?Math.min(H*(port?.44:.6),W*.5):Math.min(H*(port?.5:.62),W*(nC>=4?.47:nC===3?.56:.66)),boil=stick?Math.floor(lt*8):0;
  const n=cast.length,BL=stBlocking().get(sc)||null,xs=cast.map((c,i)=>W*(BL&&BL[c.id]?BL[c.id][1]:stSpot(n,i))),sp=cast.findIndex(c=>c.id===b.who),vm=MEDIA[sc.voice&&sc.voice.media],tl=(TL().find(x=>x.s===sc)||{start:0}).start+lt;
  /* camera: wide shot or a slow push on the speaker */
@@ -5128,7 +5129,7 @@ function stickDraw(ctx,R,sc,lt){if(sc.bg.legacy)return stickDrawLg(ctx,R,sc,lt);
  const txt=stClean(sc.script||''),kk=Math.max(0,Math.min(1,(lt-.1)/.25)),scr=p=>[(p[0]-fx)*z+W/2,(p[1]-fy)*z+H/2];
  ST_HIT[sc.id]=heads.map((r,i)=>{if(!r||!r.head)return null;const cx0=r.x0!=null?r.x0:r.head[0],hw=Math.max(r.r*1.08,FH*.3),a=scr([Math.min(cx0,r.head[0])-hw,Math.min(r.head[1]-r.r*1.3,gy-FH*1.04)]),b2=scr([Math.max(cx0,r.head[0])+hw,gy+FH*.04]);return{id:cast[i].id,x:a[0],y:a[1],w:b2[0]-a[0],h:b2[1]-a[1]}}).filter(Boolean);
  let prog=1;if(txt){if(vm){const d0=voStart(sc);prog=(lt-d0)/Math.max(.3,vm.dur*.95)}else prog=(lt-.25)/Math.max(.5,estDur(txt)-.5)}
- if(txt&&b.bubble!==false){const hs=sp>=0&&heads[sp];if(hs){const hp=scr(hs.head);stBubble(ctx,txt,hp[0],hp[1]-hs.r*z,W,H,kk,(cast[sp]&&cast[sp].act)==='think',prog,topY,stBubbleFor(b,cast[sp]),stBubbleOpt(b))}
+ ST_BUB[sc.id]=null;if(txt&&b.bubble!==false){const hs=sp>=0&&heads[sp];if(hs){const hp=scr(hs.head);ST_BUB[sc.id]=stBubble(ctx,txt,hp[0],hp[1]-hs.r*z,W,H,kk,(cast[sp]&&cast[sp].act)==='think',prog,topY,stBubbleFor(b,cast[sp]),stBubbleOpt(b))}
   else{ctx.save();ctx.globalAlpha=kk;const fs=Math.min(W,H)*.05;ctx.font=`600 ${fs}px "Be Vietnam Pro",sans-serif`;const words=txt.split(/\s+/),lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(ctx.measureText(t).width>W*.78&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);
    const by=Math.max(H*.05,topY+H*.015),bh=lines.length*fs*1.3+fs,bw=W*.86;ctx.fillStyle='rgba(255,244,194,.96)';ctx.strokeStyle='#2a2230';ctx.lineWidth=Math.min(W,H)*.005;ctx.beginPath();ctx.roundRect(W*.07,by,bw,bh,fs*.5);ctx.fill();ctx.stroke();
    ctx.fillStyle='#2a2230';ctx.textAlign='center';ctx.textBaseline='middle';lines.forEach((l,i)=>ctx.fillText(l,W/2,by+fs*.5+fs*1.3*(i+.5)));ctx.restore()}}}
@@ -5922,7 +5923,7 @@ function stBubble(x,text,hx,hy,W,H,k,think,prog,topY,sty,opt){if(!text||k<=0)ret
  const s=.6+.4*Math.min(1,k*1.3)+.08*sn(Math.min(1,k)*Math.PI);x.translate(hx,hy-H*.05);x.scale(s,s);x.translate(-hx,-(hy-H*.05));x.globalAlpha=Math.min(1,k*2);
  stBubbleShape(x,sty,bx,by,bw,bh,f,hx,hy,W,H,Math.min(W,H)*.006);
  const[, ,txt,dim,hi0]=ST_BCOL[sty],hi=opt.hl&&opt.hl!=='auto'&&opt.hl!=='none'?opt.hl:hi0;if(opt.hl==='none')prog=1;x.textAlign='left';x.textBaseline='middle';const total=lines.reduce((a,l)=>a+l.length+1,0),upto=Math.max(0,Math.min(1,prog))*total;let acc=0;
- lines.forEach((l,i)=>{const lw2=x.measureText(l).width;let px=bx+bw/2-lw2/2;const py=by+f*.45+lh*(i+.5);for(const w of l.split(' ')){const ww=x.measureText(w).width,done=acc+w.length<=upto,curw=!done&&acc<=upto;x.fillStyle=prog>=1||done?txt:curw?hi:dim;x.fillText(w,px,py);px+=ww+x.measureText(' ').width;acc+=w.length+1}});x.restore()}
+ lines.forEach((l,i)=>{const lw2=x.measureText(l).width;let px=bx+bw/2-lw2/2;const py=by+f*.45+lh*(i+.5);for(const w of l.split(' ')){const ww=x.measureText(w).width,done=acc+w.length<=upto,curw=!done&&acc<=upto;x.fillStyle=prog>=1||done?txt:curw?hi:dim;x.fillText(w,px,py);px+=ww+x.measureText(' ').width;acc+=w.length+1}});x.restore();return{x:bx,y:by,w:bw,h:bh}}
 
 /* show or hide the speech bubbles in every talking cartoon scene; returns how many scenes changed */
 const stTalkScenes=()=>P.scenes.filter(s=>s.bg.type==='stick'&&!s.bg.title&&s.bg.ending==null);
@@ -6037,6 +6038,7 @@ $('#pp').addEventListener('click',e=>{if(e.target.closest('[data-act="pf-x"]')){
 
 /* what is under a point of the preview: a character of a cartoon scene, else the background */
 function pfPick(sc,x,y){if(sc.texts.some(L=>pfIn(hits[L.id],x,y))||(sc.sprites||[]).some(sp=>pfIn(hits['sp:'+sp.id],x,y)))return null;
+ if(sc.bg.type==='stick'&&sc.bg.who&&pfIn(ST_BUB[sc.id],x,y))return{k:'char',sc:sc.id,id:sc.bg.who}; // the bubble belongs to the speaker
  if(sc.bg.type==='stick'){const H=ST_HIT[sc.id]||[];for(let i=H.length-1;i>=0;i--)if(pfIn(H[i],x,y))return{k:'char',sc:sc.id,id:H[i].id}}
  return{k:'bg',sc:sc.id}}
 cv.addEventListener('pointerdown',e=>{const s0=at(T);if(!s0||s0.b>=0)return;const sc=P.scenes[s0.a];if(tab==='scene'&&sc.bg.cine==='path'&&s0.a===selS)return;
@@ -6052,6 +6054,24 @@ function pfBox(){const s0=at(T);if(playing||!s0||s0.b>=0)return null;const sc=P.
  if(tab==='text'&&s0.a===selS){const L=curT();const h=L&&hits[L.id];if(h)return{x:h.x-12,y:h.y-10,w:h.w+24,h:h.h+20}}return null}
 {const _ds=drawSnap;drawSnap=function(){_ds();const h=pfBox();if(!h)return;
  cx.save();cx.setTransform(PR.scale,0,0,PR.scale,0,0);cx.strokeStyle='#ff3d6e';cx.lineWidth=4/PR.scale;cx.setLineDash([16/PR.scale,10/PR.scale]);cx.beginPath();cx.roundRect(h.x,h.y,h.w,h.h,20);cx.stroke();cx.restore()}}
+
+/* ---- edit words where they are: the line of the clicked character in the panel, and double-click on the frame ---- */
+function pfLineGrp(s){const ch=P.chars.find(c=>c.id===PF.id),sp=s.speaker===PF.id||s.bg.who===PF.id;
+ return `<div class="grp" data-pf="char"><h3>✏️ Lời thoại của cảnh</h3><label class="f"><span>Người nói</span><select data-b="s:speaker" data-r><option value="">Người dẫn</option>${P.chars.map(c=>`<option value="${esc(c.id)}"${s.speaker===c.id?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
+ ${F.txt('s:script','Lời thoại (hiện trong bong bóng)')}${sp?'':`<button class="btn sm" data-act="pf-say">🗣 Cho ${esc(ch?ch.name:'nhân vật này')} nói câu này</button>`}<p class="note">Mẹo: nhấp đúp vào bong bóng hoặc chữ trên khung để sửa ngay tại chỗ.</p></div>`}
+{const _pa=pfApply;pfApply=function(){_pa();if(!PF||PF.k!=='char')return;const s=cur(),g=$('#pp>.grp:not([hidden])');if(s&&g)g.insertAdjacentHTML('beforebegin',pfLineGrp(s))}}
+$('#pp').addEventListener('click',e=>{if(!e.target.closest('[data-act="pf-say"]')||!PF)return;e.stopImmediatePropagation();const s=cur();s.speaker=PF.id;s.bg.who=PF.id;commit();dirty=true;drawThumbs(selS);renderProps()},true);
+
+/* a text box laid over the frame; Enter saves (Shift+Enter: new line), Esc cancels */
+function pfEdit(box,value,save){const r=cv.getBoundingClientRect(),k=r.width/P.w,ta=document.createElement('textarea');ta.className='pf-edit';ta.value=value;
+ const w=Math.max(box.w*k,180),h=Math.max(box.h*k,48);Object.assign(ta.style,{left:Math.max(4,r.left+(box.x+box.w/2)*k-w/2)+'px',top:Math.max(4,r.top+box.y*k)+'px',width:w+'px',height:h+'px'});
+ let done=false;const end=ok=>{if(done)return;done=true;if(ok&&ta.value!==value){save(ta.value);commit();dirty=true;renderAll()}ta.remove()};
+ ta.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();end(false)}else if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();end(true)}});
+ ta.addEventListener('blur',()=>end(true));document.body.append(ta);ta.focus();ta.select()}
+cv.addEventListener('dblclick',e=>{const s0=at(T);if(!s0||s0.b>=0)return;const sc=P.scenes[s0.a],r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*P.w,y=(e.clientY-r.top)/r.height*P.h;if(playing)pause();
+ for(let k=sc.texts.length-1;k>=0;k--){const L=sc.texts[k],h=hits[L.id];if(pfIn(h,x,y)){pfEdit(h,L.text,v=>{L.text=v});return}}
+ const bub=ST_BUB[sc.id],ch=sc.bg.type==='stick'&&(ST_HIT[sc.id]||[]).find(h=>pfIn(h,x,y));
+ if(pfIn(bub,x,y)||(ch&&(ch.id===sc.speaker||ch.id===sc.bg.who))){pfEdit(bub||ch,sc.script||'',v=>{sc.script=v});return}});
 
 /* ---------- kids animation: image assets, sprites, particles, fun SFX, generated music, templates ---------- */
 const KDEF={music:false,mvol:.35,style:'happy',bpm:112,duck:true,sfx:true,svol:.7,cute:0,rmWhite:true};
@@ -6313,7 +6333,7 @@ Promise.all(FONTS.slice(0,3).map(f=>document.fonts.load(`900 40px "${f[0]}"`,'Ti
 {const used=new Set(P.scenes.flatMap(s=>s.texts.map(t=>`${t.weight} 40px "${t.font}"`)));Promise.all([...used].map(f=>document.fonts.load(f,'Tiếng Việt'))).catch(()=>{}).finally(()=>{dirty=true;drawThumbs()})}
 window.addEventListener('beforeunload',e=>{if(saving||REC){e.preventDefault();e.returnValue=''}});
 /* debug handle for automated tests */
-window.__app={get STU(){return STU},ST_HIT,get ST3(){return ST3},stAct,stNormScript,stSprite,stSizeGuess,stSizeOf,get actx(){return actx},exportMP4,stTurn,stLag,stScrollAt,phonemize,phonemizeAll,piperInit,get P(){return P},MEDIA,total,seek,buildAudio,TL,renderAll,commit,encodeVideo,buildSubs,subCues,moveScene,makeFrameSource,seekVideo,synth,piperAddFiles,loadVisual,newScene,newText,DEPTH,cineAnalyze,cineReady,AI,aiRun,cineCam,renderFrame,mkR,setP:x=>{P=x},setView:v=>{CINE_VIEW=v},transcribe,captionScene,detectBeats,beatSync,timelineBeats,upscaleMedia,productGo,setPD:f=>{PD_FILES=f},loadAudio,saveProjectNow,memInfo:()=>({emb:Object.keys(EMB),bgRes:BG_RES.length,lru:GLX&&GLX.lru?GLX.lru.size:0,depth:Object.keys(DEPTH).length}),idbGet:k=>idb.get(k),exportFull,importFull,genAll,drawGo,drAnalyze,drStrokes,DR_ST,DR_STYLES,drReady,sketchDraw,stickGo,stickBuild,stParse,stHead,stRandomScript,ST_TEMPLATES,setStPick:v=>{ST_PICK=v},ST_PRESETS,stImportVoices,stBlocking,prepText,clParse,charFitVoice,stReactOf};
+window.__app={get STU(){return STU},ST_HIT,ST_BUB,get ST3(){return ST3},stAct,stNormScript,stSprite,stSizeGuess,stSizeOf,get actx(){return actx},exportMP4,stTurn,stLag,stScrollAt,phonemize,phonemizeAll,piperInit,get P(){return P},MEDIA,total,seek,buildAudio,TL,renderAll,commit,encodeVideo,buildSubs,subCues,moveScene,makeFrameSource,seekVideo,synth,piperAddFiles,loadVisual,newScene,newText,DEPTH,cineAnalyze,cineReady,AI,aiRun,cineCam,renderFrame,mkR,setP:x=>{P=x},setView:v=>{CINE_VIEW=v},transcribe,captionScene,detectBeats,beatSync,timelineBeats,upscaleMedia,productGo,setPD:f=>{PD_FILES=f},loadAudio,saveProjectNow,memInfo:()=>({emb:Object.keys(EMB),bgRes:BG_RES.length,lru:GLX&&GLX.lru?GLX.lru.size:0,depth:Object.keys(DEPTH).length}),idbGet:k=>idb.get(k),exportFull,importFull,genAll,drawGo,drAnalyze,drStrokes,DR_ST,DR_STYLES,drReady,sketchDraw,stickGo,stickBuild,stParse,stHead,stRandomScript,ST_TEMPLATES,setStPick:v=>{ST_PICK=v},ST_PRESETS,stImportVoices,stBlocking,prepText,clParse,charFitVoice,stReactOf};
 requestAnimationFrame(tick);
 
 }

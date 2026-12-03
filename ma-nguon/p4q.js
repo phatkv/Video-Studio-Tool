@@ -19,6 +19,7 @@ $('#pp').addEventListener('click',e=>{if(e.target.closest('[data-act="pf-x"]')){
 
 /* what is under a point of the preview: a character of a cartoon scene, else the background */
 function pfPick(sc,x,y){if(sc.texts.some(L=>pfIn(hits[L.id],x,y))||(sc.sprites||[]).some(sp=>pfIn(hits['sp:'+sp.id],x,y)))return null;
+ if(sc.bg.type==='stick'&&sc.bg.who&&pfIn(ST_BUB[sc.id],x,y))return{k:'char',sc:sc.id,id:sc.bg.who}; // the bubble belongs to the speaker
  if(sc.bg.type==='stick'){const H=ST_HIT[sc.id]||[];for(let i=H.length-1;i>=0;i--)if(pfIn(H[i],x,y))return{k:'char',sc:sc.id,id:H[i].id}}
  return{k:'bg',sc:sc.id}}
 cv.addEventListener('pointerdown',e=>{const s0=at(T);if(!s0||s0.b>=0)return;const sc=P.scenes[s0.a];if(tab==='scene'&&sc.bg.cine==='path'&&s0.a===selS)return;
@@ -34,3 +35,21 @@ function pfBox(){const s0=at(T);if(playing||!s0||s0.b>=0)return null;const sc=P.
  if(tab==='text'&&s0.a===selS){const L=curT();const h=L&&hits[L.id];if(h)return{x:h.x-12,y:h.y-10,w:h.w+24,h:h.h+20}}return null}
 {const _ds=drawSnap;drawSnap=function(){_ds();const h=pfBox();if(!h)return;
  cx.save();cx.setTransform(PR.scale,0,0,PR.scale,0,0);cx.strokeStyle='#ff3d6e';cx.lineWidth=4/PR.scale;cx.setLineDash([16/PR.scale,10/PR.scale]);cx.beginPath();cx.roundRect(h.x,h.y,h.w,h.h,20);cx.stroke();cx.restore()}}
+
+/* ---- edit words where they are: the line of the clicked character in the panel, and double-click on the frame ---- */
+function pfLineGrp(s){const ch=P.chars.find(c=>c.id===PF.id),sp=s.speaker===PF.id||s.bg.who===PF.id;
+ return `<div class="grp" data-pf="char"><h3>✏️ Lời thoại của cảnh</h3><label class="f"><span>Người nói</span><select data-b="s:speaker" data-r><option value="">Người dẫn</option>${P.chars.map(c=>`<option value="${esc(c.id)}"${s.speaker===c.id?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
+ ${F.txt('s:script','Lời thoại (hiện trong bong bóng)')}${sp?'':`<button class="btn sm" data-act="pf-say">🗣 Cho ${esc(ch?ch.name:'nhân vật này')} nói câu này</button>`}<p class="note">Mẹo: nhấp đúp vào bong bóng hoặc chữ trên khung để sửa ngay tại chỗ.</p></div>`}
+{const _pa=pfApply;pfApply=function(){_pa();if(!PF||PF.k!=='char')return;const s=cur(),g=$('#pp>.grp:not([hidden])');if(s&&g)g.insertAdjacentHTML('beforebegin',pfLineGrp(s))}}
+$('#pp').addEventListener('click',e=>{if(!e.target.closest('[data-act="pf-say"]')||!PF)return;e.stopImmediatePropagation();const s=cur();s.speaker=PF.id;s.bg.who=PF.id;commit();dirty=true;drawThumbs(selS);renderProps()},true);
+
+/* a text box laid over the frame; Enter saves (Shift+Enter: new line), Esc cancels */
+function pfEdit(box,value,save){const r=cv.getBoundingClientRect(),k=r.width/P.w,ta=document.createElement('textarea');ta.className='pf-edit';ta.value=value;
+ const w=Math.max(box.w*k,180),h=Math.max(box.h*k,48);Object.assign(ta.style,{left:Math.max(4,r.left+(box.x+box.w/2)*k-w/2)+'px',top:Math.max(4,r.top+box.y*k)+'px',width:w+'px',height:h+'px'});
+ let done=false;const end=ok=>{if(done)return;done=true;if(ok&&ta.value!==value){save(ta.value);commit();dirty=true;renderAll()}ta.remove()};
+ ta.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();end(false)}else if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();end(true)}});
+ ta.addEventListener('blur',()=>end(true));document.body.append(ta);ta.focus();ta.select()}
+cv.addEventListener('dblclick',e=>{const s0=at(T);if(!s0||s0.b>=0)return;const sc=P.scenes[s0.a],r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*P.w,y=(e.clientY-r.top)/r.height*P.h;if(playing)pause();
+ for(let k=sc.texts.length-1;k>=0;k--){const L=sc.texts[k],h=hits[L.id];if(pfIn(h,x,y)){pfEdit(h,L.text,v=>{L.text=v});return}}
+ const bub=ST_BUB[sc.id],ch=sc.bg.type==='stick'&&(ST_HIT[sc.id]||[]).find(h=>pfIn(h,x,y));
+ if(pfIn(bub,x,y)||(ch&&(ch.id===sc.speaker||ch.id===sc.bg.who))){pfEdit(bub||ch,sc.script||'',v=>{sc.script=v});return}});

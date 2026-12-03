@@ -38,9 +38,27 @@ async def main():
         await pg.mouse.click(box['x'], box['y']); await pg.wait_for_timeout(200)
         await pg.click('#tabs [data-tab="text"]'); await pg.click('#tabs [data-tab="scene"]'); await pg.wait_for_timeout(200)
         if await pg.locator('.pf-bar').count(): raise SystemExit('ERR a tab click should drop the focus')
+        # the clicked character's line can be edited in the panel
+        await pg.mouse.click(box['x'], box['y']); await pg.wait_for_timeout(300)
+        if not await pg.locator('#pp .grp:not([hidden]) textarea[data-b="s:script"]').count(): raise SystemExit('ERR no line editor for the character')
+        # double-click the speech bubble: edit the line right on the frame
+        await pg.click('#tabs [data-tab="scene"]'); await pg.wait_for_timeout(200)
+        bb = await pg.evaluate('''()=>{const a=window.__app,sc=a.P.scenes[0],h=a.ST_BUB[sc.id],r=document.querySelector('#cv').getBoundingClientRect();return h&&{x:r.left+(h.x+h.w/2)/a.P.w*r.width,y:r.top+(h.y+h.h/2)/a.P.h*r.height}}''')
+        if not bb: raise SystemExit('ERR no bubble box recorded')
+        await pg.mouse.dblclick(bb['x'], bb['y']); await pg.wait_for_timeout(200)
+        await pg.screenshot(path=str(OUT / 't54-sua-tai-cho.png'))
+        await pg.keyboard.press('Meta+A'); await pg.keyboard.type('Chào bạn mới!'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(300)
+        scr = await pg.evaluate("window.__app.P.scenes[0].script"); print('line after on-frame edit', scr)
+        if scr != 'Chào bạn mới!' or await pg.locator('.pf-edit').count(): raise SystemExit('ERR on-frame line edit failed')
         # quick text style shows which one is on
         await pg.evaluate("()=>{const a=window.__app;a.P.scenes[0].texts.push(a.newText({text:'Xin chào',y:20}));a.renderAll()}")
         await pg.click('#tabs [data-tab="text"]'); await pg.click('[data-style="1"]'); await pg.wait_for_timeout(200)
+        # double-click the text on the frame and type
+        tb = await pg.evaluate('''()=>{const a=window.__app,r=document.querySelector('#cv').getBoundingClientRect();return {x:r.left+.5*r.width,y:r.top+.2*r.height}}''')
+        await pg.mouse.dblclick(tb['x'], tb['y']); await pg.wait_for_timeout(200)
+        await pg.keyboard.press('Meta+A'); await pg.keyboard.type('Tạm biệt'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(300)
+        tx = await pg.evaluate("window.__app.P.scenes[0].texts.map(t=>t.text)"); print('texts after on-frame edit', tx)
+        if 'Tạm biệt' not in tx: raise SystemExit('ERR on-frame text edit failed')
         on = await pg.evaluate("[...document.querySelectorAll('[data-style]')].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.dataset.style)")
         print('pressed quick styles', on)
         if on != ['1']: raise SystemExit('ERR the chosen quick style is not marked')
