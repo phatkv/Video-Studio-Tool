@@ -24,7 +24,7 @@ async def main():
               const s=a.P.scenes[1],m=a.stBlocking().get(s);a.seek(a.TL()[1].start+1.5);return Object.values(m).map(v=>v[1])}}''')
             print(n, 'characters at', xs)
             if max(xs) - min(xs) > (.36 if n == 2 else .6): raise SystemExit('ERR cast spread too wide')
-            await pg.wait_for_timeout(800); await pg.locator('canvas').first.screenshot(path=str(OUT / f't28-{n}-nhan-vat.png'))
+            await pg.wait_for_timeout(800); await pg.locator('#cv').screenshot(path=str(OUT / f't28-{n}-nhan-vat.png'))
         if errs: raise SystemExit('ERR page errors ' + str(errs[:2]))
         print('OK')
         await b.close()

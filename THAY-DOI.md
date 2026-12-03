@@ -195,3 +195,8 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 - Khung hình (9:16, 16:9, 1:1, 4:5) chuyển thành một ô chọn trên thanh trên cùng.
 - Nút thêm cảnh: giữ **＋ Từ ảnh/video**, các nút còn lại (cảnh trống, từ kịch bản, từ ảnh sản phẩm) gộp vào menu **＋ Thêm khác ▾**.
 - Hàng thẻ (Cảnh · Chữ · Hoạt hình · Chuyển · Giọng & nhạc · Xuất) co vừa khung, không còn bị cắt chữ "Xuất".
+
+## Đợt 18 — hoạt hình sống động hơn: di chuyển trong cảnh, người nghe phản ứng
+- Di chuyển có chủ đích: `[đi tới Lan]`, `[chạy tới Nam]`, `[đi ra]`, `[vào từ trái/phải]` trong lời thoại, hoặc dòng chỉ dẫn `(Lan chạy tới chỗ Nam)`, `(Bi bỏ đi)`, `(Mai bước vào)`. Nhân vật đi/chạy tới rồi đứng lại cho các câu sau; nếu cạnh người được tới không còn chỗ thì cả nhóm dàn lại hàng để nhường chỗ. Nhân vật vào sau đứng ngoài khung cho tới lúc vào, nhóm trên sân khấu dàn đều theo số người đang có mặt; người nói đã đi ra mà nói tiếp thì tự đi vào lại.
+- Người nghe phản ứng theo câu đang nói (cười, vỗ tay, ngạc nhiên, buồn, sợ, vẫy lại, suy nghĩ khi bị hỏi), bắt đầu khoảng giữa câu; hành động bạn tự chọn cho nhân vật thì giữ nguyên.
+- Bố trí vị trí nhân vật giờ áp dụng cả khung dọc 9:16 (trước chỉ khung ngang). Kiểm thử: `t31_di_chuyen_va_phan_ung.py`.
