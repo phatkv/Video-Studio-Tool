@@ -246,3 +246,7 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 - Nạp giọng AI / mô hình AI (hàng chục MB) không còn làm đứng trang: giải mã theo từng đoạn nhỏ xen kẽ (đứng hình dài nhất từ ~0,17 giây xuống 0).
 - Hộp thoại Hoạt hình nhân vật mở lần đầu từ ~0,26 giây xuống ~0,03 giây: hình nhân vật và bối cảnh được vẽ sẵn lúc trang rảnh.
 - Đo trên dự án 20 cảnh: gõ chữ, chọn cảnh, đổi thẻ, bấm phát đều không có lần đứng hình nào quá 50 ms; vẽ một khung xem trước mất 2–5 ms.
+
+## Đợt 25 — câu kết đúng ngôn ngữ
+- Hoạt hình kịch bản tiếng Anh không còn kết bằng "Hẹn gặp lại các bé!": câu kết theo ngôn ngữ lời thoại — "See you next time, kids!" / "Hẹn gặp lại các bé!" khi nhân vật vẽ kiểu dễ thương cho bé, "See you next time!" / "Hẹn gặp lại nhé!" với kiểu vẽ khác.
+- Sửa được chữ ở cảnh kết và tiêu đề mở đầu: chọn cảnh đó → thẻ Cảnh → nhóm 🎬 Hoạt hình nhân vật (dùng cho cả video đã dựng trước đây).
