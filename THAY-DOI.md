@@ -272,3 +272,6 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 ## Đợt 29 — mở được ảnh HEIC của iPhone
 - Ảnh HEIC (iPhone) giờ dùng được ở mọi chỗ chọn / kéo thả ảnh: tool đọc tệp HEIF (các ô ảnh 512×512, vị trí, cỡ, góc xoay, lật gương), giải mã từng ô bằng bộ giải mã HEVC có sẵn trong máy qua WebCodecs, ghép lại và lưu thành JPG. Không nhúng thêm bộ giải mã nào (HEVC là chuẩn có bản quyền — lý do Chrome / Edge không tự mở HEIC). Ảnh 12 MP chuyển trong khoảng 0,3 giây.
 - Máy không có bộ giải mã HEVC: báo rõ cách khắc phục (Windows: cài HEVC Video Extensions; hoặc dùng JPG).
+
+## Đợt 30 — không đoán nhầm người thành con vật
+- Chiều cao nhân vật dùng ảnh: tên người trùng chữ con vật khi bỏ dấu (Miu, Thơ → "thỏ", Bơ → "bò", Cao → "cáo") bị đoán thành mèo / thú nhỏ nên vẽ bé xíu cạnh bạn. Nay chữ con vật phải có đúng dấu ("mèo", "thỏ"); chữ không dấu (thường là tên tệp, vd. meo.png) chỉ tính khi ảnh có dáng thú (ngang / gần vuông); ảnh cao hẹp (người hoặc nhân vật đứng thẳng) không bao giờ bị thu nhỏ thành thú.

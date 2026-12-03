@@ -5415,10 +5415,19 @@ function stLid(x,cx,cy,ew,eh,skin,r){x.save();x.beginPath();x.ellipse(cx,cy,ew*1
    scale by age themselves. */
 const ST_SIZES=[['auto','Tự đoán theo tên'],['adult','Người lớn'],['teen','Thiếu niên'],['kid','Trẻ em'],['toddler','Em bé'],['bigpet','Thú to (chó lớn, gấu)'],['pet','Chó'],['cat','Mèo'],['tiny','Thú nhỏ (thỏ, gà, chuột)']];
 const ST_SIZE_K={adult:1.18,teen:1.08,kid:1,toddler:.78,bigpet:.74,pet:.6,cat:.48,tiny:.4};
-const ST_SIZE_RE=[['tiny',/^(tho|ga|gacon|chuot|chim|vit|ech|hamster|bunny|rabbit|chick|mouse|bird|duck|frog)$/],['bigpet',/^(gau|ngua|bo|trau|bear|horse|cow)$/],['cat',/^(meo|miu|meomeo|kitty|cat|kitten)$/],['pet',/^(cun|cho|chocon|dog|puppy|doggy|pet|heo|lon|pig|cao|fox)$/]];
-function stSizeGuess(ch){const toks=[ch.name,ch.lib,MEDIA[ch.sprite]&&MEDIA[ch.sprite].name].filter(Boolean).flatMap(s=>String(s).replace(/\.[^.]+$/,'').split(/[\s_\-.\/]+/)).map(clFold).filter(Boolean);
- for(const[k,re]of ST_SIZE_RE)if(toks.some(t=>re.test(t)))return k;
- if(ch.species)return 'pet';const a=ch.age||'';if(a==='baby'||a==='toddler')return 'toddler';if(a==='teen')return 'teen';if(a==='adult'||a==='elder'||ch.adult||ST_ADULT.test(ch.name||''))return 'adult';return 'kid'}
+/* animal words: with their Vietnamese marks ("mèo", "thỏ") they count anywhere; written without marks — usually a file
+   name like meo.png — only when the picture is shaped like an animal (as wide as it is tall), because unmarked they
+   collide with people's names (Thơ → tho, Bơ → bo, Cao → cao, Miu). A picture clearly taller than wide is a standing
+   person or character, never sized as a four-legged animal. */
+const ST_SIZE_WORDS=[['tiny','thỏ|gà|gà con|chuột|chim|vịt|ếch|hamster|bunny|rabbit|chick|mouse|bird|duck|frog'],['bigpet','gấu|ngựa|trâu|bear|horse|cow'],
+ ['cat','mèo|mèo con|kitty|cat|kitten'],['pet','cún|chó|chó con|cún con|dog|puppy|doggy|heo|lợn|pig|cáo|fox']];
+const ST_SIZE_PLAIN=[['tiny','tho|ga|gacon|chuot|vit|ech'],['bigpet','gau|ngua|trau'],['cat','meo|meocon'],['pet','cun|cho|chocon|cuncon|heo|lon']];
+function stSprShape(ch){const s=ST_SPR[ch.sprite],m=MEDIA[ch.sprite],w=s&&!s.then?s.w:m&&m.w,h=s&&!s.then?s.h:m&&m.h;return w&&h?h/w:0}
+function stSizeGuess(ch){const shape=stSprShape(ch),tall=shape>=1.35,wide=shape>0&&shape<1.15;
+ const marked=[ch.name,ch.lib,MEDIA[ch.sprite]&&MEDIA[ch.sprite].name].filter(Boolean).map(s=>String(s).replace(/\.[^.]+$/,'').replace(/[_\-.\/]+/g,' ').toLowerCase().normalize('NFC')).join(' | ');
+ if(!tall){for(const[k,w]of ST_SIZE_WORDS)if(w.split('|').some(x=>stWordRe(x).test(marked)))return k;
+  if(wide){const toks=marked.split(/[\s|]+/).filter(x=>/^[a-z0-9]+$/.test(x));for(const[k,w]of ST_SIZE_PLAIN)if(toks.some(x=>w.split('|').includes(x)))return k}}
+ if(ch.species&&!tall)return 'pet';const a=ch.age||'';if(a==='baby'||a==='toddler')return 'toddler';if(a==='teen')return 'teen';if(a==='adult'||a==='elder'||ch.adult||ST_ADULT.test(ch.name||''))return 'adult';return 'kid'}
 const stSizeOf=ch=>ST_SIZE_K[ch.size&&ch.size!=='auto'?ch.size:stSizeGuess(ch)]||1;
 
 /* ---------- cartoon studio: the "Hoạt hình nhân vật" dialog laid out in steps ----------

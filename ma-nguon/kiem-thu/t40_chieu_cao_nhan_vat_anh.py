@@ -1,7 +1,8 @@
 """Characters drawn from your own pictures stand at real-life heights (user report: a dog and a cat stood as tall as
 the children): children 1, dogs about 0.6, cats about 0.5 of a child, grown-ups taller. The kind is guessed from the
 name / file name (Cún → dog, Mèo Mun → cat) and can be set by hand in the Cảnh tab ("Chiều cao") for names that say
-nothing (Lu). The picture drawn on the frame really is shorter."""
+nothing (Lu). The picture drawn on the frame really is shorter. People whose names look like animal words without
+their marks (Miu, Thơ, Bơ, Cao) stay people: a picture taller than wide is never sized as an animal."""
 import asyncio
 from playwright.async_api import async_playwright
 from chung import URL, launch_kw, prep
@@ -25,6 +26,11 @@ async def main():
         await prep(pg); await pg.goto(URL); await pg.wait_for_timeout(1500)
         g = await pg.evaluate(SETUP); print('guessed', g)
         if g[:4] != ['Nam:kid', 'Cún:pet', 'Mèo Mun:cat', 'Lu:kid']: raise SystemExit('ERR kinds not guessed from names')
+        # names that look like animal words once their marks are dropped stay people when the picture is a standing person
+        tricky = await pg.evaluate('''()=>{const a=window.__app,cs=a.P.chars,g=(c,n)=>{const o=c.name;c.name=n;const r=a.stSizeGuess(c);c.name=o;return n+':'+r};
+          return [g(cs[0],'Miu'),g(cs[0],'Thơ'),g(cs[0],'Bơ'),g(cs[0],'Cao'),g(cs[0],'Mèo Mun'),g(cs[2],'Mèo Mun'),g(cs[1],'Lu')]}''')
+        print('tricky names', tricky)
+        if tricky != ['Miu:kid', 'Thơ:kid', 'Bơ:kid', 'Cao:kid', 'Mèo Mun:kid', 'Mèo Mun:cat', 'Lu:pet']: raise SystemExit('ERR people with animal-like names sized as animals')
         k = await pg.evaluate("window.__app.P.chars.map(c=>window.__app.stSizeOf(c))"); print('height factors', k)
         if not (k[0] == 1 and .5 < k[1] < .7 and .4 < k[2] < k[1]): raise SystemExit('ERR height factors')
         # "Lu" is a dog too: set by hand in the Cảnh tab
