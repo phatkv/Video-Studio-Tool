@@ -232,14 +232,18 @@ document.addEventListener('keydown',e=>{const tg=e.target.tagName;const typing=/
 /* ---------- interface mode & first-run welcome ---------- */
 function setMode(m){UIM=m;try{localStorage.setItem('xuong-video-ui',m)}catch(e){}document.body.classList.toggle('simple',m==='simple');$('#modeBtn').setAttribute('aria-pressed',m==='pro');if(m==='simple'&&tab==='kids')tab='scene';renderTabs();renderProps();if(tab==='proj')fillProjList()}
 $('#modeBtn').onclick=()=>{setMode(UIM==='simple'?'pro':'simple');toast(UIM==='simple'?'Chế độ cơ bản: ẩn bớt tuỳ chọn ít dùng':'Chế độ nâng cao: hiện mọi tuỳ chọn')};
-function welcome(){try{localStorage.setItem('xuong-video-welcomed','1')}catch(e){}modal(`<h2>Bạn muốn làm video thế nào?</h2><p class="note">Chọn một cách bắt đầu. Dự án tự lưu trong trình duyệt này; nút ⚙ Nâng cao ở trên cùng hiện thêm tuỳ chọn.</p><div class="welcome">
+function welcome(again){try{localStorage.setItem('xuong-video-welcomed','1')}catch(e){}modal(`<h2>${again?'Tạo video mới':'Bạn muốn làm video thế nào?'}</h2><p class="note">${again?'Chọn một cách bắt đầu. Dự án đang mở đã được tự lưu.':'Chọn một cách bắt đầu. Dự án tự lưu trong trình duyệt này; nút ⚙ Nâng cao ở trên cùng hiện thêm tuỳ chọn.'}</p><div class="welcome">
 <button data-w="ai"><i>✨</i><b>Từ một chủ đề</b><span>Claude viết kịch bản, tool chia cảnh và gắn phụ đề.</span></button>
 <button data-w="media"><i>🖼</i><b>Từ ảnh / video</b><span>Mỗi tệp thành một cảnh, rồi thêm chữ và nhạc.</span></button>
 <button data-w="script"><i>📝</i><b>Dán kịch bản có sẵn</b><span>Lời dẫn, hoặc hội thoại dạng “Tên: lời thoại”.</span></button>
-<button data-w="kids"><i>🧸</i><b>Hoạt hình cho bé</b><span>Flashcard, đố vui, đếm số, bài hát.</span></button></div><button class="btn" data-m="close">Xem dự án mẫu trước</button>`)}
+<button data-w="cast"><i>🎬</i><b>Hoạt hình nhân vật</b><span>Chọn nhân vật, viết lời từng người, có giọng AI và cử chỉ.</span></button>
+<button data-w="kids"><i>🧸</i><b>Video học cho bé</b><span>Flashcard, đố vui, đếm số, bài hát.</span></button>
+<button data-w="product"><i>🛍</i><b>Bán hàng từ ảnh sản phẩm</b><span>Ảnh sản phẩm thành video giới thiệu, cắt theo nhịp nhạc.</span></button>
+<button data-w="draw"><i>✏️</i><b>Vẽ phác thảo từ ảnh</b><span>Ảnh hiện dần như đang được vẽ tay.</span></button>
+<button data-w="stick"><i>🕴</i><b>Người que từ kịch bản</b><span>Phong cách vẽ tay tối giản, hợp video giải thích.</span></button></div><button class="btn" data-m="close">${again?'Huỷ':'Xem dự án mẫu trước'}</button>`);$('#dlg').classList.add('wide')}
 $('#modal').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;try{localStorage.setItem('xuong-video-welcomed','1')}catch(z){}const w=b.dataset.w;
  if(w==='media'){hideModal();pick($('#fMulti')).then(fs=>{if(fs.length){P.scenes=[];addFromFiles(fs).then(()=>{if(!P.scenes.length)P.scenes=sample().scenes})}})}
- else if(w==='kids'){setMode('pro');kidsDialog()}
+ else if(['kids','cast','product','draw','stick'].includes(w))openMode(w);
  else{scriptDialog();const r=$('#sc-rep');if(r)r.checked=true;setTimeout(()=>(w==='ai'?$('#sc-kw'):$('#sc-txt'))?.focus(),80)}});
 
 /* ---------- boot ---------- */

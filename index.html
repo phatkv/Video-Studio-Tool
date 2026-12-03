@@ -138,7 +138,7 @@ kbd{font:11px/1 ui-monospace,monospace;border:1px solid var(--ln);border-bottom-
 .tl:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
 .welcome{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .welcome button{display:grid;gap:4px;text-align:left;padding:14px;border:1px solid var(--ln);border-radius:14px;background:var(--pn2);min-height:110px;align-content:start}
-.welcome button:hover{border-color:var(--ac)}
+.welcome button:hover{border-color:var(--ac)}.dlg.wide .welcome{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.dlg.wide:has(.welcome){width:min(1040px,100%)}
 .welcome b{font-size:15px}.welcome span{font-size:13px;color:var(--mut)}
 .welcome i{font-style:normal;font-size:24px}
 @media(max-width:480px){.welcome{grid-template-columns:minmax(0,1fr)}}
@@ -148,7 +148,7 @@ kbd{font:11px/1 ui-monospace,monospace;border:1px solid var(--ln);border-bottom-
  #scenes{grid-column:1/-1;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--ln);align-items:flex-start}
  #scenes .sc{flex:none;width:210px}
  #scenes .h,.tr-pill{display:none}
- #scenes .addbox{flex:none;display:flex;flex-direction:column;gap:6px;width:150px}
+ #scenes .addbox{flex:none;display:flex;flex-direction:column;gap:6px;width:180px;order:-1}#scenes .addbox>.note,#scenes .addbox>p{display:none}
  .sc.dropbefore{box-shadow:-3px 0 0 var(--ac)}
  .sc.dropafter{box-shadow:3px 0 0 var(--ac)}
  #cv{max-height:72dvh}
@@ -159,6 +159,7 @@ kbd{font:11px/1 ui-monospace,monospace;border:1px solid var(--ln);border-bottom-
  #cv{max-height:64dvh}
  .stage{padding:10px}
  header .hide-s,.trans .hide-s{display:none}
+ #keysBtn{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 #vtype{width:100%}.vtype{margin-bottom:.4em}.drst{display:grid;grid-template-columns:1fr 1fr;gap:.15em .9em}.drst .ck{align-items:flex-start}
@@ -197,8 +198,8 @@ kbd{font:11px/1 ui-monospace,monospace;border:1px solid var(--ln);border-bottom-
   <button class="btn sm" id="modeBtn" aria-pressed="false" title="Hiện tất cả tuỳ chọn nâng cao">⚙<span class="hide-s"> Nâng cao</span></button>
   <button class="btn sm" id="undo" title="Hoàn tác (Ctrl+Z)" aria-label="Hoàn tác">↶<span class="hide-s"> Hoàn tác</span></button>
   <button class="btn sm" id="redo" title="Làm lại (Ctrl+Shift+Z)" aria-label="Làm lại">↷<span class="hide-s"> Làm lại</span></button>
-  <button class="btn sm" id="keysBtn" title="Phím tắt" aria-label="Phím tắt">⌨</button>
-  <button class="btn" id="hdrScript">✨<span class="hide-s"> Tạo từ kịch bản</span></button>
+  <button class="btn sm" id="keysBtn" title="Phím tắt" aria-label="Phím tắt">⌨️<span class="hide-s"> Phím tắt</span></button>
+  <button class="btn" id="hdrScript" title="Chọn cách tạo video mới">✨ Tạo<span class="hide-s"> video mới</span></button>
   <button class="btn pri" id="exportBtn">Xuất MP4</button>
 </header>
 <div class="app">
@@ -2871,7 +2872,7 @@ function syncVideos(){const act=videoTargets(T),on=new Set(act.map(x=>x[0]));for
 function drawSnap(){if(!SNAP.v&&!SNAP.h)return;cx.save();cx.setTransform(PR.scale,0,0,PR.scale,0,0);cx.strokeStyle='#ff3d6e';cx.lineWidth=3/PR.scale;cx.setLineDash([14/PR.scale,10/PR.scale]);cx.beginPath();if(SNAP.v){cx.moveTo(P.w/2,0);cx.lineTo(P.w/2,P.h)}if(SNAP.h){cx.moveTo(0,P.h/2);cx.lineTo(P.w,P.h/2)}cx.stroke();cx.restore()}
 function tick(now){if(playing){T=t0+(now-n0)/1000;const tot=total();if(stopAt&&T>=stopAt){T=stopAt;pause()}if(T>=tot){T=tot;pause()}if(playing)speechTick();syncVideos();dirty=true}
  else if(videoTargets(T).some(([m])=>m.el.seeking||m.el.readyState<2))dirty=true;/* paused: redraw only while a frame is still coming ('seeked' marks the rest) */
- if(dirty&&!exporting){dirty=false;hits={};renderFrame(cx,PR,T,hits,P.guides);drawSnap();updClock()}requestAnimationFrame(tick)}
+ if(dirty&&!exporting){dirty=false;hits={};renderFrame(cx,PR,!playing&&T===0?posterT():T,hits,P.guides);drawSnap();updClock()}requestAnimationFrame(tick)}
 let lastLbl=-1;function updClock(){const tot=total();$('#time').textContent=fmt(T)+' / '+fmt(tot);document.querySelectorAll('#tl .ph,#tracks .ph').forEach(ph=>ph.style.left=(tot?T/tot*100:0)+'%');const pb=$('#play');pb.textContent=playing?'❚❚':'▶';pb.setAttribute('aria-label',playing?'Tạm dừng':'Phát');
  const tl=$('#tl');tl.setAttribute('aria-valuemax',tot.toFixed(1));tl.setAttribute('aria-valuenow',T.toFixed(1));tl.setAttribute('aria-valuetext',fmt(T)+' trên '+fmt(tot));
  const s=at(T);if(s&&s.a!==lastLbl&&!playing){lastLbl=s.a;const sc=P.scenes[s.a];cv.setAttribute('aria-label','Xem trước cảnh '+(s.a+1)+(sc&&sc.texts[0]?': '+sc.texts.map(t=>t.text).join(' · ').slice(0,140):''))}}
@@ -2992,12 +2993,14 @@ const thumbH=96;
 function renderScenes(){const tl=TL();
  $('#scenes').innerHTML=`<div class="h">Cảnh (${P.scenes.length}) · ${fmt(total())} · kéo để sắp xếp</div>`+P.scenes.map((s,i)=>{const m=MEDIA[s.bg.media];const sp=P.chars.find(c=>c.id===s.speaker),desc=sp?sp.name+': '+(s.script||''):s.texts[0]?s.texts[0].text:(s.bg.type==='media'?(m?m.name:'Chưa có tệp'):'Nền '+(s.bg.type==='color'?'màu':'chuyển sắc'));
   return `<div class="sc" data-i="${i}" aria-current="${i===selS}" draggable="true" tabindex="0" role="group" aria-roledescription="cảnh" aria-label="Cảnh ${i+1}, ${s.dur.toFixed(1)} giây. Enter để chọn"><canvas width="${Math.round(thumbH*P.w/P.h)}" height="${thumbH}" style="width:${Math.round(54*P.w/P.h)}px;height:54px" data-th="${i}"></canvas><div><b>Cảnh ${i+1} · ${s.dur.toFixed(1)}s${MEDIA[s.voice.media]?' · 🔊':''}</b><small>${esc(desc)}</small><div class="ops"><button data-op="up" title="Lên" aria-label="Chuyển cảnh ${i+1} lên">↑</button><button data-op="down" title="Xuống" aria-label="Chuyển cảnh ${i+1} xuống">↓</button><button data-op="dup" title="Nhân bản (Ctrl+D)" aria-label="Nhân bản cảnh ${i+1}">⧉</button><button data-op="del" title="Xoá" aria-label="Xoá cảnh ${i+1}">✕</button></div></div></div>`+(i<P.scenes.length-1?`<div class="tr-pill" data-tr="${i}"><span>${s.trans.type==='none'?'Cắt thẳng':esc((TRANS.find(t=>t[0]===s.trans.type)||[0,s.trans.type])[1])} · ${tl[i].td.toFixed(1)}s</span></div>`:'')}).join('')+
- `<div class="addbox"><label class="f vtype"><span>Kiểu video</span><select id="vtype" aria-label="Chọn kiểu video"><option value="">Tự dựng từng cảnh</option><option value="draw">✏️ Video vẽ phác thảo từ ảnh</option><option value="cast">🎬 Hoạt hình nhân vật dễ thương (cho bé)</option><option value="stick">🕴 Hoạt hình người que từ kịch bản</option><option value="product">🛍 Bán hàng từ ảnh sản phẩm</option><option value="script">📝 Từ kịch bản (chữ + giọng)</option><option value="kids">🧸 Video học cho bé</option></select></label><button class="btn" id="addFiles">＋ Từ ảnh/video</button><details class="addmore"><summary class="btn">＋ Thêm khác ▾</summary><div><button class="btn" id="addScene">＋ Cảnh trống</button><button class="btn" id="addScript">＋ Từ kịch bản</button><button class="btn" id="addProducts">🛍 Từ ảnh sản phẩm</button></div></details><p class="note">Chọn nhiều tệp: mỗi tệp thành một cảnh. Có thể kéo thả tệp vào đây.</p></div>`;
+ `<div class="addbox"><label class="f vtype"><span>Kiểu video</span><select id="vtype" aria-label="Chọn kiểu video"><option value="">Tự dựng từng cảnh</option><option value="draw">✏️ Video vẽ phác thảo từ ảnh</option><option value="cast">🎬 Hoạt hình nhân vật dễ thương (cho bé)</option><option value="stick">🕴 Hoạt hình người que từ kịch bản</option><option value="product">🛍 Bán hàng từ ảnh sản phẩm</option><option value="script">📝 Từ kịch bản (chữ + giọng)</option><option value="kids">🧸 Video học cho bé</option></select></label><button class="btn" id="addFiles">＋ Từ ảnh/video</button><details class="addmore"><summary class="btn">＋ Thêm khác ▾</summary><div><button class="btn" id="addScene">＋ Cảnh trống</button><button class="btn" id="addScript">＋ Từ kịch bản</button><button class="btn" id="addProducts">🛍 Từ ảnh sản phẩm</button></div></details><p class="note">Chọn nhiều tệp: mỗi tệp thành một cảnh. Có thể kéo thả tệp vào đây.<br>Làm hoạt hình nhân vật: <b>✨ Tạo video mới</b> → <b>Hoạt hình nhân vật</b> (<a href="anh-huong-dan/chon-nhan-vat.png" target="_blank" rel="noopener">xem ảnh hướng dẫn</a>).</p></div>`;
  drawThumbs()}
 /* only: redraw a single scene's thumbnail (while typing) instead of all of them */
 let thT=0,thAll=false;const thSet=new Set();function drawThumbs(only){if(only==null)thAll=true;else thSet.add(only);clearTimeout(thT);thT=setTimeout(()=>{const R=mkR(thumbH/P.h),all=thAll,set=new Set(thSet);thAll=false;thSet.clear();for(const c of document.querySelectorAll('[data-th]')){const i=+c.dataset.th,s=P.scenes[i];if(!s||!(all||set.has(i)))continue;const x=c.getContext('2d');x.setTransform(R.scale,0,0,R.scale,0,0);const lt=Math.min(s.dur-.05,Math.max(s.dur*.5,...s.texts.map(t=>t.start+t.inD+.05)));drawScene(x,R,i,lt,null)}},thAll?120:250)}
 function moveScene(from,to){if(from===to||from<0||to<0||from>=P.scenes.length)return;const[s]=P.scenes.splice(from,1);P.scenes.splice(to,0,s);selS=to;selT=0;commit();renderAll();seek(TL()[selS].start+.01)}
-$('#scenes').addEventListener('change',e=>{const v=e.target.closest('#vtype');if(!v)return;const k=v.value;v.value='';if(k==='draw')drawDialog();else if(k==='stick')stickDialogLg();else if(k==='cast')stickDialog();else if(k==='product')productDialog();else if(k==='script')scriptDialog();else if(k==='kids'){setMode('pro');kidsDialog()}});
+/* every way to start a video: the welcome / "Tạo video mới" chooser and the "Kiểu video" box both come here */
+function openMode(k){if(k==='draw')drawDialog();else if(k==='stick')stickDialogLg();else if(k==='cast')stickDialog();else if(k==='product')productDialog();else if(k==='script')scriptDialog();else if(k==='kids'){setMode('pro');kidsDialog()}}
+$('#scenes').addEventListener('change',e=>{const v=e.target.closest('#vtype');if(!v)return;const k=v.value;v.value='';openMode(k)});
 $('#scenes').addEventListener('click',e=>{
  if(e.target.closest('#addScene')){P.scenes.push(newScene({texts:[newText({text:'Cảnh mới'})]}));selS=P.scenes.length-1;selT=0;commit();renderAll();seek(TL()[selS].start+.01);return}
  if(e.target.closest('#addScript')){scriptDialog();return}
@@ -3122,6 +3125,10 @@ function splitScene(i){const s=P.scenes[i],x=TL()[i];if(!s||!x)return;const lt=M
  c.texts=[];c.sprites=[];c.script='';c.voice={...c.voice,media:''};s.trans={...s.trans,type:'none'};
  P.scenes.splice(i+1,0,c);selS=i+1;selT=0;commit();renderAll();seek(TL()[selS].start+.01);toast(`Đã tách: cảnh ${i+1} dài ${s.dur.toFixed(1)}s, cảnh ${i+2} dài ${c.dur.toFixed(1)}s`)}
 
+/* the still picture shown before anything is played: a moment of the first scene where its words are already in
+   (texts usually animate in from 0, which would show an empty frame); playing still starts from 0 */
+function posterT(){const s=P.scenes[0];if(!s)return 0;const st=(s.texts||[]).map(L=>+L.start||0);if(!st.length||!Math.max(...st))return 0;return Math.min(s.dur-.05,Math.max(...st)+.7)}
+
 /* ---------- sound checks ---------- */
 /* iPhone: let the page's sound play even when the ring/silent switch is on silent (Safari 16.4+) */
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
@@ -3178,7 +3185,7 @@ function renderProps(){renderTabs();const s=cur(),pp=$('#pp');if(!s){pp.innerHTM
    h+=`<div class="grp"><h3>Hiệu ứng chữ</h3><div class="row">${F.sel('t:anIn','Hiệu ứng vào',TIN,1)}${F.num('t:inD','Thời gian vào (s)',.05,10,.05)}</div>${L.anIn==='chunks'?F.sel('t:chunk','Số từ mỗi cụm',[[1,'1 từ'],[2,'2 từ'],[3,'3 từ'],[4,'4 từ'],[5,'5 từ']])+'<p class="note">Chữ hiện từng cụm theo nhịp giọng đọc (kiểu phụ đề Shorts).</p>':''}<div class="row">${F.sel('t:anOut','Hiệu ứng ra',TOUT)}${F.num('t:outD','Thời gian ra (s)',.05,5,.05)}</div><div class="row">${F.num('t:start','Hiện từ giây',0,120,.1)}${F.num('t:end','Ẩn ở giây (0 = hết cảnh)',0,120,.1)}</div>${L.anIn!=='chunks'?F.chk('t:kar','Tô sáng từng từ (karaoke)',1)+(L.kar?F.col('t:hl','Màu tô sáng'):''):''}<button class="btn sm" data-act="t-replay">▶ Xem lại hiệu ứng</button></div>`}}
  else if(tab==='kids')h+=kidsProps(s);
  else if(tab==='trans'){const last=selS>=P.scenes.length-1;
-  h+=`<div class="grp"><h3>Chuyển từ cảnh ${selS+1} sang cảnh ${selS+2}</h3>${last?'<p class="note">Cảnh cuối không có chuyển cảnh. Chọn một cảnh khác ở danh sách.</p>':`<div class="tg">${TRANS.map(t=>`<button data-trans="${t[0]}" aria-pressed="${s.trans.type===t[0]}">${t[1]}</button>`).join('')}</div>${F.rng('tr:d','Thời lượng chuyển',.2,2,.05,'s')}<p class="note">Bấm một kiểu để xem thử ngay.</p>`}</div>`;
+  h+=`<div class="grp"><h3>Chuyển từ cảnh ${selS+1} sang cảnh ${selS+2}</h3>${last?'<p class="note">Cảnh cuối không có chuyển cảnh. Chọn một cảnh khác ở danh sách.</p>':`<p class="note">Bấm một kiểu để xem thử ngay trên khung hình.</p><div class="tg">${TRANS.map(t=>`<button data-trans="${t[0]}" aria-pressed="${s.trans.type===t[0]}">${t[1]}</button>`).join('')}</div>${F.rng('tr:d','Thời lượng chuyển',.2,2,.05,'s')}<p class="note">Bấm một kiểu để xem thử ngay.</p>`}</div>`;
   h+=`<div class="grp adv"><h3>Áp dụng hàng loạt</h3><div class="bar"><button class="btn sm" data-act="tr-all">Dùng kiểu này cho mọi cảnh</button><button class="btn sm" data-act="tr-rand">Ngẫu nhiên mỗi cảnh</button></div></div>`}
  else if(tab==='audio'){
   {const lib=Object.values(PIPER.stored),spk=Math.max(1,...lib.map(m=>m.speakers||1)),qVi=Math.max(-1,...vList(1).map(vQ));
@@ -3425,7 +3432,7 @@ function buildCredits(videoName){const used=new Map(),files=[];
  ln.push('','== CÁCH GHI NGUỒN ĐÚNG ==','1. Dán nguyên các dòng ở mục đầu vào mô tả video, hoặc hiện ở cuối video vài giây.','2. Giữ đường dẫn tới giấy phép (CC BY 4.0 yêu cầu có tên tác giả, tên tác phẩm, link giấy phép).','3. Nếu đăng lại video ở nơi khác, mang theo phần ghi nguồn.','4. Không dùng câu chữ khiến người xem hiểu rằng tác giả bộ dữ liệu ủng hộ hay bảo trợ video của bạn.','','Ghi chú: đây là hướng dẫn tham khảo, không phải tư vấn pháp lý.');
  return ln.join('\n')}
 $('#exportBtn').onclick=()=>exportMP4();
-$('#hdrScript').onclick=()=>scriptDialog();
+$('#hdrScript').onclick=()=>welcome(true);
 async function seekVideo(v,t){if(Math.abs(v.currentTime-t)<.001&&v.readyState>=2)return;await new Promise(res=>{const done=()=>{v.removeEventListener('seeked',done);clearTimeout(to);res()};const to=setTimeout(done,3000);v.addEventListener('seeked',done);v.currentTime=t})}
 async function exportMP4(force){
  if(REC){toast('Đang ghi âm, hãy dừng ghi trước');return}
@@ -5740,14 +5747,18 @@ document.addEventListener('keydown',e=>{const tg=e.target.tagName;const typing=/
 /* ---------- interface mode & first-run welcome ---------- */
 function setMode(m){UIM=m;try{localStorage.setItem('xuong-video-ui',m)}catch(e){}document.body.classList.toggle('simple',m==='simple');$('#modeBtn').setAttribute('aria-pressed',m==='pro');if(m==='simple'&&tab==='kids')tab='scene';renderTabs();renderProps();if(tab==='proj')fillProjList()}
 $('#modeBtn').onclick=()=>{setMode(UIM==='simple'?'pro':'simple');toast(UIM==='simple'?'Chế độ cơ bản: ẩn bớt tuỳ chọn ít dùng':'Chế độ nâng cao: hiện mọi tuỳ chọn')};
-function welcome(){try{localStorage.setItem('xuong-video-welcomed','1')}catch(e){}modal(`<h2>Bạn muốn làm video thế nào?</h2><p class="note">Chọn một cách bắt đầu. Dự án tự lưu trong trình duyệt này; nút ⚙ Nâng cao ở trên cùng hiện thêm tuỳ chọn.</p><div class="welcome">
+function welcome(again){try{localStorage.setItem('xuong-video-welcomed','1')}catch(e){}modal(`<h2>${again?'Tạo video mới':'Bạn muốn làm video thế nào?'}</h2><p class="note">${again?'Chọn một cách bắt đầu. Dự án đang mở đã được tự lưu.':'Chọn một cách bắt đầu. Dự án tự lưu trong trình duyệt này; nút ⚙ Nâng cao ở trên cùng hiện thêm tuỳ chọn.'}</p><div class="welcome">
 <button data-w="ai"><i>✨</i><b>Từ một chủ đề</b><span>Claude viết kịch bản, tool chia cảnh và gắn phụ đề.</span></button>
 <button data-w="media"><i>🖼</i><b>Từ ảnh / video</b><span>Mỗi tệp thành một cảnh, rồi thêm chữ và nhạc.</span></button>
 <button data-w="script"><i>📝</i><b>Dán kịch bản có sẵn</b><span>Lời dẫn, hoặc hội thoại dạng “Tên: lời thoại”.</span></button>
-<button data-w="kids"><i>🧸</i><b>Hoạt hình cho bé</b><span>Flashcard, đố vui, đếm số, bài hát.</span></button></div><button class="btn" data-m="close">Xem dự án mẫu trước</button>`)}
+<button data-w="cast"><i>🎬</i><b>Hoạt hình nhân vật</b><span>Chọn nhân vật, viết lời từng người, có giọng AI và cử chỉ.</span></button>
+<button data-w="kids"><i>🧸</i><b>Video học cho bé</b><span>Flashcard, đố vui, đếm số, bài hát.</span></button>
+<button data-w="product"><i>🛍</i><b>Bán hàng từ ảnh sản phẩm</b><span>Ảnh sản phẩm thành video giới thiệu, cắt theo nhịp nhạc.</span></button>
+<button data-w="draw"><i>✏️</i><b>Vẽ phác thảo từ ảnh</b><span>Ảnh hiện dần như đang được vẽ tay.</span></button>
+<button data-w="stick"><i>🕴</i><b>Người que từ kịch bản</b><span>Phong cách vẽ tay tối giản, hợp video giải thích.</span></button></div><button class="btn" data-m="close">${again?'Huỷ':'Xem dự án mẫu trước'}</button>`);$('#dlg').classList.add('wide')}
 $('#modal').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;try{localStorage.setItem('xuong-video-welcomed','1')}catch(z){}const w=b.dataset.w;
  if(w==='media'){hideModal();pick($('#fMulti')).then(fs=>{if(fs.length){P.scenes=[];addFromFiles(fs).then(()=>{if(!P.scenes.length)P.scenes=sample().scenes})}})}
- else if(w==='kids'){setMode('pro');kidsDialog()}
+ else if(['kids','cast','product','draw','stick'].includes(w))openMode(w);
  else{scriptDialog();const r=$('#sc-rep');if(r)r.checked=true;setTimeout(()=>(w==='ai'?$('#sc-kw'):$('#sc-txt'))?.focus(),80)}});
 
 /* ---------- boot ---------- */

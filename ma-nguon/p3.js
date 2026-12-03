@@ -48,7 +48,7 @@ function renderProps(){renderTabs();const s=cur(),pp=$('#pp');if(!s){pp.innerHTM
    h+=`<div class="grp"><h3>Hiệu ứng chữ</h3><div class="row">${F.sel('t:anIn','Hiệu ứng vào',TIN,1)}${F.num('t:inD','Thời gian vào (s)',.05,10,.05)}</div>${L.anIn==='chunks'?F.sel('t:chunk','Số từ mỗi cụm',[[1,'1 từ'],[2,'2 từ'],[3,'3 từ'],[4,'4 từ'],[5,'5 từ']])+'<p class="note">Chữ hiện từng cụm theo nhịp giọng đọc (kiểu phụ đề Shorts).</p>':''}<div class="row">${F.sel('t:anOut','Hiệu ứng ra',TOUT)}${F.num('t:outD','Thời gian ra (s)',.05,5,.05)}</div><div class="row">${F.num('t:start','Hiện từ giây',0,120,.1)}${F.num('t:end','Ẩn ở giây (0 = hết cảnh)',0,120,.1)}</div>${L.anIn!=='chunks'?F.chk('t:kar','Tô sáng từng từ (karaoke)',1)+(L.kar?F.col('t:hl','Màu tô sáng'):''):''}<button class="btn sm" data-act="t-replay">▶ Xem lại hiệu ứng</button></div>`}}
  else if(tab==='kids')h+=kidsProps(s);
  else if(tab==='trans'){const last=selS>=P.scenes.length-1;
-  h+=`<div class="grp"><h3>Chuyển từ cảnh ${selS+1} sang cảnh ${selS+2}</h3>${last?'<p class="note">Cảnh cuối không có chuyển cảnh. Chọn một cảnh khác ở danh sách.</p>':`<div class="tg">${TRANS.map(t=>`<button data-trans="${t[0]}" aria-pressed="${s.trans.type===t[0]}">${t[1]}</button>`).join('')}</div>${F.rng('tr:d','Thời lượng chuyển',.2,2,.05,'s')}<p class="note">Bấm một kiểu để xem thử ngay.</p>`}</div>`;
+  h+=`<div class="grp"><h3>Chuyển từ cảnh ${selS+1} sang cảnh ${selS+2}</h3>${last?'<p class="note">Cảnh cuối không có chuyển cảnh. Chọn một cảnh khác ở danh sách.</p>':`<p class="note">Bấm một kiểu để xem thử ngay trên khung hình.</p><div class="tg">${TRANS.map(t=>`<button data-trans="${t[0]}" aria-pressed="${s.trans.type===t[0]}">${t[1]}</button>`).join('')}</div>${F.rng('tr:d','Thời lượng chuyển',.2,2,.05,'s')}<p class="note">Bấm một kiểu để xem thử ngay.</p>`}</div>`;
   h+=`<div class="grp adv"><h3>Áp dụng hàng loạt</h3><div class="bar"><button class="btn sm" data-act="tr-all">Dùng kiểu này cho mọi cảnh</button><button class="btn sm" data-act="tr-rand">Ngẫu nhiên mỗi cảnh</button></div></div>`}
  else if(tab==='audio'){
   {const lib=Object.values(PIPER.stored),spk=Math.max(1,...lib.map(m=>m.speakers||1)),qVi=Math.max(-1,...vList(1).map(vQ));
@@ -295,7 +295,7 @@ function buildCredits(videoName){const used=new Map(),files=[];
  ln.push('','== CÁCH GHI NGUỒN ĐÚNG ==','1. Dán nguyên các dòng ở mục đầu vào mô tả video, hoặc hiện ở cuối video vài giây.','2. Giữ đường dẫn tới giấy phép (CC BY 4.0 yêu cầu có tên tác giả, tên tác phẩm, link giấy phép).','3. Nếu đăng lại video ở nơi khác, mang theo phần ghi nguồn.','4. Không dùng câu chữ khiến người xem hiểu rằng tác giả bộ dữ liệu ủng hộ hay bảo trợ video của bạn.','','Ghi chú: đây là hướng dẫn tham khảo, không phải tư vấn pháp lý.');
  return ln.join('\n')}
 $('#exportBtn').onclick=()=>exportMP4();
-$('#hdrScript').onclick=()=>scriptDialog();
+$('#hdrScript').onclick=()=>welcome(true);
 async function seekVideo(v,t){if(Math.abs(v.currentTime-t)<.001&&v.readyState>=2)return;await new Promise(res=>{const done=()=>{v.removeEventListener('seeked',done);clearTimeout(to);res()};const to=setTimeout(done,3000);v.addEventListener('seeked',done);v.currentTime=t})}
 async function exportMP4(force){
  if(REC){toast('Đang ghi âm, hãy dừng ghi trước');return}

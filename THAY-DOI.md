@@ -227,3 +227,11 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 - Hộp thoại **Hoạt hình nhân vật** làm lại theo 5 bước: thư viện hình nhân vật để bấm chọn một hoặc nhiều (có số thứ tự), danh sách nhân vật đổi tên / hình / giọng / tốc độ; kịch bản theo từng dòng (ai nói · lời · cử chỉ) với nút thêm nhanh cho từng nhân vật, vẫn sửa được dạng văn bản; kịch bản mẫu tự chọn hình hợp tên; bối cảnh và nhạc nền chọn bằng thẻ có hình; dòng tóm tắt số cảnh, độ dài ước tính và nhắc khi còn thiếu.
 - Hộp thoại hoạt hình (rà soát UI/UX): khung xem trước ghép nhân vật + bối cảnh + câu đầu đúng tỉ lệ khung; mỗi nhân vật một màu, dòng thoại có hình người nói; Enter thêm câu cho người nói tiếp theo; bản soạn dở được giữ khi đóng / mở lại (có nút Bắt đầu lại); nút Dựng chỉ bật khi đã có lời; danh sách nhân vật gọn hơn.
 - Nghe thử giọng từng nhân vật ngay trong hộp thoại (🔊, đúng giọng tool sẽ chọn theo giới tính); **▶ Chạy thử** diễn cả kịch bản trong khung xem trước, tô sáng dòng đang chạy.
+
+## Đợt 22 — rà soát UI/UX toàn bộ app
+- Một chỗ duy nhất để bắt đầu: nút **✨ Tạo video mới** trên cùng (trước là "Tạo từ kịch bản") mở bảng chọn 8 cách làm video — từ chủ đề, từ ảnh/video, dán kịch bản, hoạt hình nhân vật, video học cho bé, bán hàng, vẽ phác thảo, người que; màn chào lần đầu dùng chung bảng này (trước thiếu hoạt hình nhân vật, bán hàng, vẽ phác thảo).
+- Khung xem trước lúc chưa phát không còn trống trơn: hiện khoảnh khắc chữ của cảnh đầu đã lên (bấm phát vẫn chạy từ 0).
+- Nút phím tắt hiện chữ "Phím tắt" (trước chỉ là một ô vuông khó hiểu), ẩn trên điện thoại.
+- Điện thoại / máy tính bảng: ô "Kiểu video" và nút thêm ảnh/video đưa lên đầu dải cảnh (trước phải cuộn ngang mới thấy, và để lại khoảng trống lớn phía dưới dải cảnh).
+- Thẻ Chuyển: ghi rõ bấm một kiểu là xem thử ngay trên khung hình.
+- Ảnh hướng dẫn 3 bước mở chỗ chọn nhân vật (`anh-huong-dan/chon-nhan-vat.png`): có trong HUONG-DAN.md và có link ngay dưới nút thêm ảnh/video ở cột trái.

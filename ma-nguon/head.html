@@ -138,7 +138,7 @@ kbd{font:11px/1 ui-monospace,monospace;border:1px solid var(--ln);border-bottom-
 .tl:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
 .welcome{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .welcome button{display:grid;gap:4px;text-align:left;padding:14px;border:1px solid var(--ln);border-radius:14px;background:var(--pn2);min-height:110px;align-content:start}
-.welcome button:hover{border-color:var(--ac)}
+.welcome button:hover{border-color:var(--ac)}.dlg.wide .welcome{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.dlg.wide:has(.welcome){width:min(1040px,100%)}
 .welcome b{font-size:15px}.welcome span{font-size:13px;color:var(--mut)}
 .welcome i{font-style:normal;font-size:24px}
 @media(max-width:480px){.welcome{grid-template-columns:minmax(0,1fr)}}
@@ -148,7 +148,7 @@ kbd{font:11px/1 ui-monospace,monospace;border:1px solid var(--ln);border-bottom-
  #scenes{grid-column:1/-1;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--ln);align-items:flex-start}
  #scenes .sc{flex:none;width:210px}
  #scenes .h,.tr-pill{display:none}
- #scenes .addbox{flex:none;display:flex;flex-direction:column;gap:6px;width:150px}
+ #scenes .addbox{flex:none;display:flex;flex-direction:column;gap:6px;width:180px;order:-1}#scenes .addbox>.note,#scenes .addbox>p{display:none}
  .sc.dropbefore{box-shadow:-3px 0 0 var(--ac)}
  .sc.dropafter{box-shadow:3px 0 0 var(--ac)}
  #cv{max-height:72dvh}
@@ -159,6 +159,7 @@ kbd{font:11px/1 ui-monospace,monospace;border:1px solid var(--ln);border-bottom-
  #cv{max-height:64dvh}
  .stage{padding:10px}
  header .hide-s,.trans .hide-s{display:none}
+ #keysBtn{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 #vtype{width:100%}.vtype{margin-bottom:.4em}.drst{display:grid;grid-template-columns:1fr 1fr;gap:.15em .9em}.drst .ck{align-items:flex-start}
@@ -197,8 +198,8 @@ kbd{font:11px/1 ui-monospace,monospace;border:1px solid var(--ln);border-bottom-
   <button class="btn sm" id="modeBtn" aria-pressed="false" title="Hiện tất cả tuỳ chọn nâng cao">⚙<span class="hide-s"> Nâng cao</span></button>
   <button class="btn sm" id="undo" title="Hoàn tác (Ctrl+Z)" aria-label="Hoàn tác">↶<span class="hide-s"> Hoàn tác</span></button>
   <button class="btn sm" id="redo" title="Làm lại (Ctrl+Shift+Z)" aria-label="Làm lại">↷<span class="hide-s"> Làm lại</span></button>
-  <button class="btn sm" id="keysBtn" title="Phím tắt" aria-label="Phím tắt">⌨</button>
-  <button class="btn" id="hdrScript">✨<span class="hide-s"> Tạo từ kịch bản</span></button>
+  <button class="btn sm" id="keysBtn" title="Phím tắt" aria-label="Phím tắt">⌨️<span class="hide-s"> Phím tắt</span></button>
+  <button class="btn" id="hdrScript" title="Chọn cách tạo video mới">✨ Tạo<span class="hide-s"> video mới</span></button>
   <button class="btn pri" id="exportBtn">Xuất MP4</button>
 </header>
 <div class="app">

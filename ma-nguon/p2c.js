@@ -18,6 +18,10 @@ function splitScene(i){const s=P.scenes[i],x=TL()[i];if(!s||!x)return;const lt=M
  c.texts=[];c.sprites=[];c.script='';c.voice={...c.voice,media:''};s.trans={...s.trans,type:'none'};
  P.scenes.splice(i+1,0,c);selS=i+1;selT=0;commit();renderAll();seek(TL()[selS].start+.01);toast(`Đã tách: cảnh ${i+1} dài ${s.dur.toFixed(1)}s, cảnh ${i+2} dài ${c.dur.toFixed(1)}s`)}
 
+/* the still picture shown before anything is played: a moment of the first scene where its words are already in
+   (texts usually animate in from 0, which would show an empty frame); playing still starts from 0 */
+function posterT(){const s=P.scenes[0];if(!s)return 0;const st=(s.texts||[]).map(L=>+L.start||0);if(!st.length||!Math.max(...st))return 0;return Math.min(s.dur-.05,Math.max(...st)+.7)}
+
 /* ---------- sound checks ---------- */
 /* iPhone: let the page's sound play even when the ring/silent switch is on silent (Safari 16.4+) */
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}

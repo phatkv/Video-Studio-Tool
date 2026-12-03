@@ -16,7 +16,8 @@ Mỗi gói giải nén **vào cùng chỗ** với thư mục công cụ (các t�
 ## Mở công cụ
 1. Giải nén file .zip, **giữ nguyên cấu trúc thư mục**.
 2. Mở `index.html` bằng **Chrome hoặc Edge** trên máy tính (nhấp đúp, hoặc kéo file vào trình duyệt).
-3. Dự án tự lưu trong trình duyệt, kèm cả ảnh, video, nhạc và giọng đã tạo. Muốn mang sang máy khác: thẻ **Xuất → Xuất dự án (.json)**. File .json chỉ có nội dung, không kèm ảnh/video.
+3. Lần đầu mở, chọn một trong 8 cách làm video (từ chủ đề, từ ảnh/video, dán kịch bản, hoạt hình nhân vật, video học cho bé, bán hàng, vẽ phác thảo, người que). Muốn làm video khác lúc nào cũng được: nút **✨ Tạo video mới** trên cùng.
+4. Dự án tự lưu trong trình duyệt, kèm cả ảnh, video, nhạc và giọng đã tạo. Muốn mang sang máy khác: thẻ **Xuất → Xuất dự án (.json)**. File .json chỉ có nội dung, không kèm ảnh/video.
 
 > Dữ liệu lưu theo từng “nơi mở”. Mở `index.html` ở thư mục khác, hoặc ở trình duyệt khác, sẽ là một kho dự án riêng.
 
@@ -92,6 +93,10 @@ Giọng ryan, lessac, vivos, 25hours bị từ chối vì dữ liệu huấn luy
 4. Đổi phong cách, màu giấy, thời gian giữ bức hoàn chỉnh ở thẻ **Cảnh** → nhóm **✏️ Bức vẽ phác thảo**. Thời gian vẽ = thời lượng cảnh − thời gian giữ.
 
 ### Hoạt hình nhân vật dễ thương cho bé (Đợt 10–13)
+**Mở chỗ chọn nhân vật:** bấm **✨ Tạo video mới** (góc trên bên phải) → chọn **🎬 Hoạt hình nhân vật** → bấm vào hình để chọn nhân vật. Hoặc dùng ô **Kiểu video** ở cột trái → **🎬 Hoạt hình nhân vật dễ thương (cho bé)**.
+
+![Ba bước mở chỗ chọn nhân vật](anh-huong-dan/chon-nhan-vat.png)
+
 Hộp thoại chia 5 bước, nhìn là hiểu:
 - **1 · Chọn nhân vật:** bấm nhóm (Em bé, Trẻ em, Bố mẹ, Ông bà, Con vật…) rồi bấm **hình** nhân vật để thêm (bấm lại để bỏ), tối đa 6. Mỗi nhân vật đã chọn có số thứ tự, và hiện ở danh sách bên dưới để đổi **tên, hình, giọng, tốc độ**; bấm **🔊 Nghe** để nghe câu đầu của nhân vật bằng đúng giọng sẽ dùng khi dựng. **＋ Ảnh của bạn** dùng ảnh nhân vật riêng.
 - **2 · Kịch bản:** mỗi dòng là một cảnh — chọn **ai nói**, gõ **lời**, chọn **cử chỉ** (để “Tự chọn” thì tool đoán theo lời). Nút **＋ Nam nói / ＋ Lời dẫn / ＋ Hành động** thêm dòng; gõ xong một câu bấm **Enter** là có ngay dòng cho người nói tiếp theo; ↑ ↓ đổi thứ tự. Mỗi nhân vật có một màu riêng, dòng của ai mang màu và hình người đó. Chọn **kịch bản mẫu** thì tool tự chọn hình hợp tên (Mẹ → mẹ, Ông → ông, Mèo → mèo…). Quen gõ chữ thì bấm **✏️ Sửa dạng văn bản**.
