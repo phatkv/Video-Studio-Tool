@@ -21,3 +21,8 @@ addEventListener('resize',()=>tlLayout());
 /* lay the timeline out before it is drawn, show the chosen scene after; follow the playhead with the clock */
 {const rt=renderTimeline;renderTimeline=function(){tlLayout();rt();tlShowSel()}}
 {const uc=updClock;updClock=function(){uc();tlFollow()}}
+/* fold-out parts (<details>: the "Thêm khác ▾" menu, the posting sections…): opening one closes the others that are
+   open; a "▾" menu also closes when you click anywhere outside it */
+document.addEventListener('toggle',e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||!d.open)return;
+ for(const o of document.querySelectorAll('details[open]'))if(o!==d&&!o.contains(d)&&!d.contains(o))o.open=false},true);
+document.addEventListener('pointerdown',e=>{for(const o of document.querySelectorAll('details[open]')){const s=o.querySelector(':scope>summary');if(s&&s.textContent.includes('▾')&&!o.contains(e.target))o.open=false}});

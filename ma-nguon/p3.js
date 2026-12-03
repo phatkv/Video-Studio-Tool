@@ -91,8 +91,11 @@ const gKey=h=>tab+'|'+h.textContent.replace(/\(.*?\)/g,'').replace(/\d+/g,'#').t
 function grpFold(pp){const gs=[...pp.querySelectorAll(':scope>.grp')].filter(g=>g.querySelector(':scope>h3'));
  gs.forEach((g,i)=>{const h=g.querySelector(':scope>h3'),k=gKey(h),open=GF[k]!=null?GF[k]:GF.__all!=null?GF.__all:false;g.classList.toggle('fold',!open);h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded',String(open))});
  if(gs.length>2)pp.insertAdjacentHTML('afterbegin','<div class="foldbar"><button type="button" data-fold="1">Mở hết</button><button type="button" data-fold="0">Thu gọn hết</button></div>')}
-function grpToggle(h){const g=h.parentElement,open=g.classList.contains('fold');g.classList.toggle('fold',!open);h.setAttribute('aria-expanded',String(open));GF[gKey(h)]=open;gfSave()}
-$('#pp').addEventListener('click',e=>{const fb=e.target.closest('[data-fold]');if(fb){const open=fb.dataset.fold==='1';GF={__all:open};gfSave();for(const h of $('#pp').querySelectorAll(':scope>.grp>h3'))if(h.parentElement.classList.contains('fold')===open)grpToggle(h);return}
+/* opening one group closes the others in the panel (one open at a time, so the panel stays short); "Mở hết" opens all */
+function grpToggle(h,solo=true){const g=h.parentElement,open=g.classList.contains('fold');g.classList.toggle('fold',!open);h.setAttribute('aria-expanded',String(open));GF[gKey(h)]=open;
+ if(open&&solo)for(const o of g.parentElement.querySelectorAll(':scope>.grp:not(.fold)')){const oh=o.querySelector(':scope>h3');if(o===g||!oh)continue;o.classList.add('fold');oh.setAttribute('aria-expanded','false');GF[gKey(oh)]=false}
+ gfSave();if(open&&solo)g.scrollIntoView({block:'nearest'})}
+$('#pp').addEventListener('click',e=>{const fb=e.target.closest('[data-fold]');if(fb){const open=fb.dataset.fold==='1';GF={__all:open};gfSave();for(const h of $('#pp').querySelectorAll(':scope>.grp>h3'))if(h.parentElement.classList.contains('fold')===open)grpToggle(h,false);return}
  const h=e.target.closest('#pp>.grp>h3');if(h&&!e.target.closest('input,select,button,a,label'))grpToggle(h)});
 $('#pp').addEventListener('keydown',e=>{const h=e.target.closest&&e.target.closest('#pp>.grp>h3');if(h&&e.target===h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();grpToggle(h)}});
 function setVal(el){const[pre,k]=el.dataset.b.split(':'),o=tgt(pre);if(!o)return;if(pre==='ck'&&k==='at'){o.t=clamp((parseFloat(el.value)||0)/cur().dur);cur().bg.keys.sort((a,b)=>a.t-b.t);CK_SEL=cur().bg.keys.indexOf(o);dirty=true;return}if(pre==='s'&&k==='dur')o.manualDur=true;if(/^c\d+$/.test(pre))queueMicrotask(()=>syncCharTags(o));let v=el.type==='checkbox'?el.checked:el.value;if(el.type==='range'||el.type==='number'||typeof o[k]==='number')v=parseFloat(v)||0;o[k]=v;

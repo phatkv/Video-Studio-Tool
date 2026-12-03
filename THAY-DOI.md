@@ -311,3 +311,6 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 - Gói **goi-nhan-vat-3D** (Quaternius, CC0, khoảng 32 MB): 13 người (áo thun, áo khoác, váy, vest, công sở, ông, bà, bác sĩ, đầu bếp, công nhân, Pug) và 5 thú (chó Shiba, chó Husky, cáo, ngựa, bò sữa). Mỗi nhân vật 3D tự nhận mô hình theo vai (bố mẹ → người lớn, ông bà → người già, bé → mô hình nhỏ hơn, chó → Shiba); da, tóc, áo, quần theo màu nhân vật; thú vật đúng cỡ (chó cao khoảng nửa người lớn), đứng nghiêng thấy thân, dùng chuyển động riêng (phi, nhảy, ăn, cúi đầu, giật mình).
 - Thẻ Cảnh → Ngoại hình nhân vật → **Mô hình 3D** để đổi mô hình; **📦 Nhập .glb…** dùng mô hình của bạn (tự nhận chuyển động theo tên: Walk, Run, Wave, Idle, Jump…), lưu cùng dự án; ô **Quay mặt lại** cho mô hình xoay ngược.
 - Sửa: vật liệu kim loại / da mặc định đen của mô hình glTF được hiển thị đúng.
+
+## Đợt 39 — mở một, đóng cái khác
+- Khung cài đặt bên phải: mở một nhóm thì nhóm đang mở tự đóng (chỉ một nhóm mở một lúc, khung luôn gọn); nút "Mở hết" vẫn mở tất cả. Các mục bấm-mở khác (menu "Thêm khác ▾", các mục YouTube / TikTok / Facebook khi đăng…) cũng vậy; menu "▾" còn tự đóng khi bấm ra ngoài.
