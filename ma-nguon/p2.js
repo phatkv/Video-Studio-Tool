@@ -50,7 +50,7 @@ async function loadVisual(file,fixedId){const url=URL.createObjectURL(file),id=f
   /* decode the clip's own sound in the background so "keep original audio" can use it */
   const m=MEDIA[id];m.audioP=file.arrayBuffer().then(b=>getDecoder().decodeAudioData(b)).then(b=>{m.abuf=b;return b},()=>{m.abuf=null;m.noAudio=true;return null}).finally(()=>{if(tab==='scene')softRender()})}
  return id}
-async function loadAudio(file,fixedId){const buf=await getDecoder().decodeAudioData(await file.arrayBuffer());const id=fixedId||uid();MEDIA[id]={kind:'audio',name:file.name,buf,dur:buf.duration,file};return id}
+async function loadAudio(file,fixedId){let buf;try{buf=await getDecoder().decodeAudioData(await file.arrayBuffer())}catch(e){throw new Error(AUDIO_ERR(file))}const id=fixedId||uid();MEDIA[id]={kind:'audio',name:file.name,buf,dur:buf.duration,file};return id}
 /* free one media item: its decoder, object URL and every per-media cache */
 function freeMedia(id){const m=MEDIA[id];if(!m)return;try{if(m.kind==='video'){m.el.pause();m.el.removeAttribute('src');m.el.load()}}catch(e){}if(m.url)URL.revokeObjectURL(m.url);delete MEDIA[id];
  for(const C of[DEPTH,ST_SPR,ST_HEAD,DR_AN])delete C[id];for(const k of Object.keys(DR_ST))if(k.startsWith(id+'|'))delete DR_ST[k]}
@@ -58,7 +58,11 @@ function freeMedia(id){const m=MEDIA[id];if(!m)return;try{if(m.kind==='video'){m
 function pruneMedia(){const keep=new Set(refMedia()),hist=HS.join('\n');for(const id of Object.keys(MEDIA))if(!keep.has(id)&&!hist.includes('"'+id+'"'))freeMedia(id);
  const sc=new Set(P.scenes.map(s=>s.id));for(const k of Object.keys(DR_RT))if(!sc.has(k))delete DR_RT[k]}
 const pick=(inp)=>new Promise(res=>{inp.value='';inp.onchange=()=>res([...inp.files]);inp.click()});
-async function addFromFiles(files){let first=-1;for(const f of files){if(!/^(image|video)\//.test(f.type))continue;try{const id=await loadVisual(f),m=MEDIA[id];const s=newScene({dur:m.kind==='video'?Math.min(60,Math.max(.5,Math.round(m.dur*10)/10)):3,bg:{...newScene().bg,type:'media',media:id,motion:m.kind==='video'?'none':'zoomIn',fit:'cover'}});P.scenes.push(s);if(first<0)first=P.scenes.length-1}catch(e){toast('Lỗi tệp: '+f.name)}}
+async function addFromFiles(files){let first=-1;
+ /* a sound file dropped on the scene list becomes the background music */
+ const au=files.find(f=>/^audio\//.test(f.type)||/\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|weba)$/i.test(f.name));
+ if(au){try{P.music.media=await loadAudio(au);commit();toast('Đã đặt nhạc nền: '+au.name);renderAll()}catch(e){toast(e.message||String(e))}}
+ for(const f of files){if(!/^(image|video)\//.test(f.type))continue;try{const id=await loadVisual(f),m=MEDIA[id];const s=newScene({dur:m.kind==='video'?Math.min(60,Math.max(.5,Math.round(m.dur*10)/10)):3,bg:{...newScene().bg,type:'media',media:id,motion:m.kind==='video'?'none':'zoomIn',fit:'cover'}});P.scenes.push(s);if(first<0)first=P.scenes.length-1}catch(e){toast('Lỗi tệp: '+f.name)}}
  if(first>=0){selS=first;selT=0;commit();renderAll()}}
 
 /* ---------- project library (IndexedDB): state + media + generated voices ---------- */

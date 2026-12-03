@@ -678,19 +678,7 @@ function stRandomScript(seed){const R=drRng(seed||((Date.now()*7)&0x7fffffff)),p
 /* ---------- dialog ---------- */
 let ST_FACES=[];
 let ST_PICK={};
-function stickDialog(){pause();ST_FACES=[];ST_PICK={};ST_BGM=null;modal(`<h2>🎬 Hoạt hình nhân vật từ kịch bản</h2><p class="note">Mỗi dòng <b>Tên: lời thoại</b> là một cảnh: nhân vật nói bằng giọng AI, miệng cử động theo giọng, lời hiện trong bong bóng thoại, cử chỉ tự chọn theo lời; máy quay tự đổi giữa toàn cảnh và cận cảnh. Hành động: [vẫy] [chạy] [nhảy] [hoan hô] [múa] [vỗ tay] [gật đầu] [cúi chào] [nghĩ] [chỉ] [buồn] [giận] [nhún vai] [ngạc nhiên] [sợ] [ôm mặt] [cười] [ngồi]. Dòng không tên là lời dẫn; dòng trong ngoặc tròn là chỉ dẫn hành động, ví dụ (Nam nhảy lên).</p>
- <div class="grp"><div class="row"><label class="f"><span>Kịch bản mẫu</span><select id="st-tpl">${ST_TEMPLATES.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join('')}</select></label><button class="btn" data-m="st-rnd" style="align-self:flex-end">🎲 Kịch bản ngẫu nhiên</button></div>
- <label class="f"><span>Kịch bản</span><textarea id="st-txt" rows="10">${esc(ST_TEMPLATES[0][2])}</textarea></label>
- <div class="row"><label class="f"><span>Kiểu nhân vật</span><select id="st-look">${ST_LOOKS.map(l=>`<option value="${l[0]}">${l[1]}</option>`).join('')}</select></label><label class="f"><span>Bối cảnh</span><select id="st-place">${ST_PLACES.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('')}</select></label><label class="f"><span>Hiện lời thoại</span><select id="st-show"><option value="bubble">Bong bóng thoại</option><option value="cap">Phụ đề dưới</option><option value="both">Cả hai</option></select></label></div>
- <div class="row"><label class="f"><span>Khung hình</span><select id="st-asp"><option value="9:16">Shorts dọc 9:16</option><option value="16:9">Video dài ngang 16:9</option><option value="1:1">Vuông 1:1</option></select></label></div>
- <div class="row"><button class="btn" data-m="st-cast">👥 Nhân vật, hình & giọng…</button> <small class="note">Chọn hình (bé trai, bé gái, mẹ, cô giáo, mèo, thỏ… hoặc ảnh của bạn) và giọng cho từng nhân vật. Bỏ trống = mặc định.</small></div><div id="st-cast"></div>
- <div class="row"><button class="btn" data-m="cl-pick">📁 Thư viện nhân vật: chọn thư mục ảnh…</button> <small id="cl-info" class="note">${clInfoHtml()}</small></div>
- <div class="row"><button class="btn" data-m="st-faces">📷 Ảnh mặt thật cho nhân vật…</button> <small id="st-fn" class="note">Không bắt buộc. Chọn 1 ảnh / nhân vật, theo thứ tự xuất hiện (hoặc đặt tên tệp trùng tên nhân vật).</small></div>
- <div class="row"><button class="btn" data-m="st-bgm">🖼 Nền là ảnh / video của bạn…</button> <small id="st-bgn" class="note"></small></div>
- <label class="ck"><input type="checkbox" id="st-voice" checked> Tạo giọng AI cho từng nhân vật (cần giọng AI ở thẻ Giọng & nhạc)</label>
- <label class="ck"><input type="checkbox" id="st-new" checked> Làm dự án mới (bỏ chọn để thêm vào cuối dự án đang mở)</label></div>
- <div class="bar"><button class="btn pri" data-m="sk-go">Dựng hoạt hình</button><button class="btn" data-m="close">Huỷ</button></div>`);
- const sel=$('#st-tpl');if(sel)sel.onchange=()=>{const t=ST_TEMPLATES.find(x=>x[0]===sel.value);if(t)$('#st-txt').value=t[2]}}
+/* the dialog itself is in p4j.js / p4k.js */
 let ST_BGM=null;
 /* add many Piper voices at once: files are paired by name (voice.onnx + voice.onnx.json) */
 async function stImportVoices(files){const groups={};for(const f of files){const k=f.name.replace(/\.onnx\.json$/i,'').replace(/\.json$/i,'').replace(/\.onnx$/i,'');(groups[k]=groups[k]||[]).push(f)}let n=0;const bad=[];

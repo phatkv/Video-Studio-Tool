@@ -46,8 +46,9 @@ async def main():
         if len(r4['n']) < 13 or min(r4['n']) < 5 or any(l.startswith('/') or 'undefined' in l for l in r4['looks']): raise SystemExit('ERR templates / looks')
         # the new cute style: separate entry, title + goodbye scenes, effects, board card
         await pg.select_option('#vtype', 'cast'); await pg.wait_for_timeout(300)
+        await pg.click('#stu [data-su="mode"]')  # paste a whole script: "Sửa dạng văn bản"
         await pg.fill('#st-txt', 'Tiêu đề: Học đếm\nNhân vật: Cô giáo (nữ), Bi (nam)\nCô giáo: Các em đếm nhé! [bảng: 1 2 3]\nBi: Một, hai, ba! Yeah! [hoan hô]\nBi: Con yêu cô lắm!'); await pg.uncheck('#st-voice')
-        await pg.click('[data-m="sk-go"]'); await pg.wait_for_function("!document.querySelector('#modal.on')", timeout=60000); await pg.wait_for_timeout(300)
+        await pg.click('#stu [data-su="go"]'); await pg.wait_for_function("!document.querySelector('#modal.on')", timeout=60000); await pg.wait_for_timeout(300)
         r5 = await pg.evaluate('''()=>{const a=window.__app,S=a.P.scenes;return {n:S.length,title:S[0].bg.title,end:S[S.length-1].bg.ending,card:S[1].bg.card,mood:S[3].bg.mood,legacy:S.some(s=>s.bg.legacy),looks:a.P.chars.map(c=>c.look).join(',')}}''')
         print('cute style', r5)
         if r5['n'] != 5 or r5['title'] != 'Học đếm' or not r5['end'] or r5['card'] != '1 2 3' or r5['mood'] != 'love' or r5['legacy'] or 'stick' in r5['looks']: raise SystemExit('ERR cute style scenes')

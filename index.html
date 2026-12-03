@@ -163,6 +163,29 @@ kbd{font:11px/1 ui-monospace,monospace;border:1px solid var(--ln);border-bottom-
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 #vtype{width:100%}.vtype{margin-bottom:.4em}.drst{display:grid;grid-template-columns:1fr 1fr;gap:.15em .9em}.drst .ck{align-items:flex-start}
 #tl .beats{position:absolute;inset:0;pointer-events:none}#tl .beats u{position:absolute;bottom:0;width:1px;height:28%;background:#ffffffaa}#tl .beats u.bar{height:55%;background:#ffd400}
+.dlg.wide{width:min(1120px,100%)}
+.stu{display:grid;gap:14px}.stu-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:14px;align-items:start}
+.stu-sec{border:1px solid var(--ln);border-radius:12px;padding:12px;display:grid;gap:10px;min-width:0}
+.stu-sec h3{margin:0;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.stu-sec h3>b{background:var(--ac);color:#fff;border-radius:50%;width:24px;height:24px;display:inline-grid;place-items:center;font-size:13px;flex:none}
+.stu-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));grid-auto-rows:max-content;gap:8px;max-height:280px;overflow:auto;padding:2px}
+.stu-card{position:relative;border:2px solid var(--ln);background:var(--pn2);border-radius:10px;padding:4px 4px 6px;display:grid;justify-items:center;align-content:start;gap:3px;font-size:11.5px;line-height:1.25;text-align:center;cursor:pointer;min-height:100px}
+.stu-card:hover{border-color:var(--mut)}.stu-card[aria-pressed=true]{border-color:var(--ac);background:#3a1424}
+.stu-card img{width:100%;aspect-ratio:4/5;object-fit:contain}.stu-card>i{position:absolute;top:4px;right:4px;background:var(--ac);color:#fff;border-radius:50%;width:20px;height:20px;font-style:normal;font-weight:700;display:grid;place-items:center;font-size:12px}
+.stu-card.add{font-size:28px;color:var(--mut);align-content:center}.stu-card.add span{font-size:11.5px}
+.stu-ph{width:100%;aspect-ratio:4/5;display:grid;place-items:center;font-size:28px;font-weight:700;background:var(--bg);border-radius:8px;color:var(--mut)}
+.stu-places{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));max-height:none}.stu-places .stu-card img{aspect-ratio:16/9;object-fit:cover;border-radius:6px}.stu-places .stu-card{min-height:0}
+.stu-music{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));max-height:none}.stu-mus{min-height:0;padding:10px;font-size:13px}.stu-mus span{color:var(--mut);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}
+.stu-cast{display:grid;gap:8px}.stu-ci{display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap;border-top:1px solid var(--ln);padding-top:8px}
+.stu-ci>img,.stu-ci>.stu-ph{width:44px;height:55px;object-fit:contain;background:var(--bg);border-radius:8px;font-size:18px;aspect-ratio:auto}
+.stu-ci .f{flex:1 1 110px;min-width:96px}.stu-ci .stu-rate{flex:0 0 76px;min-width:76px}.stu-ci .tag{align-self:center}
+.stu-rows{display:grid;gap:6px;max-height:430px;overflow:auto;padding:2px;align-content:start}.stu-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto auto;grid-template-areas:'who act . . .' 'txt txt txt txt txt';gap:6px;align-items:center;padding:7px;border:1px solid var(--ln);border-radius:10px;background:var(--pn2)}
+.stu-row>select:first-child{grid-area:who}.stu-row>.stu-act{grid-area:act}.stu-row>input{grid-area:txt}.stu-row select{min-height:34px;padding:5px 8px}.stu-row .btn.sm{min-height:34px;padding:4px 10px}.stu-row.bad{border-color:#e0245e}
+.stu-foot{position:sticky;bottom:-20px;background:var(--pn);padding:12px 0 4px;border-top:1px solid var(--ln);display:flex;gap:10px;align-items:center;flex-wrap:wrap;z-index:1}.stu-sum{flex:1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13.5px}
+.stu-col{display:grid;gap:14px;min-width:0}.stu-stage{display:grid;place-items:center;gap:8px;background:var(--bg);border-radius:10px;padding:10px}.stu-stage canvas{border-radius:6px;box-shadow:0 2px 12px #0006}
+.stu-row{grid-template-columns:30px minmax(0,1fr) minmax(0,1fr) auto auto auto!important;grid-template-areas:'av who act . . .' 'txt txt txt txt txt txt'!important;border-left:4px solid var(--c)!important}
+.stu-av{grid-area:av;width:30px;height:34px;object-fit:contain;display:grid;place-items:center;font-size:16px}
+.stu-ci{border-left:4px solid var(--c);padding-left:8px}.stu-ci+.stu-ci .f>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.stu-meta{display:flex;gap:6px;align-items:center;flex-basis:100%;padding-left:50px}
+.stu-row.playing{background:#3a1424;box-shadow:0 0 0 2px var(--c)}.stu-foot .btn.pri:disabled{opacity:.45;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -2180,7 +2203,12 @@ function at(t,tl=TL()){if(!tl.length)return null;let j=0;for(let k=0;k<tl.length
 function mkR(scale,w=P.w,h=P.h){const c=()=>{const k=document.createElement('canvas');k.width=Math.max(2,Math.round(w*scale));k.height=Math.max(2,Math.round(h*scale));return k};return{scale,W:w,H:h,a:c(),b:c(),tmp:document.createElement('canvas')}}
 function rr(ctx,x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function wrap(ctx,text,maxW){const out=[];for(const para of String(text).split('\n')){const ws=para.split(/ +/);let line='';for(const w of ws){const tr=line?line+' '+w:w;if(line&&ctx.measureText(tr).width>maxW){out.push(line);line=w}else line=tr}out.push(line)}return out}
-function drawMedia(ctx,R,m,mode,k,ox,oy){const W=R.W,H=R.H;const base=mode==='cover'?Math.max(W/m.w,H/m.h):Math.min(W/m.w,H/m.h);const s=base*k,dw=m.w*s,dh=m.h*s;const ef=m.exFrame;ctx.drawImage(ef&&(ef.format||ef.getContext)?ef:m.el,(W-dw)/2+ox*W,(H-dh)/2+oy*H,dw,dh)}
+/* fr (optional, the scene's bg): zoom, px/py = which part stays in frame, rot (degrees), flip — see p2c.js */
+function drawMedia(ctx,R,m,mode,k,ox,oy,fr){const W=R.W,H=R.H,rt=fr?((+fr.rot||0)%360+360)%360:0,sw=rt%180?m.h:m.w,sh=rt%180?m.w:m.h,z=fr?Math.max(1,+fr.zoom||1):1;
+ const base=mode==='cover'?Math.max(W/sw,H/sh):Math.min(W/sw,H/sh),s=base*k*z,dw=sw*s,dh=sh*s,ovx=Math.max(0,(dw-W)/2),ovy=Math.max(0,(dh-H)/2);
+ let dx=ox*W-(fr?(+fr.px||0)*ovx:0),dy=oy*H-(fr?(+fr.py||0)*ovy:0);if(fr&&mode==='cover'){dx=clamp(dx,-ovx,ovx);dy=clamp(dy,-ovy,ovy)}
+ const ef=m.exFrame,src=ef&&(ef.format||ef.getContext)?ef:m.el;if(!rt&&!(fr&&fr.flip)){ctx.drawImage(src,(W-dw)/2+dx,(H-dh)/2+dy,dw,dh);return}
+ ctx.save();ctx.translate(W/2+dx,H/2+dy);ctx.rotate(rt*Math.PI/180);if(fr.flip)ctx.scale(-1,1);ctx.drawImage(src,-m.w*s/2,-m.h*s/2,m.w*s,m.h*s);ctx.restore()}
 function drawBg(ctx,R,sc,lt){const b=sc.bg,W=R.W,H=R.H;ctx.save();ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
  if(b.type==='color'){ctx.fillStyle=b.c1;ctx.fillRect(0,0,W,H)}
  else if(b.type==='gradient'){const a=b.angle*Math.PI/180,r=Math.hypot(W,H)/2,dx=Math.sin(a)*r,dy=-Math.cos(a)*r;const g=ctx.createLinearGradient(W/2-dx,H/2-dy,W/2+dx,H/2+dy);g.addColorStop(0,b.c1);g.addColorStop(1,b.c2);ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
@@ -2190,8 +2218,8 @@ function drawBg(ctx,R,sc,lt){const b=sc.bg,W=R.W,H=R.H;ctx.save();ctx.fillStyle=
   else{const q=clamp(lt/sc.dur),qe=.5-Math.cos(Math.PI*q)/2;let k=1,ox=0,oy=0;
    switch(b.motion){case'zoomIn':k=1+.15*qe;break;case'zoomOut':k=1.15-.15*qe;break;case'panLeft':k=1.16;ox=.06-.12*qe;break;case'panRight':k=1.16;ox=-.06+.12*qe;break;case'panUp':k=1.16;oy=.06-.12*qe;break;case'panDown':k=1.16;oy=-.06+.12*qe;break}
    const f=FILT[b.filter]||'';
-   if(b.fit==='contain'){ctx.filter=`blur(${40*R.scale}px) brightness(.55) ${f}`;drawMedia(ctx,R,m,'cover',1.15,0,0);ctx.filter='none'}
-   if(!((cineOn(b,m)||cineBehind(sc)||(cineFlowOn(b)||cineSkyOn(b)||b.relight&&b.relight!=='auto'&&b.relight!=='none')&&m.kind==='image')&&cineDraw(ctx,R,sc,lt,m,f,!exporting))){if(f)ctx.filter=f;drawMedia(ctx,R,m,b.fit,k,ox,oy);ctx.filter='none'}}}
+   if(b.fit==='contain'){ctx.filter=`blur(${40*R.scale}px) brightness(.55) ${f}`;drawMedia(ctx,R,m,'cover',1.15,0,0,{rot:b.rot,flip:b.flip});ctx.filter='none'}
+   if(!((cineOn(b,m)||cineBehind(sc)||(cineFlowOn(b)||cineSkyOn(b)||b.relight&&b.relight!=='auto'&&b.relight!=='none')&&m.kind==='image')&&cineDraw(ctx,R,sc,lt,m,f,!exporting))){if(f)ctx.filter=f;drawMedia(ctx,R,m,b.fit,k,ox,oy,b);ctx.filter='none'}}}
  if(b.dim>0){ctx.fillStyle=`rgba(0,0,0,${b.dim})`;ctx.fillRect(0,0,W,H)}
  if(b.vig){const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.hypot(W,H)*.6);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.6)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
  ctx.restore()}
@@ -2882,7 +2910,7 @@ async function loadVisual(file,fixedId){const url=URL.createObjectURL(file),id=f
   /* decode the clip's own sound in the background so "keep original audio" can use it */
   const m=MEDIA[id];m.audioP=file.arrayBuffer().then(b=>getDecoder().decodeAudioData(b)).then(b=>{m.abuf=b;return b},()=>{m.abuf=null;m.noAudio=true;return null}).finally(()=>{if(tab==='scene')softRender()})}
  return id}
-async function loadAudio(file,fixedId){const buf=await getDecoder().decodeAudioData(await file.arrayBuffer());const id=fixedId||uid();MEDIA[id]={kind:'audio',name:file.name,buf,dur:buf.duration,file};return id}
+async function loadAudio(file,fixedId){let buf;try{buf=await getDecoder().decodeAudioData(await file.arrayBuffer())}catch(e){throw new Error(AUDIO_ERR(file))}const id=fixedId||uid();MEDIA[id]={kind:'audio',name:file.name,buf,dur:buf.duration,file};return id}
 /* free one media item: its decoder, object URL and every per-media cache */
 function freeMedia(id){const m=MEDIA[id];if(!m)return;try{if(m.kind==='video'){m.el.pause();m.el.removeAttribute('src');m.el.load()}}catch(e){}if(m.url)URL.revokeObjectURL(m.url);delete MEDIA[id];
  for(const C of[DEPTH,ST_SPR,ST_HEAD,DR_AN])delete C[id];for(const k of Object.keys(DR_ST))if(k.startsWith(id+'|'))delete DR_ST[k]}
@@ -2890,7 +2918,11 @@ function freeMedia(id){const m=MEDIA[id];if(!m)return;try{if(m.kind==='video'){m
 function pruneMedia(){const keep=new Set(refMedia()),hist=HS.join('\n');for(const id of Object.keys(MEDIA))if(!keep.has(id)&&!hist.includes('"'+id+'"'))freeMedia(id);
  const sc=new Set(P.scenes.map(s=>s.id));for(const k of Object.keys(DR_RT))if(!sc.has(k))delete DR_RT[k]}
 const pick=(inp)=>new Promise(res=>{inp.value='';inp.onchange=()=>res([...inp.files]);inp.click()});
-async function addFromFiles(files){let first=-1;for(const f of files){if(!/^(image|video)\//.test(f.type))continue;try{const id=await loadVisual(f),m=MEDIA[id];const s=newScene({dur:m.kind==='video'?Math.min(60,Math.max(.5,Math.round(m.dur*10)/10)):3,bg:{...newScene().bg,type:'media',media:id,motion:m.kind==='video'?'none':'zoomIn',fit:'cover'}});P.scenes.push(s);if(first<0)first=P.scenes.length-1}catch(e){toast('Lỗi tệp: '+f.name)}}
+async function addFromFiles(files){let first=-1;
+ /* a sound file dropped on the scene list becomes the background music */
+ const au=files.find(f=>/^audio\//.test(f.type)||/\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|weba)$/i.test(f.name));
+ if(au){try{P.music.media=await loadAudio(au);commit();toast('Đã đặt nhạc nền: '+au.name);renderAll()}catch(e){toast(e.message||String(e))}}
+ for(const f of files){if(!/^(image|video)\//.test(f.type))continue;try{const id=await loadVisual(f),m=MEDIA[id];const s=newScene({dur:m.kind==='video'?Math.min(60,Math.max(.5,Math.round(m.dur*10)/10)):3,bg:{...newScene().bg,type:'media',media:id,motion:m.kind==='video'?'none':'zoomIn',fit:'cover'}});P.scenes.push(s);if(first<0)first=P.scenes.length-1}catch(e){toast('Lỗi tệp: '+f.name)}}
  if(first>=0){selS=first;selT=0;commit();renderAll()}}
 
 /* ---------- project library (IndexedDB): state + media + generated voices ---------- */
@@ -3071,6 +3103,32 @@ function renderTracks(){const box=$('#tracks');if(!box)return;const tot=total()|
   if(d.moved){commit();renderProps();renderTracks();drawThumbs(d.i)}else{select(d);if(tl)seek(tl.start+.01)}};
  box.addEventListener('pointerup',end);box.addEventListener('pointercancel',()=>{if(drag){drag.moved=true;end()}})}
 
+/* ---------- photo / video framing and cutting ----------
+   Framing (per media scene, on bg): zoom 1–3×, px / py pick which part stays in frame (-1 = left/top edge, 1 = right/bottom
+   edge; only moves when the picture is larger than the frame), rot 0/90/180/270, flip (mirror). drawMedia applies them.
+   splitScene cuts a scene in two at the playhead; for a video the second half continues the clip where the first stopped. */
+const FR_DEF={zoom:1,px:0,py:0,rot:0,flip:false};
+const frIsSet=b=>(+b.zoom||1)!==1||+b.px||+b.py||+b.rot||!!b.flip;
+function frameProps(s,m){const b=s.bg;for(const k in FR_DEF)if(b[k]==null)b[k]=FR_DEF[k];const ci=cineOn(b,m);
+ return `<div class="row">${F.rng('b:zoom','Phóng to',1,3,.05,'×')}${F.sel('b:rot','Xoay',[[0,'Không xoay'],[90,'Xoay phải 90°'],[180,'Lộn ngược 180°'],[270,'Xoay trái 90°']])}</div>
+ <div class="row">${F.rng('b:px','Phần giữ lại: trái ↔ phải',-1,1,.05)}${F.rng('b:py','Phần giữ lại: trên ↔ dưới',-1,1,.05)}</div>
+ <div class="bar" style="align-items:center">${F.chk('b:flip','Lật gương')}${frIsSet(b)?'<button class="btn sm" data-act="fr-reset">Đặt lại khung</button>':''}<button class="btn sm" data-act="split" title="Kéo vạch thời gian tới chỗ muốn cắt rồi bấm">✂ Tách cảnh tại vạch đang xem</button></div>
+ <p class="note">${ci?'Đang bật “Chuyển động máy quay” AI: phóng to / chọn phần / xoay chỉ áp dụng khi tắt chuyển động đó.':'Phóng to rồi kéo “Phần giữ lại” để cắt khung (ví dụ giữ khuôn mặt trong ảnh ngang). Tách cảnh để cắt bỏ một đoạn giữa clip: tách hai lần rồi xoá cảnh ở giữa.'}</p>`}
+function splitScene(i){const s=P.scenes[i],x=TL()[i];if(!s||!x)return;const lt=Math.round((T-x.start)*10)/10;
+ if(!(lt>=.3&&lt<=s.dur-.3)){toast('Kéo vạch thời gian vào giữa cảnh '+(i+1)+' (tới chỗ muốn cắt) rồi bấm lại');return}
+ const c=JSON.parse(JSON.stringify(s)),m=MEDIA[s.bg.media];c.id=uid();c.dur=Math.round((s.dur-lt)*10)/10;s.dur=lt;s.manualDur=c.manualDur=true;
+ if(m&&m.kind==='video')c.bg.vin=Math.round(((+s.bg.vin||0)+lt/(+s.bg.vslow||1))*100)/100;
+ /* words, voice and stickers stay on the first part; the cut itself is seamless, the old transition moves to the second part */
+ c.texts=[];c.sprites=[];c.script='';c.voice={...c.voice,media:''};s.trans={...s.trans,type:'none'};
+ P.scenes.splice(i+1,0,c);selS=i+1;selT=0;commit();renderAll();seek(TL()[selS].start+.01);toast(`Đã tách: cảnh ${i+1} dài ${s.dur.toFixed(1)}s, cảnh ${i+2} dài ${c.dur.toFixed(1)}s`)}
+
+/* ---------- sound checks ---------- */
+/* iPhone: let the page's sound play even when the ring/silent switch is on silent (Safari 16.4+) */
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+const AUDIO_ERR=f=>`Không đọc được tệp âm thanh “${f.name}”. Hãy dùng MP3, M4A, AAC, WAV hoặc OGG (tệp ghi âm của Zalo/iPhone dạng .amr, .caf, .wma: đổi sang MP3 trước).`;
+const bufPeak=b=>{let p=0;for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i+=4){const v=Math.abs(d[i]);if(v>p)p=v}}return p};
+const projHasSound=()=>!!(MEDIA[P.music.media]||P.scenes.some(s=>MEDIA[s.voice.media]||s.bg.keepAudio)||(P.kids&&P.kids.music));
+
 /* ---------- UI: properties ---------- */
 const TABS=[['scene','Cảnh'],['text','Chữ'],['kids','Hoạt hình'],['trans','Chuyển'],['audio','Giọng & nhạc'],['proj','Xuất']];
 const cur=()=>P.scenes[selS],curT=()=>cur()?.texts[selT];
@@ -3104,7 +3162,7 @@ function renderProps(){renderTabs();const s=cur(),pp=$('#pp');if(!s){pp.innerHTM
   if(b.type==='color')h+=`<div class="grp"><h3>Màu nền</h3>${F.col('b:c1','Màu')}</div>`;
   if(b.type==='gradient')h+=`<div class="grp"><h3>Chuyển sắc</h3><div class="sw">${GRADS.map(g=>`<button data-grad="${g}" style="background:linear-gradient(160deg,${g[0]},${g[1]})" aria-label="Mẫu chuyển sắc ${g}"></button>`).join('')}</div><div class="row">${F.col('b:c1','Màu 1')}${F.col('b:c2','Màu 2')}</div>${F.rng('b:angle','Góc',0,360,5,'°')}</div>`;
   if(b.type==='media'){const m=MEDIA[b.media],isV=m&&m.kind==='video';
-   h+=`<div class="grp"><h3>Ảnh / video nền</h3>${fileRow('b:media','Chọn ảnh/video','media')}<div class="row">${F.sel('b:fit','Cách lấp khung',[['cover','Lấp đầy (cắt)'],['contain','Vừa khung + nền mờ']])}${F.sel('b:motion','Chuyển động máy',MOTION)}</div>`;
+   h+=`<div class="grp"><h3>Ảnh / video nền</h3>${fileRow('b:media','Chọn ảnh/video','media')}<div class="row">${F.sel('b:fit','Cách lấp khung',[['cover','Lấp đầy (cắt)'],['contain','Vừa khung + nền mờ']])}${F.sel('b:motion','Chuyển động máy',MOTION)}</div>${m?frameProps(s,m):''}`;
    if(isV)h+=`<div class="row">${F.sel('b:vslow','Quay chậm',[[1,'Tốc độ thường'],[2,'Chậm ×2'],[4,'Chậm ×4']],1)}${F.sel('b:vsmooth','Làm mượt bằng AI (RIFE)',[['ai','Bật'],['off','Tắt']])}</div><p class="note">${(+b.vslow||1)>1?'Xem trước phát chậm bình thường; khi xuất MP4, AI tạo thêm khung hình chen giữa nên chuyển động mượt. Tiếng gốc tắt khi quay chậm.':'AI cũng làm mượt khi xuất 60 fps từ clip 24–30 fps.'}</p>${F.num('b:vin','Bắt đầu từ giây của clip (cắt đầu)',0,Math.max(0,Math.floor(m.dur*10)/10),.1)}<p class="note">Clip dài ${m.dur.toFixed(1)}s. Thời lượng cảnh quyết định điểm cắt cuối.</p>${F.chk('b:keepAudio','Giữ tiếng gốc của video',1)}${b.keepAudio?(m.noAudio?'<span class="tag bad">Clip này không có tiếng hoặc trình duyệt không đọc được</span>':m.abuf?F.rng('b:vvol','Âm lượng tiếng gốc',0,2,.05):'<span class="tag">Đang đọc tiếng của clip…</span>'):''}`;
    if(m&&m.kind==='image')h+=Math.max(m.w,m.h)<1600?`<div class="bar" style="align-items:center"><button class="btn sm" data-act="upscale">✨ Làm nét ảnh (AI ×4)</button><small class="note">Ảnh ${m.w}×${m.h}: nên làm nét trước khi đẩy máy sát.</small></div>`:'';
    h+=`<p class="note">Ảnh ngang trong khung dọc: chọn “Vừa khung + nền mờ”.</p></div>`;
@@ -3188,9 +3246,9 @@ async function toggleRec(s){if(REC){const r=REC;REC=null;clearInterval(r.iv);try
  const mr=new MediaRecorder(stream,mime?{mimeType:mime}:undefined),chunks=[],idx=P.scenes.indexOf(s);
  mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
  mr.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());try{const type=mr.mimeType||mime||'audio/webm',blob=new Blob(chunks,{type}),ext=/mp4/.test(type)?'m4a':/ogg/.test(type)?'ogg':'webm';
-   if(blob.size<800)throw new Error('Bản ghi quá ngắn');const f=new File([blob],`ghi-am-canh-${idx+1}.${ext}`,{type}),id=await loadAudio(f);s.voice.media=id;s.manualDur=false;
-   if(P.autoFit)fitVoice(s);commit();renderAll();toast('Đã ghi giọng · '+MEDIA[id].dur.toFixed(1)+' giây')}catch(e){toast('Không lưu được bản ghi: '+(e.message||e));renderProps()}};
- REC={mr,scene:s,t0:performance.now(),iv:setInterval(()=>{const b=document.querySelector('[data-act="rec"]');if(b&&REC)b.textContent='■ Dừng ghi ('+Math.round((performance.now()-REC.t0)/1000)+'s)'},500)};mr.start(250);renderProps()}
+   if(!blob.size)throw new Error('micro không gửi về âm thanh nào');const f=new File([blob],`ghi-am-canh-${idx+1}.${ext}`,{type}),id=await loadAudio(f);if(MEDIA[id].dur<.3)throw new Error('bản ghi quá ngắn (giữ nút lâu hơn)');s.voice.media=id;s.manualDur=false;
+   if(P.autoFit)fitVoice(s);commit();renderAll();if(bufPeak(MEDIA[id].buf)<.01)modal(`<h2>Bản ghi gần như không có tiếng</h2><p>Đã lưu ${MEDIA[id].dur.toFixed(1)} giây nhưng micro không thu được âm thanh.</p><ul class="note"><li>Kiểm tra micro không bị tắt tiếng, và trình duyệt đang dùng đúng micro (biểu tượng micro trên thanh địa chỉ).</li><li>Trên điện thoại: đóng ứng dụng khác đang dùng micro (Zalo, gọi điện).</li><li>Hoặc ghi âm bằng điện thoại rồi bấm “Chèn file mp3”.</li></ul><button class="btn" data-m="close">Đóng</button>`);else toast('Đã ghi giọng · '+MEDIA[id].dur.toFixed(1)+' giây · bấm ▶ để nghe lại')}catch(e){toast('Không lưu được bản ghi: '+(e.message||e));renderProps()}};
+ REC={mr,scene:s,t0:performance.now(),iv:setInterval(()=>{const b=document.querySelector('[data-act="rec"]');if(b&&REC)b.textContent='■ Dừng ghi ('+Math.round((performance.now()-REC.t0)/1000)+'s)'},500)};mr.start();renderProps()}
 
 /* ---------- subtitles (.srt / .vtt) from each scene's spoken line ---------- */
 function subCues(){const tl=TL(),out=[];P.scenes.forEach((s,i)=>{
@@ -3214,6 +3272,8 @@ $('#pp').addEventListener('click',async e=>{const s=cur();if(tab==='kids'&&s&&e.
  try{switch(a){
  case'media':{const[f]=await pick($('#fMedia'));if(!f)return;const id=await loadVisual(f),m=MEDIA[id];s.bg.media=id;s.bg.vin=0;if(m.kind==='video'){s.dur=Math.min(60,Math.max(.5,Math.round(m.dur*10)/10));s.bg.motion='none'}break}
  case'media-x':s.bg.media='';break;
+ case'fr-reset':Object.assign(s.bg,FR_DEF);break;
+ case'split':splitScene(selS);return;
  case'cine-look':{const L=CINE_LOOKS[+e.target.closest('[data-look]').dataset.look];if(L)Object.assign(s.bg,L[1]);break}
  case'cine-all':{const moves=['dolly','orbitR','truckL','pullback','crane','orbitL','float','vertigo','truckR','fpv'];let n=0;P.scenes.forEach((x,i)=>{const mm=MEDIA[x.bg.media];if(x.bg.type==='media'&&mm&&mm.kind==='image'){const L=CINE_LOOKS[s.bg.cine==='none'?1:0];const src=s.bg.cine==='none'?L[1]:Object.fromEntries(Object.keys(CINE_DEF).map(k=>[k,s.bg[k]]));Object.assign(x.bg,src,{cine:moves[n%moves.length]});n++}});toast(n?'Đã bật camera điện ảnh cho '+n+' cảnh ảnh':'Chưa có cảnh nào dùng ảnh');break}
  case'cine-off':s.bg.cine='none';break;
@@ -3317,7 +3377,7 @@ async function saveFile(name,blob){await getDl();if(!dl){/* outside Claude (e.g.
 /* ---------- export ---------- */
 let cancel=false,exporting=false;
 let modalReturn=null;
-function modal(html){const m=$('#modal'),d=$('#dlg');if(!m.classList.contains('on'))modalReturn=document.activeElement;d.innerHTML=html;const h=d.querySelector('h2');if(h)h.id='dlgTitle';for(const p of d.querySelectorAll('#ex-st,#pv-st,#ms-st,#bt-row'))p.setAttribute('aria-live','polite');m.classList.add('on');
+function modal(html){const m=$('#modal'),d=$('#dlg');d.classList.remove('wide');if(!m.classList.contains('on'))modalReturn=document.activeElement;d.innerHTML=html;const h=d.querySelector('h2');if(h)h.id='dlgTitle';for(const p of d.querySelectorAll('#ex-st,#pv-st,#ms-st,#bt-row'))p.setAttribute('aria-live','polite');m.classList.add('on');
  const f=d.querySelector('input:not([type=hidden]):not([disabled]),textarea,select,button:not([disabled])');if(f)setTimeout(()=>{if(m.classList.contains('on')&&!d.contains(document.activeElement))f.focus()},30)}
 function hideModal(){$('#modal').classList.remove('on');const r=modalReturn;modalReturn=null;if(r&&document.body.contains(r)&&r.focus)try{r.focus()}catch(e){}}
 /* keep Tab inside the open dialog */
@@ -3329,15 +3389,15 @@ $('#modal').addEventListener('click',async e=>{const a=e.target.closest('[data-m
  if(a==='dr-go'){try{await drawGo()}catch(err){hideModal();toast('Lỗi: '+(err.message||err))}return}
  if(a==='st-cast'){stCastTable();return}
  if(a==='st-vadd'){const fs=await pick($('#fModel'));if(!fs.length)return;const keep={},picks=ST_PICK,faces=ST_FACES,bgm=ST_BGM;document.querySelectorAll('#modal [id]').forEach(el=>{if('value' in el&&el.id!=='st-cast')keep[el.id]=el.type==='checkbox'?el.checked:el.value});
-  const r=await stImportVoices(fs);stickDialog();ST_PICK=picks;ST_FACES=faces;ST_BGM=bgm;for(const[id,v]of Object.entries(keep)){const el=$('#'+id);if(el){if(el.type==='checkbox')el.checked=v;else el.value=v}}stCastTable();toast(`Đã thêm ${r.n} giọng`+(r.bad.length?` · bỏ qua: ${r.bad.join(', ')}`:''));return}
+  const r=await stImportVoices(fs);stickDialog(true);ST_PICK=picks;ST_FACES=faces;ST_BGM=bgm;for(const[id,v]of Object.entries(keep)){const el=$('#'+id);if(el){if(el.type==='checkbox')el.checked=v;else el.value=v}}stCastTable();toast(`Đã thêm ${r.n} giọng`+(r.bad.length?` · bỏ qua: ${r.bad.join(', ')}`:''));return}
  if(a==='st-rnd'){const t=$('#st-txt');if(t)t.value=stRandomScript();return}
- if(a==='cl-pick'){const fs=await pick($('#fDir'));if(!fs.length)return;const add=await clImport(fs);const n=$('#cl-info');if(n)n.innerHTML=clInfoHtml();for(const k of Object.keys(ST_PICK))if(ST_PICK[k].preset==='')delete ST_PICK[k];stCastTable();toast(add.length?'Đã lưu '+add.length+' nhân vật vào thư viện':'Không thấy ảnh nhân vật trong thư mục');return}
+ if(a==='cl-pick'){const fs=await pick($('#fDir'));if(!fs.length)return;const add=await clImport(fs);const n=$('#cl-info');if(n)n.innerHTML=clInfoHtml();for(const k of Object.keys(ST_PICK))if(ST_PICK[k].preset==='')delete ST_PICK[k];stCastTable();stuRefresh();toast(add.length?'Đã lưu '+add.length+' nhân vật vào thư viện':'Không thấy ảnh nhân vật trong thư mục');return}
  if(a==='cl-clear'){await clClear();const n=$('#cl-info');if(n)n.innerHTML=clInfoHtml();stCastTable();toast('Đã xoá thư viện nhân vật');return}
  if(a==='st-faces'){ST_FACES=(await pick($('#fMulti'))).filter(f=>/^image\//.test(f.type));const n=$('#st-fn');if(n)n.textContent=ST_FACES.length?ST_FACES.map(f=>f.name).join(', '):'Chưa chọn ảnh';return}
- if(a==='st-bgm'){const f=(await pick($('#fMulti'))).find(f=>/^(image|video)\//.test(f.type));ST_BGM=f||null;const n=$('#st-bgn');if(n)n.innerHTML=f?esc(f.name)+' <button class="btn sm" data-m="st-nobgm">Bỏ nền</button>':'';return}
- if(a==='st-nobgm'){ST_BGM=null;const n=$('#st-bgn');if(n)n.textContent='';return}
+ if(a==='st-bgm'){const f=(await pick($('#fMulti'))).find(f=>/^(image|video)\//.test(f.type));ST_BGM=f||null;const n=$('#st-bgn');if(n)n.innerHTML=f?esc(f.name)+' <button class="btn sm" data-m="st-nobgm">Bỏ nền</button>':'';stuRefresh();return}
+ if(a==='st-nobgm'){ST_BGM=null;const n=$('#st-bgn');if(n)n.textContent='';stuRefresh();return}
  if(a==='stl-go'){try{await stickGoLg()}catch(err){hideModal();toast('Lỗi: '+(err.message||err))}return}
- if(a==='sk-go'){try{await stickGo()}catch(err){hideModal();toast('Lỗi: '+(err.message||err))}return}
+ if(a==='sk-go'){try{if($('#stu'))await stuGo();else await stickGo()}catch(err){hideModal();toast('Lỗi: '+(err.message||err))}return}
  if(a==='pd-go'){try{await productGo()}catch(err){hideModal();toast('Lỗi: '+(err.message||err))}return}
  if(a.startsWith('ckf:')){const s=cur();if(s){const b=s.bg,D=depthFor(b.media,b);b.keys=camKeysFrom({...b,cine:a.slice(4)},D,{W:P.w,H:P.h});b.cine='path';b.pathPin=a.slice(4)!=='truckL'&&a.slice(4)!=='truckR';CK_SEL=0;commit();renderProps();dirty=true}hideModal();return}if(a==='cancel')cancel=true;if(a==='batch-go'){batchRun();return}if(a==='kd-go'){kidsGo();return}if(a==='kd-batch'){kidsBatch();return}if(a==='batch-stop'){batchStop=true;return}if(a==='close'){closeModal()}if(a==='gen-export'){hideModal();await genAll();exportMP4(true);return}if(a==='export-anyway'){exportMP4(true);return}if(a==='save'&&lastBlob)saveFile(lastName,lastBlob);if(a==='srt')saveSubs('srt');if(a==='credit'&&lastCredit)saveFile(lastName.replace(/\.mp4$/,'')+'-ghi-nguon.txt',new Blob([lastCredit],{type:'text/plain'}));if(a==='credit-copy'&&lastCredit){navigator.clipboard?.writeText(lastCredit).then(()=>toast('Đã sao chép phần ghi nguồn'),()=>toast('Không sao chép được, hãy bôi đen và sao chép thủ công'))}if(a==='script-go')scriptGo();if(a==='ai-go'){if(aiCtl)aiCtl.abort();else aiWrite()}if(a==='ai-all'&&!aiCtl){if(await aiWrite())scriptGo()}});
 let lastBlob=null,lastName='',lastCredit='',lastURL='';
@@ -3448,7 +3508,7 @@ async function encodeVideo(st,pg){const W=P.w,H=P.h,fps=+P.fps,tot=total(),N=Mat
   }catch(e){try{if(ve.state!=='closed')ve.close()}catch(z){}throw e}finally{for(const[m,fs]of srcs){m.exFrame=null;if(fs)fs.close()}}
   st('Đang hoàn tất tệp…');await ve.flush();ve.close();if(err)throw err;muxer.finalize();
   return{blob:new Blob([muxer.target.buffer],{type:'video/mp4'}),acodec,W,H,fps,tot}}
-const RESULT_TPL=(url,W,H,fps,tot,mb,acodec)=>`<h2>Video đã sẵn sàng</h2><video src="${url}" controls playsinline></video><p class="note">${W}×${H} · ${fps} fps · ${fmt(tot)} · ${mb} MB · H.264${acodec?' + '+acodec.toUpperCase():''}${acodec==='opus'?' (trình duyệt không có AAC; một số ứng dụng có thể không nhận âm thanh Opus)':''}</p><div class="bar"><button class="btn pri" data-m="save">Tải về MP4</button>${subCues().length?'<button class="btn" data-m="srt">Tải phụ đề .SRT</button>':''}${lastCredit?'<button class="btn" data-m="credit">Tải file ghi nguồn (.txt)</button>':''}<button class="btn" data-m="close">Đóng</button></div>${lastCredit?`<div class="grp"><h3>Video có dùng giọng cần ghi nguồn</h3><p class="note">Tải file ghi nguồn cùng video, rồi dán phần đầu vào mô tả khi đăng.</p><pre style="white-space:pre-wrap;font-size:12px;max-height:180px;overflow:auto;margin:0;color:var(--mut)">${esc(lastCredit)}</pre><button class="btn sm" data-m="credit-copy">Sao chép</button></div>`:''}${dl?'':'<p class="note">Nếu nút tải không hoạt động: nhấp chuột phải vào video và chọn “Lưu video thành…”.</p>'}`;
+const RESULT_TPL=(url,W,H,fps,tot,mb,acodec)=>`<h2>Video đã sẵn sàng</h2><video src="${url}" controls playsinline></video><p class="note">${W}×${H} · ${fps} fps · ${fmt(tot)} · ${mb} MB · H.264${acodec?' + '+acodec.toUpperCase():''}${acodec==='opus'?' (trình duyệt không có AAC; một số ứng dụng có thể không nhận âm thanh Opus)':''}</p>${!acodec&&projHasSound()?'<p class="tag bad">Video này KHÔNG có tiếng: trình duyệt này không ghi được âm thanh vào MP4. Hãy mở tool bằng Chrome hoặc Edge bản mới rồi xuất lại.</p>':''}<div class="bar"><button class="btn pri" data-m="save">Tải về MP4</button>${subCues().length?'<button class="btn" data-m="srt">Tải phụ đề .SRT</button>':''}${lastCredit?'<button class="btn" data-m="credit">Tải file ghi nguồn (.txt)</button>':''}<button class="btn" data-m="close">Đóng</button></div>${lastCredit?`<div class="grp"><h3>Video có dùng giọng cần ghi nguồn</h3><p class="note">Tải file ghi nguồn cùng video, rồi dán phần đầu vào mô tả khi đăng.</p><pre style="white-space:pre-wrap;font-size:12px;max-height:180px;overflow:auto;margin:0;color:var(--mut)">${esc(lastCredit)}</pre><button class="btn sm" data-m="credit-copy">Sao chép</button></div>`:''}${dl?'':'<p class="note">Nếu nút tải không hoạt động: nhấp chuột phải vào video và chọn “Lưu video thành…”.</p>'}`;
 
 /* ---------- script to scenes ---------- */
 function scriptDialog(){pause();modal(`<h2>Tạo cảnh từ kịch bản</h2>
@@ -4994,19 +5054,7 @@ function stRandomScript(seed){const R=drRng(seed||((Date.now()*7)&0x7fffffff)),p
 /* ---------- dialog ---------- */
 let ST_FACES=[];
 let ST_PICK={};
-function stickDialog(){pause();ST_FACES=[];ST_PICK={};ST_BGM=null;modal(`<h2>🎬 Hoạt hình nhân vật từ kịch bản</h2><p class="note">Mỗi dòng <b>Tên: lời thoại</b> là một cảnh: nhân vật nói bằng giọng AI, miệng cử động theo giọng, lời hiện trong bong bóng thoại, cử chỉ tự chọn theo lời; máy quay tự đổi giữa toàn cảnh và cận cảnh. Hành động: [vẫy] [chạy] [nhảy] [hoan hô] [múa] [vỗ tay] [gật đầu] [cúi chào] [nghĩ] [chỉ] [buồn] [giận] [nhún vai] [ngạc nhiên] [sợ] [ôm mặt] [cười] [ngồi]. Dòng không tên là lời dẫn; dòng trong ngoặc tròn là chỉ dẫn hành động, ví dụ (Nam nhảy lên).</p>
- <div class="grp"><div class="row"><label class="f"><span>Kịch bản mẫu</span><select id="st-tpl">${ST_TEMPLATES.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join('')}</select></label><button class="btn" data-m="st-rnd" style="align-self:flex-end">🎲 Kịch bản ngẫu nhiên</button></div>
- <label class="f"><span>Kịch bản</span><textarea id="st-txt" rows="10">${esc(ST_TEMPLATES[0][2])}</textarea></label>
- <div class="row"><label class="f"><span>Kiểu nhân vật</span><select id="st-look">${ST_LOOKS.map(l=>`<option value="${l[0]}">${l[1]}</option>`).join('')}</select></label><label class="f"><span>Bối cảnh</span><select id="st-place">${ST_PLACES.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('')}</select></label><label class="f"><span>Hiện lời thoại</span><select id="st-show"><option value="bubble">Bong bóng thoại</option><option value="cap">Phụ đề dưới</option><option value="both">Cả hai</option></select></label></div>
- <div class="row"><label class="f"><span>Khung hình</span><select id="st-asp"><option value="9:16">Shorts dọc 9:16</option><option value="16:9">Video dài ngang 16:9</option><option value="1:1">Vuông 1:1</option></select></label></div>
- <div class="row"><button class="btn" data-m="st-cast">👥 Nhân vật, hình & giọng…</button> <small class="note">Chọn hình (bé trai, bé gái, mẹ, cô giáo, mèo, thỏ… hoặc ảnh của bạn) và giọng cho từng nhân vật. Bỏ trống = mặc định.</small></div><div id="st-cast"></div>
- <div class="row"><button class="btn" data-m="cl-pick">📁 Thư viện nhân vật: chọn thư mục ảnh…</button> <small id="cl-info" class="note">${clInfoHtml()}</small></div>
- <div class="row"><button class="btn" data-m="st-faces">📷 Ảnh mặt thật cho nhân vật…</button> <small id="st-fn" class="note">Không bắt buộc. Chọn 1 ảnh / nhân vật, theo thứ tự xuất hiện (hoặc đặt tên tệp trùng tên nhân vật).</small></div>
- <div class="row"><button class="btn" data-m="st-bgm">🖼 Nền là ảnh / video của bạn…</button> <small id="st-bgn" class="note"></small></div>
- <label class="ck"><input type="checkbox" id="st-voice" checked> Tạo giọng AI cho từng nhân vật (cần giọng AI ở thẻ Giọng & nhạc)</label>
- <label class="ck"><input type="checkbox" id="st-new" checked> Làm dự án mới (bỏ chọn để thêm vào cuối dự án đang mở)</label></div>
- <div class="bar"><button class="btn pri" data-m="sk-go">Dựng hoạt hình</button><button class="btn" data-m="close">Huỷ</button></div>`);
- const sel=$('#st-tpl');if(sel)sel.onchange=()=>{const t=ST_TEMPLATES.find(x=>x[0]===sel.value);if(t)$('#st-txt').value=t[2]}}
+/* the dialog itself is in p4j.js / p4k.js */
 let ST_BGM=null;
 /* add many Piper voices at once: files are paired by name (voice.onnx + voice.onnx.json) */
 async function stImportVoices(files){const groups={};for(const f of files){const k=f.name.replace(/\.onnx\.json$/i,'').replace(/\.json$/i,'').replace(/\.onnx$/i,'');(groups[k]=groups[k]||[]).push(f)}let n=0;const bad=[];
@@ -5279,6 +5327,186 @@ function stFringe(x,hc,r,col,ol){x.fillStyle=col;x.strokeStyle=ol;x.lineWidth=Ma
 function stLid(x,cx,cy,ew,eh,skin,r){x.save();x.beginPath();x.ellipse(cx,cy,ew*1.12,eh*1.12,0,0,7);x.clip();x.fillStyle=skin;x.beginPath();x.moveTo(cx-ew*1.3,cy-eh*1.3);x.lineTo(cx+ew*1.3,cy-eh*1.3);x.lineTo(cx+ew*1.3,cy-eh*.3);x.quadraticCurveTo(cx,cy-eh*.58,cx-ew*1.3,cy-eh*.3);x.closePath();x.fill();x.restore();
  x.strokeStyle='#24141c';x.lineWidth=Math.max(2.5,r*.055);x.beginPath();x.moveTo(cx-ew*1.08,cy-eh*.28);x.quadraticCurveTo(cx,cy-eh*.6,cx+ew*1.08,cy-eh*.28);x.stroke()}
 
+/* ---------- cartoon studio: the "Hoạt hình nhân vật" dialog laid out in steps ----------
+   1 Nhân vật: a gallery of character pictures (pick one or several) and the cast list (name, picture, voice, speed)
+   2 Kịch bản: one row per line — who speaks, what they say, what they do (or edit as plain text)
+   3 Bối cảnh: picture cards of the places · 4 Nhạc nền · 5 Hình thức (frame, style, speech display)
+   It writes the same script text and ST_PICK that stickGo has always read, so building works as before. */
+let STU=null;const STU_MAX=6,STU_COLS=['#ff6b8e','#4cc9f0','#ffd166','#7ee0a8','#c3a6ff','#ffb38a'];
+const stuCol=nm=>{const i=STU?STU.cast.findIndex(c=>c.name===nm):-1;return i<0?'#e0245e':STU_COLS[i%STU_COLS.length]};
+const stuReady=()=>STU.textMode?!!String(STU.text||'').trim():STU.rows.some(r=>r.who!=='_t'&&r.who!=='_d'&&String(r.text).trim());
+const STU_GUESS=[[/^(mẹ|má|mommy|mom)(\s|$)/,'mom'],[/^(bố|ba|cha|daddy|dad)(\s|$)/,'dad'],[/^(ông)(\s|$)/,'grandpa'],[/^(bà)(\s|$)/,'grandma'],[/^(cô giáo|cô)(\s|$)/,'teacher'],[/^(thầy)(\s|$)/,'teacherM'],
+ [/^(bác sĩ)/,'doctorM'],[/^(y tá)/,'nurse'],[/^(mèo)/,'cat'],[/^(thỏ)/,'bunny'],[/^(gấu trúc)/,'panda'],[/^(gấu)/,'bear'],[/^(cún|chó)/,'dog'],[/^(heo|lợn)/,'pig'],[/^(cáo)/,'fox'],[/^(hổ|cọp)/,'tiger'],[/^(chuột)/,'mouse'],[/^(gà)/,'chick'],
+ [/^(em bé|bé sơ sinh)/,'toddlerB'],[/^(anh)(\s|$)/,'man'],[/^(chị)(\s|$)/,'woman'],[/^(chú|bác)(\s|$)/,'dad3'],[/^(dì|cô chủ)(\s|$)/,'mom3']];
+const stuPre=id=>ST_PRESETS.find(p=>p[0]===id);
+const stuShort=id=>{const p=stuPre(id);return p?p[1].replace(/\s*\(.*\)$/,'').replace(/^Chibi /,''):'Nhân vật'};
+/* a fitting picture for a name: family words / animals first, then a child of the right gender not used yet */
+function stuGuess(name,g,used){const n=String(name).toLowerCase().trim();for(const[re,id]of STU_GUESS)if(re.test(n)&&!used.includes(id))return id;
+ const pool=g==='f'?['girl','girl2','pupilG','aodai','idol']:['boy','boy2','pupilB','coolboy','footballer'];return pool.find(id=>!used.includes(id))||pool[0]}
+const stuGender=c=>c.preset&&stuPre(c.preset)?stuPre(c.preset)[2].gender||'':c.gender||genderOfPerson(c.name)||'';
+/* character / place pictures, drawn once per look */
+const STU_TH={};
+function stuThumb(c){if(c.img)return c.url||(c.url=URL.createObjectURL(c.img));if(!c.preset||c.preset.startsWith('lib:'))return'';const look=STU?STU.look:'cute',k=c.preset+'|'+look;if(STU_TH[k])return STU_TH[k];
+ try{const cv=document.createElement('canvas');cv.width=120;cv.height=150;const x=cv.getContext('2d'),ch={name:'x',look};stApplyPreset(ch,c.preset);ch.look=look;
+  stCharacter(x,{cx:60,gy:146,H:138,ch,look:0,mk:0,blink:0,t:1,boil:0,seed:1,pose:stPose('idle',1,1)});return STU_TH[k]=cv.toDataURL()}catch(e){console.warn('thumb',e);return''}}
+function stuPlaceThumb(p){const k='place|'+p;if(STU_TH[k])return STU_TH[k];try{const W=160,H=90,gy=H*.8,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+ x.drawImage(stSetFar(p,W,H,gy),0,0);x.drawImage(stSetNear(p,W,H,gy),0,0);return STU_TH[k]=cv.toDataURL()}catch(e){return''}}
+
+/* script text <-> rows */
+const stuActWord=id=>Object.keys(ST_TAG).find(k=>ST_TAG[k]===id)||id;
+function stuFromText(raw){const cast=[],rows=[];let place='';const add=(name,g)=>{if(!name||cast.some(c=>c.name.toLowerCase()===name.toLowerCase())||cast.length>=STU_MAX)return;const e=clFind(name);cast.push({name,gender:g||'',preset:e?'lib:'+e.key:''})};
+ for(const l0 of String(raw).split('\n')){const l=l0.trim();if(!l)continue;let m=l.match(/^(nhân vật|characters?|cast)\s*:\s*(.+)$/i);
+  if(m){m[2].split(/[,;]/).forEach(x=>{const q=x.trim().match(/^(.+?)\s*\(([^)]*)\)\s*$/);add((q?q[1]:x).trim(),q?(/nữ|gái|female|girl|f\b/i.test(q[2])?'f':/nam|trai|male|boy|m\b/i.test(q[2])?'m':''):'')});continue}
+  m=l.match(/^(bối cảnh|địa điểm|setting|place)\s*:\s*(.+)$/i);if(m){place=stPlaceOf(m[2],'');continue}if(/^(tiêu đề|tên tập|title)\s*:/i.test(l)){rows.push({who:'_t',text:l.replace(/^[^:]*:\s*/,'')});continue}
+  if(/^\(.*\)$/.test(l)){rows.push({who:'_d',text:l.slice(1,-1).trim()});continue}
+  m=l.match(/^([\p{L}][\p{L}\p{N} .'’-]{0,23}?)\s*(\[[^\]]+\])?\s*:\s*(.+)$/u);if(m){const nm=m[1].trim();add(nm);let t=m[2]?stTags(m[2])[0]||'':'',tx=m[3].trim();
+   /* a gesture written inside the line ("Chào! [vẫy]") moves to the gesture box */
+   if(!t){const it=[...tx.matchAll(/\[[^\]]+\]/g)].find(z=>stTags(z[0]).length);if(it){t=stTags(it[0])[0];tx=tx.replace(it[0],'').replace(/\s{2,}/g,' ').trim()}}
+   rows.push({who:(cast.find(c=>c.name.toLowerCase()===nm.toLowerCase())||{name:nm}).name,text:tx,act:t});continue}
+  rows.push({who:'_n',text:l})}
+ const used=[];for(const c of cast){if(!c.preset){c.preset=stuGuess(c.name,c.gender||genderOfPerson(c.name),used)}used.push(c.preset)}return{cast,rows,place}}
+function stuText(){const S=STU,g=c=>{const x=stuGender(c);return x==='f'?' (nữ)':x==='m'?' (nam)':''};let out=S.cast.length?'Nhân vật: '+S.cast.map(c=>c.name+g(c)).join(', ')+'\n':'';
+ for(const r of S.rows){const t=String(r.text||'').trim();if(!t)continue;out+=r.who==='_t'?'Tiêu đề: '+t:r.who==='_n'?t:r.who==='_d'?'('+t+')':r.who+(r.act?' ['+stuActWord(r.act)+']':'')+': '+t;out+='\n'}return out.trim()}
+function stuLoad(raw){const d=stuFromText(raw);STU.cast=d.cast;STU.rows=d.rows;STU.place=d.place||'auto';STU.text=raw}
+
+/* ---------- events of the studio dialog ---------- */
+const stuName=base=>{let n=base,k=2;while(STU.cast.some(c=>c.name.toLowerCase()===n.toLowerCase()))n=base+' '+k++;return n};
+/* a fresh script keeps the pictures / voices already picked for names that are still in it */
+function stuMerge(raw){const old=STU.cast;stuLoad(raw);for(const c of STU.cast){const o=old.find(x=>x.name.toLowerCase()===c.name.toLowerCase());if(o)Object.assign(c,{preset:o.preset,voice:o.voice,rate:o.rate,img:o.img,url:o.url})}}
+function stuAddRow(who,focus,at){const k=at==null?STU.rows.length:at;STU.rows.splice(k,0,{who,text:'',act:''});stuRender();if(focus){const el=$('#stu').querySelectorAll('.stu-row input')[k];if(el){el.focus();el.scrollIntoView({block:'nearest'})}}}
+/* Enter in a line adds the next line right below, for the next character in the cast (a back-and-forth dialogue) */
+function stuKey(e){const t=e.target,ri=t.closest&&t.closest('[data-ri]');if(e.key!=='Enter'||e.shiftKey||e.isComposing||!ri||!t.dataset.suRin)return;e.preventDefault();const i=+ri.dataset.ri,w=STU.rows[i].who,names=STU.cast.map(c=>c.name),k=names.indexOf(w);stuAddRow(names.length?names[k<0?0:(k+1)%names.length]:'_n',true,i+1)}
+async function stuClick(e){const b=e.target.closest('[data-su]');if(!b)return;const S=STU,a=b.dataset.su,v=b.dataset.v,ri=+(b.closest('[data-ri]')||{dataset:{}}).dataset.ri;
+ switch(a){
+  case'grp':S.group=v;break;
+  case'pick':{const k=S.cast.findIndex(c=>c.preset===v);if(k>=0){S.cast.splice(k,1);break}if(S.cast.length>=STU_MAX){toast('Tối đa '+STU_MAX+' nhân vật trong một video');return}
+   const lib=v.startsWith('lib:')?clByKey(v.slice(4)):null,nm=stuName(lib?(lib.name||lib.key):stuShort(v));S.cast.push({name:nm,preset:v});if(!S.textMode&&!S.rows.some(r=>r.who===nm)){stuAddRow(nm,true);return}break}
+  case'img':{if(S.cast.length>=STU_MAX){toast('Tối đa '+STU_MAX+' nhân vật');return}const f=(await pick($('#fMulti'))).find(f=>/^image\//.test(f.type));if(!f)return;S.cast.push({name:stuName(f.name.replace(/\.[^.]+$/,'').slice(0,20)||'Nhân vật'),preset:'img',img:f});break}
+  case'rm':S.cast.splice(+v,1);break;
+  case'say':stuAddRow(S.cast[+v].name,true);return;
+  case'add':stuAddRow(v,true);return;
+  case'up':if(ri>0)S.rows.splice(ri-1,0,S.rows.splice(ri,1)[0]);break;
+  case'down':if(ri<S.rows.length-1)S.rows.splice(ri+1,0,S.rows.splice(ri,1)[0]);break;
+  case'del':S.rows.splice(ri,1);break;
+  case'rnd':stuMerge(stRandomScript());break;
+  case'clear':S.rows=[];break;
+  case'reset':if(!confirm('Bỏ hết nhân vật và kịch bản đang soạn để bắt đầu lại?'))return;STU=null;stickDialog();return;
+  case'mode':if(S.textMode){stuMerge($('#st-txt').value)}else S.text=stuText();S.textMode=!S.textMode;break;
+  case'place':S.place=v;ST_BGM=null;break;
+  case'mus':if(v==='file'){const[f]=await pick($('#fMusic'));if(!f)return;S.music.file=f}S.music.mode=v;break;
+  case'asp':S.asp=v;break;
+  case'play':stuPlay();return;
+  case'hear':stuHear(+v,b);return;
+  case'go':if(!stuReady())return;return stuGo()}
+ stuRender()}
+function stuChange(e){const S=STU,t=e.target,k=t.dataset.suCh,ci=t.closest('[data-ci]'),ri=t.closest('[data-ri]');
+ if(t.id==='st-txt'){S.text=t.value;return}
+ if(ci&&t.dataset.suIn==='name'){const c=S.cast[+ci.dataset.ci],nm=t.value.trim();if(nm&&nm!==c.name){for(const r of S.rows)if(r.who===c.name)r.who=nm;c.name=nm}stuRender();return}
+ if(ci&&k){const c=S.cast[+ci.dataset.ci];if(k==='rate')c.rate=parseFloat(t.value)||1;else if(k==='voice')c.voice=t.value;else if(k==='preset'&&t.value!=='img'){c.preset=t.value;c.img=null}stuRender();return}
+ if(ri&&t.dataset.suR){S.rows[+ri.dataset.ri][t.dataset.suR]=t.value;stuRender();return}
+ if(k==='tpl'){const tp=ST_TEMPLATES.find(x=>x[0]===t.value);if(tp){stuMerge(tp[2]);if(S.textMode)S.text=tp[2]}}
+ else if(k==='look')S.look=t.value;else if(k==='show')S.show=t.value;else if(k==='style')S.music.style=t.value;else if(k==='voice2')S.voice=t.checked;else if(k==='fresh')S.fresh=t.checked;else return;
+ stuRender()}
+function stuInput(e){const t=e.target,ri=t.closest('[data-ri]');if(ri&&t.dataset.suRin){STU.rows[+ri.dataset.ri].text=t.value;stuSum()}else if(t.id==='st-txt')STU.text=t.value}
+async function stuGo(){const S=STU;if(S.textMode){stuMerge($('#st-txt').value);S.textMode=false}
+ if(!S.rows.some(r=>stuIsChar(r.who)&&String(r.text).trim())&&!S.rows.some(r=>r.who==='_n'&&String(r.text).trim())){toast('Chưa có lời thoại nào — thêm ít nhất một câu');stuRender();return}
+ const txt=stuText();ST_PICK={};for(const c of S.cast)ST_PICK[c.name.toLowerCase()]={preset:c.preset,voice:c.voice||'',rate:c.rate||1,img:c.img||null};const mus={...S.music};
+ try{const r=await stickGo({text:txt,place:S.place,look:S.look,show:S.show,aspect:S.asp,voice:S.voice,fresh:S.fresh});if(!r)return;
+  if(mus.mode==='none'){P.music.media='';K().music=false}else if(mus.mode==='gen'){K().music=true;K().style=mus.style}else if(mus.mode==='file'&&mus.file){try{P.music.media=await loadAudio(mus.file);K().music=false}catch(err){toast(err.message||String(err))}}
+  commit();renderAll()}catch(err){hideModal();toast('Lỗi: '+(err.message||err))}}
+
+/* ---------- cartoon studio: dialog layout and events (state and script helpers in p4j.js) ---------- */
+function stickDialog(){pause();if(!STU){ST_FACES=[];ST_PICK={};ST_BGM=null;
+  STU={cast:[],rows:[],place:'auto',group:'Trẻ em',look:'cute',show:'bubble',asp:P.aspect&&['9:16','16:9','1:1'].includes(P.aspect)?P.aspect:'9:16',voice:true,fresh:true,textMode:false,
+   music:{mode:MEDIA[P.music.media]?'keep':'gen',style:'happy',file:null}};stuLoad(ST_TEMPLATES[0][2])}
+ modal(`<h2>🎬 Hoạt hình nhân vật</h2><p class="note">Chọn nhân vật, viết lời cho từng người, chọn bối cảnh và nhạc — tool dựng cảnh, giọng AI, cử chỉ và góc máy.</p><div id="stu" class="stu"></div>`);$('#dlg').classList.add('wide');stuRender()}
+const stuRefresh=()=>{if($('#stu'))stuRender()};
+const stuOpt=(v,l,cur)=>`<option value="${esc(v)}"${String(cur)===String(v)?' selected':''}>${esc(l)}</option>`;
+const stuIsChar=w=>!/^_/.test(w);
+function stuSec(n,title,hint,body){return `<section class="stu-sec"><h3><b>${n}</b>${title}${hint?` <small class="note">${hint}</small>`:''}</h3>${body}</section>`}
+function stuCastHtml(){const S=STU,ids=S.group==='lib'?(CL||[]).map(e=>'lib:'+e.key):(ST_PGROUPS.find(g=>g[0]===S.group)||ST_PGROUPS[1])[1];
+ const chips=[...ST_PGROUPS.map(g=>g[0]),...((CL||[]).length?['lib']:[])].map(g=>`<button class="chip" data-su="grp" data-v="${esc(g)}" aria-pressed="${S.group===g}">${g==='lib'?'📁 Thư viện của bạn':esc(g)}</button>`).join('');
+ const card=id=>{const k=S.cast.findIndex(c=>c.preset===id),lib=id.startsWith('lib:')?clByKey(id.slice(4)):null,src=stuThumb({preset:id}),nm=lib?(lib.name||lib.key):stuPre(id)?stuPre(id)[1]:id;
+  return `<button class="stu-card" data-su="pick" data-v="${esc(id)}" aria-pressed="${k>=0}" title="${esc(nm)}">${src?`<img src="${src}" alt="">`:`<span class="stu-ph">${esc(nm.slice(0,1))}</span>`}<span>${esc(nm)}</span>${k>=0?`<i>${k+1}</i>`:''}</button>`};
+ const n=nm=>S.rows.filter(r=>r.who===nm&&String(r.text).trim()).length;
+ const cast=S.cast.map((c,i)=>{const src=stuThumb(c);return `<div class="stu-ci" data-ci="${i}" style="--c:${stuCol(c.name)}">${src?`<img src="${src}" alt="">`:'<span class="stu-ph">?</span>'}
+  <label class="f"><span>Tên</span><input type="text" data-su-in="name" value="${esc(c.name)}"></label>
+  <label class="f"><span>Hình</span><select data-su-ch="preset">${c.img?stuOpt('img','🖼 '+c.img.name,'img'):''}${stPresetOpts(c.preset)}</select></label>
+  <label class="f"><span>Giọng</span><select data-su-ch="voice">${voiceOptsAll(c.voice||'')}</select></label>
+  <label class="f stu-rate"><span>Tốc độ</span><select data-su-ch="rate">${[.8,.9,1,1.1,1.2,1.3].map(v=>stuOpt(v,v+'×',c.rate||1)).join('')}</select></label>
+  <div class="stu-meta"><span class="tag${n(c.name)?'':' bad'}">${n(c.name)?n(c.name)+' câu':'chưa có câu nào'}</span><button class="btn sm" data-su="hear" data-v="${i}" aria-label="Nghe giọng ${esc(c.name)}">🔊 Nghe</button><button class="btn sm" data-su="say" data-v="${i}">＋ Câu</button><button class="btn sm" data-su="rm" data-v="${i}" aria-label="Bỏ ${esc(c.name)}">✕ Bỏ</button></div></div>`}).join('');
+ return stuSec(1,'Chọn nhân vật','bấm hình để thêm / bỏ · tối đa '+STU_MAX,`<div class="chips">${chips}</div><div class="stu-gal">${ids.map(card).join('')}<button class="stu-card add" data-su="img">＋<span>Ảnh của bạn</span></button></div>
+  ${cast?`<div class="stu-cast">${cast}</div>`:'<p class="note">Chưa chọn nhân vật nào.</p>'}
+  <div class="bar"><button class="btn sm" data-m="cl-pick">📁 Thư viện nhân vật…</button><button class="btn sm" data-m="st-faces">📷 Ảnh mặt thật…</button><button class="btn sm" data-m="st-vadd">➕ Thêm giọng AI…</button><small id="st-fn" class="note">${ST_FACES.length?esc(ST_FACES.map(f=>f.name).join(', ')):''}</small></div>`)}
+function stuScriptHtml(){const S=STU,names=S.cast.map(c=>c.name);
+ const who=r=>{const o=[...names.map(n=>stuOpt(n,'🗣 '+n,r.who)),stuOpt('_n','📖 Lời dẫn',r.who),stuOpt('_d','🎬 Hành động (không nói)',r.who),stuOpt('_t','🏷 Tiêu đề',r.who)];if(stuIsChar(r.who)&&!names.includes(r.who))o.unshift(stuOpt(r.who,'⚠ '+r.who+' (chưa chọn)',r.who));return o.join('')};
+ const rows=S.rows.map((r,i)=>{const ch=stuIsChar(r.who),bad=ch&&!names.includes(r.who);const cc=ch?S.cast.find(c=>c.name===r.who):null,av=cc?stuThumb(cc):'';return `<div class="stu-row${bad?' bad':''}" data-ri="${i}" style="--c:${ch?stuCol(r.who):'var(--ln)'}">${av?`<img class="stu-av" src="${av}" alt="">`:`<span class="stu-av">${ch?'?':r.who==='_n'?'📖':r.who==='_d'?'🎬':'🏷'}</span>`}<select data-su-r="who" aria-label="Ai">${who(r)}</select>
+  <input type="text" data-su-rin="text" value="${esc(r.text)}" placeholder="${ch?'Lời của '+esc(r.who)+'… (Enter: thêm câu tiếp)':r.who==='_d'?'Ví dụ: Nam chạy tới chỗ Lan':r.who==='_t'?'Tên tập phim':'Lời người dẫn chuyện…'}" aria-label="Lời">
+  ${ch?`<select data-su-r="act" aria-label="Cử chỉ" class="stu-act">${stuOpt('','✨ Tự chọn cử chỉ',r.act||'')}${ST_ACTS.filter(a=>a[0]!=='auto').map(a=>stuOpt(a[0],a[1],r.act||'')).join('')}</select>`:'<span class="stu-act"></span>'}
+  <button class="btn sm" data-su="up" aria-label="Lên">↑</button><button class="btn sm" data-su="down" aria-label="Xuống">↓</button><button class="btn sm" data-su="del" aria-label="Xoá dòng">✕</button></div>`}).join('');
+ const tools=`<div class="bar"><label class="f" style="max-width:260px"><span>Kịch bản mẫu</span><select data-su-ch="tpl">${stuOpt('','— Chọn mẫu —','')}${ST_TEMPLATES.map(t=>stuOpt(t[0],t[1],'')).join('')}</select></label><button class="btn sm" data-su="rnd">🎲 Ngẫu nhiên</button><button class="btn sm" data-su="mode">${S.textMode?'☰ Sửa theo từng dòng':'✏️ Sửa dạng văn bản'}</button><button class="btn sm" data-su="clear">Xoá các dòng</button><button class="btn sm" data-su="reset">↺ Bắt đầu lại</button></div>`;
+ const adds=`<div class="bar">${names.map((n,i)=>`<button class="btn sm" data-su="add" data-v="${esc(n)}">＋ ${esc(n)} nói</button>`).join('')}<button class="btn sm" data-su="add" data-v="_n">＋ Lời dẫn</button><button class="btn sm" data-su="add" data-v="_d">＋ Hành động</button></div>`;
+ return stuSec(2,'Kịch bản','mỗi dòng là một cảnh · cử chỉ để “Tự chọn” thì tool đoán theo lời',tools+(S.textMode?`<p class="note">Mỗi dòng <b>Tên: lời</b>; hành động trong ngoặc vuông, ví dụ <b>Nam [vẫy]: Chào!</b>; dòng trong ngoặc tròn là chỉ dẫn, dòng không tên là lời dẫn.</p>`:`<div class="stu-rows">${rows||'<p class="note">Chưa có dòng nào — bấm “＋ … nói” bên dưới.</p>'}</div>${adds}`)+`<textarea id="st-txt" rows="12"${S.textMode?'':' hidden'}>${esc(S.textMode?S.text:stuText())}</textarea>`)}
+function stuSceneHtml(){const S=STU,guess=stPlaceOf(stuText(),''),lab=p=>(ST_PLACES.find(x=>x[0]===p)||[,p])[1];
+ const pc=ST_PLACES.filter(p=>p[0]!=='media').map(([p,l])=>{const src=stuPlaceThumb(p==='auto'?guess:p);return `<button class="stu-card" data-su="place" data-v="${p}" aria-pressed="${S.place===p&&!ST_BGM}"><img src="${src}" alt=""><span>${p==='auto'?'Tự chọn · '+esc(lab(guess)):esc(l)}</span></button>`}).join('');
+ const mm=MEDIA[P.music.media],M=S.music,mc=(m,l,sub)=>`<button class="stu-card stu-mus" data-su="mus" data-v="${m}" aria-pressed="${M.mode===m}"><b>${l}</b><span>${sub}</span></button>`;
+ return [stuSec(3,'Bối cảnh','',`<div class="stu-gal stu-places">${pc}<button class="stu-card add" data-m="st-bgm" aria-pressed="${!!ST_BGM}">🖼<span>Ảnh / video của bạn</span></button></div><small id="st-bgn" class="note">${ST_BGM?esc(ST_BGM.name)+' <button class="btn sm" data-m="st-nobgm">Bỏ nền</button>':''}</small><input type="hidden" id="st-place" value="${S.place}">`)
+,stuSec(5,'Nhạc nền','',`<div class="stu-gal stu-music">${mm?mc('keep','🎵 Giữ nhạc đang có',esc(mm.name)):''}${mc('gen','🎶 Nhạc vui tự tạo','không bản quyền')}${mc('file','📁 Nhạc của bạn',M.file?esc(M.file.name):'MP3, M4A, WAV…')}${mc('none','🔇 Không nhạc','chỉ có giọng')}</div>
+  ${M.mode==='gen'?`<label class="f" style="max-width:240px"><span>Kiểu nhạc</span><select data-su-ch="style">${KSTYLE.map(k=>stuOpt(k[0],k[1],M.style)).join('')}</select></label>`:''}`)]}
+function stuLookHtml(){const S=STU,ac=(a,l)=>`<button class="chip" data-su="asp" data-v="${a}" aria-pressed="${S.asp===a}">${l}</button>`;
+ return stuSec(4,'Xem trước & hình thức','',`<div class="stu-stage"><canvas id="stu-stage" aria-label="Xem trước khung hình"></canvas><button class="btn sm" id="stu-play" data-su="play">▶ Chạy thử</button></div><div class="chips">${ac('9:16','📱 Dọc 9:16 (Shorts, TikTok)')}${ac('16:9','🖥 Ngang 16:9 (YouTube)')}${ac('1:1','⬛ Vuông 1:1')}</div><input type="hidden" id="st-asp" value="${S.asp}">
+  <div class="row"><label class="f"><span>Kiểu vẽ nhân vật</span><select id="st-look" data-su-ch="look">${ST_LOOKS.map(l=>stuOpt(l[0],l[1],S.look)).join('')}</select></label><label class="f"><span>Hiện lời thoại</span><select id="st-show" data-su-ch="show">${[['bubble','Bong bóng thoại'],['cap','Phụ đề dưới'],['both','Cả hai']].map(o=>stuOpt(o[0],o[1],S.show)).join('')}</select></label></div>
+  <label class="ck"><input type="checkbox" id="st-voice" data-su-ch="voice2"${S.voice?' checked':''}> Đọc lời bằng giọng AI</label><label class="ck"><input type="checkbox" id="st-new" data-su-ch="fresh"${S.fresh?' checked':''}> Làm dự án mới (bỏ chọn để thêm vào cuối dự án đang mở)</label>`)}
+/* the bottom line: what will be made and what is missing */
+function stuSummary(){const S=STU,says=S.rows.filter(r=>stuIsChar(r.who)&&String(r.text).trim()),names=S.cast.map(c=>c.name),warn=[];
+ const sec=S.rows.filter(r=>String(r.text).trim()&&r.who!=='_t').reduce((a,r)=>a+Math.max(1.8,String(r.text).trim().split(/\s+/).length/2.6+.8),0);
+ if(!S.textMode){if(!says.length)warn.push('Chưa có câu thoại nào');const lost=[...new Set(says.filter(r=>!names.includes(r.who)).map(r=>r.who))];if(lost.length)warn.push('Chưa chọn hình cho: '+lost.join(', '));const mute=names.filter(n=>!says.some(r=>r.who===n));if(mute.length)warn.push(mute.join(', ')+' chưa nói câu nào')}
+ return `<span><b>${S.cast.length}</b> nhân vật · <b>${S.textMode?'—':S.rows.filter(r=>String(r.text).trim()&&r.who!=='_t').length}</b> cảnh · khoảng <b>${Math.round(sec)}</b> giây</span>${warn.map(w=>`<span class="tag bad">${esc(w)}</span>`).join('')}`}
+function stuRender(){const root=$('#stu');if(!root)return;if(STU_RUN){cancelAnimationFrame(STU_RUN.raf);STU_RUN=null}const sc=root.querySelector('.stu-rows')?.scrollTop||0;
+ const[pl,mu]=stuSceneHtml();root.innerHTML=`<div class="stu-top">${stuCastHtml()}${stuScriptHtml()}</div><div class="stu-top">${pl}<div class="stu-col">${stuLookHtml()}${mu}</div></div>
+  <div class="stu-foot"><div id="stu-sum" class="stu-sum">${stuSummary()}</div><button class="btn pri" data-su="go" id="stu-go"${stuReady()?'':' disabled'}>🎬 Dựng hoạt hình</button><button class="btn" data-m="close">Huỷ</button></div>`;
+ const rs=root.querySelector('.stu-rows');if(rs)rs.scrollTop=sc;root.onclick=stuClick;root.onchange=stuChange;root.oninput=stuInput;root.onkeydown=stuKey;stuStage()}
+const stuSum=()=>{const s=$('#stu-sum');if(s)s.innerHTML=stuSummary();const g=$('#stu-go');if(g)g.disabled=!stuReady()};
+
+/* ---------- cartoon studio: live preview and voice audition ----------
+   stuStage draws one moment of the preview (place, cast, who is speaking, the line); stuPlay runs through the script
+   lines in that box — speaker turned to the others, mouth moving, gesture as chosen or guessed — and lights up the line
+   being played. stuHear plays a character's own first line in the voice the build will give them. */
+const STU_BG={};let STU_RUN=null;
+const stuBgOf=(p,W,H,gy)=>{const k=p+'|'+W+'|'+H;return STU_BG[k]||(STU_BG[k]=(()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');try{x.drawImage(stSetFar(p,W,H,gy),0,0);x.drawImage(stSetNear(p,W,H,gy),0,0)}catch(e){}return c})())};
+const stuGuessAct=t=>{for(const[a,re]of ST_KW)if(re.test(t))return a;return'talk'};
+const stuSecs=r=>Math.max(1.8,String(r.text).trim().split(/\s+/).length/2.6+.8);
+/* fr: {i: line index, t: seconds into it} or null for the still picture of the first line */
+function stuStage(fr){const cv=$('#stu-stage');if(!cv)return;const S=STU,[W,H]=S.asp==='16:9'?[300,169]:S.asp==='1:1'?[210,210]:[150,266],gy=H*.84,x=cv.getContext('2d');
+ if(cv.width!==W*2||cv.height!==H*2){cv.width=W*2;cv.height=H*2;cv.style.width=W+'px';cv.style.height=H+'px'}x.setTransform(2,0,0,2,0,0);x.clearRect(0,0,W,H);
+ if(ST_BGM){x.fillStyle='#3a3a4c';x.fillRect(0,0,W,H);x.fillStyle='#ccc';x.font='11px sans-serif';x.textAlign='center';x.fillText('🖼 '+ST_BGM.name.slice(0,28),W/2,16)}
+ else x.drawImage(stuBgOf(S.place==='auto'?stPlaceOf(stuText(),''):S.place,W,H,gy),0,0,W,H);
+ const live=S.rows.filter(r=>String(r.text).trim()&&r.who!=='_t'),row=fr?live[fr.i]:live.find(r=>stuIsChar(r.who)),t=fr?fr.t:1,n=S.cast.length,slot=W*.9/Math.max(1,n),ch=Math.min(H*(S.asp==='9:16'?.34:.5),slot*1.15),pos=S.cast.map((c,i)=>W*.05+slot*(i+.5));
+ const spk=row&&stuIsChar(row.who)?S.cast.findIndex(c=>c.name===row.who):-1;
+ S.cast.forEach((c,i)=>{const cx=pos[i];
+  if(c.img){const im=c._im||(c._im=Object.assign(new Image(),{src:stuThumb(c)}));if(!im.complete){im.onload=()=>stuStage(fr);return}const w=ch*im.naturalWidth/Math.max(1,im.naturalHeight),b=i===spk&&fr?Math.abs(Math.sin(t*9))*ch*.02:0;x.drawImage(im,cx-w/2,gy-ch-b,w,ch);return}
+  if(!c.preset||c.preset.startsWith('lib:'))return;
+  const me=i===spk,act=me?(row.act||stuGuessAct(row.text)):'idle',side=spk>=0&&!me?Math.sign(pos[spk]-cx):n>1?Math.sign(W/2-cx):0,yaw=me&&n>1?.45*Math.sign(W/2-cx||1):.35*side;
+  try{const q={name:c.name,look:S.look};stApplyPreset(q,c.preset);q.look=S.look;stCharacter(x,{cx,gy,H:ch,ch:q,look:0,mk:me&&fr?.25+.35*Math.abs(Math.sin(t*13)):0,blink:fr&&(t*1.3+i)%3.2<.12?1:0,t:t+i,boil:0,seed:i+1,pose:{...stPose(act,t,1,{toward:side}),yaw}})}catch(e){}});
+ if(!row)return;const txt=String(row.text).trim();x.font='600 10px "Be Vietnam Pro",sans-serif';x.textBaseline='middle';x.textAlign='center';
+ const fit=(s,mw)=>{if(x.measureText(s).width<=mw)return s;while(s.length>3&&x.measureText(s+'…').width>mw)s=s.slice(0,-1);return s+'…'};
+ const cap=s=>{const q=fit(s,W*.92);x.fillStyle='rgba(0,0,0,.62)';x.fillRect(0,H-22,W,22);x.fillStyle='#fff';x.fillText(q,W/2,H-11)};
+ if(spk<0){cap((row.who==='_d'?'🎬 ':'')+txt);return}
+ if(S.show!=='cap'){const s=fit(txt,W*.62),w=x.measureText(s).width+14,bx=clamp(pos[spk]-w/2,4,W-w-4),by=Math.max(4,gy-ch-30);x.fillStyle='#fff';x.strokeStyle='#333';x.lineWidth=1;x.beginPath();x.roundRect(bx,by,w,20,9);x.fill();x.stroke();x.fillStyle='#222';x.fillText(s,bx+w/2,by+10)}
+ if(S.show!=='bubble')cap(txt)}
+/* ▶ play the script in the preview box (silent, at about speaking speed); any change to the dialog stops it */
+function stuPlay(){if(STU_RUN){stuStop();return}const live=STU.rows.filter(r=>String(r.text).trim()&&r.who!=='_t');if(!live.length){toast('Chưa có lời để chạy thử');return}
+ const all=STU.rows,ends=[];let acc=0;for(const r of live){acc+=stuSecs(r);ends.push(acc)}const t0=performance.now(),btn=$('#stu-play');if(btn)btn.textContent='■ Dừng';
+ const mark=i=>{document.querySelectorAll('#stu .stu-row.playing').forEach(e=>e.classList.remove('playing'));const el=document.querySelector(`#stu .stu-row[data-ri="${all.indexOf(live[i])}"]`);if(el){el.classList.add('playing');el.scrollIntoView({block:'nearest'})}};
+ let cur=-1;const step=()=>{if(!STU_RUN||!$('#stu-stage'))return stuStop();const s=(performance.now()-t0)/1000,i=ends.findIndex(e=>s<e);if(i<0)return stuStop();if(i!==cur){cur=i;mark(i)}stuStage({i,t:s-(i?ends[i-1]:0)});STU_RUN.raf=requestAnimationFrame(step)};
+ STU_RUN={raf:requestAnimationFrame(step)}}
+function stuStop(){if(STU_RUN){cancelAnimationFrame(STU_RUN.raf);STU_RUN=null}const b=$('#stu-play');if(b)b.textContent='▶ Chạy thử';document.querySelectorAll('#stu .stu-row.playing').forEach(e=>e.classList.remove('playing'));stuStage()}
+/* 🔊 a character's first line (or a greeting) in the voice the build will pick for them */
+async function stuHear(i,btn){const c=STU.cast[i];if(!c)return;stopSpeak();const line=STU.rows.find(r=>r.who===c.name&&String(r.text).trim()),vi=line?isVi(line.text):true,
+ t={name:c.name,gender:stuGender(c),lang:vi?'vi':'en',voice:c.voice||'',spk:0};if(!t.voice)assignVoices([t]);const r=resolveSel(t.voice)||resolveVoice(vi);
+ const text=line?String(line.text).replace(/\[[^\]]*\]/g,'').trim():vi?'Xin chào, mình là '+c.name+'!':"Hi, I'm "+c.name+'!';
+ if(btn)btn.disabled=true;try{await speakR(text,r?{...r,spk:t.spk|0,rate:c.rate||1}:null)}catch(e){toast('Không phát được giọng: '+(e.message||e))}finally{if(btn)btn.disabled=false}}
+
 /* ---------- kids animation: image assets, sprites, particles, fun SFX, generated music, templates ---------- */
 const KDEF={music:false,mvol:.35,style:'happy',bpm:112,duck:true,sfx:true,svol:.7,cute:0,rmWhite:true};
 const K=()=>P.kids||(P.kids={...KDEF});
@@ -5535,7 +5763,7 @@ Promise.all(FONTS.slice(0,3).map(f=>document.fonts.load(`900 40px "${f[0]}"`,'Ti
 {const used=new Set(P.scenes.flatMap(s=>s.texts.map(t=>`${t.weight} 40px "${t.font}"`)));Promise.all([...used].map(f=>document.fonts.load(f,'Tiếng Việt'))).catch(()=>{}).finally(()=>{dirty=true;drawThumbs()})}
 window.addEventListener('beforeunload',e=>{if(saving||REC){e.preventDefault();e.returnValue=''}});
 /* debug handle for automated tests */
-window.__app={stTurn,stLag,stScrollAt,phonemize,phonemizeAll,piperInit,get P(){return P},MEDIA,total,seek,buildAudio,TL,renderAll,commit,encodeVideo,buildSubs,subCues,moveScene,makeFrameSource,seekVideo,synth,piperAddFiles,loadVisual,newScene,newText,DEPTH,cineAnalyze,cineReady,AI,aiRun,cineCam,renderFrame,mkR,setP:x=>{P=x},setView:v=>{CINE_VIEW=v},transcribe,captionScene,detectBeats,beatSync,timelineBeats,upscaleMedia,productGo,setPD:f=>{PD_FILES=f},loadAudio,saveProjectNow,memInfo:()=>({emb:Object.keys(EMB),bgRes:BG_RES.length,lru:GLX&&GLX.lru?GLX.lru.size:0,depth:Object.keys(DEPTH).length}),idbGet:k=>idb.get(k),exportFull,importFull,genAll,drawGo,drAnalyze,drStrokes,DR_ST,DR_STYLES,drReady,sketchDraw,stickGo,stickBuild,stParse,stHead,stRandomScript,ST_TEMPLATES,setStPick:v=>{ST_PICK=v},ST_PRESETS,stImportVoices,stBlocking,prepText,clParse,charFitVoice,stReactOf};
+window.__app={get STU(){return STU},stTurn,stLag,stScrollAt,phonemize,phonemizeAll,piperInit,get P(){return P},MEDIA,total,seek,buildAudio,TL,renderAll,commit,encodeVideo,buildSubs,subCues,moveScene,makeFrameSource,seekVideo,synth,piperAddFiles,loadVisual,newScene,newText,DEPTH,cineAnalyze,cineReady,AI,aiRun,cineCam,renderFrame,mkR,setP:x=>{P=x},setView:v=>{CINE_VIEW=v},transcribe,captionScene,detectBeats,beatSync,timelineBeats,upscaleMedia,productGo,setPD:f=>{PD_FILES=f},loadAudio,saveProjectNow,memInfo:()=>({emb:Object.keys(EMB),bgRes:BG_RES.length,lru:GLX&&GLX.lru?GLX.lru.size:0,depth:Object.keys(DEPTH).length}),idbGet:k=>idb.get(k),exportFull,importFull,genAll,drawGo,drAnalyze,drStrokes,DR_ST,DR_STYLES,drReady,sketchDraw,stickGo,stickBuild,stParse,stHead,stRandomScript,ST_TEMPLATES,setStPick:v=>{ST_PICK=v},ST_PRESETS,stImportVoices,stBlocking,prepText,clParse,charFitVoice,stReactOf};
 requestAnimationFrame(tick);
 
 }

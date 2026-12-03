@@ -61,7 +61,12 @@ function at(t,tl=TL()){if(!tl.length)return null;let j=0;for(let k=0;k<tl.length
 function mkR(scale,w=P.w,h=P.h){const c=()=>{const k=document.createElement('canvas');k.width=Math.max(2,Math.round(w*scale));k.height=Math.max(2,Math.round(h*scale));return k};return{scale,W:w,H:h,a:c(),b:c(),tmp:document.createElement('canvas')}}
 function rr(ctx,x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function wrap(ctx,text,maxW){const out=[];for(const para of String(text).split('\n')){const ws=para.split(/ +/);let line='';for(const w of ws){const tr=line?line+' '+w:w;if(line&&ctx.measureText(tr).width>maxW){out.push(line);line=w}else line=tr}out.push(line)}return out}
-function drawMedia(ctx,R,m,mode,k,ox,oy){const W=R.W,H=R.H;const base=mode==='cover'?Math.max(W/m.w,H/m.h):Math.min(W/m.w,H/m.h);const s=base*k,dw=m.w*s,dh=m.h*s;const ef=m.exFrame;ctx.drawImage(ef&&(ef.format||ef.getContext)?ef:m.el,(W-dw)/2+ox*W,(H-dh)/2+oy*H,dw,dh)}
+/* fr (optional, the scene's bg): zoom, px/py = which part stays in frame, rot (degrees), flip — see p2c.js */
+function drawMedia(ctx,R,m,mode,k,ox,oy,fr){const W=R.W,H=R.H,rt=fr?((+fr.rot||0)%360+360)%360:0,sw=rt%180?m.h:m.w,sh=rt%180?m.w:m.h,z=fr?Math.max(1,+fr.zoom||1):1;
+ const base=mode==='cover'?Math.max(W/sw,H/sh):Math.min(W/sw,H/sh),s=base*k*z,dw=sw*s,dh=sh*s,ovx=Math.max(0,(dw-W)/2),ovy=Math.max(0,(dh-H)/2);
+ let dx=ox*W-(fr?(+fr.px||0)*ovx:0),dy=oy*H-(fr?(+fr.py||0)*ovy:0);if(fr&&mode==='cover'){dx=clamp(dx,-ovx,ovx);dy=clamp(dy,-ovy,ovy)}
+ const ef=m.exFrame,src=ef&&(ef.format||ef.getContext)?ef:m.el;if(!rt&&!(fr&&fr.flip)){ctx.drawImage(src,(W-dw)/2+dx,(H-dh)/2+dy,dw,dh);return}
+ ctx.save();ctx.translate(W/2+dx,H/2+dy);ctx.rotate(rt*Math.PI/180);if(fr.flip)ctx.scale(-1,1);ctx.drawImage(src,-m.w*s/2,-m.h*s/2,m.w*s,m.h*s);ctx.restore()}
 function drawBg(ctx,R,sc,lt){const b=sc.bg,W=R.W,H=R.H;ctx.save();ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
  if(b.type==='color'){ctx.fillStyle=b.c1;ctx.fillRect(0,0,W,H)}
  else if(b.type==='gradient'){const a=b.angle*Math.PI/180,r=Math.hypot(W,H)/2,dx=Math.sin(a)*r,dy=-Math.cos(a)*r;const g=ctx.createLinearGradient(W/2-dx,H/2-dy,W/2+dx,H/2+dy);g.addColorStop(0,b.c1);g.addColorStop(1,b.c2);ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
@@ -71,8 +76,8 @@ function drawBg(ctx,R,sc,lt){const b=sc.bg,W=R.W,H=R.H;ctx.save();ctx.fillStyle=
   else{const q=clamp(lt/sc.dur),qe=.5-Math.cos(Math.PI*q)/2;let k=1,ox=0,oy=0;
    switch(b.motion){case'zoomIn':k=1+.15*qe;break;case'zoomOut':k=1.15-.15*qe;break;case'panLeft':k=1.16;ox=.06-.12*qe;break;case'panRight':k=1.16;ox=-.06+.12*qe;break;case'panUp':k=1.16;oy=.06-.12*qe;break;case'panDown':k=1.16;oy=-.06+.12*qe;break}
    const f=FILT[b.filter]||'';
-   if(b.fit==='contain'){ctx.filter=`blur(${40*R.scale}px) brightness(.55) ${f}`;drawMedia(ctx,R,m,'cover',1.15,0,0);ctx.filter='none'}
-   if(!((cineOn(b,m)||cineBehind(sc)||(cineFlowOn(b)||cineSkyOn(b)||b.relight&&b.relight!=='auto'&&b.relight!=='none')&&m.kind==='image')&&cineDraw(ctx,R,sc,lt,m,f,!exporting))){if(f)ctx.filter=f;drawMedia(ctx,R,m,b.fit,k,ox,oy);ctx.filter='none'}}}
+   if(b.fit==='contain'){ctx.filter=`blur(${40*R.scale}px) brightness(.55) ${f}`;drawMedia(ctx,R,m,'cover',1.15,0,0,{rot:b.rot,flip:b.flip});ctx.filter='none'}
+   if(!((cineOn(b,m)||cineBehind(sc)||(cineFlowOn(b)||cineSkyOn(b)||b.relight&&b.relight!=='auto'&&b.relight!=='none')&&m.kind==='image')&&cineDraw(ctx,R,sc,lt,m,f,!exporting))){if(f)ctx.filter=f;drawMedia(ctx,R,m,b.fit,k,ox,oy,b);ctx.filter='none'}}}
  if(b.dim>0){ctx.fillStyle=`rgba(0,0,0,${b.dim})`;ctx.fillRect(0,0,W,H)}
  if(b.vig){const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.hypot(W,H)*.6);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.6)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
  ctx.restore()}

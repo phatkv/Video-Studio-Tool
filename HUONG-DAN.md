@@ -92,10 +92,17 @@ Giọng ryan, lessac, vivos, 25hours bị từ chối vì dữ liệu huấn luy
 4. Đổi phong cách, màu giấy, thời gian giữ bức hoàn chỉnh ở thẻ **Cảnh** → nhóm **✏️ Bức vẽ phác thảo**. Thời gian vẽ = thời lượng cảnh − thời gian giữ.
 
 ### Hoạt hình nhân vật dễ thương cho bé (Đợt 10–13)
-Chọn **Khung hình** (Shorts dọc 9:16 hoặc Video dài ngang 16:9) ngay trong hộp thoại. Bấm **👥 Nhân vật, hình & giọng** để chọn hình (62 mẫu chibi xếp theo nhóm: Em bé, Trẻ em, Thiếu niên, Bố mẹ, Thầy cô, Gia đình & người lớn, Nghề nghiệp, Chibi theo vai, Con vật; hoặc ảnh của bạn) và giọng cho từng nhân vật.
+Hộp thoại chia 5 bước, nhìn là hiểu:
+- **1 · Chọn nhân vật:** bấm nhóm (Em bé, Trẻ em, Bố mẹ, Ông bà, Con vật…) rồi bấm **hình** nhân vật để thêm (bấm lại để bỏ), tối đa 6. Mỗi nhân vật đã chọn có số thứ tự, và hiện ở danh sách bên dưới để đổi **tên, hình, giọng, tốc độ**; bấm **🔊 Nghe** để nghe câu đầu của nhân vật bằng đúng giọng sẽ dùng khi dựng. **＋ Ảnh của bạn** dùng ảnh nhân vật riêng.
+- **2 · Kịch bản:** mỗi dòng là một cảnh — chọn **ai nói**, gõ **lời**, chọn **cử chỉ** (để “Tự chọn” thì tool đoán theo lời). Nút **＋ Nam nói / ＋ Lời dẫn / ＋ Hành động** thêm dòng; gõ xong một câu bấm **Enter** là có ngay dòng cho người nói tiếp theo; ↑ ↓ đổi thứ tự. Mỗi nhân vật có một màu riêng, dòng của ai mang màu và hình người đó. Chọn **kịch bản mẫu** thì tool tự chọn hình hợp tên (Mẹ → mẹ, Ông → ông, Mèo → mèo…). Quen gõ chữ thì bấm **✏️ Sửa dạng văn bản**.
+- **3 · Bối cảnh:** bấm hình bối cảnh; “Tự chọn” cho biết tool đoán bối cảnh nào theo lời thoại. **🖼 Ảnh / video của bạn** để dùng nền thật.
+- **Nhạc nền:** nhạc vui tự tạo (không bản quyền), nhạc của bạn (MP3, M4A, WAV…), giữ nhạc đang có, hoặc không nhạc.
+- **4 · Xem trước & hình thức:** khung hình xem trước ghép nhân vật, bối cảnh và câu đầu tiên đúng tỉ lệ dọc / ngang / vuông, đổi gì thấy ngay. Bấm **▶ Chạy thử** để xem cả kịch bản diễn trong khung (người nói quay sang người nghe, miệng cử động, làm cử chỉ; dòng đang chạy được tô sáng). Chọn kiểu vẽ, bong bóng thoại hay phụ đề.
+- **5 · Nhạc nền** (như trên).
+Dòng cuối hộp thoại cho biết số nhân vật, số cảnh, độ dài ước tính và nhắc khi còn thiếu (chưa có câu nào, nhân vật chưa nói câu nào); nút **Dựng hoạt hình** chỉ bấm được khi đã có lời. Đóng hộp thoại không mất bản đang soạn — mở lại là còn nguyên; **↺ Bắt đầu lại** để làm từ đầu.
 Mẹo cho video học: thêm dòng `Tiêu đề: Bé học đếm` ở đầu kịch bản, chèn `[bảng: 1 2 3]` vào lời thoại để hiện thẻ chữ to; chữ trong bong bóng sẽ sáng dần theo giọng đọc. Muốn người que như cũ thì chọn **🕴 Hoạt hình người que từ kịch bản**.
 
-1. Ô **Kiểu video** → **🎬 Hoạt hình nhân vật dễ thương (cho bé)**. Chọn một **kịch bản mẫu** hoặc bấm **🎲 Kịch bản ngẫu nhiên**, rồi sửa tuỳ ý.
+1. Ô **Kiểu video** → **🎬 Hoạt hình nhân vật dễ thương (cho bé)**. Các nút thêm ở cuối bước 1:
    - **Kiểu nhân vật:** Hoạt hình (có áo quần, mặt biểu cảm) hoặc Người que.
    - **📷 Ảnh mặt thật:** chọn mỗi nhân vật 1 ảnh chân dung (đặt tên tệp trùng tên nhân vật, ví dụ `Nam.jpg`, hoặc chọn theo thứ tự xuất hiện). Ảnh nhìn thẳng, rõ mặt cho kết quả đẹp nhất.
    - **📁 Thư viện nhân vật:** chọn **một lần** thư mục chứa ảnh nhân vật (PNG nền trong suốt). Ảnh được lưu trong trình duyệt; lần sau nhân vật nào trùng tên trong kịch bản sẽ tự dùng ảnh đó, không phải chọn lại. Đặt tên ảnh như sau (hoặc mỗi nhân vật một thư mục con `Lan/` chứa `Lan.png`, `nham.png`, `noi.png`…):
@@ -105,7 +112,7 @@ Mẹo cho video học: thêm dòng `Tiêu đề: Bé học đếm` ở đầu k�
      - `Nam_vay.png`, `Nam_nhay.png`, `Nam_buon.png`… (hoặc tên tiếng Anh `_wave`, `_jump`, `_sad`) — tư thế dùng khi cảnh có hành động đó
      Ảnh biến thể nên cùng kích thước khung với ảnh chính để không bị lệch. Chọn lại thư mục để cập nhật; **Xoá thư viện** để làm lại từ đầu.
    - **🖼 Nền là ảnh / video của bạn:** thay bối cảnh vẽ sẵn bằng ảnh / video thật.
-2. Viết mỗi dòng dạng `Tên: lời thoại`, thêm hành động bằng `[vẫy]`, `[chạy]`, `[nhảy]`, `[hoan hô]`, `[múa]`, `[nghĩ]`, `[chỉ]`, `[buồn]`, `[giận]`, `[nhún vai]`, `[ngạc nhiên]`, `[cười]`, `[ngồi]`. Dòng `Nhân vật: Nam (nam), Lan (nữ)` khai báo giới tính để chọn giọng; dòng `Bối cảnh: công viên` chọn sân khấu.
+2. Ở chế độ **Sửa dạng văn bản**: viết mỗi dòng dạng `Tên: lời thoại`, thêm hành động bằng `[vẫy]`, `[chạy]`, `[nhảy]`, `[hoan hô]`, `[múa]`, `[nghĩ]`, `[chỉ]`, `[buồn]`, `[giận]`, `[nhún vai]`, `[ngạc nhiên]`, `[cười]`, `[ngồi]`. Dòng `Nhân vật: Nam (nam), Lan (nữ)` khai báo giới tính để chọn giọng; dòng `Bối cảnh: công viên` chọn sân khấu.
    - **Di chuyển trong cảnh:** thêm vào lời thoại `[đi tới Lan]`, `[chạy tới Nam]`, `[đi ra]`, `[chạy ra]`, `[vào từ trái]`, `[vào từ phải]` (tiếng Anh: `[walk to Lan]`, `[run to Nam]`, `[exit]`, `[enter from left]`), hoặc viết dòng chỉ dẫn `(Lan chạy tới chỗ Nam)`, `(Bi bỏ đi)`, `(Mai bước vào)`. Nhân vật đi/chạy tới rồi đứng lại ở đó cho các câu sau; nếu không còn chỗ, cả nhóm dịch ra nhường chỗ. Nhân vật có `[vào]` lần đầu xuất hiện sẽ đứng ngoài khung cho tới lúc bước vào.
    - **Vừa đi vừa nói:** viết dòng chỉ dẫn `(Nam và Lan vừa đi vừa nói chuyện)` hoặc thêm `[đi dạo]` vào lời thoại (các từ "đi dạo", "dạo bộ", "cùng đi" cũng được nhận ra). Cả nhóm bước tại chỗ, quay người theo hướng đi, phong cảnh trôi ngược lại; việc đi dạo kéo dài qua các câu sau cho tới khi có câu "dừng lại" / "đứng lại" hoặc có người di chuyển đi chỗ khác. Mặc định cả nhóm đi về bên phải khung hình; viết "đi dạo sang trái" (hoặc "về phía bên trái") để đi sang trái.
    - **Người nghe phản ứng:** câu đùa (haha, hihi) làm người nghe cười, câu khen/hoan hô làm họ vỗ tay, câu bất ngờ làm họ ngạc nhiên, câu buồn làm họ buồn, câu chào làm họ vẫy lại, câu hỏi làm họ suy nghĩ. Phản ứng bắt đầu khoảng giữa câu nói, không cần ghi gì thêm.
@@ -116,7 +123,21 @@ Mẹo cho video học: thêm dòng `Tiêu đề: Bé học đếm` ở đầu k�
 Mẹo: ảnh có chủ thể rõ ở tiền cảnh và hậu cảnh xa (người, đồ vật, phong cảnh có lớp lang) cho hiệu ứng đẹp nhất. Độ mạnh quá cao có thể làm rách mép vật thể; giảm "Độ mạnh" nếu thấy vệt kéo dài. Đây là chuyển động máy quay trên ảnh có sẵn, không tạo ra hành động mới như mô hình tạo video (Seedance, Veo…).
 
 ## Ghi âm giọng của bạn
-Thẻ **Cảnh → 🎙 Ghi âm giọng**. Bản offline này dùng được micro; trình duyệt sẽ hỏi quyền lần đầu. Trong Claude, micro bị chặn: hãy dùng bản này hoặc chèn file mp3.
+Thẻ **Cảnh → nhóm Giọng đọc của cảnh → 🎙 Ghi âm giọng**, nói xong bấm **■ Dừng ghi**, rồi bấm **▶** để nghe lại. Trình duyệt sẽ hỏi quyền micro lần đầu. Trong Claude, micro bị chặn: hãy dùng bản này hoặc chèn file mp3.
+- Nếu bản ghi im lặng, tool báo **“Bản ghi gần như không có tiếng”**: kiểm tra micro không bị tắt tiếng, trình duyệt đang dùng đúng micro, và không có ứng dụng khác (Zalo, cuộc gọi) đang giữ micro.
+- iPhone: tool vẫn phát tiếng khi máy gạt sang chế độ im lặng (Safari 16.4 trở lên).
+- Video xuất ra không có tiếng? Một số trình duyệt không ghi được âm thanh vào MP4; tool sẽ cảnh báo ngay ở hộp “Video đã sẵn sàng”. Hãy xuất bằng Chrome hoặc Edge bản mới.
+
+## Nhạc nền
+Thẻ **Giọng & nhạc → Nhạc nền → Chọn nhạc**, hoặc **kéo thả** tệp nhạc vào danh sách cảnh bên trái. Dùng MP3, M4A, AAC, WAV hoặc OGG; tệp ghi âm dạng .amr, .caf, .wma (Zalo, iPhone) cần đổi sang MP3 trước, tool sẽ báo rõ nếu không đọc được.
+
+## Cắt, xoay, phóng ảnh / video
+Chọn cảnh có ảnh / video → thẻ **Cảnh → Ảnh / video nền**:
+- **Phóng to** rồi kéo **Phần giữ lại (trái ↔ phải, trên ↔ dưới)** để chọn phần ảnh hiện trong khung — ví dụ giữ khuôn mặt khi đặt ảnh ngang vào khung dọc.
+- **Xoay** 90° / 180°, **Lật gương**; **Đặt lại khung** để về như cũ.
+- **Cắt đầu clip:** “Bắt đầu từ giây…”; **cắt cuối:** thời lượng cảnh.
+- **✂ Tách cảnh tại vạch đang xem:** kéo vạch thời gian tới chỗ muốn cắt rồi bấm — cảnh tách làm hai, nửa sau của video nối tiếp đúng chỗ. Muốn bỏ một đoạn giữa clip: tách hai lần rồi xoá cảnh ở giữa.
+- Ghép nhiều ảnh / video: kéo thả nhiều tệp vào danh sách cảnh, kéo cảnh để sắp xếp, chọn chuyển cảnh ở thẻ **Chuyển**.
 
 ## Phím tắt
 Bấm nút ⌨ trên thanh trên cùng. Các phím chính: `Space`/`K` phát, `J`/`L` tua, `Ctrl+D` nhân bản cảnh, `Ctrl+S` lưu, mũi tên dịch chữ, `Esc` đóng hộp thoại.
