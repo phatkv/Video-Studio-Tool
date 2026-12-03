@@ -11,7 +11,7 @@ from chung import URL, launch_kw, prep
 SCRIPT = 'Nhân vật: Nam (nam), Lan (nữ)\\n(Nam và Lan vừa đi vừa nói chuyện)\\nNam: Hôm nay trời đẹp quá!\\nLan: Ừ, thích thật.\\nNam: Dừng lại đã, nhìn kìa!\\nLan: Đẹp quá!'
 # mean change of the left and right edges of the frame (where nobody stands) between two moments of scene k
 EDGES = '''(k)=>{const a=window.__app,tl=a.TL()[k],R=a.mkR(.25),c=document.createElement('canvas');c.width=R.a.width;c.height=R.a.height;const x=c.getContext('2d');
-  a.P.scenes[k].bg.shot='wide';const grab=t=>{a.renderFrame(x,R,tl.start+t,null,false);return x.getImageData(0,0,c.width,c.height).data.slice()};
+  a.P.scenes[k].bg.shot='wide';if(a.P.scenes[k-1])a.P.scenes[k-1].bg.shot='wide';/* same framing as the line before: no camera glide in the measurement */const grab=t=>{a.renderFrame(x,R,tl.start+t,null,false);return x.getImageData(0,0,c.width,c.height).data.slice()};
   const A=grab(.2),B=grab(.7),w=c.width,h=c.height;let s=0,n=0;for(let y=Math.floor(h*.45);y<h*.85;y++)for(const x0 of[[0,w*.14],[w*.86,w]])for(let i=Math.floor(x0[0]);i<x0[1];i++){const j=(y*w+i)*4;s+=Math.abs(A[j]-B[j])+Math.abs(A[j+1]-B[j+1])+Math.abs(A[j+2]-B[j+2]);n++}return s/n}'''
 
 async def main():

@@ -57,7 +57,7 @@ async def main():
 
         # voice row: load a real WAV for scene 1, then drag it later by 0.5 s
         await pg.locator('#tracks .tk-text .tk-b[data-i="0"]').click(); await pg.wait_for_timeout(200)   # select scene 1
-        await pg.locator('#tabs [role=tab]').first.click(); await pg.wait_for_timeout(200)              # "Cảnh" tab holds the voice picker
+        await pg.locator('#tabs [data-tab="scene"]').click(); await pg.wait_for_timeout(200)              # "Cảnh" tab holds the voice picker
         async with pg.expect_file_chooser() as fc: await pg.locator('#pp [data-act="voice"]').first.click()
         await (await fc.value).set_files(str(wav)); await pg.wait_for_selector('#tracks .tk-voice .tk-b', timeout=15000)
         d0 = (await T())['dl']

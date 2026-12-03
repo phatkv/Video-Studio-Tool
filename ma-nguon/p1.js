@@ -175,7 +175,7 @@ function renderFrame(ctx,R,t,rec,guides){const tl=TL(),W=R.W,H=R.H;ctx.setTransf
   for(const[c,i,dz]of[[R.a,s.a,fe*.55],[R.b,s.b,(1-fe)*.4]]){const x=c.getContext('2d');x.setTransform(R.scale,0,0,R.scale,0,0);x.clearRect(0,0,W,H);
    /* fly-through: the camera keeps pushing into scene A, and scene B arrives from close up, both through their depth */
    CINE_XCAM=ty==='fly'?{dz,used:false}:null;try{drawScene(x,R,i,t-tl[i].start,null)}finally{used.push(CINE_XCAM&&CINE_XCAM.used);CINE_XCAM=null}}
-  if(ty==='fly')flyComp(ctx,R,R.a,R.b,s.p,used);else comp(ctx,R,R.a,R.b,s.p,ty)}
+  if(ty==='fly')flyComp(ctx,R,R.a,R.b,s.p,used);else compSmooth(ctx,R,R.a,R.b,s.p,ty,tl[s.a].td)}
  const sc=Math.min(W,H)/1080,tot=total();
  if(P.wm){ctx.save();ctx.globalAlpha=.75;ctx.fillStyle='#fff';ctx.font=`700 ${34*sc}px "Be Vietnam Pro",sans-serif`;ctx.textAlign='right';ctx.textBaseline='top';ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=8*R.scale;ctx.fillText(P.wm,W-40*sc,H*(P.aspect==='9:16'?.085:.04));ctx.restore()}
  if(P.pb&&tot>0){ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(0,H-12*sc,W,12*sc);ctx.fillStyle=P.pbColor;ctx.fillRect(0,H-12*sc,W*clamp(t/tot),12*sc)}

@@ -17,7 +17,7 @@ const ST_PLACES=[['auto','Tự chọn theo kịch bản'],['park','Công viên']
 const ST_PLACE_KW=[['beach',/(biển|bãi biển|beach)/i],['cafe',/(cà phê|cafe|coffee|trà sữa)/i],['shop',/(cửa hàng|shop|chốt đơn|khách hàng|mua hàng|giá bao nhiêu|sale)/i],['kitchen',/(bếp|nấu|món ăn|cơm|kitchen|cook)/i],
  ['office',/(văn phòng|công ty|sếp|họp|deadline|office|boss)/i],['school',/(lớp học|trường|cô giáo|thầy giáo|bài tập|kiểm tra|school|teacher)/i],['forest',/(rừng|cổ tích|ngày xửa|forest)/i],['park',/(công viên|ghế đá|hồ|bờ hồ|sông|bờ sông|suối|vườn|bãi cỏ|cánh đồng|lake|river|pond|garden|meadow|field|park)/i],['street',/(đường|phố|xe|street|road)/i],['home',/(nhà|phòng|home|house|bedroom|living room)/i],['night',/(ban đêm|buổi tối|đêm nay|tối nay|night)/i]];
 const ST_ACC=['cap','bow','glasses','tie','none','hair'];
-const ST_LOOKS=[['cute','Dễ thương (chibi, cho bé)'],['cartoon','Hoạt hình thường'],['stick','Người que']];
+const ST_LOOKS=[['cute','Dễ thương (chibi, cho bé)'],['3d','3D (robot mẫu)'],['cartoon','Hoạt hình thường'],['stick','Người que']];
 const ST_HAIR=['short','long','bun','spiky','bald','bob'];
 const ST_SKIN=['#f6d2b4','#eebf98','#d99b6c','#b97a50','#8a5a3b'];
 const ST_PANTS=['#3b4a6b','#2d2d35','#5b6b3a','#6b4a3b','#1f3a5f'];
@@ -142,7 +142,7 @@ function stSpriteDraw(x,o,spr){const{cx,gy,H,pose:p,mk}=o,lt=o.t||0,act=o.act||'
  const soft=act==='idle'||act==='talk';if(soft){sx=1;sy=1}if(act==='bow'||act==='nod')rot+=.1*sn(lt*6);
  x.save();x.translate(cx+p.dx*H*3,gy+dy);x.rotate(rot);const fd=(o.ch||{}).faceDir,nat=fd==='l'?-1:fd==='r'?1:(o.baseDir!=null?o.baseDir:spr.dir)||1,flip=o.want&&o.want!==nat;x.scale(sx*(flip?-1:1),sy);
  if(soft){const tk2=Math.min(1,(mk||0)*1.5);clWarpDraw(x,spr.c,w,h,w*.035*sn(lt*1.3+cx*.01),w*.02*sn(lt*5)*tk2,h*.012*tk2*Math.abs(sn(lt*7)),.018*sn(lt*2.2))}else x.drawImage(spr.c,-w/2,-h,w,h);x.restore();return{head:[cx,gy+dy-h*.88],r:Math.min(w,h)*.18}}
-async function stReady(){for(const c of P.chars||[]){if(c.face&&MEDIA[c.face])await stHead(c.face);if(c.sprite&&MEDIA[c.sprite]){await stSprite(c.sprite);for(const f of clFrameIds(c))if(MEDIA[f])await stSprite(f,c.sprite)}}}
+async function stReady(){if((P.chars||[]).some(c=>c.look==='3d'))await st3Ready();for(const c of P.chars||[]){if(c.face&&MEDIA[c.face])await stHead(c.face);if(c.sprite&&MEDIA[c.sprite]){await stSprite(c.sprite);for(const f of clFrameIds(c))if(MEDIA[f])await stSprite(f,c.sprite)}}}
 
 /* ---------- drawing the characters ---------- */
 function stWob(x,pts,seed,amp,close){const R=drRng(seed);const J=pts.map(p=>[p[0]+(R()-.5)*amp,p[1]+(R()-.5)*amp]);x.beginPath();x.moveTo(J[0][0],J[0][1]);for(let i=1;i<J.length;i++){const p=J[i],q=J[i+1];if(q)x.quadraticCurveTo(p[0],p[1],(p[0]+q[0])/2,(p[1]+q[1])/2);else x.lineTo(p[0],p[1])}if(close)x.closePath()}
@@ -181,6 +181,7 @@ function stCharacter(x,o){const{cx,gy,H,pose:p,ch,boil,look,mk,blink,seed}=o,loo
  /* full-body picture (also an old project whose chibi PNG was set as a face photo) replaces the drawn character */
  const fig=ch.sprite&&MEDIA[ch.sprite]?ch.sprite:hd&&hd.fig&&MEDIA[ch.face]?ch.face:'';
  if(fig){const base=ST_SPR[fig],ready=v=>v&&!v.then,fid=fig===ch.sprite?clFrame(ch,o):fig;let sp=ST_SPR[fid];if(!sp)stSprite(fid,fig).then(()=>{dirty=true});if(!ready(sp))sp=base;if(ready(sp))return stSpriteDraw(x,{...o,H:o.H*stSizeOf(ch),baseDir:ready(base)?base.dir:null},sp);if(!base)stSprite(fig).then(()=>{dirty=true})}
+ if(look2==='3d')return st3Draw(x,o);
  if(look2==='stick')return stStick(x,{...o,photo});
  if(look2==='cute')return stCute(x,{...o,photo});
  const r=H*(photo?.17:.135),J0=stJoints(cx,gy,H,p,r),ol='#2a2230',skin=photo?photo.skin:ch.skin||ST_SKIN[1],shirt=ch.color||'#ff3d6e',pants=ch.pants||ST_PANTS[0],lw=H*.072;x.save();
@@ -497,6 +498,8 @@ function stickDraw(ctx,R,sc,lt){if(sc.bg.legacy)return stickDrawLg(ctx,R,sc,lt);
  const n=cast.length,BL=stBlocking().get(sc)||null,xs=cast.map((c,i)=>W*(BL&&BL[c.id]?BL[c.id][1]:stSpot(n,i))),sp=cast.findIndex(c=>c.id===b.who),vm=MEDIA[sc.voice&&sc.voice.media],tl=(TL().find(x=>x.s===sc)||{start:0}).start+lt;
  /* camera: wide shot or a slow push on the speaker */
  const gw=stGw(sc),shot=stShot(sc);if(!port&&sp>=0&&BL&&BL[cast[sp].id]){const[fr,to]=BL[cast[sp].id];xs[sp]=W*drMix(fr,to,Math.min(1,lt/1.2))}let z=1+.03*Math.min(1,lt/Math.max(1,sc.dur)),fx=W/2,fy=H/2;if(shot==='close'&&sp>=0){z=(port?1.6:1.3)+.06*Math.min(1,lt/Math.max(1,sc.dur));fx=xs[sp];fy=gy-FH*.62}fx=Math.min(W-W/(2*z),Math.max(W/(2*z),fx));fy=Math.min(H-H/(2*z),Math.max(H/(2*z),fy));
+ /* one continuous shot with the line before: glide the camera from its last framing */
+ ({z,fx,fy}=stCamGlide(sc,lt,W,H,{z,fx,fy}));
  ctx.save();ctx.translate(W/2,H/2);ctx.scale(z,z);ctx.translate(-fx,-fy);
  if(place==='media'&&MEDIA[b.bgMedia]){const m=MEDIA[b.bgMedia],el=m.el,mw=m.w||el.videoWidth,mh=m.h||el.videoHeight,s=Math.max(W/mw,H/mh);if(z>1.2)ctx.filter=`blur(${3*(R.scale||1)}px)`;ctx.drawImage(m.exFrame||el,(W-mw*s)/2,(H-mh*s)/2,mw*s,mh*s);ctx.filter='none'}
  else{const kw=Math.max(8,Math.round(W*Math.min(k,.75))),kh=Math.max(8,Math.round(H*Math.min(k,.75))),blur=z>1.2&&place!=='none',far=bkCacheSt(`far|${place}|${kw}|${kh}|${blur}`,()=>{const c=stSetFar(place,kw,kh,gy*kh/H);if(!blur)return c;const o=drC(kw,kh),ox=o.getContext('2d');ox.filter=`blur(${Math.max(2,kw*.006)}px)`;ox.drawImage(c,0,0);return o}),near=bkCacheSt(`near|${place}|${kw}|${kh}`,()=>stSetNear(place,kw,kh,gy*kh/H)),par=(fx-W/2)*.35;
@@ -508,13 +511,13 @@ function stickDraw(ctx,R,sc,lt){if(sc.bg.legacy)return stickDrawLg(ctx,R,sc,lt);
   else{if(act==='walk'||act==='run'){const q=Math.min(1,lt/mdur),from=x0-f*W*(act==='run'?.55:.3);x0=drMix(from,x0,q<1?q*(2-q):1)}moving=(act==='walk'||act==='run')&&lt<mdur;if(act==='walk'||act==='run')mvd=f}
   let a=moving?(act==='run'?'run':'walk'):act==='walk'||act==='run'?(isSp?'talk':'idle'):act;if(ch.dancer&&a==='idle')a='dance';if(gw&&!moving&&['stroll','idle','talk'].includes(a)&&(!c.act||['auto','idle','talk','stroll'].includes(c.act))&&!stOff(x0/W)){a='stroll';fdir=gw.dir}
   let kk=Math.min(1,lt/.3);if(RE&&!isSp&&!moving&&a==='idle'&&(!c.act||c.act==='auto')&&lt>=RE.t0){a=RE.act;kk=Math.min(1,(lt-RE.t0)/.35)}
-  const pose=stMixPose(stPose('idle',lt+i,fdir),stPose(a,lt,fdir,{toward:sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):f}),kk);
+  const pose=stMixPose((lt<.4&&stPrevPose(sc,c.id,fdir))||stPose('idle',lt+i,fdir),stPose(a,lt,fdir,{toward:sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):f}),kk);
   pose.yaw=a==='stroll'?gw.dir*.75:stTurn(moving,lt,mdur,fdir,isSp?stTowardOthers(xs,i):sp>=0?Math.sign(xs[sp]-xs[i]):0);
   let mk=0;if(isSp&&vm&&vm.buf){const tt=lt-voStart(sc);if(tt>=0&&tt<vm.dur){const e=stEnv(vm);mk=e[Math.min(e.length-1,Math.floor(tt*30))]||0}}else if(isSp&&!vm){const tt=lt-.2,ed=Math.max(.5,estDur(sc.script||'')-.6);if(tt>0&&tt<ed)mk=Math.max(0,sn(tt*13))*.8}
   const look=sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):a==='think'?.3:0,blink=((lt+i*1.7)%3.4)<.12,pop=b.enter?stEase((lt-i*.18)/.5):1;if(pop<=0)return;
   ctx.save();if(pop<1){ctx.translate(x0,gy);ctx.scale(pop,pop);ctx.translate(-x0,-gy)}
   if(!stick&&place!=='none'){ctx.fillStyle='rgba(0,0,0,.16)';ctx.beginPath();ctx.ellipse(x0,gy+FH*.01,FH*.2*(1-pose.jump*1.5),FH*.03,0,0,7);ctx.fill()}
-  const r=stCharacter(ctx,{cx:x0,gy,H:FH,pose,lag:stLag(a==='stroll'?'loop':'',lt,mdur,a==='stroll'?gw.dir:mvd,a==='run',(pose.jump-stPose(a,Math.max(0,lt-.08),fdir,{toward:1}).jump)/.08),ch,boil,look,mk,blink,seed:i*101+7,t:lt+i*.7,act:a,want:moving?fdir:sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):stTowardOthers(xs,i)});heads[i]=r;ctx.restore();
+  const r=stCharacter(ctx,{cx:x0,gy,H:FH,pose,lag:stLag(a==='stroll'?'loop':'',lt,mdur,a==='stroll'?gw.dir:mvd,a==='run',(pose.jump-stPose(a,Math.max(0,lt-.08),fdir,{toward:1}).jump)/.08),ch,boil,look,mk,blink,seed:i*101+7,t:lt+i*.7,act:a,prev3:(lt<.4&&stPrevAct(sc,c.id))||'idle',k3:kk,want:moving?fdir:sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):stTowardOthers(xs,i)});heads[i]=r;ctx.restore();
   const fxk=b.ending?'confetti':b.title?(i%2?'wave':'jump'):isSp&&b.mood==='love'?'love':['cheer','clap','laugh','surprise','sad','angry','scared','facepalm','dance','sleep','jump','shrug'].includes(a)?a:isSp&&a==='think'?'think':'';if(fxk)fxList.push([fxk,r,i])});
  for(const[kd,r,i]of fxList)stFx(ctx,kd,r.head,r.r,lt,FH,i*31+7);
  ctx.restore();
@@ -559,7 +562,10 @@ function stickBuild(raw,o={}){const d=stParse(raw);if(!d.lines.some(l=>l.kind!==
   const text=ln.kind==='dir'?'':ln.text,s=newScene({dur:ln.kind==='dir'?2.2:estDur(text)+.4,trans:{type:'none',d:0},bg:{...newScene().bg,type:'stick',place:curPlace,cast,who,bubble:o.bubble!==false,bstyle:o.bstyle||'auto',bhl:o.bhl||'auto',bfont:o.bfont||'',shot:'auto',motion:'none',bgMedia:o.bgMedia||'',...(o.legacy?{legacy:1}:{stroll:strolling?1:0,...(strolling?{strollDir:sdir}:{}),card:ln.card||'',mood:ST_LOVE.test(ln.raw||ln.text||'')?'love':'',enter:i===0?1:0})},texts:[]});s.script=text;s.speaker=who;
   const fx=ST_SFX[main];if(fx)s.ksfx=[{t:main==='run'?.05:.25,type:fx}];
   if(ln.card&&!text)s.dur=Math.max(s.dur,2.6);
-  if(o.captions&&text)s.texts.push(newText({text,font:'Be Vietnam Pro',weight:800,size:56,color:'#ffffff',y:90,maxW:88,box:'box',boxColor:'#000000',boxOp:.6,shadow:'none',anIn:'fade',start:.1,inD:.25}));scenes.push(s)});
+  if(o.captions&&text)s.texts.push(newText({text,font:'Be Vietnam Pro',weight:800,size:56,color:'#ffffff',y:90,maxW:88,box:'box',boxColor:'#000000',boxOp:.6,shadow:'none',anIn:'fade',start:.1,inD:.25}));
+  /* a new place (a new scene of the story): dissolve into it instead of cutting */
+  {const pv=scenes[scenes.length-1];if(pv&&pv.bg.place!==s.bg.place&&pv.trans.type==='none')pv.trans={type:'fade',d:.6}}
+  scenes.push(s)});
   if(o.bookends!==false&&!o.legacy){const all=shown.map(c=>({id:c.id,act:'cheer'})),title=o.title||d.title||'';
   if(title){const t0=newScene({dur:3,manualDur:true,trans:{type:'circleopen',d:.6},bg:{...newScene().bg,type:'stick',place,cast:shown.map((c,i)=>({id:c.id,act:i%2?'wave':'jump'})),who:'',bubble:false,shot:'wide',motion:'none',bgMedia:o.bgMedia||'',title,enter:1},texts:[]});t0.script='';t0.ksfx=[{t:.3,type:'tada'}];scenes[0].bg.enter=0;scenes.unshift(t0)}
   /* the closing line follows the language of the dialogue (an English script must not end in Vietnamese), and only speaks to

@@ -18,7 +18,7 @@ function stuGuess(name,g,used){const n=String(name).toLowerCase().trim();for(con
 const stuGender=c=>c.preset&&stuPre(c.preset)?stuPre(c.preset)[2].gender||'':c.gender||genderOfPerson(c.name)||'';
 /* character / place pictures, drawn once per look */
 const STU_TH={};
-function stuThumb(c){if(c.img)return c.url||(c.url=URL.createObjectURL(c.img));if(!c.preset||c.preset.startsWith('lib:'))return'';const look=STU?STU.look:'cute',k=c.preset+'|'+look;if(STU_TH[k])return STU_TH[k];
+function stuThumb(c){if(c.img)return c.url||(c.url=URL.createObjectURL(c.img));if(!c.preset||c.preset.startsWith('lib:'))return'';const look=STU?STU.look:'cute',k=c.preset+'|'+look;if(STU_TH[k])return STU_TH[k];if(look==='3d'&&!ST3.gltf){st3Ready().then(()=>stuRefresh()).catch(()=>{});return''}
  try{const cv=document.createElement('canvas');cv.width=120;cv.height=150;const x=cv.getContext('2d'),ch={name:'x',look};stApplyPreset(ch,c.preset);ch.look=look;
   stCharacter(x,{cx:60,gy:146,H:138,ch,look:0,mk:0,blink:0,t:1,boil:0,seed:1,pose:stPose('idle',1,1)});return STU_TH[k]=cv.toDataURL()}catch(e){console.warn('thumb',e);return''}}
 function stuPlaceThumb(p){const k='place|'+p;if(STU_TH[k])return STU_TH[k];try{const W=160,H=90,gy=H*.8,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');

@@ -293,3 +293,16 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 ## Đợt 34 — tuỳ chọn xuất và soạn sẵn bài đăng
 - Thẻ Xuất: mẫu theo nền tảng (TikTok, YouTube Shorts, YouTube ngang, Facebook Reels — chọn sẵn độ phân giải, khung hình/giây, chất lượng; cảnh báo khi khung dự án khác nền tảng), độ phân giải 720p / 1080p / 1440p / 4K, chất lượng thêm mức Thấp, định dạng MP4 H.264 hoặc H.265 (HEVC, nhẹ hơn ~40% nếu máy hỗ trợ, tự lùi về H.264), ước tính dung lượng trước khi xuất.
 - Hộp "Video đã sẵn sàng" có mục **Đăng lên mạng**: tiêu đề, mô tả, thẻ (tags), hashtag tự soạn từ kịch bản cho YouTube, TikTok, Facebook (đúng giới hạn ký tự từng nơi, kèm ghi nguồn giọng nếu có), sửa được, nút Sao chép và nút Mở trang đăng. Chạy hoàn toàn offline; đăng tự động qua API để đợt sau.
+
+## Đợt 35 — cài đặt chung cho mọi cảnh
+- Thẻ mới **Chung** (đầu tiên): nền (kiểu, màu, góc), bộ lọc màu, font chữ, bối cảnh hoạt hình, kiểu / màu chữ đang đọc / font bong bóng, chuyển cảnh (kiểu, thời lượng). Đổi ở đây là đổi cho mọi cảnh chưa chỉnh riêng; chỉnh một mục ngay trong một cảnh thì cảnh đó giữ cái riêng — thẻ Cảnh ghi rõ "Cảnh này chỉnh riêng: …" kèm nút **↺ Về cài đặt chung**. Cảnh mới thêm tự dùng cài đặt chung. Dự án cũ bắt đầu từ giao diện cảnh đầu, cảnh nào đã khác thì coi là chỉnh riêng (không bị đổi bất ngờ); nút **Dùng cài đặt chung cho mọi cảnh** để đồng bộ tất cả.
+
+## Đợt 36 — chuyển cảnh mượt
+- Hoạt hình: các câu thoại liền nhau cùng bối cảnh giờ là một cú máy liền mạch — máy quay lướt êm (chậm–nhanh–chậm, 0,9 giây) từ khung cũ sang khung mới (toàn cảnh ↔ cận người nói) thay vì cắt thẳng; nhân vật tiếp tục từ tư thế cuối câu trước (không còn bật về tư thế đứng rồi mới chuyển). Đo: chỗ nối trước đây thay đổi ~160 trong một khung, nay tăng dần, cao nhất ~35.
+- Hoạt hình: sang bối cảnh mới (tiêu đề cảnh trong kịch bản) thì hoà tan 0,6 giây thay vì cắt thẳng.
+- Chuyển cảnh có chuyển động (trượt, đẩy, lướt nhanh, phóng to/nhỏ, xoay, mở cửa) có nhoè chuyển động như máy quay thật (trộn nhiều thời điểm trong một khung, số lần tự tăng theo tốc độ để vệt nhoè liền mạch).
+
+## Đợt 37 — hoạt hình 3D (đợt 1)
+- Kiểu vẽ mới **3D** cho hoạt hình nhân vật: nhân vật là mô hình 3D có khung xương (mẫu RobotExpressive, CC0) dựng bằng three.js ngay trong trình duyệt, offline. Mọi thứ khác giữ nguyên: hiểu kịch bản, vị trí đứng, đi lại, máy quay lướt, bong bóng thoại, bối cảnh, xuất MP4.
+- Cử chỉ chọn chuyển động của mô hình (vẫy → Wave, đi → Walking, chạy → Running, nhảy → Jump, hoan hô / vỗ tay → giơ ngón cái, nhảy múa → Dance, gật đầu → Yes, lắc / sợ → No, ngồi → Sitting); tâm trạng đổi khuôn mặt (buồn, giận, ngạc nhiên); miệng mở theo giọng đọc; quay người 3/4 về phía người nói; mỗi nhân vật một màu; sang câu mới thì trộn dần từ chuyển động cũ.
+- Nhanh: một khung đầy đủ có hai nhân vật 3D khoảng 13 ms (máy có GPU). three.js và mô hình chỉ nạp khi dùng tới.
