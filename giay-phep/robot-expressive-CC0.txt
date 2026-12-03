@@ -1,0 +1,2 @@
+RobotExpressive.glb — by Tomás Laulhé (https://www.patreon.com/quaternius), modifications by Don McCurdy.
+License: CC0 1.0 Universal (public domain). Source: three.js examples/models/gltf/RobotExpressive (r170).
