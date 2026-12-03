@@ -13,7 +13,7 @@ function pfApply(){const s=cur(),pp=$('#pp');
  pp.querySelectorAll(':scope>.grp[data-pf~="char"]').forEach(g=>{if(PF.k==='char'&&g.querySelector('[data-pfc]')&&!g.querySelector(`[data-pfc="${CSS.escape(PF.id)}"]`))g.hidden=true});
  pp.querySelectorAll(':scope>.grp[data-pfl]').forEach(g=>pp.append(g)); // shared bits (bubbles) after the character's own
  pp.insertAdjacentHTML('afterbegin',`<div class="pf-bar" role="status">🎯 Đang chỉnh: <b>${esc(pfName())}</b><button class="btn sm" data-act="pf-x">Hiện mọi cài đặt</button></div>`)}
-{const _rp=renderProps;renderProps=function(){const was=PF;_rp();pfApply();if(was!==PF)dirty=true}}
+{const _rp=renderProps;renderProps=function(){_rp();pfApply();dirty=true}}
 $('#tabs').addEventListener('click',e=>{if(e.target.closest('[data-tab]'))PF=null},true);
 $('#pp').addEventListener('click',e=>{if(e.target.closest('[data-act="pf-x"]')){e.stopImmediatePropagation();PF=null;renderProps()}},true);
 
@@ -28,5 +28,9 @@ cv.addEventListener('pointerdown',e=>{const s0=at(T);if(!s0||s0.b>=0)return;cons
 cv.addEventListener('pointermove',e=>{if(e.buttons)return;const s0=at(T);let c='';if(s0&&s0.b<0){const sc=P.scenes[s0.a],r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*P.w,y=(e.clientY-r.top)/r.height*P.h;
  if(sc.texts.some(L=>pfIn(hits[L.id],x,y))||(sc.bg.type==='stick'&&(ST_HIT[sc.id]||[]).some(h=>pfIn(h,x,y))))c='pointer'}if(cv.style.cursor!==c)cv.style.cursor=c});
 /* a dashed outline around the character being edited (preview only, paused) */
-{const _ds=drawSnap;drawSnap=function(){_ds();if(!PF||PF.k!=='char'||playing)return;const s0=at(T);if(!s0||s0.b>=0||P.scenes[s0.a].id!==PF.sc)return;const h=(ST_HIT[PF.sc]||[]).find(z=>z.id===PF.id);if(!h)return;
- cx.save();cx.setTransform(PR.scale,0,0,PR.scale,0,0);cx.strokeStyle='#ff3d6e';cx.lineWidth=4/PR.scale;cx.setLineDash([16/PR.scale,10/PR.scale]);cx.beginPath();cx.roundRect(h.x,h.y,h.w,h.h,24);cx.stroke();cx.restore()}}
+/* the box being edited: the clicked character, or the selected text layer in the Chữ tab (paused only) */
+function pfBox(){const s0=at(T);if(playing||!s0||s0.b>=0)return null;const sc=P.scenes[s0.a];
+ if(PF&&PF.k==='char'&&sc.id===PF.sc)return (ST_HIT[PF.sc]||[]).find(z=>z.id===PF.id)||null;
+ if(tab==='text'&&s0.a===selS){const L=curT();const h=L&&hits[L.id];if(h)return{x:h.x-12,y:h.y-10,w:h.w+24,h:h.h+20}}return null}
+{const _ds=drawSnap;drawSnap=function(){_ds();const h=pfBox();if(!h)return;
+ cx.save();cx.setTransform(PR.scale,0,0,PR.scale,0,0);cx.strokeStyle='#ff3d6e';cx.lineWidth=4/PR.scale;cx.setLineDash([16/PR.scale,10/PR.scale]);cx.beginPath();cx.roundRect(h.x,h.y,h.w,h.h,20);cx.stroke();cx.restore()}}

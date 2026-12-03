@@ -160,7 +160,8 @@ Trong hộp thoại Hoạt hình nhân vật → bước 4 → **Kiểu vẽ nh�
 ## Bấm vào khung xem trước để chỉnh đúng thứ cần chỉnh
 - **Bấm vào một nhân vật** (cảnh hoạt hình): bảng bên phải chỉ còn phần của nhân vật đó: ngoại hình, giọng, động tác trong cảnh, bong bóng thoại. Nhân vật được viền nét đứt hồng trên khung xem trước.
 - **Bấm vào nền** (chỗ trống): bảng chỉ còn phần nền và bối cảnh: loại nền, bối cảnh, góc máy, ảnh/video nền, màu sắc & lớp phủ.
-- **Bấm vào chữ:** mở thẻ Chữ của lớp chữ đó (kéo để dời chỗ) như trước.
+- **Bấm vào chữ:** mở thẻ Chữ của lớp chữ đó (kéo để dời chỗ); lớp chữ đang chọn có viền nét đứt.
+- Ở các nhóm nút chọn kiểu (Kiểu nhanh của chữ, chuyển cảnh, phong cách quay), nút đang dùng có nền hồng đậm, chữ trắng.
 - Thanh **🎯 Đang chỉnh** ở đầu bảng cho biết đang xem gì; bấm **Hiện mọi cài đặt** hoặc bấm một thẻ khác để thấy lại đầy đủ.
 
 ## Cài đặt chung (thẻ Chung)

@@ -22,6 +22,8 @@ const MOTION=[['none','Đứng yên'],['zoomIn','Zoom vào chậm'],['zoomOut','
 const FILTERS=[['none','Gốc',''],['vivid','Rực rỡ','saturate(1.5) contrast(1.08)'],['warm','Ấm','sepia(.25) saturate(1.3) hue-rotate(-8deg)'],['cool','Lạnh','saturate(1.05) hue-rotate(12deg) brightness(1.03)'],['vintage','Cổ điển','sepia(.4) contrast(1.1) saturate(.8) brightness(1.05)'],['bw','Đen trắng','grayscale(1) contrast(1.15)'],['fade','Phai màu','contrast(.85) brightness(1.08) saturate(.75)'],['dramatic','Kịch tính','contrast(1.35) saturate(1.15) brightness(.9)']];
 const FILT=Object.fromEntries(FILTERS.map(f=>[f[0],f[2]]));
 const GRADS=[['#ff3d6e','#ff9f1c'],['#6a2cff','#00c2ff'],['#0f2027','#2c5364'],['#11998e','#38ef7d'],['#fc466b','#3f5efb'],['#f7971e','#ffd200'],['#141414','#3a3a3a'],['#ee9ca7','#ffdde1']];
+/* a preset is 'on' when every look key it sets still matches (position and size don't count) */
+const styleOn=(o,st)=>!!o&&Object.keys(st).every(k=>k==='x'||k==='y'||k==='size'||o[k]===st[k]);
 const STYLES=[
  ['TikTok viền đen',{font:'Be Vietnam Pro',weight:900,color:'#ffffff',stroke:'#000000',strokeW:9,shadow:'none',box:'none',upper:false}],
  ['Hộp vàng',{font:'Be Vietnam Pro',weight:800,color:'#111111',strokeW:0,shadow:'none',box:'line',boxColor:'#ffd400',boxOp:1}],

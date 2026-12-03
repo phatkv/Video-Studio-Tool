@@ -38,6 +38,16 @@ async def main():
         await pg.mouse.click(box['x'], box['y']); await pg.wait_for_timeout(200)
         await pg.click('#tabs [data-tab="text"]'); await pg.click('#tabs [data-tab="scene"]'); await pg.wait_for_timeout(200)
         if await pg.locator('.pf-bar').count(): raise SystemExit('ERR a tab click should drop the focus')
+        # quick text style shows which one is on
+        await pg.evaluate("()=>{const a=window.__app;a.P.scenes[0].texts.push(a.newText({text:'Xin chào',y:20}));a.renderAll()}")
+        await pg.click('#tabs [data-tab="text"]'); await pg.click('[data-style="1"]'); await pg.wait_for_timeout(200)
+        on = await pg.evaluate("[...document.querySelectorAll('[data-style]')].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.dataset.style)")
+        print('pressed quick styles', on)
+        if on != ['1']: raise SystemExit('ERR the chosen quick style is not marked')
+        # a character box covers the whole body: from above the head to the ground
+        cov = await pg.evaluate('''()=>{const a=window.__app,sc=a.P.scenes[0];return a.ST_HIT[sc.id].map(h=>[Math.round(h.y),Math.round(h.y+h.h),Math.round(h.w)])}''')
+        print('character boxes (top, bottom, width)', cov)
+        if any(b - t_ < 300 or w < 120 for t_, b, w in cov): raise SystemExit('ERR character box too small')
         if errs: raise SystemExit('ERR page errors ' + str(errs[:2]))
         print('OK'); await b.close()
 asyncio.run(main())

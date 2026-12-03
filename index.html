@@ -98,7 +98,7 @@ input[type=range]{width:100%;accent-color:var(--ac);height:28px}
 .ck input{width:20px;height:20px;accent-color:var(--ac)}
 .tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px}
 .tg button{border:1px solid var(--ln);background:var(--bg);border-radius:10px;padding:8px 6px;min-height:44px;font-size:12.5px;line-height:1.2}
-.tg button[aria-pressed=true]{border-color:var(--ac);background:#ff3d6e22;color:#fff;font-weight:700}
+.tg button[aria-pressed=true]{border-color:var(--acf);background:var(--acf);color:#fff;font-weight:700}
 .layers{display:grid;gap:6px}
 .grp[hidden],#pp [data-pfc][hidden]{display:none!important}
 .pf-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--ac);border-radius:10px;background:var(--pn2);font-size:13px}.pf-bar .btn{margin-left:auto}
@@ -107,7 +107,7 @@ input[type=range]{width:100%;accent-color:var(--ac);height:28px}
 .ly span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar{display:flex;gap:6px;flex-wrap:wrap}
 .sw{display:flex;gap:6px;flex-wrap:wrap}
-.sw button{width:34px;height:34px;border-radius:8px;border:1px solid var(--ln)}
+.sw button{width:34px;height:34px;border-radius:8px;border:1px solid var(--ln)}.sw button[aria-pressed=true]{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px var(--acf)}
 .note{font-size:13px;color:var(--mut);margin:0}
 .tag{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--ln);color:var(--mut);margin-top:-4px}
 .chr{border:1px solid var(--ln);border-left:4px solid var(--c);border-radius:10px;padding:10px;display:grid;gap:8px;background:var(--bg)}
@@ -2175,6 +2175,8 @@ const MOTION=[['none','Đứng yên'],['zoomIn','Zoom vào chậm'],['zoomOut','
 const FILTERS=[['none','Gốc',''],['vivid','Rực rỡ','saturate(1.5) contrast(1.08)'],['warm','Ấm','sepia(.25) saturate(1.3) hue-rotate(-8deg)'],['cool','Lạnh','saturate(1.05) hue-rotate(12deg) brightness(1.03)'],['vintage','Cổ điển','sepia(.4) contrast(1.1) saturate(.8) brightness(1.05)'],['bw','Đen trắng','grayscale(1) contrast(1.15)'],['fade','Phai màu','contrast(.85) brightness(1.08) saturate(.75)'],['dramatic','Kịch tính','contrast(1.35) saturate(1.15) brightness(.9)']];
 const FILT=Object.fromEntries(FILTERS.map(f=>[f[0],f[2]]));
 const GRADS=[['#ff3d6e','#ff9f1c'],['#6a2cff','#00c2ff'],['#0f2027','#2c5364'],['#11998e','#38ef7d'],['#fc466b','#3f5efb'],['#f7971e','#ffd200'],['#141414','#3a3a3a'],['#ee9ca7','#ffdde1']];
+/* a preset is 'on' when every look key it sets still matches (position and size don't count) */
+const styleOn=(o,st)=>!!o&&Object.keys(st).every(k=>k==='x'||k==='y'||k==='size'||o[k]===st[k]);
 const STYLES=[
  ['TikTok viền đen',{font:'Be Vietnam Pro',weight:900,color:'#ffffff',stroke:'#000000',strokeW:9,shadow:'none',box:'none',upper:false}],
  ['Hộp vàng',{font:'Be Vietnam Pro',weight:800,color:'#111111',strokeW:0,shadow:'none',box:'line',boxColor:'#ffd400',boxOp:1}],
@@ -3271,7 +3273,7 @@ function renderProps(){renderTabs();const s=cur(),pp=$('#pp');if(!s){pp.innerHTM
   if(b.type==='sketch'){const ST=DR_ST[drKey(b)];h+=`<div class="grp" data-pf="bg"><h3>✏️ Bức vẽ phác thảo</h3>${F.sel('b:style','Phong cách',DR_STYLES.map(x=>[x[0],x[1]+' · '+x[2]]),1)}<div class="row">${F.sel('b:ref','Ảnh gốc',[['intro','Hiện to rồi thu vào góc'],['corner','Luôn ở góc'],['none','Không hiện']],1)}${F.num('b:hold','Giữ bức hoàn chỉnh (giây)',0,20,.1)}</div><div class="row">${F.sel('b:bgPat','Nền',[['','Giấy trắng'],['dots','Chấm bi'],['rays','Tia sáng']],0)}${F.col('b:bgCol','Màu hoạ tiết')}</div>${F.col('b:paper','Màu giấy')}<p class="note">${ST?`${ST.strokes.length} nét · ${ST.face?'có khuôn mặt':'không thấy khuôn mặt'} · thời gian vẽ = thời lượng cảnh − giữ bức hoàn chỉnh.`:esc(DR_BUSY[drKey(b)+'!']||'Đang chuẩn bị nét vẽ…')}</p><div class="bar"><button class="btn sm" data-act="dr-img">Đổi ảnh…</button></div></div>`}
   if(b.type==='stick')h+=b.legacy?stickPropsLg(s):stickProps(s);
   if(b.type==='color')h+=`<div class="grp" data-pf="bg"><h3>Màu nền</h3>${F.col('b:c1','Màu')}</div>`;
-  if(b.type==='gradient')h+=`<div class="grp" data-pf="bg"><h3>Chuyển sắc</h3><div class="sw">${GRADS.map(g=>`<button data-grad="${g}" style="background:linear-gradient(160deg,${g[0]},${g[1]})" aria-label="Mẫu chuyển sắc ${g}"></button>`).join('')}</div><div class="row">${F.col('b:c1','Màu 1')}${F.col('b:c2','Màu 2')}</div>${F.rng('b:angle','Góc',0,360,5,'°')}</div>`;
+  if(b.type==='gradient')h+=`<div class="grp" data-pf="bg"><h3>Chuyển sắc</h3><div class="sw">${GRADS.map(g=>`<button data-grad="${g}" aria-pressed="${s.bg.c1===g[0]&&s.bg.c2===g[1]}" style="background:linear-gradient(160deg,${g[0]},${g[1]})" aria-label="Mẫu chuyển sắc ${g}"></button>`).join('')}</div><div class="row">${F.col('b:c1','Màu 1')}${F.col('b:c2','Màu 2')}</div>${F.rng('b:angle','Góc',0,360,5,'°')}</div>`;
   if(b.type==='media'){const m=MEDIA[b.media],isV=m&&m.kind==='video';
    h+=`<div class="grp" data-pf="bg"><h3>Ảnh / video nền</h3>${fileRow('b:media','Chọn ảnh/video','media')}<div class="row">${F.sel('b:fit','Cách lấp khung',[['cover','Lấp đầy (cắt)'],['contain','Vừa khung + nền mờ']])}${F.sel('b:motion','Chuyển động máy',MOTION)}</div>${m?frameProps(s,m):''}`;
    if(isV)h+=`<div class="row">${F.sel('b:vslow','Quay chậm',[[1,'Tốc độ thường'],[2,'Chậm ×2'],[4,'Chậm ×4']],1)}${F.sel('b:vsmooth','Làm mượt bằng AI (RIFE)',[['ai','Bật'],['off','Tắt']])}</div><p class="note">${(+b.vslow||1)>1?'Xem trước phát chậm bình thường; khi xuất MP4, AI tạo thêm khung hình chen giữa nên chuyển động mượt. Tiếng gốc tắt khi quay chậm.':'AI cũng làm mượt khi xuất 60 fps từ clip 24–30 fps.'}</p>${F.num('b:vin','Bắt đầu từ giây của clip (cắt đầu)',0,Math.max(0,Math.floor(m.dur*10)/10),.1)}<p class="note">Clip dài ${m.dur.toFixed(1)}s. Thời lượng cảnh quyết định điểm cắt cuối.</p>${F.chk('b:keepAudio','Giữ tiếng gốc của video',1)}${b.keepAudio?(m.noAudio?'<span class="tag bad">Clip này không có tiếng hoặc trình duyệt không đọc được</span>':m.abuf?F.rng('b:vvol','Âm lượng tiếng gốc',0,2,.05):'<span class="tag">Đang đọc tiếng của clip…</span>'):''}`;
@@ -3282,7 +3284,7 @@ function renderProps(){renderTabs();const s=cur(),pp=$('#pp');if(!s){pp.innerHTM
  else if(tab==='text'){const L=curT();
   h+=`<div class="grp"><h3>Lớp chữ của cảnh ${selS+1}</h3><div class="layers">${s.texts.map((t,i)=>`<div class="ly" data-ly="${i}" aria-current="${i===selT}" tabindex="0" role="button"><span>${t.role==='cap'?'💬 ':''}${esc(t.text||'(trống)')}</span>${t.role==='cap'?'<span class="tag">phụ đề tự động</span>':''}</div>`).join('')||'<div class="empty">Cảnh chưa có chữ</div>'}</div><div class="bar"><button class="btn sm" data-act="t-add">＋ Thêm chữ</button>${L?'<button class="btn sm" data-act="t-dup">Nhân bản</button><button class="btn sm" data-act="t-up">Lên trên</button><button class="btn sm" data-act="t-del">Xoá</button>':''}</div>${L?'<p class="note">Phím mũi tên dịch chữ (Shift: bước lớn) · Delete xoá lớp chữ.</p>':''}</div>`;
   if(L){const fopts=[...FONTS.map(f=>[f[0],f[0]+(f[0]==='Bebas Neue'?' (không dấu)':'')]),...CUSTOM.map(f=>[f,f+' (tải lên)'])];
-   h+=`<div class="grp"><h3>Kiểu nhanh</h3><div class="tg">${STYLES.map((s,i)=>`<button data-style="${i}">${s[0]}</button>`).join('')}</div></div>`;
+   h+=`<div class="grp"><h3>Kiểu nhanh</h3><div class="tg">${STYLES.map((s,i)=>`<button data-style="${i}" aria-pressed="${styleOn(L,s[1])}">${s[0]}</button>`).join('')}</div></div>`;
    h+=`<div class="grp"><h3>Nội dung & font</h3>${F.txt('t:text','Chữ (Enter để xuống dòng)')}<div class="row">${F.sel('t:font','Font',fopts)}${F.sel('t:weight','Độ đậm',[[400,'Thường'],[500,'Vừa'],[700,'Đậm'],[800,'Rất đậm'],[900,'Đậm nhất']])}</div><button class="btn sm" data-act="font-up">Tải font riêng (.ttf, .otf, .woff)</button>${F.rng('t:size','Cỡ chữ',16,320,1,'px')}<div class="row">${F.col('t:color','Màu chữ')}${F.sel('t:align','Căn lề',[['center','Giữa'],['left','Trái'],['right','Phải']])}</div><div class="row adv">${F.rng('t:lh','Giãn dòng',.8,2,.05)}${F.rng('t:ls','Giãn chữ',-5,30,1,'px')}</div>${F.chk('t:upper','VIẾT HOA')}</div>`;
    h+=`<div class="grp"><h3>Vị trí</h3><div class="row">${F.rng('t:x','Ngang',0,100,.5,'%')}${F.rng('t:y','Dọc',0,100,.5,'%')}</div>${F.rng('t:maxW','Độ rộng tối đa',20,100,1,'%')}${s.bg.type==='media'&&MEDIA[s.bg.media]&&MEDIA[s.bg.media].kind==='image'?F.chk('t:behind','Đặt chữ phía sau chủ thể (AI tách người/vật ra trước chữ)',1)+(L.behind?`<p class="note">${esc(depthStatus(s.bg.media,s.bg)||'Đang chuẩn bị…')}</p>`:''):''}<div class="bar"><button class="btn sm" data-pos="15">Trên</button><button class="btn sm" data-pos="50">Giữa</button><button class="btn sm" data-pos="72">Dưới (an toàn)</button></div><p class="note">Khi kéo, chữ tự hít vào đường giữa (giữ Alt để tắt).</p></div>`;
    h+=`<div class="grp adv"><h3>Viền, bóng & nền chữ</h3><div class="row">${F.col('t:stroke','Màu viền')}${F.rng('t:strokeW','Độ dày viền',0,24,1)}</div>${F.sel('t:shadow','Đổ bóng',[['none','Không'],['soft','Mềm'],['hard','Cứng'],['glow','Phát sáng (neon)']])}${F.sel('t:box','Nền chữ',[['none','Không'],['box','Hộp bo góc'],['line','Dải theo từng dòng']],1)}${L.box!=='none'?`<div class="row">${F.col('t:boxColor','Màu nền')}${F.rng('t:boxOp','Độ đục',0,1,.05)}</div>`:''}</div>`;
@@ -3700,7 +3702,7 @@ async function scriptGo(){const raw=$('#sc-txt').value.trim();if(!raw){toast('Ch
 
 /* ---------- cinematic camera panel (scene tab, photo backgrounds) ---------- */
 function cineProps(s){const b=s.bg,on=b.cine&&b.cine!=='none',E=DEPTH[b.media],br=CINE_BRUSH&&CINE_BRUSH.sc===s,isV=MEDIA[b.media]&&MEDIA[b.media].kind==='video';let h=`<div class="grp cine" data-pf="bg"><h3>🎬 Camera điện ảnh AI (2.5D)</h3><p class="note">Biến ảnh tĩnh thành cảnh quay có chiều sâu: AI đo khoảng cách từng điểm ảnh, tách chủ thể khỏi nền, vá phần nền phía sau, rồi máy quay ảo di chuyển trong không gian 3D.</p>
- <div class="tg">${CINE_LOOKS.map((l,i)=>`<button data-act="cine-look" data-look="${i}">${esc(l[0])}</button>`).join('')}</div>
+ <div class="tg">${CINE_LOOKS.map((l,i)=>`<button data-act="cine-look" data-look="${i}" aria-pressed="${styleOn(s.bg,l[1])}">${esc(l[0])}</button>`).join('')}</div>
  ${F.sel('b:cine','Chuyển động máy quay',CINE,1)}`;
  if(on){h+=`${F.rng('b:cineAmt','Độ mạnh chuyển động',.3,2,.05)}<div class="row">${F.sel('b:cineFx','Không khí',CINE_FX)}${F.sel('b:cineGrade','Tông màu',CINE_GRADE)}</div>
   ${F.rng('b:cineDof','Xoá phông (lấy nét chủ thể)',0,1,.05)}${F.rng('b:cineLife','Cảnh sống động (gió, nước, mây)',0,1,.05)}
@@ -5114,7 +5116,7 @@ function stickDraw(ctx,R,sc,lt){if(sc.bg.legacy)return stickDrawLg(ctx,R,sc,lt);
   const look=sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):a==='think'?.3:0,blink=((lt+i*1.7)%3.4)<.12,pop=b.enter?stEase((lt-i*.18)/.5):1;if(pop<=0)return;
   ctx.save();if(pop<1){ctx.translate(x0,gy);ctx.scale(pop,pop);ctx.translate(-x0,-gy)}
   if(!stick&&place!=='none'){ctx.fillStyle='rgba(0,0,0,.16)';ctx.beginPath();ctx.ellipse(x0,gy+FH*.01,FH*.2*(1-pose.jump*1.5),FH*.03,0,0,7);ctx.fill()}
-  const r=stCharacter(ctx,{cx:x0,gy,H:FH,pose,lag:stLag(a==='stroll'?'loop':'',lt,mdur,a==='stroll'?gw.dir:mvd,a==='run',(pose.jump-stPose(a,Math.max(0,lt-.08),fdir,{toward:1}).jump)/.08),ch,boil,look,mk,blink,seed:i*101+7,t:lt+i*.7,act:a,prev3:(lt<.4&&stPrevAct(sc,c.id))||'idle',k3:kk,want:moving?fdir:sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):stTowardOthers(xs,i)});heads[i]=r;ctx.restore();
+  const r=stCharacter(ctx,{cx:x0,gy,H:FH,pose,lag:stLag(a==='stroll'?'loop':'',lt,mdur,a==='stroll'?gw.dir:mvd,a==='run',(pose.jump-stPose(a,Math.max(0,lt-.08),fdir,{toward:1}).jump)/.08),ch,boil,look,mk,blink,seed:i*101+7,t:lt+i*.7,act:a,prev3:(lt<.4&&stPrevAct(sc,c.id))||'idle',k3:kk,want:moving?fdir:sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):stTowardOthers(xs,i)});r.x0=x0;heads[i]=r;ctx.restore();
   const fxk=b.ending?'confetti':b.title?(i%2?'wave':'jump'):isSp&&b.mood==='love'?'love':['cheer','clap','laugh','surprise','sad','angry','scared','facepalm','dance','sleep','jump','shrug'].includes(a)?a:isSp&&a==='think'?'think':'';if(fxk)fxList.push([fxk,r,i])});
  for(const[kd,r,i]of fxList)stFx(ctx,kd,r.head,r.r,lt,FH,i*31+7);
  ctx.restore();
@@ -5124,7 +5126,7 @@ function stickDraw(ctx,R,sc,lt){if(sc.bg.legacy)return stickDrawLg(ctx,R,sc,lt);
  let topY=0;if(b.card)topY=stCardDraw(ctx,b.card,W,H,lt);if(b.title)stBigTitle(ctx,b.title,W,H,lt);if(b.ending)stBigTitle(ctx,b.ending,W,H,lt);
  /* speech bubble in screen space with read-along highlight (or a narration card) */
  const txt=stClean(sc.script||''),kk=Math.max(0,Math.min(1,(lt-.1)/.25)),scr=p=>[(p[0]-fx)*z+W/2,(p[1]-fy)*z+H/2];
- ST_HIT[sc.id]=heads.map((r,i)=>{if(!r||!r.head)return null;const h=scr(r.head),g=scr([r.head[0],gy]),top=h[1]-r.r*z*1.4,w=Math.max(r.r*z*2.6,(g[1]-top)*.42);return{id:cast[i].id,x:h[0]-w/2,y:top,w,h:g[1]-top}}).filter(Boolean);
+ ST_HIT[sc.id]=heads.map((r,i)=>{if(!r||!r.head)return null;const cx0=r.x0!=null?r.x0:r.head[0],hw=Math.max(r.r*1.08,FH*.3),a=scr([Math.min(cx0,r.head[0])-hw,Math.min(r.head[1]-r.r*1.3,gy-FH*1.04)]),b2=scr([Math.max(cx0,r.head[0])+hw,gy+FH*.04]);return{id:cast[i].id,x:a[0],y:a[1],w:b2[0]-a[0],h:b2[1]-a[1]}}).filter(Boolean);
  let prog=1;if(txt){if(vm){const d0=voStart(sc);prog=(lt-d0)/Math.max(.3,vm.dur*.95)}else prog=(lt-.25)/Math.max(.5,estDur(txt)-.5)}
  if(txt&&b.bubble!==false){const hs=sp>=0&&heads[sp];if(hs){const hp=scr(hs.head);stBubble(ctx,txt,hp[0],hp[1]-hs.r*z,W,H,kk,(cast[sp]&&cast[sp].act)==='think',prog,topY,stBubbleFor(b,cast[sp]),stBubbleOpt(b))}
   else{ctx.save();ctx.globalAlpha=kk;const fs=Math.min(W,H)*.05;ctx.font=`600 ${fs}px "Be Vietnam Pro",sans-serif`;const words=txt.split(/\s+/),lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(ctx.measureText(t).width>W*.78&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);
@@ -6029,7 +6031,7 @@ function pfApply(){const s=cur(),pp=$('#pp');
  pp.querySelectorAll(':scope>.grp[data-pf~="char"]').forEach(g=>{if(PF.k==='char'&&g.querySelector('[data-pfc]')&&!g.querySelector(`[data-pfc="${CSS.escape(PF.id)}"]`))g.hidden=true});
  pp.querySelectorAll(':scope>.grp[data-pfl]').forEach(g=>pp.append(g)); // shared bits (bubbles) after the character's own
  pp.insertAdjacentHTML('afterbegin',`<div class="pf-bar" role="status">🎯 Đang chỉnh: <b>${esc(pfName())}</b><button class="btn sm" data-act="pf-x">Hiện mọi cài đặt</button></div>`)}
-{const _rp=renderProps;renderProps=function(){const was=PF;_rp();pfApply();if(was!==PF)dirty=true}}
+{const _rp=renderProps;renderProps=function(){_rp();pfApply();dirty=true}}
 $('#tabs').addEventListener('click',e=>{if(e.target.closest('[data-tab]'))PF=null},true);
 $('#pp').addEventListener('click',e=>{if(e.target.closest('[data-act="pf-x"]')){e.stopImmediatePropagation();PF=null;renderProps()}},true);
 
@@ -6044,8 +6046,12 @@ cv.addEventListener('pointerdown',e=>{const s0=at(T);if(!s0||s0.b>=0)return;cons
 cv.addEventListener('pointermove',e=>{if(e.buttons)return;const s0=at(T);let c='';if(s0&&s0.b<0){const sc=P.scenes[s0.a],r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*P.w,y=(e.clientY-r.top)/r.height*P.h;
  if(sc.texts.some(L=>pfIn(hits[L.id],x,y))||(sc.bg.type==='stick'&&(ST_HIT[sc.id]||[]).some(h=>pfIn(h,x,y))))c='pointer'}if(cv.style.cursor!==c)cv.style.cursor=c});
 /* a dashed outline around the character being edited (preview only, paused) */
-{const _ds=drawSnap;drawSnap=function(){_ds();if(!PF||PF.k!=='char'||playing)return;const s0=at(T);if(!s0||s0.b>=0||P.scenes[s0.a].id!==PF.sc)return;const h=(ST_HIT[PF.sc]||[]).find(z=>z.id===PF.id);if(!h)return;
- cx.save();cx.setTransform(PR.scale,0,0,PR.scale,0,0);cx.strokeStyle='#ff3d6e';cx.lineWidth=4/PR.scale;cx.setLineDash([16/PR.scale,10/PR.scale]);cx.beginPath();cx.roundRect(h.x,h.y,h.w,h.h,24);cx.stroke();cx.restore()}}
+/* the box being edited: the clicked character, or the selected text layer in the Chữ tab (paused only) */
+function pfBox(){const s0=at(T);if(playing||!s0||s0.b>=0)return null;const sc=P.scenes[s0.a];
+ if(PF&&PF.k==='char'&&sc.id===PF.sc)return (ST_HIT[PF.sc]||[]).find(z=>z.id===PF.id)||null;
+ if(tab==='text'&&s0.a===selS){const L=curT();const h=L&&hits[L.id];if(h)return{x:h.x-12,y:h.y-10,w:h.w+24,h:h.h+20}}return null}
+{const _ds=drawSnap;drawSnap=function(){_ds();const h=pfBox();if(!h)return;
+ cx.save();cx.setTransform(PR.scale,0,0,PR.scale,0,0);cx.strokeStyle='#ff3d6e';cx.lineWidth=4/PR.scale;cx.setLineDash([16/PR.scale,10/PR.scale]);cx.beginPath();cx.roundRect(h.x,h.y,h.w,h.h,20);cx.stroke();cx.restore()}}
 
 /* ---------- kids animation: image assets, sprites, particles, fun SFX, generated music, templates ---------- */
 const KDEF={music:false,mvol:.35,style:'happy',bpm:112,duck:true,sfx:true,svol:.7,cute:0,rmWhite:true};

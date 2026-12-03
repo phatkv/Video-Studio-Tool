@@ -323,3 +323,6 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 ## Đợt 41 — bấm vào nhân vật hoặc nền để chỉnh
 - Bấm vào một nhân vật trên khung xem trước: bảng cài đặt chỉ hiện phần của nhân vật đó (ngoại hình & giọng, động tác trong cảnh, bong bóng thoại), nhân vật được viền nét đứt. Bấm vào nền: chỉ hiện phần nền & bối cảnh. Thanh "🎯 Đang chỉnh" + nút "Hiện mọi cài đặt" để quay lại; đổi thẻ cũng quay lại. Rê chuột lên nhân vật / chữ có con trỏ bàn tay.
 - Nhóm "Hoạt hình nhân vật" ở thẻ Cảnh tách gọn thành: 🎬 Hoạt hình nhân vật (bối cảnh, góc máy), 💬 Bong bóng thoại, 🕺 Động tác trong cảnh, Ngoại hình & giọng nhân vật.
+- Nút đang được chọn đổi màu rõ (nền hồng đậm, chữ trắng): Kiểu nhanh của chữ, Kiểu chuyển cảnh, Phong cách quay điện ảnh; ô màu chuyển sắc đang dùng có viền trắng.
+- Lớp chữ đang chọn ở thẻ Chữ có viền nét đứt trên khung xem trước, giống nhân vật.
+- Viền nhân vật bao trọn cả người (tai, mũ, tay giơ, chân) với mọi kiểu vẽ: dễ thương, hoạt hình, người que, 3D.
