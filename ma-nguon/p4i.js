@@ -1,0 +1,41 @@
+/* ===== Cartoon character limbs: soft, tapered arms and legs that bend smoothly at the elbow and knee
+   (instead of two straight sticks meeting at a round cap), sleeves and shorts drawn over the skin, mitten hands
+   with a thumb, shoes that follow the shin. ===== */
+/* a limb from a (shoulder/hip) through b (elbow/knee) to c (wrist/ankle): one smooth curve, width w0 at the root
+   narrowing to w1, rounded ends, outlined. t0..t1 draws only part of it, for a sleeve or shorts over the skin. */
+function stSoftLimb(x,a,b,c,w0,w1,fill,ol,t0=0,t1=1){
+ const m=[(a[0]+c[0])/2,(a[1]+c[1])/2],cp=[b[0]*1.7-m[0]*.7,b[1]*1.7-m[1]*.7],N=12,Lf=[],Rt=[];let a0=0,a1=0,e0=null,e1=null,r0=0,r1=0;
+ for(let i=0;i<=N;i++){const t=t0+(t1-t0)*i/N,u=1-t,px=u*u*a[0]+2*u*t*cp[0]+t*t*c[0],py=u*u*a[1]+2*u*t*cp[1]+t*t*c[1],
+  dx=2*u*(cp[0]-a[0])+2*t*(c[0]-cp[0]),dy=2*u*(cp[1]-a[1])+2*t*(c[1]-cp[1]),l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,w=(w0+(w1-w0)*t)/2;
+  Lf.push([px+nx*w,py+ny*w]);Rt.push([px-nx*w,py-ny*w]);if(i===0){a0=Math.atan2(dy,dx);e0=[px,py];r0=w}if(i===N){a1=Math.atan2(dy,dx);e1=[px,py];r1=w}}
+ x.beginPath();x.moveTo(Lf[0][0],Lf[0][1]);for(const q of Lf)x.lineTo(q[0],q[1]);x.arc(e1[0],e1[1],r1,a1+Math.PI/2,a1-Math.PI/2,true);
+ for(let i=Rt.length-1;i>=0;i--)x.lineTo(Rt[i][0],Rt[i][1]);x.arc(e0[0],e0[1],r0,a0-Math.PI/2,a0-Math.PI*1.5,true);x.closePath();
+ x.fillStyle=fill;x.fill();x.save();x.clip();x.strokeStyle='rgba(40,20,40,.13)';x.lineWidth=w0*.42;x.beginPath();Rt.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();x.restore();x.strokeStyle=ol;x.lineWidth=Math.max(1.5,w0*.2);x.lineJoin='round';x.stroke();return{end:e1,ang:a1}}
+/* a mitten hand at the end of the forearm, pointing along it, with a thumb on the side toward the body */
+function stMitten(x,at,ang,s,col,ol,inward,point){const cx=at[0]+cs(ang)*s*.35,cy=at[1]+sn(ang)*s*.35;x.save();x.translate(cx,cy);x.rotate(ang);
+ x.fillStyle=col;x.strokeStyle=ol;x.lineWidth=Math.max(1.5,s*.2);x.beginPath();x.ellipse(s*.1,inward*s*.42,s*.3,s*.2,inward*.7,0,7);x.fill();x.stroke();
+ if(point){x.beginPath();x.ellipse(s*.62,0,s*.4,s*.15,0,0,7);x.fill();x.stroke()}x.beginPath();x.ellipse(0,0,s*.55,s*.45,0,0,7);x.fill();x.stroke();x.restore()}
+/* a rounded shoe under the ankle, tilted a little with the shin and pointing outward */
+function stShoe(x,ankle,knee,s,col,ol,out){const tilt=Math.atan2(ankle[0]-knee[0],ankle[1]-knee[1]);x.save();x.translate(ankle[0]+out*s*.25,ankle[1]+s*.12);x.rotate(-tilt*.35);
+ x.fillStyle=col;x.strokeStyle=ol;x.lineWidth=Math.max(2,s*.2);x.beginPath();x.ellipse(0,0,s*.64,s*.4,0,0,7);x.fill();x.stroke();
+ x.fillStyle='rgba(255,255,255,.55)';x.beginPath();x.ellipse(-s*.2*out,-s*.14,s*.18,s*.1,0,0,7);x.fill();x.restore()}
+/* 3/4 turn of a round head (radius r) by th radians: where a point dx from the middle lands, and how much it narrows there */
+function stYawX(dx,r,th){const f=Math.asin(Math.max(-1,Math.min(1,dx/r)));return{x:r*sn(f+th),k:Math.max(.05,cs(f+th)/Math.max(.2,cs(f)))}}
+/* set the canvas so the next feature, drawn as if facing front around px, lands at its turned place and narrows */
+function stYawAt(x,px,cx,r,th){if(!th)return;const q=stYawX(px-cx,r,th);x.translate(cx+q.x,0);x.scale(q.k,1);x.translate(-px,0)}
+/* how far a character on stage is turned (-1 left … 1 right): toward where it walks while moving (easing in and out),
+   otherwise a little toward the one it listens or talks to (toward: -1, 0, 1) */
+function stTurn(moving,lt,mdur,dir,toward){const tw=moving?Math.max(0,Math.min(1,lt/.25,(mdur-lt)/.35)):0;return dir*.9*tw+.3*toward*(1-tw)}
+/* follow-through for hair, bows, skirts, ears and tails: x (-1..1, + = toward the right) trails behind while moving,
+   swings past and settles after stopping ('loop' = walking along on the spot); y follows the vertical speed (+ going up) */
+function stLag(mode,lt,mdur,dir,run,vy){const k=run?1:.6,y=Math.max(-1,Math.min(1,vy/1.2));let lx=0;
+ if(mode==='loop')lx=-dir*k*.8;else if(dir&&lt<mdur)lx=-dir*k*Math.min(1,lt/.3);else if(dir&&lt<mdur+1.6){const u=lt-mdur;lx=-dir*k*Math.exp(-3*u)*cs(10*u)}
+ return{x:lx,y}}
+/* a backdrop layer slid sideways by o, repeated so the scenery seems to scroll by: every other copy is mirrored,
+   so the edges always meet their own reflection and no seam shows */
+function stTile(x,img,o,W,H){const j0=Math.floor(-o/W);for(let j=j0;j<=j0+1;j++){const px=Math.round(o+j*W);if(j&1){x.save();x.translate(px+W+1,0);x.scale(-1,1);x.drawImage(img,0,0,W+2,H);x.restore()}else x.drawImage(img,px-1,0,W+2,H)}}
+/* a scene where the group walks along on the spot ({dir}) or null */
+function stGw(s){const b=s&&s.bg;if(!b||b.type!=='stick'||b.legacy||!(b.stroll||(b.cast||[]).some(c=>c.act==='stroll')))return null;return{dir:b.strollDir||((b.cast||[]).find(c=>c.face)||{}).face||1}}
+/* how far the scenery has slid (seconds of walking, signed) at time lt of scene sc: it adds up over the strolling scenes,
+   so when the group stops the scenery stays where they got to instead of jumping back */
+function stScrollAt(sc,lt){let s=0;for(const e of TL()){const g=stGw(e.s);if(e.s===sc)return s-(g?g.dir*lt:0);if(g)s-=g.dir*(e.end-e.start)}return s}
