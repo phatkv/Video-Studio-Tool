@@ -314,3 +314,4 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 
 ## Đợt 39 — mở một, đóng cái khác
 - Khung cài đặt bên phải: mở một nhóm thì nhóm đang mở tự đóng (chỉ một nhóm mở một lúc, khung luôn gọn); nút "Mở hết" vẫn mở tất cả. Các mục bấm-mở khác (menu "Thêm khác ▾", các mục YouTube / TikTok / Facebook khi đăng…) cũng vậy; menu "▾" còn tự đóng khi bấm ra ngoài.
+- Sửa: chọn Kiểu vẽ **3D** trong hộp thoại Hoạt hình nhân vật làm trang vẽ lại không dừng (đơ), và video dựng ra vẫn là nhân vật 2D (mẫu nhân vật đè mất kiểu vẽ đã chọn). Thêm ảnh hướng dẫn `anh-huong-dan/tao-hoat-hinh-3d.png`.

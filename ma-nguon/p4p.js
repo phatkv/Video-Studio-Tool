@@ -39,7 +39,7 @@ function st3Load(key){if(ST3.models[key])return Promise.resolve(ST3.models[key])
  const{THREE}=THREE3,box=new THREE.Box3().setFromObject(g.scene),size=box.getSize(new THREE.Vector3());
  /* matte, not metal: glTF materials default to fully metallic, which renders black without reflections around */
  g.scene.traverse(o=>{if(o.isMesh)for(const m of[].concat(o.material)){if(m&&'metalness'in m){m.metalness=Math.min(m.metalness,.05);m.roughness=Math.max(m.roughness??1,.6)}}});
- ST3.models[key]={g,H:size.y||1,y0:box.min.y,tint:b&&b.tint||null,h:b&&b.h||0,side:b&&b.side||0,clips:g.animations.map(a=>({a,n:a.name.toLowerCase().replace(/^.*[|:]/,'')}))};dirty=true;return ST3.models[key]})().catch(e=>{console.warn('3D model',key,e);delete ST3.loading[key];(ST3.failed=ST3.failed||{})[key]=1;dirty=true;throw e}))}
+ ST3.models[key]={g,H:size.y||1,y0:box.min.y,tint:b&&b.tint||null,h:b&&b.h||0,side:b&&b.side||0,clips:g.animations.map(a=>({a,n:a.name.toLowerCase().replace(/^.*[|:]/,'')}))};dirty=true;if(document.querySelector('#stu-stage'))stuStage();return ST3.models[key]})().catch(e=>{console.warn('3D model',key,e);delete ST3.loading[key];(ST3.failed=ST3.failed||{})[key]=1;dirty=true;throw e}))}
 function st3Ready(){const keys=new Set(['b:robot',...(P.chars||[]).filter(c=>c.look==='3d').map(st3Key)]);return Promise.all([...keys].map(k=>st3Load(k).catch(()=>null)))}
 function st3Clip(M,act){for(const w of ST3_WANT[act]||['idle']){const re=new RegExp(w,'i'),c=M.clips.find(x=>re.test(x.n));if(c)return c.a.name}const i=M.clips.find(x=>/idle|stand/.test(x.n))||M.clips[0];return i?i.a.name:''}
 /* one model instance per character: its own skeleton, animation mixer and tinted body material */

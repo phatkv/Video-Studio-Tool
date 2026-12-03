@@ -152,6 +152,9 @@ Chọn cảnh có ảnh / video → thẻ **Cảnh → Ảnh / video nền**:
 - Ghép nhiều ảnh / video: kéo thả nhiều tệp vào danh sách cảnh, kéo cảnh để sắp xếp, chọn chuyển cảnh ở thẻ **Chuyển**.
 
 ## Hoạt hình 3D
+
+![Các bước tạo hoạt hình 3D](anh-huong-dan/tao-hoat-hinh-3d.png)
+
 Trong hộp thoại Hoạt hình nhân vật → bước 4 → **Kiểu vẽ nhân vật: 3D** (hoặc thẻ Cảnh → Ngoại hình nhân vật). Mỗi nhân vật tự nhận mô hình hợp vai: bố / mẹ / anh / chị → người lớn, ông / bà → người già, bé → mô hình nhỏ hơn, chó → chó Shiba, cáo → cáo; da, tóc, áo, quần theo màu của nhân vật. Nhân vật đi, chạy, vẫy, nhảy, ngồi… theo cử chỉ trong kịch bản; thú vật đi, phi, nhảy, ăn, cúi đầu theo kiểu của chúng. Đổi mô hình ở thẻ Cảnh → Ngoại hình nhân vật → **Mô hình 3D** (13 người, 5 thú, robot), hoặc **📦 Nhập .glb…** để dùng mô hình của bạn (Quaternius, Meshy, Mixamo… có khung xương và chuyển động; tool tự nhận chuyển động theo tên). Mô hình người và thú nằm trong gói **goi-nhan-vat-3D** (Quaternius, CC0); thiếu gói thì dùng robot mẫu.
 
 ## Cài đặt chung (thẻ Chung)
