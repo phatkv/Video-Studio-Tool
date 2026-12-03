@@ -76,7 +76,7 @@ aside{background:var(--pn);overflow:auto}
 .tl .rh:hover{background:linear-gradient(90deg,transparent 2px,#fff 2px,#fff 6px,transparent 6px)}
 .tl .ph{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 0 1px #0006;pointer-events:none;border:0;padding:0}
 .tabs{display:flex;position:sticky;top:0;background:var(--pn);z-index:2;border-bottom:1px solid var(--ln);overflow-x:auto}
-.tabs button{flex:1 1 auto;min-width:0;border:0;background:none;padding:12px 5px;font-size:12px;min-height:44px;color:var(--mut);border-bottom:2px solid transparent;white-space:nowrap;font-weight:600}
+.tabs button{flex:1 1 auto;min-width:0;border:0;background:none;padding:12px 6px;font-size:13px;min-height:44px;color:var(--mut);border-bottom:2px solid transparent;white-space:nowrap;font-weight:600}
 .tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ac)}
 .pp{padding:14px;display:flex;flex-direction:column;gap:12px}
 .grp{border:1px solid var(--ln);border-radius:12px;padding:12px;display:grid;gap:10px;background:var(--pn2)}
@@ -102,6 +102,14 @@ input[type=range]{width:100%;accent-color:var(--ac);height:28px}
 .layers{display:grid;gap:6px}
 .grp[hidden],#pp [data-pfc][hidden]{display:none!important}
 .pf-edit{position:fixed;z-index:60;font:600 18px/1.3 'Be Vietnam Pro',sans-serif;padding:8px 10px;border:2px solid var(--ac);border-radius:12px;background:#fff;color:#111;resize:none;box-shadow:0 8px 30px #0008}
+.ic{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+.btn.ib{padding-left:9px;padding-right:9px}header .btn .ic+span,.trans .btn .ic+span{margin-left:2px}
+.tk-ctl{position:sticky;left:0;z-index:3;display:inline-flex;align-items:center;gap:1px;height:100%;padding:0 3px;background:var(--pn);border-radius:6px 0 0 6px;color:var(--mut)}.tk-ctl .ic{width:13px;height:13px}
+.tk-ctl button{border:0;background:none;color:inherit;padding:2px;border-radius:4px;line-height:0;cursor:pointer}.tk-ctl button:hover{background:var(--pn2);color:var(--ink)}.tk-ctl button[aria-pressed=true]{color:var(--ac)}
+.tk-ctl button{display:none}.tk-row:hover .tk-ctl button,.tk-ctl button[aria-pressed=true],.tk-ctl button:focus-visible{display:inline-block}
+.tk-row.muted .tk-b{opacity:.4}.tk-row.locked .tk-b{cursor:not-allowed;background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(0,0,0,.18) 6px 8px)!important}
+.sc.msel{outline:2px dashed var(--ac2);outline-offset:2px}.selm{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px;margin:6px 0;border:1px solid var(--ac);border-radius:10px;background:var(--pn2);font-size:13px}.selm b{margin-right:auto}
+details.help>summary{list-style:none;cursor:pointer;color:var(--mut);font-size:13px;display:inline-flex;align-items:center;gap:6px;padding:6px 0}details.help>summary::-webkit-details-marker{display:none}
 .pf-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--ac);border-radius:10px;background:var(--pn2);font-size:13px}.pf-bar .btn{margin-left:auto}
 .ly{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);cursor:pointer;min-height:42px}
 .ly[aria-current=true]{border-color:var(--ac)}
@@ -2242,6 +2250,9 @@ function chunkOf(L,txt,lt,st,en,sw,spoken,scn){const words=String(txt).replace(/
  {const WT=spoken&&scn?wordTimes(scn,sw,words.length):null;if(WT){let gi=-1;for(let g=0;g<G.length;g++)if(WT[g*n][0]<=lt+.05)gi=g;if(gi<0)return{txt:'',k:1};const g0=WT[gi*n][0],ge=WT[Math.min(words.length-1,gi*n+n-1)][1];if(gi===G.length-1&&lt>ge+.6)return{txt:'',k:1};return{txt:G[gi].join(' '),k:Math.max(.01,backOut(clamp((lt-g0)/.18)))}}}
  let p;if(spoken){const wt=G.map(g=>g.join('').replace(/[^\p{L}\p{N}]/gu,'').length+1),all=wt.reduce((a,b)=>a+b,0);p=clamp((lt-sw.t0)/Math.max(.1,sw.t1-sw.t0));let acc=0,gi=G.length-1;for(let i=0;i<G.length;i++){if((acc+wt[i])/all>=p){gi=i;break}acc+=wt[i]}const loc=clamp((p*all-acc)/Math.max(1,wt[gi])*(sw.t1-sw.t0)*wt[gi]/all/.18);return{txt:G[gi].join(' '),k:Math.max(.01,backOut(loc))}}
  p=clamp((lt-st)/Math.max(.1,en-st));const gi=Math.min(G.length-1,Math.floor(p*G.length)),loc=clamp((p*G.length-gi)*(en-st)/G.length/.18);return{txt:G[gi].join(' '),k:Math.max(.01,backOut(loc))}}
+/* a point in a hit box's own (unturned) frame, and the hit test that uses it */
+const hitLocal=(h,x,y)=>{if(!h||!h.rot)return[x,y];const a=-h.rot*Math.PI/180,dx=x-h.cx,dy=y-h.cy;return[h.cx+dx*Math.cos(a)-dy*Math.sin(a),h.cy+dx*Math.sin(a)+dy*Math.cos(a)]};
+const hitIn=(h,x,y)=>{if(!h)return false;[x,y]=hitLocal(h,x,y);return x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h};
 function drawText(ctx,R,L,lt,dur,rec,scn,sw=null){
  const spoken=sw&&L.role!=='name'&&L.role!=='tr'&&L.sync!==false,reveal=spoken&&REVEAL.includes(L.anIn);let st=L.start,inD=L.inD;if(reveal){st=Math.max(0,sw.t0-.05);inD=Math.max(.3,sw.t1-st)}
  const en=L.end>0?Math.min(L.end,dur):dur;if(lt<st||lt>en+1e-6||!String(L.text).trim())return;
@@ -2252,14 +2263,14 @@ function drawText(ctx,R,L,lt,dur,rec,scn,sw=null){
  const lines=wrap(ctx,txt,L.maxW/100*W),lh=fs*L.lh,ws=lines.map(l=>ctx.measureText(l).width),bw=Math.max(1,...ws),bh=lines.length*lh;
  let cx=L.x/100*W,cy=L.y/100*H;if(L.anchor==='left')cx+=bw/2;else if(L.anchor==='right')cx-=bw/2;if(L.vanchor==='top')cy+=bh/2;const left=cx-bw/2,top=cy-bh/2,pad=fs*.28;
  const lx=i=>L.align==='left'?left:L.align==='right'?left+bw-ws[i]:cx-ws[i]/2, ly=i=>top+lh*(i+.5);
- if(rec)rec[L.id]={x:left-pad*1.6,y:top-pad,w:bw+pad*3.2,h:bh+pad*2};
+ if(rec)rec[L.id]={x:left-pad*1.6,y:top-pad,w:bw+pad*3.2,h:bh+pad*2,cx,cy,rot:L.rot||0};
  const a=clamp((lt-st)/Math.max(.01,inD)),e=eOut(a),o=L.anOut==='none'?1:clamp((en-lt)/Math.max(.01,L.outD));
  let al=1,dx=0,dy=0,k=1,bl=0,wipe=1;
  switch(L.anIn){case'fade':al=e;break;case'slideUp':dy=(1-e)*110*sc;al=e;break;case'slideDown':dy=-(1-e)*110*sc;al=e;break;case'slideLeft':dx=(1-e)*160*sc;al=e;break;case'slideRight':dx=-(1-e)*160*sc;al=e;break;
   case'zoomIn':k=.4+.6*e;al=e;break;case'pop':k=Math.max(.01,backOut(a));al=clamp(a*4);break;case'bounce':dy=-(1-bounceOut(a))*H*.3;break;case'blurIn':bl=(1-e)*26*sc;al=e;break;case'wipe':wipe=ease(a);break;case'chunks':k=ck;break}
  if(o<1){const q=eIn(1-o);switch(L.anOut){case'fade':al*=1-q;break;case'slideUp':dy-=q*120*sc;al*=1-q;break;case'slideDown':dy+=q*120*sc;al*=1-q;break;case'zoomOut':k*=1-q*.7;al*=1-q;break;case'blurOut':bl+=q*26*sc;al*=1-q;break}}
  if(al<=.002){ctx.restore();return}
- ctx.globalAlpha=al;ctx.translate(cx+dx,cy+dy);ctx.scale(k,k);ctx.translate(-cx,-cy);
+ ctx.globalAlpha=al;ctx.translate(cx+dx,cy+dy);if(L.rot)ctx.rotate(L.rot*Math.PI/180);ctx.scale(k,k);ctx.translate(-cx,-cy);
  if(bl>.3)ctx.filter=`blur(${bl*R.scale}px)`;
  if(wipe<1){ctx.beginPath();ctx.rect(left-fs,top-fs,(bw+2*fs)*wipe,bh+2*fs);ctx.clip()}
  if(L.box==='box'){ctx.save();ctx.globalAlpha=al*L.boxOp;ctx.fillStyle=L.boxColor;rr(ctx,left-pad*1.6,top-pad,bw+pad*3.2,bh+pad*2,pad*1.3);ctx.fill();ctx.restore()}
@@ -2889,7 +2900,7 @@ function compSmooth(ctx,R,A,B,p,type,td){if(!TR_MOVES.test(type)||!td)return com
  acc.globalAlpha=1;ctx.drawImage(R.m1,0,0,W,H)}
 
 /* ---------- preview ---------- */
-const cv=$('#cv'),cx=cv.getContext('2d');let PR=null,hits={},T=0,playing=false,t0=0,n0=0,stopAt=0,dirty=true;const SNAP={v:false,h:false};
+const cv=$('#cv'),cx=cv.getContext('2d');let PR=null,hits={},T=0,playing=false,t0=0,n0=0,stopAt=0,dirty=true;const SNAP={v:false,h:false},SNAPL={xs:[],ys:[]}; // SNAPL: snap lines to show while dragging (logical px)
 function setupPreview(){upgrade();try{cineGC()}catch(e){}const sc=Math.min(1,960/Math.max(P.w,P.h));PR=mkR(sc);cv.width=PR.a.width;cv.height=PR.a.height;dirty=true}
 const vStart=(sc,m,lt)=>{const d=m.dur>0?m.dur:0,t=(+sc.bg.vin||0)+lt/Math.max(1,+sc.bg.vslow||1);return d>0?t%d:0};
 /* the background video of a scene: a plain video scene, or a character scene placed on the user's video */
@@ -2897,7 +2908,7 @@ function bgVideo(sc){const b=sc.bg,m=MEDIA[b.type==='media'?b.media:b.type==='st
 function videoTargets(t){const tl=TL(),s=at(t,tl),out=[];if(!s)return out;for(const i of[s.a,s.b]){if(i<0)continue;const sc=P.scenes[i],m=bgVideo(sc);if(m){const lt=t-tl[i].start;out.push([m,vStart(sc,m,lt),sc])}}return out}
 function syncVideos(){const act=videoTargets(T),on=new Set(act.map(x=>x[0]));for(const m of Object.values(MEDIA))if(m.kind==='video'&&!on.has(m)&&!m.el.paused)m.el.pause();
  for(const[m,want,sc]of act){const v=m.el,rate=1/Math.max(1,+sc.bg.vslow||1);if(v.playbackRate!==rate)v.playbackRate=rate;if(playing){if(v.paused){v.currentTime=want;v.play().catch(()=>{})}else if(Math.abs(v.currentTime-want)>.3)v.currentTime=want}else{if(!v.paused)v.pause();if(Math.abs(v.currentTime-want)>.04)v.currentTime=want}}}
-function drawSnap(){if(!SNAP.v&&!SNAP.h)return;cx.save();cx.setTransform(PR.scale,0,0,PR.scale,0,0);cx.strokeStyle='#ff3d6e';cx.lineWidth=3/PR.scale;cx.setLineDash([14/PR.scale,10/PR.scale]);cx.beginPath();if(SNAP.v){cx.moveTo(P.w/2,0);cx.lineTo(P.w/2,P.h)}if(SNAP.h){cx.moveTo(0,P.h/2);cx.lineTo(P.w,P.h/2)}cx.stroke();cx.restore()}
+function drawSnap(){if(!SNAPL.xs.length&&!SNAPL.ys.length)return;cx.save();cx.setTransform(PR.scale,0,0,PR.scale,0,0);cx.strokeStyle='#3ddcff';cx.lineWidth=2.5/PR.scale;cx.setLineDash([12/PR.scale,8/PR.scale]);cx.beginPath();for(const x of SNAPL.xs){cx.moveTo(x,0);cx.lineTo(x,P.h)}for(const y of SNAPL.ys){cx.moveTo(0,y);cx.lineTo(P.w,y)}cx.stroke();cx.restore()}
 function tick(now){if(playing){T=t0+(now-n0)/1000;const tot=total();if(stopAt&&T>=stopAt){T=stopAt;pause()}if(T>=tot){T=tot;pause()}if(playing)speechTick();syncVideos();dirty=true}
  else if(videoTargets(T).some(([m])=>m.el.seeking||m.el.readyState<2))dirty=true;/* paused: redraw only while a frame is still coming ('seeked' marks the rest) */
  if(dirty&&!exporting){dirty=false;hits={};renderFrame(cx,PR,!playing&&T===0?posterT():T,hits,P.guides);drawSnap();updClock()}requestAnimationFrame(tick)}
@@ -2918,16 +2929,16 @@ let actx=null,live=null,noise=null;
 function noiseBuf(ctx){const b=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
 function buildAudio(ctx,from,base){const tl=TL(),tot=total(),srcs=[],master=ctx.createGain();master.connect(ctx.destination);const A=tau=>base+tau-from;
  const mu=P.music,mm=MEDIA[mu.media];
- if(mm&&mm.buf){const s=ctx.createBufferSource();s.buffer=mm.buf;s.loop=!!mu.loop;const g=ctx.createGain();const pts=[[0,mu.fadeIn>0?0:mu.vol],[Math.max(0,mu.fadeIn),mu.vol],[Math.max(mu.fadeIn,tot-mu.fadeOut),mu.vol],[tot,mu.fadeOut>0?0:mu.vol]];
+ if(mm&&mm.buf&&!trkMuted('music')){const s=ctx.createBufferSource();s.buffer=mm.buf;s.loop=!!mu.loop;const g=ctx.createGain();const pts=[[0,mu.fadeIn>0?0:mu.vol],[Math.max(0,mu.fadeIn),mu.vol],[Math.max(mu.fadeIn,tot-mu.fadeOut),mu.vol],[tot,mu.fadeOut>0?0:mu.vol]];
   const gv=t=>{for(let i=1;i<pts.length;i++)if(t<=pts[i][0]){const[a,va]=pts[i-1],[b,vb]=pts[i];return b>a?va+(vb-va)*(t-a)/(b-a):vb}return pts[pts.length-1][1]};
   g.gain.setValueAtTime(gv(from),A(from));for(const[t,v]of pts)if(t>from)g.gain.linearRampToValueAtTime(v,A(t));
   s.connect(g).connect(master);let off=mu.offset+from;const d=mm.buf.duration;if(mu.loop)off=off%d;if(off<d){s.start(A(from),off);s.stop(A(tot));srcs.push(s)}}
- tl.forEach(({s:sc,start},i)=>{const vm=MEDIA[sc.voice.media];if(!vm||!vm.buf)return;const tau=start+voiceOffset(i,tl);if(tau+vm.buf.duration<=from)return;const s=ctx.createBufferSource();s.buffer=vm.buf;const g=ctx.createGain();g.gain.value=sc.voice.vol;s.connect(g).connect(master);s.start(A(Math.max(tau,from)),Math.max(0,from-tau));s.stop(A(tot));srcs.push(s)});
+ tl.forEach(({s:sc,start},i)=>{const vm=MEDIA[sc.voice.media];if(!vm||!vm.buf||trkMuted('voice'))return;const tau=start+voiceOffset(i,tl);if(tau+vm.buf.duration<=from)return;const s=ctx.createBufferSource();s.buffer=vm.buf;const g=ctx.createGain();g.gain.value=sc.voice.vol;s.connect(g).connect(master);s.start(A(Math.max(tau,from)),Math.max(0,from-tau));s.stop(A(tot));srcs.push(s)});
  /* original sound of background videos (opt-in per scene), cut to the scene */
  tl.forEach(({s:sc,start,end})=>{const b=sc.bg,m=MEDIA[b.media];if(b.type!=='media'||!b.keepAudio||!m||m.kind!=='video'||!m.abuf||(+b.vslow||1)>1)return;const e2=Math.min(end,tot);if(e2<=from)return;const t1=Math.max(start,from),off=(+b.vin||0)+(t1-start);if(off>=m.abuf.duration)return;
   const s=ctx.createBufferSource();s.buffer=m.abuf;const g=ctx.createGain();g.gain.setValueAtTime(b.vvol??1,A(t1));const fd=Math.min(.25,(e2-t1)/2);g.gain.setValueAtTime(b.vvol??1,A(Math.max(t1,e2-fd)));g.gain.linearRampToValueAtTime(0,A(e2));s.connect(g).connect(master);s.start(A(t1),off);s.stop(A(e2));srcs.push(s)});
- if(P.sfx&&P.sfxVol>0){const nb=noiseBuf(ctx);tl.forEach((x,i)=>{if(!x.td||i+1>=tl.length)return;const tau=tl[i+1].start,d=x.td;if(tau<from)return;const s=ctx.createBufferSource();s.buffer=nb;s.loop=true;const f=ctx.createBiquadFilter();f.type='bandpass';f.Q.value=1.4;f.frequency.setValueAtTime(350,A(tau));f.frequency.exponentialRampToValueAtTime(4200,A(tau+d));const g=ctx.createGain();g.gain.setValueAtTime(0,A(tau));g.gain.linearRampToValueAtTime(.5*P.sfxVol,A(tau+d*.55));g.gain.linearRampToValueAtTime(0,A(tau+d));s.connect(f).connect(g).connect(master);s.start(A(tau));s.stop(A(tau+d+.05));srcs.push(s)})}
- kidsAudio(ctx,from,A,master,tl,tot,srcs);
+ if(P.sfx&&P.sfxVol>0&&!trkMuted('sfx')){const nb=noiseBuf(ctx);tl.forEach((x,i)=>{if(!x.td||i+1>=tl.length)return;const tau=tl[i+1].start,d=x.td;if(tau<from)return;const s=ctx.createBufferSource();s.buffer=nb;s.loop=true;const f=ctx.createBiquadFilter();f.type='bandpass';f.Q.value=1.4;f.frequency.setValueAtTime(350,A(tau));f.frequency.exponentialRampToValueAtTime(4200,A(tau+d));const g=ctx.createGain();g.gain.setValueAtTime(0,A(tau));g.gain.linearRampToValueAtTime(.5*P.sfxVol,A(tau+d*.55));g.gain.linearRampToValueAtTime(0,A(tau+d));s.connect(f).connect(g).connect(master);s.start(A(tau));s.stop(A(tau+d+.05));srcs.push(s)})}
+ if(!trkMuted('sfx'))kidsAudio(ctx,from,A,master,tl,tot,srcs);
  return{stop(){for(const s of srcs){try{s.stop()}catch(e){}}master.disconnect()}}}
 /* creating the AudioContext takes ~0.1 s the first time; make it while the page is idle so ▶ starts at once
    (it starts suspended and is resumed by the click on ▶) */
@@ -3078,11 +3089,11 @@ function beatTicks(tot){const mm=MEDIA[P.music.media];if(!mm||!mm.beatInfo)retur
 
 /* ---------- UI: canvas drag (with centre snapping) ---------- */
 {let dragging=null;const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*P.w,(e.clientY-r.top)/r.height*P.h]};
- cv.addEventListener('pointerdown',e=>{const[x,y]=pt(e),s=at(T);if(!s||s.b>=0)return;const sc=P.scenes[s.a];for(let k=sc.texts.length-1;k>=0;k--){const L=sc.texts[k],h=hits[L.id];if(h&&x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h){selS=s.a;selT=k;tab='text';if(playing)pause();dragging={L,x,y,ox:L.x,oy:L.y};cv.setPointerCapture(e.pointerId);renderScenes();renderProps();return}}for(const sp of [...(sc.sprites||[])].reverse()){const h=hits['sp:'+sp.id];if(h&&x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h){selS=s.a;selSp=sc.sprites.indexOf(sp);tab='kids';if(playing)pause();dragging={L:sp,x,y,ox:sp.x,oy:sp.y,pre:'sp'};cv.setPointerCapture(e.pointerId);renderScenes();renderProps();return}}});
+ cv.addEventListener('pointerdown',e=>{const[x,y]=pt(e),s=at(T);if(!s||s.b>=0)return;const sc=P.scenes[s.a];for(let k=sc.texts.length-1;k>=0;k--){const L=sc.texts[k],h=hits[L.id];if(hitIn(h,x,y)){selS=s.a;selT=k;tab='text';if(playing)pause();dragging={L,x,y,ox:L.x,oy:L.y,h0:{...h}};cv.setPointerCapture(e.pointerId);renderScenes();renderProps();return}}for(const sp of [...(sc.sprites||[])].reverse()){const h=hits['sp:'+sp.id];if(hitIn(h,x,y)){selS=s.a;selSp=sc.sprites.indexOf(sp);tab='kids';if(playing)pause();dragging={L:sp,x,y,ox:sp.x,oy:sp.y,pre:'sp',h0:{...h}};cv.setPointerCapture(e.pointerId);renderScenes();renderProps();return}}});
  cv.addEventListener('pointermove',e=>{if(!dragging)return;const[x,y]=pt(e),L=dragging.L;let nx=Math.round(clamp(dragging.ox+(x-dragging.x)/P.w*100,0,100)*10)/10,ny=Math.round(clamp(dragging.oy+(y-dragging.y)/P.h*100,0,100)*10)/10;
-  SNAP.v=!e.altKey&&Math.abs(nx-50)<1.5;SNAP.h=!e.altKey&&Math.abs(ny-50)<1.2;if(SNAP.v)nx=50;if(SNAP.h)ny=50;L.x=nx;L.y=ny;dirty=true;
+  {const h0=dragging.h0,sn=snapBox({x:h0.x+(nx-dragging.ox)/100*P.w,y:h0.y+(ny-dragging.oy)/100*P.h,w:h0.w,h:h0.h},snapOthers(L),!e.altKey);nx=Math.round(clamp(nx+sn.dx/P.w*100,0,100)*10)/10;ny=Math.round(clamp(ny+sn.dy/P.h*100,0,100)*10)/10}L.x=nx;L.y=ny;dirty=true;
   for(const k of['x','y']){const el=document.querySelector(`[data-b="${dragging.pre||'t'}:${k}"]`);if(el){el.value=L[k];const o=el.parentElement.querySelector('output');if(o)o.textContent=L[k]+(el.dataset.u||'')}}});
- cv.addEventListener('pointerup',()=>{SNAP.v=SNAP.h=false;dirty=true;if(dragging){dragging=null;commit();drawThumbs(selS)}})}
+ cv.addEventListener('pointerup',()=>{SNAP.v=SNAP.h=false;SNAPL.xs=[];SNAPL.ys=[];dirty=true;if(dragging){dragging=null;commit();drawThumbs(selS)}})}
 /* ---------- UI: multi-track timeline under the scene strip ----------
    Rows: Chữ (text layers), Giọng (scene voice), Tiếng (sound effects), Nhạc (background music).
    All times are stored relative to their scene; here they are drawn on the project timeline.
@@ -3241,12 +3252,63 @@ addEventListener('resize',()=>tlLayout());
 document.addEventListener('toggle',e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||!d.open)return;
  for(const o of document.querySelectorAll('details[open]'))if(o!==d&&!o.contains(d)&&!d.contains(o))o.open=false},true);
 document.addEventListener('pointerdown',e=>{for(const o of document.querySelectorAll('details[open]')){const s=o.querySelector(':scope>summary');if(s&&s.textContent.includes('▾')&&!o.contains(e.target))o.open=false}});
+/* ===== editor chrome: one SVG icon set, waveforms on the voice and music rows, mute and lock per row,
+   split the scene at the playhead (S), several scenes selected at once (Shift/Ctrl+click) ===== */
+const ICO={undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',redo:'<path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/>',
+ keys:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+ spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',frame:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/>',
+ full:'<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',cut:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>',
+ type:'<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+ music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',vol:'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
+ mute:'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',unlock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.9-1"/>',
+ help:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>'};
+const ico=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICO[n]||''}</svg>`;
+/* header and transport: icons in place of emoji; undo / redo / shortcuts as compact icon buttons */
+for(const[id,n,txt]of[['modeBtn','gear',' Nâng cao'],['undo','undo',''],['redo','redo',''],['keysBtn','keys',''],['hdrScript','spark',' Tạo video mới'],['bGuides','frame',' Vùng an toàn'],['bFull','full',' Toàn màn hình']]){const b=$('#'+id);if(b){b.innerHTML=ico(n)+(txt?`<span class="hide-s">${txt}</span>`:'');if(!txt)b.classList.add('ib')}}
+{const z=$('.tlzoom');if(z)z.insertAdjacentHTML('beforebegin',`<button class="btn sm" id="tlSplit" title="Cắt cảnh tại đầu đọc (phím S)">${ico('cut')}<span class="hide-s"> Cắt</span></button>`)}
+
+/* ---- rows: mute / lock, waveforms ---- */
+const trkOn=k=>!!(P.trk&&P.trk[k]),trkMuted=k=>trkOn('m_'+k),trkLocked=k=>trkOn('l_'+k);
+TRK_ROWS.forEach(r=>{r[2]={text:'type',voice:'mic',sfx:'bell',music:'music'}[r[0]]});
+const WF={}; // waveform picture per audio media id
+function wfURL(id){if(WF[id])return WF[id];const m=MEDIA[id];if(!m||!m.buf)return'';const d=m.buf.getChannelData(0),n=400,step=Math.max(1,Math.floor(d.length/n)),c=document.createElement('canvas');c.width=n;c.height=32;const x=c.getContext('2d'),pk=[];let mx=0;
+ for(let i=0;i<n;i++){let p=0;for(let j=i*step,e=Math.min(d.length,j+step);j<e;j+=8){const v=Math.abs(d[j]);if(v>p)p=v}pk.push(p);if(p>mx)mx=p}
+ x.fillStyle='rgba(255,255,255,.5)';pk.forEach((p,i)=>{const h=Math.max(1,p/(mx||1)*30);x.fillRect(i,16-h/2,1,h)});return WF[id]=c.toDataURL()}
+{const _rt=renderTracks;renderTracks=function(){_rt();const box=$('#tracks');if(!box||box.hidden)return;
+ for(const row of box.querySelectorAll('.tk-row')){const k=(row.className.match(/tk-(text|voice|sfx|music)/)||[])[1];if(!k)continue;const lbl=row.querySelector('.tk-lbl');
+  if(lbl)lbl.outerHTML=`<span class="tk-ctl">${ico(TRK_ROWS.find(r=>r[0]===k)[2])}${k!=='text'?`<button data-trk="m_${k}" aria-pressed="${trkMuted(k)}" title="${trkMuted(k)?'Bật tiếng lớp này':'Tắt tiếng lớp này (cả khi xuất)'}">${ico(trkMuted(k)?'mute':'vol')}</button>`:''}<button data-trk="l_${k}" aria-pressed="${trkLocked(k)}" title="${trkLocked(k)?'Mở khoá lớp này':'Khoá lớp này (không kéo nhầm)'}">${ico(trkLocked(k)?'lock':'unlock')}</button></span>`;
+  row.classList.toggle('muted',trkMuted(k));row.classList.toggle('locked',trkLocked(k))}
+ const tot=total()||1;
+ box.querySelectorAll('.tk-voice .tk-b').forEach(b=>{const s=P.scenes[+b.dataset.i],u=s&&wfURL(s.voice.media);if(u){b.style.backgroundImage=`url(${u})`;b.style.backgroundSize='100% 100%'}});
+ box.querySelectorAll('.tk-music .tk-b').forEach(b=>{const mu=P.music,m=MEDIA[mu.media],u=m&&wfURL(mu.media);if(!u||!m.buf)return;const w=m.buf.duration/tot*100;b.style.backgroundImage=`url(${u})`;b.style.backgroundSize=`${w}% 100%`;b.style.backgroundRepeat=mu.loop?'repeat-x':'no-repeat';b.style.backgroundPosition=`${-(mu.offset||0)/m.buf.duration*100}% 0`})}}
+$('#tracks').addEventListener('click',e=>{const b=e.target.closest('[data-trk]');if(!b)return;e.stopPropagation();P.trk=P.trk||{};P.trk[b.dataset.trk]=!P.trk[b.dataset.trk];commit();renderTracks();if(playing){stopAudio();startAudio(T)}});
+$('#tracks').addEventListener('pointerdown',e=>{if(e.target.closest('[data-trk]')){e.stopImmediatePropagation();return}const el=e.target.closest('[data-kind]');if(el&&trkLocked(el.dataset.kind)){e.stopImmediatePropagation();e.preventDefault();toast('Lớp này đang khoá · bấm 🔒 ở đầu lớp để mở')}},true);
+
+/* ---- split at the playhead ---- */
+function splitAtHead(){const a=at(T);if(!a||a.b>=0){toast('Đưa đầu đọc vào giữa một cảnh (không phải lúc chuyển cảnh) rồi cắt');return}selS=a.a;splitScene(selS)}
+$('#tlSplit').addEventListener('click',splitAtHead);
+document.addEventListener('keydown',e=>{if(e.key!=='s'&&e.key!=='S'||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,textarea,select,[contenteditable]')||$('#modal').classList.contains('on'))return;e.preventDefault();splitAtHead()});
+setTimeout(()=>KEYS.splice(2,0,['S','Cắt cảnh tại đầu đọc'])); // KEYS is made later (p5.js)
+
+/* ---- several scenes at once ---- */
+const SELM=new Set(); // ids of the scenes picked with Shift/Ctrl+click
+$('#scenes').addEventListener('click',e=>{const sc=e.target.closest('.sc');if(!sc||e.target.closest('[data-op]'))return;const mod=e.shiftKey||e.ctrlKey||e.metaKey;if(!mod&&!SELM.size)return;
+ if(!mod){SELM.clear();return}e.stopImmediatePropagation();const i=+sc.dataset.i,s=P.scenes[i];if(!SELM.size&&P.scenes[selS])SELM.add(P.scenes[selS].id);
+ if(e.shiftKey&&!e.ctrlKey&&!e.metaKey&&P.scenes[selS]){const[a,b]=[Math.min(selS,i),Math.max(selS,i)];for(let k=a;k<=b;k++)SELM.add(P.scenes[k].id)}else if(SELM.has(s.id))SELM.delete(s.id);else SELM.add(s.id);renderScenes()},true);
+function selmDel(){const n=SELM.size;if(n<2||!confirm('Xoá '+n+' cảnh đã chọn?'))return;P.scenes=P.scenes.filter(s=>!SELM.has(s.id));if(!P.scenes.length)P.scenes.push(newScene({texts:[newText({text:'Cảnh mới'})]}));SELM.clear();selS=Math.min(selS,P.scenes.length-1);selT=0;commit();renderAll();toast('Đã xoá '+n+' cảnh · Ctrl+Z để hoàn tác')}
+function selmDup(){const out=[];for(const s of P.scenes){out.push(s);if(SELM.has(s.id)){const c=JSON.parse(JSON.stringify(s));c.id=uid();c.texts.forEach(t=>t.id=uid());(c.sprites||[]).forEach(t=>t.id=uid());out.push(c)}}const n=SELM.size;P.scenes=out;SELM.clear();commit();renderAll();toast('Đã nhân bản '+n+' cảnh')}
+{const _rs=renderScenes;renderScenes=function(){_rs();for(const id of[...SELM])if(!P.scenes.some(s=>s.id===id))SELM.delete(id);const box=$('#scenes');
+ box.querySelectorAll('.sc').forEach(el=>{const s=P.scenes[+el.dataset.i];el.classList.toggle('msel',!!s&&SELM.has(s.id))});
+ if(SELM.size>1){const h=box.querySelector('.h');if(h)h.insertAdjacentHTML('afterend',`<div class="selm" role="toolbar" aria-label="Các cảnh đã chọn"><b>Đã chọn ${SELM.size} cảnh</b><button class="btn sm" data-selm="dup">${ico('copy')} Nhân bản</button><button class="btn sm" data-selm="del">${ico('trash')} Xoá</button><button class="btn sm ib" data-selm="x" title="Bỏ chọn">${ico('x')}</button></div>`)}
+ const note=box.querySelector(':scope p.note:last-of-type');if(note&&!note.closest('.help')){note.outerHTML=`<details class="help"><summary title="Mẹo">${ico('help')} Mẹo</summary><p class="note">${note.innerHTML}<br>Shift / Ctrl + bấm cảnh để chọn nhiều cảnh.</p></details>`}}}
+$('#scenes').addEventListener('click',e=>{const b=e.target.closest('[data-selm]');if(!b)return;e.stopImmediatePropagation();const k=b.dataset.selm;if(k==='del')selmDel();else if(k==='dup')selmDup();else{SELM.clear();renderScenes()}},true);
+document.addEventListener('keydown',e=>{if(SELM.size>1&&(e.key==='Delete'||e.key==='Backspace')&&!e.target.closest('input,textarea,select')){e.preventDefault();e.stopImmediatePropagation();selmDel()}},true);
 
 /* ---------- UI: properties ---------- */
-const TABS=[['all','Chung'],['scene','Cảnh'],['text','Chữ'],['kids','Hoạt hình'],['trans','Chuyển'],['audio','Giọng & nhạc'],['proj','Xuất']];
+const TABS=[['all','Chung'],['scene','Cảnh'],['text','Chữ'],['kids','Sticker'],['trans','Chuyển'],['audio','Âm thanh'],['proj','Xuất']];
 const cur=()=>P.scenes[selS],curT=()=>cur()?.texts[selT];
 function tgt(pre){if(pre==='d'){ensureDef();return P.def}if(pre==='ck'){const s=cur();return s&&s.bg.keys?s.bg.keys[CK_SEL]||null:null}if(pre==='sp')return curSp();if(pre==='kd')return K();if(pre==='kf'){const s=cur();return s?(s.kfx||(s.kfx={type:'none',burst:-1})):null}if(/^c\d+$/.test(pre))return P.chars[+pre.slice(1)];if(/^d\d+$/.test(pre))return(P.dict||[])[+pre.slice(1)];return pre==='s'?cur():pre==='b'?cur()?.bg:pre==='t'?curT():pre==='tr'?cur()?.trans:pre==='v'?cur()?.voice:pre==='m'?P.music:pre==='vo'?P.voice:P}
-function val(b){const[pre,k]=b.split(':'),o=tgt(pre);if(pre==='ck'&&k==='at')return o?+(o.t*cur().dur).toFixed(2):'';if(pre==='ck'&&o&&o[k]==null)return CAM_DEF[k];return o&&o[k]!=null?o[k]:''}
+function val(b){const[pre,k]=b.split(':'),o=tgt(pre);if(pre==='ck'&&k==='at')return o?+(o.t*cur().dur).toFixed(2):'';if(pre==='ck'&&o&&o[k]==null)return CAM_DEF[k];if(k==='rot'&&o&&o[k]==null)return 0;return o&&o[k]!=null?o[k]:''}
 const F={
  rng:(b,l,mn,mx,st,u='')=>`<label class="f"><span>${l}<output>${esc(val(b))}${u}</output></span><input type="range" data-b="${b}" data-u="${u}" min="${mn}" max="${mx}" step="${st}" value="${esc(val(b))}"></label>`,
  num:(b,l,mn,mx,st)=>`<label class="f"><span>${l}</span><input type="number" data-b="${b}" min="${mn}" max="${mx}" step="${st}" value="${esc(val(b))}"></label>`,
@@ -3264,12 +3326,12 @@ let REC=null;
 function renderProps(){renderTabs();const s=cur(),pp=$('#pp');if(!s){pp.innerHTML='<div class="empty">Chưa có cảnh</div>';return}let h='';
  if(tab==='all')h+=defProps();
  else if(tab==='scene'){const b=s.bg;
-  h+=`<div class="grp" data-pf="bg"><h3>Cảnh ${selS+1}</h3>${defBanner(s)}<div class="row">${F.num('s:dur','Thời lượng (giây)',.5,120,.1)}${F.sel('b:type','Loại nền',[['gradient','Chuyển sắc'],['color','Màu trơn'],['media','Ảnh / video'],...(s.bg.type==='sketch'?[['sketch','Vẽ phác thảo']]:[]),...(s.bg.type==='stick'?[['stick','Người que']]:[])],1)}</div>${P.autoDur===false?'<p class="note">Tự căn thời lượng đang tắt (bật ở thẻ Giọng & nhạc).</p>':s.manualDur?'<div class="bar" style="align-items:center"><span class="tag">Đang chỉnh tay</span><button class="btn sm" data-act="dur-auto">Tự căn lại cảnh này</button></div>':`<span class="tag ok">Tự căn: ${MEDIA[s.voice.media]?'theo giọng đọc':'theo chữ trên màn hình'}${selS<P.scenes.length-1&&s.trans.type!=='none'?' + chuyển cảnh':''}</span>`}</div>`;
+  h+=`<div class="grp" data-pf="bg"><h3>Cảnh ${selS+1}</h3>${defBanner(s)}<div class="row">${F.num('s:dur','Thời lượng (giây)',.5,120,.1)}${F.sel('b:type','Loại nền',[['gradient','Chuyển sắc'],['color','Màu trơn'],['media','Ảnh / video'],...(s.bg.type==='sketch'?[['sketch','Vẽ phác thảo']]:[]),...(s.bg.type==='stick'?[['stick','Người que']]:[])],1)}</div>${P.autoDur===false?'<p class="note">Tự căn thời lượng đang tắt (bật ở thẻ Âm thanh).</p>':s.manualDur?'<div class="bar" style="align-items:center"><span class="tag">Đang chỉnh tay</span><button class="btn sm" data-act="dur-auto">Tự căn lại cảnh này</button></div>':`<span class="tag ok">Tự căn: ${MEDIA[s.voice.media]?'theo giọng đọc':'theo chữ trên màn hình'}${selS<P.scenes.length-1&&s.trans.type!=='none'?' + chuyển cảnh':''}</span>`}</div>`;
   {const txt=scriptOf(s),vi=isVi(txt),r=txt.trim()?sceneVoice(s):null,vm=MEDIA[s.voice.media],spc=charOf(s),recOn=REC&&REC.scene===s;
   h+=`<div class="grp"><h3>Giọng đọc của cảnh</h3><label class="f"><span>Người nói</span><select data-b="s:speaker" data-r><option value="">Người dẫn (giọng mặc định)</option>${P.chars.map(c=>`<option value="${esc(c.id)}"${s.speaker===c.id?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>${F.txt('s:script','Lời đọc (để trống thì đọc theo chữ trên cảnh)')}
   ${s.voice.media?`<div class="file"><button class="btn sm" data-act="v-play" aria-label="Nghe giọng của cảnh"${vm?'':' disabled'}>▶</button><small>${vm?esc(vm.name)+' · '+vm.dur.toFixed(1)+'s':'Giọng chưa được nạp lại'}</small><button class="btn sm" data-act="voice-x" aria-label="Bỏ giọng">✕</button></div>`:'<p class="note">Cảnh chưa có giọng trong video.</p>'}
   <div class="bar"><button class="btn sm ${recOn?'rec':''}" data-act="rec">${recOn?'■ Dừng ghi ('+Math.max(0,Math.round((performance.now()-REC.t0)/1000))+'s)':'🎙 Ghi âm giọng'}</button>${r&&r.type==='ai'?`<button class="btn pri sm" data-act="gen-one">${vm&&vm.ai?'Tạo lại giọng AI':'Tạo giọng AI'}</button>`:''}<button class="btn sm" data-act="say">▶ Nghe thử</button><button class="btn sm" data-act="voice">Chèn file mp3</button><button class="btn sm" data-act="fit">Khớp thời lượng</button>${vm?'<button class="btn sm" data-act="asr-one">💬 Phụ đề tự động (AI nghe lời)</button>':''}${hasCaption(s)?'<button class="btn sm" data-act="asr-del">🗑 Gỡ phụ đề tự động</button>':''}</div>${s.voice.words&&s.voice.wordsFor===s.voice.media?'<p class="note">✓ Phụ đề khớp '+s.voice.words.length+' từ theo giọng đọc.</p>':''}
-  <p class="note">${recOn?'Đang ghi âm… nói lời đọc của cảnh rồi bấm Dừng ghi. Giọng ghi được sẽ có trong video.':vm&&!vm.ai?'Giọng từ tệp / ghi âm của bạn · có trong video. Bấm 🎙 để ghi lại.':!txt.trim()?'Nhập lời đọc để tạo giọng, hoặc bấm Ghi âm để tự đọc.':r&&r.type==='ai'?(spc?esc(spc.name)+' · ':'')+'giọng AI '+esc(r.name)+' · có trong video.':(spc?'Nhân vật '+esc(spc.name)+' đang dùng giọng của máy, chỉ nghe thử. Gán giọng AI cho nhân vật ở thẻ Giọng & nhạc, hoặc ghi âm.':'Giọng '+LNAME(vi)+' đang chọn là giọng của máy, chỉ nghe thử. Bấm 🎙 Ghi âm để tự đọc, chèn file mp3, hoặc thêm giọng AI.')}</p>
+  <p class="note">${recOn?'Đang ghi âm… nói lời đọc của cảnh rồi bấm Dừng ghi. Giọng ghi được sẽ có trong video.':vm&&!vm.ai?'Giọng từ tệp / ghi âm của bạn · có trong video. Bấm 🎙 để ghi lại.':!txt.trim()?'Nhập lời đọc để tạo giọng, hoặc bấm Ghi âm để tự đọc.':r&&r.type==='ai'?(spc?esc(spc.name)+' · ':'')+'giọng AI '+esc(r.name)+' · có trong video.':(spc?'Nhân vật '+esc(spc.name)+' đang dùng giọng của máy, chỉ nghe thử. Gán giọng AI cho nhân vật ở thẻ Âm thanh, hoặc ghi âm.':'Giọng '+LNAME(vi)+' đang chọn là giọng của máy, chỉ nghe thử. Bấm 🎙 Ghi âm để tự đọc, chèn file mp3, hoặc thêm giọng AI.')}</p>
   <div class="row">${F.rng('v:vol','Âm lượng giọng',0,2,.05)}${F.num('v:delay','Bắt đầu sau (giây)',0,60,.1)}</div></div>`}
   if(b.type==='sketch'){const ST=DR_ST[drKey(b)];h+=`<div class="grp" data-pf="bg"><h3>✏️ Bức vẽ phác thảo</h3>${F.sel('b:style','Phong cách',DR_STYLES.map(x=>[x[0],x[1]+' · '+x[2]]),1)}<div class="row">${F.sel('b:ref','Ảnh gốc',[['intro','Hiện to rồi thu vào góc'],['corner','Luôn ở góc'],['none','Không hiện']],1)}${F.num('b:hold','Giữ bức hoàn chỉnh (giây)',0,20,.1)}</div><div class="row">${F.sel('b:bgPat','Nền',[['','Giấy trắng'],['dots','Chấm bi'],['rays','Tia sáng']],0)}${F.col('b:bgCol','Màu hoạ tiết')}</div>${F.col('b:paper','Màu giấy')}<p class="note">${ST?`${ST.strokes.length} nét · ${ST.face?'có khuôn mặt':'không thấy khuôn mặt'} · thời gian vẽ = thời lượng cảnh − giữ bức hoàn chỉnh.`:esc(DR_BUSY[drKey(b)+'!']||'Đang chuẩn bị nét vẽ…')}</p><div class="bar"><button class="btn sm" data-act="dr-img">Đổi ảnh…</button></div></div>`}
   if(b.type==='stick')h+=b.legacy?stickPropsLg(s):stickProps(s);
@@ -3287,7 +3349,7 @@ function renderProps(){renderTabs();const s=cur(),pp=$('#pp');if(!s){pp.innerHTM
   if(L){const fopts=[...FONTS.map(f=>[f[0],f[0]+(f[0]==='Bebas Neue'?' (không dấu)':'')]),...CUSTOM.map(f=>[f,f+' (tải lên)'])];
    h+=`<div class="grp"><h3>Kiểu nhanh</h3><div class="tg">${STYLES.map((s,i)=>`<button data-style="${i}" aria-pressed="${styleOn(L,s[1])}">${s[0]}</button>`).join('')}</div></div>`;
    h+=`<div class="grp"><h3>Nội dung & font</h3>${F.txt('t:text','Chữ (Enter để xuống dòng)')}<div class="row">${F.sel('t:font','Font',fopts)}${F.sel('t:weight','Độ đậm',[[400,'Thường'],[500,'Vừa'],[700,'Đậm'],[800,'Rất đậm'],[900,'Đậm nhất']])}</div><button class="btn sm" data-act="font-up">Tải font riêng (.ttf, .otf, .woff)</button>${F.rng('t:size','Cỡ chữ',16,320,1,'px')}<div class="row">${F.col('t:color','Màu chữ')}${F.sel('t:align','Căn lề',[['center','Giữa'],['left','Trái'],['right','Phải']])}</div><div class="row adv">${F.rng('t:lh','Giãn dòng',.8,2,.05)}${F.rng('t:ls','Giãn chữ',-5,30,1,'px')}</div>${F.chk('t:upper','VIẾT HOA')}</div>`;
-   h+=`<div class="grp"><h3>Vị trí</h3><div class="row">${F.rng('t:x','Ngang',0,100,.5,'%')}${F.rng('t:y','Dọc',0,100,.5,'%')}</div>${F.rng('t:maxW','Độ rộng tối đa',20,100,1,'%')}${s.bg.type==='media'&&MEDIA[s.bg.media]&&MEDIA[s.bg.media].kind==='image'?F.chk('t:behind','Đặt chữ phía sau chủ thể (AI tách người/vật ra trước chữ)',1)+(L.behind?`<p class="note">${esc(depthStatus(s.bg.media,s.bg)||'Đang chuẩn bị…')}</p>`:''):''}<div class="bar"><button class="btn sm" data-pos="15">Trên</button><button class="btn sm" data-pos="50">Giữa</button><button class="btn sm" data-pos="72">Dưới (an toàn)</button></div><p class="note">Khi kéo, chữ tự hít vào đường giữa (giữ Alt để tắt).</p></div>`;
+   h+=`<div class="grp"><h3>Vị trí</h3><div class="row">${F.rng('t:x','Ngang',0,100,.5,'%')}${F.rng('t:y','Dọc',0,100,.5,'%')}</div>${F.rng('t:maxW','Độ rộng tối đa',20,100,1,'%')}${F.rng('t:rot','Xoay',-180,180,1,'°')}${s.bg.type==='media'&&MEDIA[s.bg.media]&&MEDIA[s.bg.media].kind==='image'?F.chk('t:behind','Đặt chữ phía sau chủ thể (AI tách người/vật ra trước chữ)',1)+(L.behind?`<p class="note">${esc(depthStatus(s.bg.media,s.bg)||'Đang chuẩn bị…')}</p>`:''):''}<div class="bar"><button class="btn sm" data-pos="15">Trên</button><button class="btn sm" data-pos="50">Giữa</button><button class="btn sm" data-pos="72">Dưới (an toàn)</button></div><p class="note">Khi kéo, chữ tự hít vào đường giữa (giữ Alt để tắt).</p></div>`;
    h+=`<div class="grp adv"><h3>Viền, bóng & nền chữ</h3><div class="row">${F.col('t:stroke','Màu viền')}${F.rng('t:strokeW','Độ dày viền',0,24,1)}</div>${F.sel('t:shadow','Đổ bóng',[['none','Không'],['soft','Mềm'],['hard','Cứng'],['glow','Phát sáng (neon)']])}${F.sel('t:box','Nền chữ',[['none','Không'],['box','Hộp bo góc'],['line','Dải theo từng dòng']],1)}${L.box!=='none'?`<div class="row">${F.col('t:boxColor','Màu nền')}${F.rng('t:boxOp','Độ đục',0,1,.05)}</div>`:''}</div>`;
    h+=`<div class="grp"><h3>Hiệu ứng chữ</h3><div class="row">${F.sel('t:anIn','Hiệu ứng vào',TIN,1)}${F.num('t:inD','Thời gian vào (s)',.05,10,.05)}</div>${L.anIn==='chunks'?F.sel('t:chunk','Số từ mỗi cụm',[[1,'1 từ'],[2,'2 từ'],[3,'3 từ'],[4,'4 từ'],[5,'5 từ']])+'<p class="note">Chữ hiện từng cụm theo nhịp giọng đọc (kiểu phụ đề Shorts).</p>':''}<div class="row">${F.sel('t:anOut','Hiệu ứng ra',TOUT)}${F.num('t:outD','Thời gian ra (s)',.05,5,.05)}</div><div class="row">${F.num('t:start','Hiện từ giây',0,120,.1)}${F.num('t:end','Ẩn ở giây (0 = hết cảnh)',0,120,.1)}</div>${L.anIn!=='chunks'?F.chk('t:kar','Tô sáng từng từ (karaoke)',1)+(L.kar?F.col('t:hl','Màu tô sáng'):''):''}<button class="btn sm" data-act="t-replay">▶ Xem lại hiệu ứng</button></div>`}}
  else if(tab==='kids')h+=kidsProps(s);
@@ -3569,7 +3631,7 @@ async function exportMP4(force){
   if(miss.length&&hasAI()){for(const k of['vi','en'])if(String(P.voice[k]||'').startsWith('dev:'))P.voice[k]='';/* keep every AI voice the user set up; only characters without one (none, device voice, or a voice this browser does not have) get one */const redo=(P.chars||[]).filter(c=>{const r=resolveSel(c.voice);return!r||r.type!=='ai'}),gone=redo.filter(c=>String(c.voice||'').startsWith('piper:')).map(c=>c.name+' ('+c.voice.slice(6)+')');redo.forEach(c=>c.voice='');if(redo.length)assignVoices(redo,true);if(gone.length)toast('Trình duyệt này chưa có giọng của '+gone.join(', ')+' → dùng giọng AI khác');
    if((await genAll(false,'xuất video'))?.stopped)return;hideModal();const left=P.scenes.filter(s=>!MEDIA[s.voice.media]&&scriptOf(s).trim());if(!left.length){commit();renderAll();return exportMP4(true)}miss.splice(0,miss.length,...left)}
   if(miss.length&&(hasAI()||hasVoice||scripted)){const canGen=miss.some(s=>{const r=sceneVoice(s);return r&&r.type==='ai'});
-   modal(`<h2>${miss.length} cảnh chưa có giọng trong video</h2><p>Giọng bạn nghe khi xem trước là giọng của máy, chỉ để nghe thử, <b>không được ghi vào MP4</b>.</p>${canGen?'<p class="note">Tool sẽ đọc lời của các cảnh này bằng giọng AI đã chọn rồi xuất video.</p>':'<p class="note">Bấm 🎙 Ghi âm ở thẻ Cảnh để tự đọc, chèn file mp3, hoặc thêm giọng AI ở thẻ Giọng & nhạc.</p>'}<div class="bar">${canGen?'<button class="btn pri" data-m="gen-export">Tạo giọng rồi xuất</button>':''}<button class="btn" data-m="export-anyway">Vẫn xuất không có giọng</button><button class="btn" data-m="close">Huỷ</button></div>`);return}}
+   modal(`<h2>${miss.length} cảnh chưa có giọng trong video</h2><p>Giọng bạn nghe khi xem trước là giọng của máy, chỉ để nghe thử, <b>không được ghi vào MP4</b>.</p>${canGen?'<p class="note">Tool sẽ đọc lời của các cảnh này bằng giọng AI đã chọn rồi xuất video.</p>':'<p class="note">Bấm 🎙 Ghi âm ở thẻ Cảnh để tự đọc, chèn file mp3, hoặc thêm giọng AI ở thẻ Âm thanh.</p>'}<div class="bar">${canGen?'<button class="btn pri" data-m="gen-export">Tạo giọng rồi xuất</button>':''}<button class="btn" data-m="export-anyway">Vẫn xuất không có giọng</button><button class="btn" data-m="close">Huỷ</button></div>`);return}}
  if(!('VideoEncoder' in window)||!window.Mp4Muxer){modal(`<h2>Trình duyệt chưa hỗ trợ</h2><p>Hãy mở công cụ bằng Chrome hoặc Edge (bản 94 trở lên) trên máy tính để xuất MP4.</p><button class="btn" data-m="close">Đóng</button>`);return}
  applyAutoDur();pause();exArm();exporting=true;
  modal(`<h2>Đang xuất video</h2><p id="ex-st" class="note">Chuẩn bị…</p><div class="prog"><i id="ex-pg"></i></div><button class="btn" data-m="cancel">Huỷ</button>`);
@@ -3754,7 +3816,7 @@ function pathProps(s){const b=s.bg,K=(b.keys||[]).slice().sort((x,y)=>x.t-y.t);b
  if(k)h+=`<div class="row">${F.rng('ck:cx','Dời ngang',-.25,.25,.005)}${F.rng('ck:cy','Dời dọc',-.2,.2,.005)}</div><div class="row">${F.rng('ck:cz','Tiến (+) / lùi (−)',-.2,.6,.01)}${F.rng('ck:k','Zoom ống kính',.7,1.8,.01)}</div><div class="row">${F.rng('ck:roll','Nghiêng máy',-.2,.2,.005)}${F.num('ck:at','Thời điểm (giây)',0,s.dur,.1)}</div>`;
  h+=`<div class="row">${F.chk('b:pathPin','Giữ chủ thể đứng yên trên khung (xoay quanh chủ thể)',1)}${F.sel('b:pathEase','Kiểu chuyển động',[['smooth','Mượt qua các điểm'],['linear','Đều']])}</div></div>`;return h}
 cv.addEventListener('pointerdown',e=>{const s=cur();if(!s||CINE_BRUSH||tab!=='scene'||s.bg.cine!=='path')return;const K=s.bg.keys||[],k=K[CK_SEL];if(!k)return;
- {const rr=cv.getBoundingClientRect(),px=(e.clientX-rr.left)/rr.width*P.w,py=(e.clientY-rr.top)/rr.height*P.h;for(const L of s.texts){const h=hits[L.id];if(h&&px>=h.x&&px<=h.x+h.w&&py>=h.y&&py<=h.y+h.h)return}}
+ {const rr=cv.getBoundingClientRect(),px=(e.clientX-rr.left)/rr.width*P.w,py=(e.clientY-rr.top)/rr.height*P.h;for(const L of s.texts){const h=hits[L.id];if(hitIn(h,px,py))return}}
  const r=cv.getBoundingClientRect(),x0=e.clientX,y0=e.clientY,o={cx:+k.cx||0,cy:+k.cy||0,cz:+k.cz||0};e.stopImmediatePropagation();e.preventDefault();cv.setPointerCapture(e.pointerId);
  const mv=ev=>{const dx=(ev.clientX-x0)/r.height,dy=(ev.clientY-y0)/r.height;if(ev.shiftKey)k.cz=+clamp(o.cz-dy*.8,-.2,.6).toFixed(3);else{k.cx=+clamp(o.cx-dx*.5,-.25,.25).toFixed(4);k.cy=+clamp(o.cy-dy*.5,-.2,.2).toFixed(4)}dirty=true};
  const up=()=>{cv.removeEventListener('pointermove',mv,true);cv.removeEventListener('pointerup',up,true);commit();renderProps()};cv.addEventListener('pointermove',mv,true);cv.addEventListener('pointerup',up,true)},true);
@@ -3823,11 +3885,11 @@ function defFill(){ensureDef();for(const s of P.scenes)if(!s.own){s.own={};for(c
 function defMark(field){const k=DEF_OF[field],s=cur();if(!k||!s)return;ensureDef();s.own=s.own||{};if(!s.own[k]){s.own[k]=1;renderProps()}}
 function defReset(s){s.own={};for(const k of DEF_KEYS)defApplyTo(s,k)}
 function defBanner(s){ensureDef();const own=DEF_KEYS.filter(k=>s.own&&s.own[k]);return own.length?`<p class="note">Cảnh này chỉnh riêng: <b>${own.map(k=>DEF_NAMES[k]).join(', ')}</b>. <button class="btn sm" data-act="def-reset">↺ Về cài đặt chung</button></p>`:`<p class="note">Cảnh này dùng <a href="#" data-act="go-def">cài đặt chung</a>; chỉnh ở đây là riêng cho cảnh này.</p>`}
-function defProps(){ensureDef();const n=P.scenes.length,mine=P.scenes.filter(s=>!DEF_KEYS.some(k=>s.own&&s.own[k])).length,stick=P.scenes.some(defStick);
+function defProps(){ensureDef();const n=P.scenes.length,mine=P.scenes.filter(s=>!DEF_KEYS.some(k=>s.own&&s.own[k])).length,stick=P.scenes.some(defStick),flat=P.scenes.some(s=>s.bg.type==='gradient'||s.bg.type==='color');
  const fonts=[...FONTS.map(f=>[f[0],f[0]+(f[0]==='Bebas Neue'?' (không dấu)':'')]),...CUSTOM.map(f=>[f,f+' (tải lên)'])];
  return `<div class="grp"><h3>⚙ Cài đặt chung cho mọi cảnh</h3><p class="note">Đổi ở đây là đổi cho mọi cảnh chưa chỉnh riêng (${mine}/${n} cảnh đang dùng hoàn toàn chung). Muốn một cảnh khác đi: chọn cảnh đó và chỉnh ở thẻ Cảnh / Chữ / Chuyển.</p>${mine<n?'<button class="btn sm" data-act="def-all">Dùng cài đặt chung cho mọi cảnh (bỏ chỉnh riêng)</button>':''}</div>
- <div class="grp"><h3>Nền</h3><div class="row">${F.sel('d:bgType','Kiểu nền',[['gradient','Chuyển sắc'],['color','Màu trơn']],1)}${F.col('d:c1','Màu 1')}${P.def.bgType==='gradient'?F.col('d:c2','Màu 2'):''}</div>${P.def.bgType==='gradient'?F.rng('d:angle','Góc',0,360,5,'°'):''}<p class="note">Cho các cảnh nền màu; cảnh dùng ảnh / video hay hoạt hình giữ nền của mình.</p>${F.sel('d:filter','Bộ lọc màu',FILTERS)}</div>
- <div class="grp"><h3>Chữ</h3>${F.sel('d:font','Font chữ trên cảnh',fonts)}</div>
+ ${flat?`<div class="grp"><h3>Nền</h3><div class="row">${F.sel('d:bgType','Kiểu nền',[['gradient','Chuyển sắc'],['color','Màu trơn']],1)}${F.col('d:c1','Màu 1')}${P.def.bgType==='gradient'?F.col('d:c2','Màu 2'):''}</div>${P.def.bgType==='gradient'?F.rng('d:angle','Góc',0,360,5,'°'):''}<p class="note">Cho các cảnh nền màu; cảnh dùng ảnh / video hay hoạt hình giữ nền của mình.</p>${F.sel('d:filter','Bộ lọc màu',FILTERS)}</div>`:`<div class="grp"><h3>Màu sắc</h3>${F.sel('d:filter','Bộ lọc màu',FILTERS)}</div>`}
+ <div class="grp"><h3>Chữ</h3>${F.sel('d:font','Font chữ trên cảnh (cả lớp chữ thêm sau)',fonts)}</div>
  ${stick?`<div class="grp"><h3>Hoạt hình nhân vật</h3>${F.sel('d:place','Bối cảnh',ST_PLACES.filter(p=>p[0]!=='media').map(p=>p[0]==='auto'?['auto','Theo từng cảnh (tự đoán)']:p))}<div class="row">${F.sel('d:bstyle','Kiểu bong bóng',ST_BSTYLES)}${F.sel('d:bhl','Màu chữ đang đọc',ST_BHL)}</div>${F.sel('d:bfont','Font bong bóng',stBubbleFonts())}${stBubbleAllBtns()}</div>`:''}
  <div class="grp"><h3>Chuyển cảnh</h3><div class="row">${F.sel('d:trType','Kiểu chuyển',TRANS)}${F.num('d:trD','Thời lượng (giây)',.2,2,.05)}</div></div>`}
 
@@ -4100,7 +4162,7 @@ function speechTick(){if(!P.voice.preview)return;const st=at(T);if(!st)return;co
   if(r.type==='dev'){let say=txt;if(frac>0){const w=prepText(txt,isVi(txt)||/\d/.test(txt)).split(/\s+/).filter(Boolean);say=w.slice(Math.min(w.length-1,Math.round(frac*w.length))).join(' ')}
    speakDevice(say,r.voice,r.rate||1,true).then(sec=>{if(frac===0&&sec>.3&&P.scenes[i]===sc){sc.mDur=Math.round(sec*100)/100;sc.mText=txt;learned=true}})}
   else synth(txt,r.name,r).then(b=>{if(playing&&lastSpoken===i)playBuf(b,late)}).catch(()=>{})},wait)}
-async function genVoice(s,idx){const text=scriptOf(s),vi=isVi(text),r=sceneVoice(s),c=charOf(s);if(!r||r.type!=='ai')throw new Error(c?'Nhân vật '+c.name+' chưa được gán giọng AI. Chọn giọng cho nhân vật ở thẻ Giọng & nhạc.':'Chưa có giọng AI '+LNAME(vi)+'. Nạp hoặc chọn giọng AI ở thẻ Giọng & nhạc.');
+async function genVoice(s,idx){const text=scriptOf(s),vi=isVi(text),r=sceneVoice(s),c=charOf(s);if(!r||r.type!=='ai')throw new Error(c?'Nhân vật '+c.name+' chưa được gán giọng AI. Chọn giọng cho nhân vật ở thẻ Âm thanh.':'Chưa có giọng AI '+LNAME(vi)+'. Nạp hoặc chọn giọng AI ở thẻ Âm thanh.');
  const buf=await synth(text,r.name,r);const id=uid();/* the old voice stays in MEDIA for undo; pruneMedia frees it on project switch */MEDIA[id]={kind:'audio',name:'Giọng AI · '+(c?c.name+' · ':'')+r.name,buf,dur:buf.duration,ai:true,model:r.name,spk:r.spk|0,segs:buf.segs||null};s.voice.media=id;if(P.autoFit)fitVoice(s);return buf}
 /* an AI voice clip made with a voice the scene no longer resolves to (default or character voice changed after generating) */
 function staleVoice(s){const m=MEDIA[s.voice.media];if(!m||!m.ai||!m.model)return false;const r=sceneVoice(s);return!!r&&r.type==='ai'&&(m.model!==r.name||(m.spk|0)!==(r.spk|0))}
@@ -4189,7 +4251,7 @@ function batchDialog(){pause();modal(`<h2>Làm video hàng loạt</h2>
 <div class="row"><label class="f"><span>Kiểu phụ đề</span><select id="bt-style">${STYLES.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join('')}</select></label><label class="f"><span>Vị trí chữ</span><select id="bt-pos"><option value="70">Dưới (vùng an toàn)</option><option value="50">Giữa</option><option value="22">Trên</option></select></label></div>
 <label class="f"><span>Kiểu hiển thị hội thoại</span><select id="bt-dlay"><option value="bubble">Bong bóng chat trái / phải</option><option value="sub">Phụ đề có tên người nói</option></select></label>
 <label class="ck"><input type="checkbox" id="bt-intro" checked> Thêm cảnh mở đầu hiện tiêu đề</label><label class="ck"><input type="checkbox" id="bt-bg" checked> Dùng nền của cảnh đầu trong dự án đang mở</label><label class="ck"><input type="checkbox" id="bt-kar" checked> Tô sáng từng từ theo giọng đọc</label><label class="ck"><input type="checkbox" id="bt-srt" checked> Kèm file phụ đề .SRT cho mỗi video</label>
-${hasAI()?'<label class="ck"><input type="checkbox" id="bt-ai" checked> Tạo giọng đọc AI (có trong video)</label>':'<p class="note">Chưa có giọng AI: video sẽ không có giọng đọc. Thêm giọng AI ở thẻ Giọng & nhạc nếu cần.</p>'}
+${hasAI()?'<label class="ck"><input type="checkbox" id="bt-ai" checked> Tạo giọng đọc AI (có trong video)</label>':'<p class="note">Chưa có giọng AI: video sẽ không có giọng đọc. Thêm giọng AI ở thẻ Âm thanh nếu cần.</p>'}
 <div class="bar"><button class="btn pri" data-m="batch-go">Bắt đầu làm</button><button class="btn" data-m="close">Huỷ</button></div>`);
  const ta=$('#bt-txt'),upd=()=>{const n=batchRows(ta.value).length;$('#bt-count').textContent=n?`Nhận được ${n} video.`:''};ta.addEventListener('input',upd);setTimeout(()=>ta.focus(),50)}
 async function batchRun(){const rows=batchRows($('#bt-txt').value);if(!rows.length){toast('Chưa có dòng nào');return}
@@ -5097,8 +5159,9 @@ function stTowardOthers(xs,i){let s=0,n=0;xs.forEach((v,j)=>{if(j!==i){s+=v;n++}
 const ST_HIT={},ST_BUB={}; // ST_BUB: the speech bubble box of each scene
 function stickDraw(ctx,R,sc,lt){if(sc.bg.legacy)return stickDrawLg(ctx,R,sc,lt);const b=sc.bg,W=R.W,H=R.H,port=H>W*1.2,place=b.place||'park',k=Math.min(2,R.scale||1),stick=(P.chars||[]).every(c=>(c.look||'cute')==='stick'),gy=H*(port?.84:.88),cast=b.cast||[],nC=cast.length,FH=stick?Math.min(H*(port?.44:.6),W*.5):Math.min(H*(port?.5:.62),W*(nC>=4?.47:nC===3?.56:.66)),boil=stick?Math.floor(lt*8):0;
  const n=cast.length,BL=stBlocking().get(sc)||null,xs=cast.map((c,i)=>W*(BL&&BL[c.id]?BL[c.id][1]:stSpot(n,i))),sp=cast.findIndex(c=>c.id===b.who),vm=MEDIA[sc.voice&&sc.voice.media],tl=(TL().find(x=>x.s===sc)||{start:0}).start+lt;
+ cast.forEach((c,i)=>{if(c.dx)xs[i]+=c.dx*W}); // moved by hand on the frame
  /* camera: wide shot or a slow push on the speaker */
- const gw=stGw(sc),shot=stShot(sc);if(!port&&sp>=0&&BL&&BL[cast[sp].id]){const[fr,to]=BL[cast[sp].id];xs[sp]=W*drMix(fr,to,Math.min(1,lt/1.2))}let z=1+.03*Math.min(1,lt/Math.max(1,sc.dur)),fx=W/2,fy=H/2;if(shot==='close'&&sp>=0){z=(port?1.6:1.3)+.06*Math.min(1,lt/Math.max(1,sc.dur));fx=xs[sp];fy=gy-FH*.62}fx=Math.min(W-W/(2*z),Math.max(W/(2*z),fx));fy=Math.min(H-H/(2*z),Math.max(H/(2*z),fy));
+ const gw=stGw(sc),shot=stShot(sc);if(!port&&sp>=0&&BL&&BL[cast[sp].id]){const[fr,to]=BL[cast[sp].id];xs[sp]=W*drMix(fr,to,Math.min(1,lt/1.2))+(cast[sp].dx||0)*W}let z=1+.03*Math.min(1,lt/Math.max(1,sc.dur)),fx=W/2,fy=H/2;if(shot==='close'&&sp>=0){z=(port?1.6:1.3)+.06*Math.min(1,lt/Math.max(1,sc.dur));fx=xs[sp];fy=gy-FH*.62}fx=Math.min(W-W/(2*z),Math.max(W/(2*z),fx));fy=Math.min(H-H/(2*z),Math.max(H/(2*z),fy));
  /* one continuous shot with the line before: glide the camera from its last framing */
  ({z,fx,fy}=stCamGlide(sc,lt,W,H,{z,fx,fy}));
  ctx.save();ctx.translate(W/2,H/2);ctx.scale(z,z);ctx.translate(-fx,-fy);
@@ -5107,8 +5170,9 @@ function stickDraw(ctx,R,sc,lt){if(sc.bg.legacy)return stickDrawLg(ctx,R,sc,lt);
   const scr=stScrollAt(sc,lt)*W*.07;stTile(ctx,far,par+scr*.45,W,H);stSetLive(ctx,place,W,H,gy,tl);stTile(ctx,near,scr,W,H)}
  /* the cast: pop in on the first scene, soft ground shadows, effects above heads */
  const heads=[],fxList=[],RE=stReactOf(sc);cast.forEach((c,i)=>{const ch=P.chars.find(z=>z.id===c.id)||{color:'#888',acc:'none'},isSp=i===sp,act=c.act&&c.act!=='auto'?c.act:isSp?'talk':'idle',f=c.face||(sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i])||1:stTowardOthers(xs,i)||1);
+  const FHc=FH*(c.sc||1),gyc=gy+(c.dy||0)*H; // size and place set by hand
   let x0=xs[i],moving=false,mdur=act==='run'?1.1:2.2,fdir=f,mvd=0;
-  if(BL&&BL[c.id]){const[fr,to]=BL[c.id],dist=Math.abs(to-fr)*W,spd=W*(act==='run'?.75:.32);mdur=Math.min(act==='run'?1.6:2.4,Math.max(.01,dist/spd));const q=Math.min(1,lt/mdur),e=q*q*(3-2*q);x0=W*drMix(fr,to,e);moving=dist>W*.02&&lt<mdur;if(moving)fdir=Math.sign(to-fr)||f;if(dist>W*.02)mvd=Math.sign(to-fr)}
+  if(BL&&BL[c.id]){const[fr,to]=BL[c.id],dist=Math.abs(to-fr)*W,spd=W*(act==='run'?.75:.32);mdur=Math.min(act==='run'?1.6:2.4,Math.max(.01,dist/spd));const q=Math.min(1,lt/mdur),e=q*q*(3-2*q);x0=W*drMix(fr,to,e)+(c.dx||0)*W;moving=dist>W*.02&&lt<mdur;if(moving)fdir=Math.sign(to-fr)||f;if(dist>W*.02)mvd=Math.sign(to-fr)}
   else{if(act==='walk'||act==='run'){const q=Math.min(1,lt/mdur),from=x0-f*W*(act==='run'?.55:.3);x0=drMix(from,x0,q<1?q*(2-q):1)}moving=(act==='walk'||act==='run')&&lt<mdur;if(act==='walk'||act==='run')mvd=f}
   let a=moving?(act==='run'?'run':'walk'):act==='walk'||act==='run'?(isSp?'talk':'idle'):act;if(ch.dancer&&a==='idle')a='dance';if(gw&&!moving&&['stroll','idle','talk'].includes(a)&&(!c.act||['auto','idle','talk','stroll'].includes(c.act))&&!stOff(x0/W)){a='stroll';fdir=gw.dir}
   let kk=Math.min(1,lt/.3);if(RE&&!isSp&&!moving&&a==='idle'&&(!c.act||c.act==='auto')&&lt>=RE.t0){a=RE.act;kk=Math.min(1,(lt-RE.t0)/.35)}
@@ -5116,9 +5180,9 @@ function stickDraw(ctx,R,sc,lt){if(sc.bg.legacy)return stickDrawLg(ctx,R,sc,lt);
   pose.yaw=a==='stroll'?gw.dir*.75:stTurn(moving,lt,mdur,fdir,isSp?stTowardOthers(xs,i):sp>=0?Math.sign(xs[sp]-xs[i]):0);
   let mk=0;if(isSp&&vm&&vm.buf){const tt=lt-voStart(sc);if(tt>=0&&tt<vm.dur){const e=stEnv(vm);mk=e[Math.min(e.length-1,Math.floor(tt*30))]||0}}else if(isSp&&!vm){const tt=lt-.2,ed=Math.max(.5,estDur(sc.script||'')-.6);if(tt>0&&tt<ed)mk=Math.max(0,sn(tt*13))*.8}
   const look=sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):a==='think'?.3:0,blink=((lt+i*1.7)%3.4)<.12,pop=b.enter?stEase((lt-i*.18)/.5):1;if(pop<=0)return;
-  ctx.save();if(pop<1){ctx.translate(x0,gy);ctx.scale(pop,pop);ctx.translate(-x0,-gy)}
-  if(!stick&&place!=='none'){ctx.fillStyle='rgba(0,0,0,.16)';ctx.beginPath();ctx.ellipse(x0,gy+FH*.01,FH*.2*(1-pose.jump*1.5),FH*.03,0,0,7);ctx.fill()}
-  const r=stCharacter(ctx,{cx:x0,gy,H:FH,pose,lag:stLag(a==='stroll'?'loop':'',lt,mdur,a==='stroll'?gw.dir:mvd,a==='run',(pose.jump-stPose(a,Math.max(0,lt-.08),fdir,{toward:1}).jump)/.08),ch,boil,look,mk,blink,seed:i*101+7,t:lt+i*.7,act:a,prev3:(lt<.4&&stPrevAct(sc,c.id))||'idle',k3:kk,want:moving?fdir:sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):stTowardOthers(xs,i)});r.x0=x0;heads[i]=r;ctx.restore();
+  ctx.save();if(pop<1){ctx.translate(x0,gyc);ctx.scale(pop,pop);ctx.translate(-x0,-gyc)}
+  if(!stick&&place!=='none'){ctx.fillStyle='rgba(0,0,0,.16)';ctx.beginPath();ctx.ellipse(x0,gyc+FHc*.01,FHc*.2*(1-pose.jump*1.5),FHc*.03,0,0,7);ctx.fill()}
+  const r=stCharacter(ctx,{cx:x0,gy:gyc,H:FHc,pose,lag:stLag(a==='stroll'?'loop':'',lt,mdur,a==='stroll'?gw.dir:mvd,a==='run',(pose.jump-stPose(a,Math.max(0,lt-.08),fdir,{toward:1}).jump)/.08),ch,boil,look,mk,blink,seed:i*101+7,t:lt+i*.7,act:a,prev3:(lt<.4&&stPrevAct(sc,c.id))||'idle',k3:kk,want:moving?fdir:sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):stTowardOthers(xs,i)});r.x0=x0;r.gy=gyc;r.fh=FHc;heads[i]=r;ctx.restore();
   const fxk=b.ending?'confetti':b.title?(i%2?'wave':'jump'):isSp&&b.mood==='love'?'love':['cheer','clap','laugh','surprise','sad','angry','scared','facepalm','dance','sleep','jump','shrug'].includes(a)?a:isSp&&a==='think'?'think':'';if(fxk)fxList.push([fxk,r,i])});
  for(const[kd,r,i]of fxList)stFx(ctx,kd,r.head,r.r,lt,FH,i*31+7);
  ctx.restore();
@@ -5128,7 +5192,7 @@ function stickDraw(ctx,R,sc,lt){if(sc.bg.legacy)return stickDrawLg(ctx,R,sc,lt);
  let topY=0;if(b.card)topY=stCardDraw(ctx,b.card,W,H,lt);if(b.title)stBigTitle(ctx,b.title,W,H,lt);if(b.ending)stBigTitle(ctx,b.ending,W,H,lt);
  /* speech bubble in screen space with read-along highlight (or a narration card) */
  const txt=stClean(sc.script||''),kk=Math.max(0,Math.min(1,(lt-.1)/.25)),scr=p=>[(p[0]-fx)*z+W/2,(p[1]-fy)*z+H/2];
- ST_HIT[sc.id]=heads.map((r,i)=>{if(!r||!r.head)return null;const cx0=r.x0!=null?r.x0:r.head[0],hw=Math.max(r.r*1.08,FH*.3),a=scr([Math.min(cx0,r.head[0])-hw,Math.min(r.head[1]-r.r*1.3,gy-FH*1.04)]),b2=scr([Math.max(cx0,r.head[0])+hw,gy+FH*.04]);return{id:cast[i].id,x:a[0],y:a[1],w:b2[0]-a[0],h:b2[1]-a[1]}}).filter(Boolean);
+ ST_HIT[sc.id]=heads.map((r,i)=>{if(!r||!r.head)return null;const fh=r.fh||FH,g0=r.gy||gy,cx0=r.x0!=null?r.x0:r.head[0],hw=Math.max(r.r*1.08,fh*.3),a=scr([Math.min(cx0,r.head[0])-hw,Math.min(r.head[1]-r.r*1.3,g0-fh*1.04)]),b2=scr([Math.max(cx0,r.head[0])+hw,g0+fh*.04]);return{id:cast[i].id,i,z,x:a[0],y:a[1],w:b2[0]-a[0],h:b2[1]-a[1]}}).filter(Boolean);
  let prog=1;if(txt){if(vm){const d0=voStart(sc);prog=(lt-d0)/Math.max(.3,vm.dur*.95)}else prog=(lt-.25)/Math.max(.5,estDur(txt)-.5)}
  ST_BUB[sc.id]=null;if(txt&&b.bubble!==false){const hs=sp>=0&&heads[sp];if(hs){const hp=scr(hs.head);ST_BUB[sc.id]=stBubble(ctx,txt,hp[0],hp[1]-hs.r*z,W,H,kk,(cast[sp]&&cast[sp].act)==='think',prog,topY,stBubbleFor(b,cast[sp]),stBubbleOpt(b))}
   else{ctx.save();ctx.globalAlpha=kk;const fs=Math.min(W,H)*.05;ctx.font=`600 ${fs}px "Be Vietnam Pro",sans-serif`;const words=txt.split(/\s+/),lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(ctx.measureText(t).width>W*.78&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);
@@ -5409,12 +5473,12 @@ function stickDialogLg(){pause();modal(`<h2>🕴 Hoạt hình người que từ 
  <div class="grp"><label class="f"><span>Kịch bản</span><textarea id="st-txt" rows="10">${esc(ST_SAMPLE_LG)}</textarea></label>
  <div class="row"><label class="f"><span>Bối cảnh</span><select id="st-place">${ST_PLACES_LG.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('')}</select></label><label class="f"><span>Hiện lời thoại</span><select id="st-show"><option value="bubble">Bong bóng thoại</option><option value="cap">Phụ đề dưới</option><option value="both">Cả hai</option></select></label></div>
  <div class="row"><label class="f"><span>Khung hình</span><select id="st-asp"><option value="9:16">Shorts dọc 9:16</option><option value="16:9">Video dài ngang 16:9</option><option value="1:1">Vuông 1:1</option></select></label></div>
- <label class="ck"><input type="checkbox" id="st-voice" checked> Tạo giọng AI cho từng nhân vật (cần giọng AI ở thẻ Giọng & nhạc)</label>
+ <label class="ck"><input type="checkbox" id="st-voice" checked> Tạo giọng AI cho từng nhân vật (cần giọng AI ở thẻ Âm thanh)</label>
  <label class="ck"><input type="checkbox" id="st-new" checked> Làm dự án mới (bỏ chọn để thêm vào cuối dự án đang mở)</label></div>
  <div class="bar"><button class="btn pri" data-m="stl-go">Dựng hoạt hình</button><button class="btn" data-m="close">Huỷ</button></div>`)}
 function stickPropsLg(s){const b=s.bg,cast=b.cast||[];return `<div class="grp"><h3>🕴 Người que</h3>${F.sel('b:place','Bối cảnh',ST_PLACES_LG.filter(p=>p[0]!=='auto'),0)}${F.chk('b:bubble','Hiện bong bóng thoại')}${stBubbleAllBtns()}
  ${cast.map((c,i)=>{const ch=P.chars.find(z=>z.id===c.id);return `<label class="f"><span>${esc(ch?ch.name:'Nhân vật')}${c.id===b.who?' (đang nói)':''}</span><select data-stact="${i}">${ST_ACTS.map(a=>`<option value="${a[0]}"${(c.act||'auto')===a[0]?' selected':''}>${a[1]}</option>`).join('')}</select></label>`}).join('')}
- <p class="note">Lời thoại và người nói sửa ở nhóm Giọng đọc của cảnh. Đổi phụ kiện / màu nhân vật ở thẻ Giọng & nhạc → Nhân vật.</p></div>`}
+ <p class="note">Lời thoại và người nói sửa ở nhóm Giọng đọc của cảnh. Đổi phụ kiện / màu nhân vật ở thẻ Âm thanh → Nhân vật.</p></div>`}
 
 async function stickGoLg(){ST_BGM=null;const raw=$('#st-txt')?$('#st-txt').value:'';return stickGo({aspect:$('#st-asp')&&$('#st-asp').value,text:raw,look:'stick',legacy:true,bookends:false,place:$('#st-place')&&$('#st-place').value,show:$('#st-show')&&$('#st-show').value,voice:$('#st-voice')&&$('#st-voice').checked,fresh:!$('#st-new')||$('#st-new').checked,faces:[]})}
 /* ===== Character library: pick a folder of character pictures once; it is kept in the browser (IndexedDB) and reused by every
@@ -6021,7 +6085,7 @@ function st3Options(ch){const cur=ch.model3d&&MEDIA[ch.model3d]?'m:'+ch.model3d:
 /* ===== click-to-focus panel: click a character in the preview and the panel shows only that character's settings;
    click the background and it shows only the background's. Text and sticker clicks are handled in p2.js. ===== */
 let PF=null; // {k:'char'|'bg', sc:scene id, id?:character id}
-const pfIn=(h,x,y)=>h&&x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h;
+const pfIn=hitIn;
 function pfName(){if(!PF)return'';if(PF.k==='bg')return'Nền & bối cảnh';const ch=P.chars.find(c=>c.id===PF.id);return ch?ch.name:'Nhân vật'}
 
 /* the scene tab after a focus click: keep only the groups for what was clicked, opened, with a way back */
@@ -6049,13 +6113,15 @@ cv.addEventListener('pointerdown',e=>{const s0=at(T);if(!s0||s0.b>=0)return;cons
 cv.addEventListener('pointermove',e=>{if(e.buttons)return;const s0=at(T);let c='';if(s0&&s0.b<0){const sc=P.scenes[s0.a],r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*P.w,y=(e.clientY-r.top)/r.height*P.h;
  if(sc.texts.some(L=>pfIn(hits[L.id],x,y))||(sc.bg.type==='stick'&&(ST_HIT[sc.id]||[]).some(h=>pfIn(h,x,y))))c='pointer'}if(cv.style.cursor!==c)cv.style.cursor=c});
 /* a dashed outline around the character being edited (preview only, paused) */
+/* draw in a turned box's own frame (turned text) */
+const pfTurn=b=>{if(b&&b.rot){cx.translate(b.cx,b.cy);cx.rotate(b.rot*Math.PI/180);cx.translate(-b.cx,-b.cy)}};
 /* the box being edited: the clicked character, or the selected text layer in the Chữ tab (paused only) */
 function pfBox(){const s0=at(T);if(playing||!s0||s0.b>=0)return null;const sc=P.scenes[s0.a];
  if(PF&&PF.k==='char'&&sc.id===PF.sc)return (ST_HIT[PF.sc]||[]).find(z=>z.id===PF.id)||null;
  if(PF&&PF.k==='bg'&&sc.id===PF.sc)return{x:8,y:8,w:P.w-16,h:P.h-16};
- if(tab==='text'&&s0.a===selS){const L=curT();const h=L&&hits[L.id];if(h)return{x:h.x-12,y:h.y-10,w:h.w+24,h:h.h+20}}return null}
+ if(tab==='text'&&s0.a===selS){const L=curT();const h=L&&hits[L.id];if(h)return{x:h.x-12,y:h.y-10,w:h.w+24,h:h.h+20,cx:h.cx,cy:h.cy,rot:h.rot}}return null}
 {const _ds=drawSnap;drawSnap=function(){_ds();const h=pfBox();if(!h)return;
- cx.save();cx.setTransform(PR.scale,0,0,PR.scale,0,0);cx.strokeStyle='#ff3d6e';cx.lineWidth=4/PR.scale;cx.setLineDash([16/PR.scale,10/PR.scale]);cx.beginPath();cx.roundRect(h.x,h.y,h.w,h.h,20);cx.stroke();cx.restore()}}
+ cx.save();cx.setTransform(PR.scale,0,0,PR.scale,0,0);pfTurn(h);cx.strokeStyle='#ff3d6e';cx.lineWidth=4/PR.scale;cx.setLineDash([16/PR.scale,10/PR.scale]);cx.beginPath();cx.roundRect(h.x,h.y,h.w,h.h,20);cx.stroke();cx.restore()}}
 
 /* ---- edit words where they are: the line of the clicked character in the panel, and double-click on the frame ---- */
 function pfLineGrp(s){const ch=P.chars.find(c=>c.id===PF.id),sp=s.speaker===PF.id||s.bg.who===PF.id;
@@ -6080,6 +6146,61 @@ function pfBgGrp(s){const b=s.bg,stick=b.type==='stick',has=stick?b.place==='med
  return `<div class="grp" data-pf="bg"><h3>🖼 Đổi nền</h3>${has&&m?`<p class="note">Đang dùng: ${esc(m.name||'ảnh / video của bạn')}</p>`:''}<div class="bar"><button class="btn pri sm" data-act="${stick?'st-bgm':'media'}">🖼 ${has?'Đổi ảnh / video nền khác…':'Chọn ảnh / video làm nền…'}</button>${P.scenes.length>1?'<button class="btn sm" data-act="bg-all">Dùng nền này cho mọi cảnh</button>':''}</div>
  ${stick?'<p class="note">Hoặc chọn bối cảnh vẽ sẵn ở ô <b>Bối cảnh</b> bên dưới.</p>':'<p class="note">Hoặc đổi <b>Loại nền</b> (chuyển sắc, màu trơn) bên dưới.</p>'}</div>`}
 {const _pa=pfApply;pfApply=function(){_pa();if(!PF||PF.k!=='bg')return;const s=cur(),g=$('#pp>.grp:not([hidden])');if(s&&g)g.insertAdjacentHTML('beforebegin',pfBgGrp(s))}}
+/* ===== direct manipulation on the preview: drag a character to move it, drag a corner of its box to resize it;
+   drag a corner of a text box to resize the text and the round knob above it to turn it. Moves snap to the frame
+   centre, the safe zone and the other things in the scene (hold Alt to place freely; Shift turns in 15° steps). ===== */
+function safeBox(){const p=P.aspect==='9:16';return{l:P.w*.05,r:P.w*(p?.86:.95),t:P.h*(p?.11:.05),b:P.h*(p?.78:.95)}}
+/* nearest snap of a box's edges/centre to the targets; fills SNAPL with the lines to show, returns the nudge */
+function snapBox(b,others,on){SNAPL.xs=[];SNAPL.ys=[];if(!on)return{dx:0,dy:0};const S=safeBox(),th=P.w*.012,
+ tx=[P.w/2,S.l,S.r,...others.flatMap(o=>[o.x,o.x+o.w/2,o.x+o.w])],ty=[P.h/2,S.t,S.b,...others.flatMap(o=>[o.y,o.y+o.h/2,o.y+o.h])],
+ best=(cs,vs)=>{let m=null;for(const v of vs)for(const c of cs){const d=c-v;if(Math.abs(d)<th&&(!m||Math.abs(d)<Math.abs(m.d)))m={d,c}}return m},
+ mx=best(tx,[b.x,b.x+b.w/2,b.x+b.w]),my=best(ty,[b.y,b.y+b.h/2,b.y+b.h]);if(mx)SNAPL.xs=[mx.c];if(my)SNAPL.ys=[my.c];return{dx:mx?mx.d:0,dy:my?my.d:0}}
+/* boxes of everything else in the scene on screen: texts, stickers, characters */
+function snapOthers(me){const s0=at(T);if(!s0||s0.b>=0)return[];const sc=P.scenes[s0.a],o=[];
+ for(const L of sc.texts)if(L!==me&&hits[L.id])o.push(hits[L.id]);for(const sp of sc.sprites||[])if(sp!==me&&hits['sp:'+sp.id])o.push(hits['sp:'+sp.id]);
+ for(const h of ST_HIT[sc.id]||[])if(!me||h.id!==me.id)o.push(h);return o}
+
+const pfHalf=()=>{const r=cv.getBoundingClientRect();return 8*P.w/Math.max(1,r.width)}; // half a handle, in frame px (8 screen px)
+const pfHandles=(b,knob)=>({corners:[[b.x,b.y],[b.x+b.w,b.y],[b.x,b.y+b.h],[b.x+b.w,b.y+b.h]],knob:knob?[b.x+b.w/2,b.y-pfHalf()*5]:null});
+const pfPt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*P.w,(e.clientY-r.top)/r.height*P.h]};
+const pfNear=(x,y,p)=>p&&Math.abs(x-p[0])<pfHalf()*1.8&&Math.abs(y-p[1])<pfHalf()*1.8;
+
+/* handles on the box being edited */
+{const _ds=drawSnap;drawSnap=function(){_ds();const b=pfBox();if(!b||(PF&&PF.k==='bg'))return;const H=pfHandles(b,tab==='text'),s=pfHalf();
+ cx.save();cx.setTransform(PR.scale,0,0,PR.scale,0,0);pfTurn(b);cx.lineWidth=2.5/PR.scale;cx.strokeStyle='#ff3d6e';cx.fillStyle='#fff';
+ if(H.knob){cx.beginPath();cx.moveTo(b.x+b.w/2,b.y);cx.lineTo(H.knob[0],H.knob[1]);cx.stroke();cx.beginPath();cx.arc(H.knob[0],H.knob[1],s*1.1,0,7);cx.fill();cx.stroke()}
+ for(const[px,py]of H.corners){cx.beginPath();cx.rect(px-s,py-s,s*2,s*2);cx.fill();cx.stroke()}cx.restore()}}
+
+let MANIP=null;
+cv.addEventListener('pointerdown',e=>{if(typeof CINE_BRUSH!=='undefined'&&CINE_BRUSH)return;const s0=at(T);if(!s0||s0.b>=0)return;const sc=P.scenes[s0.a],[x,y]=pfPt(e),b=pfBox();MANIP=null;
+ if(b&&!(PF&&PF.k==='bg')){const H=pfHandles(b,tab==='text'),[lx,ly]=hitLocal(b,x,y),pfNear=(_x,_y,p)=>p&&Math.abs(lx-p[0])<pfHalf()*1.8&&Math.abs(ly-p[1])<pfHalf()*1.8;
+  if(tab==='text'){const L=curT(),h=L&&hits[L.id];if(h){if(pfNear(x,y,H.knob))MANIP={k:'rot',L,cx:h.cx,cy:h.cy};else if(H.corners.some(p=>pfNear(x,y,p)))MANIP={k:'tsize',L,cx:h.cx,cy:h.cy,d0:Math.hypot(x-h.cx,y-h.cy),s0:L.size}}}
+  else if(PF&&PF.k==='char'){const c=(sc.bg.cast||[]).find(z=>z.id===PF.id),fx=b.x+b.w/2,fy=b.y+b.h;if(c&&H.corners.some(p=>pfNear(x,y,p)))MANIP={k:'csize',c,fx,fy,d0:Math.hypot(x-fx,y-fy),s0:c.sc||1}}}
+ if(!MANIP&&sc.bg.type==='stick'&&!(tab==='scene'&&sc.bg.cine==='path')&&!sc.texts.some(L=>pfIn(hits[L.id],x,y))&&!(sc.sprites||[]).some(sp=>pfIn(hits['sp:'+sp.id],x,y))&&!pfIn(ST_BUB[sc.id],x,y)){
+  const Hs=ST_HIT[sc.id]||[];for(let i=Hs.length-1;i>=0;i--)if(pfIn(Hs[i],x,y)){const c=(sc.bg.cast||[])[Hs[i].i];if(c)MANIP={k:'cmove',c,x,y,dx0:c.dx||0,dy0:c.dy||0,z:Hs[i].z||1,h0:{...Hs[i]}};break}}
+ if(!MANIP)return;e.stopImmediatePropagation();e.preventDefault();if(playing)pause();cv.setPointerCapture(e.pointerId);MANIP.x=x;MANIP.y=y;MANIP.moved=false;
+ if(MANIP.c&&!(PF&&PF.k==='char'&&PF.id===MANIP.c.id&&selS===s0.a&&tab==='scene')){PF={k:'char',sc:sc.id,id:MANIP.c.id};selS=s0.a;selT=0;tab='scene';renderScenes();renderProps()}},{capture:true});
+cv.addEventListener('pointermove',e=>{const M=MANIP;if(!M)return;const[x,y]=pfPt(e);if(!M.moved&&Math.hypot(x-M.x,y-M.y)<P.w*.004)return;M.moved=true;
+ if(M.k==='cmove'){let ddx=x-M.x,ddy=y-M.y;const sn=snapBox({x:M.h0.x+ddx,y:M.h0.y+ddy,w:M.h0.w,h:M.h0.h},snapOthers(M.c),!e.altKey);ddx+=sn.dx;ddy+=sn.dy;
+  M.c.dx=Math.round((M.dx0+ddx/M.z/P.w)*1000)/1000;M.c.dy=Math.round(clamp(M.dy0+ddy/M.z/P.h,-.3,.12)*1000)/1000}
+ else if(M.k==='csize')M.c.sc=Math.round(clamp(M.s0*Math.hypot(x-M.fx,y-M.fy)/Math.max(1,M.d0),.35,2.5)*100)/100;
+ else if(M.k==='tsize')M.L.size=Math.round(clamp(M.s0*Math.hypot(x-M.cx,y-M.cy)/Math.max(1,M.d0),12,400));
+ else if(M.k==='rot'){let a=Math.atan2(y-M.cy,x-M.cx)*180/Math.PI+90;if(a>180)a-=360;const st=e.shiftKey?15:45,r=Math.round(a/st)*st;if(e.shiftKey||Math.abs(a-r)<5)a=r;M.L.rot=Math.round(a)}
+ dirty=true});
+cv.addEventListener('pointerup',()=>{const M=MANIP;if(!M)return;MANIP=null;SNAPL.xs=[];SNAPL.ys=[];dirty=true;if(M.moved){commit();drawThumbs(selS);renderProps()}});
+/* cursors: resize on corners, turn on the knob, move on a character */
+cv.addEventListener('pointermove',e=>{if(e.buttons)return;const[x,y]=pfPt(e),b=pfBox();let c='';
+ if(b&&!(PF&&PF.k==='bg')){const H=pfHandles(b,tab==='text'),[lx,ly]=hitLocal(b,x,y),pfNear=(_x,_y,p)=>p&&Math.abs(lx-p[0])<pfHalf()*1.8&&Math.abs(ly-p[1])<pfHalf()*1.8;if(pfNear(x,y,H.knob))c='grab';else{const k=H.corners.findIndex(p=>pfNear(x,y,p));if(k>=0)c=k===0||k===3?'nwse-resize':'nesw-resize'}}
+ if(!c){const s0=at(T);if(s0&&s0.b<0){const sc=P.scenes[s0.a];if(sc.bg.type==='stick'&&!sc.texts.some(L=>pfIn(hits[L.id],x,y))&&(ST_HIT[sc.id]||[]).some(h=>pfIn(h,x,y)))c='move'}}
+ if(c)cv.style.cursor=c});
+
+/* panel: place and size of the clicked character in this scene */
+{const _lg=pfLineGrp;pfLineGrp=function(s){const c=(s.bg.cast||[]).find(z=>z.id===PF.id),set=c&&(c.dx||c.dy||(c.sc&&c.sc!==1));
+ return _lg(s)+`<div class="grp" data-pf="char"><h3>📐 Vị trí & cỡ trong cảnh</h3><p class="note">Kéo nhân vật trên khung để dời chỗ, kéo ô vuông ở góc để to / nhỏ (giữ Alt để không bám đường gióng). Cỡ hiện tại: <b>${Math.round((c&&c.sc||1)*100)}%</b>.</p><div class="bar">${set?'<button class="btn sm" data-act="st-pos-reset">↺ Về chỗ & cỡ tự động</button>':''}${P.scenes.length>1?'<button class="btn sm" data-act="st-pos-all">Dùng chỗ & cỡ này cho mọi cảnh</button>':''}</div></div>`}}
+$('#pp').addEventListener('click',e=>{const a=e.target.closest('[data-act="st-pos-reset"],[data-act="st-pos-all"]');if(!a||!PF)return;e.stopImmediatePropagation();const s=cur(),c=(s.bg.cast||[]).find(z=>z.id===PF.id);if(!c)return;
+ if(a.dataset.act==='st-pos-reset'){delete c.dx;delete c.dy;delete c.sc}
+ else{let n=0;for(const x of P.scenes){const d=x!==s&&(x.bg.cast||[]).find(z=>z.id===c.id);if(d){d.dx=c.dx;d.dy=c.dy;d.sc=c.sc;n++}}toast(n?'Đã dùng chỗ & cỡ này ở '+n+' cảnh khác':'Nhân vật không có ở cảnh khác')}
+ commit();dirty=true;drawThumbs(selS);renderProps()},true);
 
 /* ---------- kids animation: image assets, sprites, particles, fun SFX, generated music, templates ---------- */
 const KDEF={music:false,mvol:.35,style:'happy',bpm:112,duck:true,sfx:true,svol:.7,cute:0,rmWhite:true};
@@ -6265,11 +6386,11 @@ function kidsProps(s){const k=K(),A=ASSETS(),sps=s.sprites||(s.sprites=[]);if(se
  h+=`</div>`;
  h+=`<div class="grp"><h3>Ảnh nền</h3>${bgs.length?`<label class="f"><span>Ảnh nền của cảnh</span><select data-k="bgsel"><option value="">Giữ nền hiện tại</option>${bgs.map(x=>`<option value="${x}"${s.bg.type==='media'&&s.bg.media===assetId(x)?' selected':''}>${x}</option>`).join('')}</select></label><button class="btn sm" data-k="bgall">Dùng nền này cho mọi cảnh</button>`:'<p class="note">Nạp ảnh tên bg_… (vd. bg_bedroom.png) để chọn làm nền.</p>'}</div>`;
  h+=`<div class="grp"><h3>Hiệu ứng hạt</h3><div class="row">${F.sel('kf:type','Kiểu',KFX)}${F.num('kf:burst','Bắn pháo giấy ở giây (-1 = tắt)',-1,60,.1)}</div><button class="btn sm" data-k="fxall">Dùng kiểu này cho mọi cảnh</button></div>`;
- h+=`<div class="grp"><h3>Nhạc nền vui (tự tạo, không bản quyền)</h3>${F.chk('kd:music','Bật nhạc nền tự tạo',1)}${k.music?`<div class="row">${F.sel('kd:style','Phong cách',KSTYLE)}${F.num('kd:bpm','Nhịp (bpm)',70,150,1)}</div>${F.rng('kd:mvol','Âm lượng nhạc',0,1,.05)}${F.chk('kd:duck','Tự nhỏ nhạc khi có lời đọc')}`:''}<p class="note">Giai điệu được tạo ngay trong tool nên dùng thương mại thoải mái. Nếu đã chọn file nhạc ở thẻ Giọng & nhạc thì cả hai cùng phát.</p></div>`;
+ h+=`<div class="grp"><h3>Nhạc nền vui (tự tạo, không bản quyền)</h3>${F.chk('kd:music','Bật nhạc nền tự tạo',1)}${k.music?`<div class="row">${F.sel('kd:style','Phong cách',KSTYLE)}${F.num('kd:bpm','Nhịp (bpm)',70,150,1)}</div>${F.rng('kd:mvol','Âm lượng nhạc',0,1,.05)}${F.chk('kd:duck','Tự nhỏ nhạc khi có lời đọc')}`:''}<p class="note">Giai điệu được tạo ngay trong tool nên dùng thương mại thoải mái. Nếu đã chọn file nhạc ở thẻ Âm thanh thì cả hai cùng phát.</p></div>`;
  h+=`<div class="grp"><h3>Tiếng hiệu ứng cho bé</h3>${F.chk('kd:sfx','Bật tiếng pop, boing, ding, ta-da, vỗ tay',1)}${k.sfx?F.rng('kd:svol','Âm lượng hiệu ứng',0,1,.05):''}<div class="bar">${['pop','boing','ding','sparkle','tada','clap','tick'].map(x=>`<button class="btn sm" data-k="hear" data-t="${x}">▶ ${x}</button>`).join('')}</div>
   <div class="bar"><button class="btn sm" data-k="sfx-add">＋ Thêm tiếng vào cảnh này</button></div>${(s.ksfx||[]).map((e,i)=>`<div class="row" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end"><label class="f"><span>Tiếng</span><select data-k="sfx-type" data-i="${i}">${KSFX.slice(2).map(x=>`<option value="${x[0]}"${x[0]===e.type?' selected':''}>${x[1]}</option>`).join('')}<option value="tick"${e.type==='tick'?' selected':''}>Tích tắc</option></select></label><label class="f"><span>Ở giây</span><input type="number" data-k="sfx-t" data-i="${i}" min="0" max="120" step=".1" value="${e.t}"></label><button class="btn sm" data-k="sfx-del" data-i="${i}" aria-label="Xoá tiếng">✕</button></div>`).join('')}</div>`;
  const CUTE=[[0,'Bình thường'],[2,'Trẻ hơn một chút'],[4,'Dễ thương'],[6,'Rất dễ thương (hoạt hình)']];
- h+=`<div class="grp"><h3>Giọng dễ thương</h3>${F.sel('kd:cute','Giọng AI (mọi cảnh)',CUTE)}${P.chars.map((c,i)=>`<label class="f"><span>Nhân vật ${esc(c.name)}</span><select data-b="c${i}:cute"><option value=""${c.cute==null||c.cute===''?' selected':''}>Theo cài đặt chung</option>${CUTE.map(x=>`<option value="${x[0]}"${String(c.cute)===String(x[0])?' selected':''}>${x[1]}</option>`).join('')}</select></label>`).join('')}<p class="note">Nâng cao độ giọng AI nhưng giữ nguyên tốc độ. Đổi xong bấm “Tạo giọng đọc cho mọi cảnh” ở thẻ Giọng & nhạc để tạo lại.</p></div>`;
+ h+=`<div class="grp"><h3>Giọng dễ thương</h3>${F.sel('kd:cute','Giọng AI (mọi cảnh)',CUTE)}${P.chars.map((c,i)=>`<label class="f"><span>Nhân vật ${esc(c.name)}</span><select data-b="c${i}:cute"><option value=""${c.cute==null||c.cute===''?' selected':''}>Theo cài đặt chung</option>${CUTE.map(x=>`<option value="${x[0]}"${String(c.cute)===String(x[0])?' selected':''}>${x[1]}</option>`).join('')}</select></label>`).join('')}<p class="note">Nâng cao độ giọng AI nhưng giữ nguyên tốc độ. Đổi xong bấm “Tạo giọng đọc cho mọi cảnh” ở thẻ Âm thanh để tạo lại.</p></div>`;
  return h}
 async function kidsClick(e,s){const b=e.target.closest('[data-k]');if(!b)return false;const a=b.dataset.k,sps=s.sprites||(s.sprites=[]);if(b.tagName==='SELECT'||b.tagName==='INPUT')return true;
  switch(a){
@@ -6341,7 +6462,7 @@ Promise.all(FONTS.slice(0,3).map(f=>document.fonts.load(`900 40px "${f[0]}"`,'Ti
 {const used=new Set(P.scenes.flatMap(s=>s.texts.map(t=>`${t.weight} 40px "${t.font}"`)));Promise.all([...used].map(f=>document.fonts.load(f,'Tiếng Việt'))).catch(()=>{}).finally(()=>{dirty=true;drawThumbs()})}
 window.addEventListener('beforeunload',e=>{if(saving||REC){e.preventDefault();e.returnValue=''}});
 /* debug handle for automated tests */
-window.__app={get STU(){return STU},ST_HIT,ST_BUB,get ST3(){return ST3},stAct,stNormScript,stSprite,stSizeGuess,stSizeOf,get actx(){return actx},exportMP4,stTurn,stLag,stScrollAt,phonemize,phonemizeAll,piperInit,get P(){return P},MEDIA,total,seek,buildAudio,TL,renderAll,commit,encodeVideo,buildSubs,subCues,moveScene,makeFrameSource,seekVideo,synth,piperAddFiles,loadVisual,newScene,newText,DEPTH,cineAnalyze,cineReady,AI,aiRun,cineCam,renderFrame,mkR,setP:x=>{P=x},setView:v=>{CINE_VIEW=v},transcribe,captionScene,detectBeats,beatSync,timelineBeats,upscaleMedia,productGo,setPD:f=>{PD_FILES=f},loadAudio,saveProjectNow,memInfo:()=>({emb:Object.keys(EMB),bgRes:BG_RES.length,lru:GLX&&GLX.lru?GLX.lru.size:0,depth:Object.keys(DEPTH).length}),idbGet:k=>idb.get(k),exportFull,importFull,genAll,drawGo,drAnalyze,drStrokes,DR_ST,DR_STYLES,drReady,sketchDraw,stickGo,stickBuild,stParse,stHead,stRandomScript,ST_TEMPLATES,setStPick:v=>{ST_PICK=v},ST_PRESETS,stImportVoices,stBlocking,prepText,clParse,charFitVoice,stReactOf};
+window.__app={get STU(){return STU},ST_HIT,ST_BUB,hitsOf:id=>hits[id],get ST3(){return ST3},stAct,stNormScript,stSprite,stSizeGuess,stSizeOf,get actx(){return actx},exportMP4,stTurn,stLag,stScrollAt,phonemize,phonemizeAll,piperInit,get P(){return P},MEDIA,total,seek,buildAudio,TL,renderAll,commit,encodeVideo,buildSubs,subCues,moveScene,makeFrameSource,seekVideo,synth,piperAddFiles,loadVisual,newScene,newText,DEPTH,cineAnalyze,cineReady,AI,aiRun,cineCam,renderFrame,mkR,setP:x=>{P=x},setView:v=>{CINE_VIEW=v},transcribe,captionScene,detectBeats,beatSync,timelineBeats,upscaleMedia,productGo,setPD:f=>{PD_FILES=f},loadAudio,saveProjectNow,memInfo:()=>({emb:Object.keys(EMB),bgRes:BG_RES.length,lru:GLX&&GLX.lru?GLX.lru.size:0,depth:Object.keys(DEPTH).length}),idbGet:k=>idb.get(k),exportFull,importFull,genAll,drawGo,drAnalyze,drStrokes,DR_ST,DR_STYLES,drReady,sketchDraw,stickGo,stickBuild,stParse,stHead,stRandomScript,ST_TEMPLATES,setStPick:v=>{ST_PICK=v},ST_PRESETS,stImportVoices,stBlocking,prepText,clParse,charFitVoice,stReactOf};
 requestAnimationFrame(tick);
 
 }

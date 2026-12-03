@@ -45,9 +45,9 @@ Giọng của máy (Windows/macOS) chỉ để nghe thử. Muốn giọng có tr
    - Tiếng Anh: `en_US-ljspeech-high` (public domain), tại huggingface.co/rhasspy/piper-voices → en/en_US/ljspeech/high
 2. Chép cả 2 file vào thư mục `voices/`.
 3. Chạy `python3 them-giong.py` (Windows: `py them-giong.py`).
-4. Mở lại `index.html`. Giọng hiện trong thẻ **Giọng & nhạc** với nhãn “Có sẵn”.
+4. Mở lại `index.html`. Giọng hiện trong thẻ **Âm thanh** với nhãn “Có sẵn”.
 
-**Cách 2 — nạp trong công cụ:** thẻ Giọng & nhạc → **＋ Thêm giọng AI**, chọn cả 2 file. Giọng được nhớ trong trình duyệt đó.
+**Cách 2 — nạp trong công cụ:** thẻ Âm thanh → **＋ Thêm giọng AI**, chọn cả 2 file. Giọng được nhớ trong trình duyệt đó.
 
 **Cách 3 — mang giọng đã nạp sang gói:** ở bản công cụ đã nạp giọng, bấm **⬇** cạnh giọng trong Thư viện giọng AI để tải 2 file. Sau đó làm theo Cách 1.
 
@@ -73,15 +73,15 @@ Giọng ryan, lessac, vivos, 25hours bị từ chối vì dữ liệu huấn luy
 - **Quay chậm mượt:** cảnh dùng video nền → Quay chậm ×2 hoặc ×4, Làm mượt bằng AI: Bật. AI tạo khung chen giữa khi xuất MP4 (mỗi khung mất một chút, xem tiến độ trong hộp xuất).
 
 ### Công cụ video bán hàng (Đợt 7)
-- **Phụ đề tự động:** cần **gói phụ đề AI**: giải nén `goi-phu-de-AI.zip` vào thư mục công cụ (các tệp vào `embed/`). Sau đó ở thẻ Cảnh, cảnh có giọng → **💬 Phụ đề tự động**; hoặc thẻ Giọng & nhạc → **Phụ đề cho mọi cảnh có giọng**. Sửa chữ của lớp phụ đề thoải mái: thời điểm từng cụm vẫn theo giọng. **Gỡ phụ đề:** thẻ Cảnh → **🗑 Gỡ phụ đề tự động** (chỉ cảnh đó), hoặc thẻ Giọng & nhạc → **🗑 Gỡ phụ đề tự động ở mọi cảnh**. Chỉ lớp phụ đề tự động bị gỡ, các lớp chữ khác giữ nguyên; Ctrl+Z để hoàn tác. Ở thẻ Chữ, lớp phụ đề tự động có nhãn 💬 *phụ đề tự động*, xoá riêng bằng nút Xoá như lớp chữ thường.
-- **Cắt theo nhịp:** thẻ Giọng & nhạc → chọn nhạc nền → **🥁 Cắt cảnh theo nhịp**, chọn số phách mỗi cảnh.
+- **Phụ đề tự động:** cần **gói phụ đề AI**: giải nén `goi-phu-de-AI.zip` vào thư mục công cụ (các tệp vào `embed/`). Sau đó ở thẻ Cảnh, cảnh có giọng → **💬 Phụ đề tự động**; hoặc thẻ Âm thanh → **Phụ đề cho mọi cảnh có giọng**. Sửa chữ của lớp phụ đề thoải mái: thời điểm từng cụm vẫn theo giọng. **Gỡ phụ đề:** thẻ Cảnh → **🗑 Gỡ phụ đề tự động** (chỉ cảnh đó), hoặc thẻ Âm thanh → **🗑 Gỡ phụ đề tự động ở mọi cảnh**. Chỉ lớp phụ đề tự động bị gỡ, các lớp chữ khác giữ nguyên; Ctrl+Z để hoàn tác. Ở thẻ Chữ, lớp phụ đề tự động có nhãn 💬 *phụ đề tự động*, xoá riêng bằng nút Xoá như lớp chữ thường.
+- **Cắt theo nhịp:** thẻ Âm thanh → chọn nhạc nền → **🥁 Cắt cảnh theo nhịp**, chọn số phách mỗi cảnh.
 - **Video từ ảnh sản phẩm:** cột cảnh → **🛍 Từ ảnh sản phẩm**.
 - **Làm nét ảnh:** thẻ Cảnh → Ảnh / video nền → **✨ Làm nét ảnh (AI ×4)** (hiện với ảnh nhỏ hơn 1600 px).
 - **Bầu trời & ánh sáng:** thẻ Cảnh, nhóm 🌅 dưới Camera điện ảnh AI.
 
 ### Bổ sung (Đợt 8)
 - **Mang dự án sang máy khác:** thẻ Xuất → **📦 Xuất trọn gói (.zip)**; máy kia: **Nhập dự án (.json / .zip)**. Tệp lớn hơn (chứa ảnh, video, âm thanh) nhưng mở ra là dùng được ngay. Tệp trọn gói .json của bản cũ vẫn mở được.
-- **Phụ đề tiếng Anh:** thẻ Giọng & nhạc → Ngôn ngữ của giọng → English (hoặc Tự nhận).
+- **Phụ đề tiếng Anh:** thẻ Âm thanh → Ngôn ngữ của giọng → English (hoặc Tự nhận).
 - **Camera điện ảnh cho video nền:** chọn cảnh dùng video → nhóm Camera điện ảnh AI → chọn chuyển động máy quay.
 - **Phách nhạc:** sau khi chọn nhạc nền, dòng thời gian hiện vạch phách; kéo mép cảnh sẽ hít vào phách (giữ Alt để tắt).
 - **Giấy phép:** nếu làm video bán hàng mà chưa tự kiểm tra giấy phép của IS-Net, RIFE và mô hình nhận giọng tiếng Việt, bật **⚖️ Chỉ dùng mô hình có giấy phép thương mại rõ ràng** ở thẻ Xuất.
@@ -125,7 +125,7 @@ Mẹo cho video học: thêm dòng `Tiêu đề: Bé học đếm` ở đầu k�
    - **Di chuyển trong cảnh:** thêm vào lời thoại `[đi tới Lan]`, `[chạy tới Nam]`, `[đi ra]`, `[chạy ra]`, `[vào từ trái]`, `[vào từ phải]` (tiếng Anh: `[walk to Lan]`, `[run to Nam]`, `[exit]`, `[enter from left]`), hoặc viết dòng chỉ dẫn `(Lan chạy tới chỗ Nam)`, `(Bi bỏ đi)`, `(Mai bước vào)`. Nhân vật đi/chạy tới rồi đứng lại ở đó cho các câu sau; nếu không còn chỗ, cả nhóm dịch ra nhường chỗ. Nhân vật có `[vào]` lần đầu xuất hiện sẽ đứng ngoài khung cho tới lúc bước vào.
    - **Vừa đi vừa nói:** viết dòng chỉ dẫn `(Nam và Lan vừa đi vừa nói chuyện)` hoặc thêm `[đi dạo]` vào lời thoại (các từ "đi dạo", "dạo bộ", "cùng đi" cũng được nhận ra). Cả nhóm bước tại chỗ, quay người theo hướng đi, phong cảnh trôi ngược lại; việc đi dạo kéo dài qua các câu sau cho tới khi có câu "dừng lại" / "đứng lại" hoặc có người di chuyển đi chỗ khác. Mặc định cả nhóm đi về bên phải khung hình; viết "đi dạo sang trái" (hoặc "về phía bên trái") để đi sang trái.
    - **Người nghe phản ứng:** câu đùa (haha, hihi) làm người nghe cười, câu khen/hoan hô làm họ vỗ tay, câu bất ngờ làm họ ngạc nhiên, câu buồn làm họ buồn, câu chào làm họ vẫy lại, câu hỏi làm họ suy nghĩ. Phản ứng bắt đầu khoảng giữa câu nói, không cần ghi gì thêm.
-3. Bật "Tạo giọng AI" (cần giọng AI ở thẻ Giọng & nhạc) để người que nói và mấp máy miệng theo giọng.
+3. Bật "Tạo giọng AI" (cần giọng AI ở thẻ Âm thanh) để người que nói và mấp máy miệng theo giọng.
    - **Giọng riêng cho từng nhân vật:** trong bảng 👥, bấm **➕ Thêm giọng AI** rồi chọn cùng lúc nhiều cặp `.onnx` + `.onnx.json`. Sau đó chọn giọng ở cột Giọng của nhân vật muốn đổi; nhân vật để "Tự chọn giọng hợp vai" thì công cụ tự gán giọng hợp giới tính.
 4. Sửa hành động, bối cảnh, góc máy ở thẻ **Cảnh** → nhóm **🎬 Hoạt hình nhân vật**; đổi tóc, phụ kiện, màu áo, ảnh mặt ở nhóm **Ngoại hình nhân vật**.
 
@@ -141,7 +141,7 @@ Thẻ **Cảnh → nhóm Giọng đọc của cảnh → 🎙 Ghi âm giọng**,
 Chrome / Edge không tự mở được ảnh HEIC (định dạng mặc định của iPhone, nén bằng chuẩn HEVC có bản quyền). Tool tự chuyển HEIC sang JPG bằng bộ giải mã HEVC có sẵn trong máy, nên cứ chọn hoặc kéo thả ảnh HEIC như ảnh thường (làm cảnh, làm nền hoạt hình…), ảnh chụp dọc được xoay đúng chiều. Máy Mac và đa số máy Windows đời mới có sẵn bộ giải mã; nếu tool báo "máy chưa có bộ giải mã HEVC": trên Windows cài **HEVC Video Extensions** từ Microsoft Store, hoặc đổi ảnh sang JPG (iPhone: Cài đặt → Camera → Định dạng → Tương thích nhất).
 
 ## Nhạc nền
-Thẻ **Giọng & nhạc → Nhạc nền → Chọn nhạc**, hoặc **kéo thả** tệp nhạc vào danh sách cảnh bên trái. Dùng MP3, M4A, AAC, WAV hoặc OGG; tệp ghi âm dạng .amr, .caf, .wma (Zalo, iPhone) cần đổi sang MP3 trước, tool sẽ báo rõ nếu không đọc được.
+Thẻ **Âm thanh → Nhạc nền → Chọn nhạc**, hoặc **kéo thả** tệp nhạc vào danh sách cảnh bên trái. Dùng MP3, M4A, AAC, WAV hoặc OGG; tệp ghi âm dạng .amr, .caf, .wma (Zalo, iPhone) cần đổi sang MP3 trước, tool sẽ báo rõ nếu không đọc được.
 
 ## Cắt, xoay, phóng ảnh / video
 Chọn cảnh có ảnh / video → thẻ **Cảnh → Ảnh / video nền**:
@@ -163,7 +163,13 @@ Trong hộp thoại Hoạt hình nhân vật → bước 4 → **Kiểu vẽ nh�
 - **Bấm vào chữ:** mở thẻ Chữ của lớp chữ đó (kéo để dời chỗ); lớp chữ đang chọn có viền nét đứt.
 - Ở các nhóm nút chọn kiểu (Kiểu nhanh của chữ, chuyển cảnh, phong cách quay), nút đang dùng có nền hồng đậm, chữ trắng.
 - **Sửa lời ngay tại khung:** nhấp đúp vào bong bóng thoại hoặc vào chữ → gõ lời mới → Enter để lưu (Shift+Enter xuống dòng, Esc huỷ). Bấm vào nhân vật thì nhóm **✏️ Lời thoại của cảnh** ở đầu bảng cho đổi người nói và sửa lời.
+- **Kéo, đổi cỡ, xoay:** kéo nhân vật để dời chỗ, kéo ô vuông ở góc để to / nhỏ (nút **↺ Về chỗ & cỡ tự động** để bỏ). Với chữ: kéo ô góc để đổi cỡ, kéo nút tròn phía trên để xoay (Shift: từng 15°). Khi kéo, vật tự bám vào giữa khung, mép vùng an toàn và các vật khác (đường gióng xanh); giữ **Alt** để đặt tự do.
 - Thanh **🎯 Đang chỉnh** ở đầu bảng cho biết đang xem gì; bấm **Hiện mọi cài đặt** hoặc bấm một thẻ khác để thấy lại đầy đủ.
+
+## Dòng thời gian và chọn nhiều cảnh
+- Khối giọng và nhạc có sóng âm. Rê chuột lên đầu một lớp: nút loa để **tắt tiếng** lớp đó (không có trong video xuất), nút khoá để **khoá** (không kéo nhầm).
+- **S** (hoặc nút ✂ Cắt): cắt cảnh làm hai tại đầu đọc.
+- **Shift + bấm** cảnh: chọn một dải; **Cmd/Ctrl + bấm**: chọn từng cảnh. Thanh "Đã chọn N cảnh" cho **Nhân bản** / **Xoá** cùng lúc.
 
 ## Cài đặt chung (thẻ Chung)
 Những thứ dùng lại cho cả video đặt một lần ở thẻ **Chung**: nền, bộ lọc màu, font chữ, bối cảnh hoạt hình, kiểu / màu / font bong bóng, chuyển cảnh. Mọi cảnh tự theo. Muốn một cảnh khác đi thì chọn cảnh đó và chỉnh ở thẻ Cảnh / Chữ / Chuyển — cảnh đó giữ cái riêng (thẻ Cảnh ghi rõ đã chỉnh riêng gì), bấm **↺ Về cài đặt chung** để nó theo lại.

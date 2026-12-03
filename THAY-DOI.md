@@ -328,3 +328,16 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 - Viền nhân vật bao trọn cả người (tai, mũ, tay giơ, chân) với mọi kiểu vẽ: dễ thương, hoạt hình, người que, 3D.
 - Sửa lời ngay: bấm vào nhân vật (hoặc bong bóng của người đang nói) → nhóm **✏️ Lời thoại của cảnh** đứng đầu bảng: đổi người nói, sửa lời thoại, nút "Cho … nói câu này". **Nhấp đúp** vào bong bóng thoại hoặc vào chữ trên khung xem trước → ô sửa hiện ngay tại chỗ; Enter lưu, Shift+Enter xuống dòng, Esc huỷ.
 - Bấm vào nền: khung xem trước có viền nét đứt quanh cả khung; nhóm **🖼 Đổi nền** đứng đầu bảng với nút **Chọn / Đổi ảnh / video nền…** (cảnh hoạt hình dùng ảnh của bạn thay bối cảnh vẽ sẵn) và **Dùng nền này cho mọi cảnh**. Ở thẻ Cảnh → 🎬 Hoạt hình nhân vật, nút "Dùng ảnh / video của bạn làm nền…" luôn hiện (trước chỉ hiện khi Bối cảnh = ảnh của bạn).
+
+## Đợt 42 — kéo, đổi cỡ, xoay ngay trên khung; bám đường gióng thông minh
+- **Nhân vật:** kéo nhân vật trên khung xem trước để dời chỗ (cả lên / xuống); kéo ô vuông ở góc khung viền để to / nhỏ (35%–250%). Mỗi cảnh nhớ chỗ & cỡ riêng; nhóm **📐 Vị trí & cỡ trong cảnh** có nút **↺ Về chỗ & cỡ tự động** và **Dùng chỗ & cỡ này cho mọi cảnh**.
+- **Chữ:** kéo ô vuông ở góc để đổi cỡ chữ, kéo nút tròn phía trên để xoay (tự bám 0° / 45° / 90°…, giữ Shift để xoay từng 15°). Thẻ Chữ có thêm thanh **Xoay**. Khung viền và các nút xoay theo chữ; bấm vào chữ đã xoay vẫn trúng.
+- **Bám đường gióng thông minh:** khi kéo chữ, sticker hay nhân vật, mép và tâm tự bám vào giữa khung, mép vùng an toàn và mép / tâm của các vật khác trong cảnh; hiện đường gióng xanh. Giữ Alt để đặt tự do.
+- **Bảng chỉ hiện cái dùng được:** thẻ Chung không còn hiện "Nền chuyển sắc / màu" khi không cảnh nào dùng nền màu (chỉ còn Bộ lọc màu); nhóm "Chữ" chỉ hiện khi có chữ trên cảnh. Thẻ "Hoạt hình" (sticker & hiệu ứng cho video của bé) đổi tên thành **Sticker** để không nhầm với hoạt hình nhân vật.
+
+## Đợt 43 — dòng thời gian, biểu tượng, thanh trên gọn hơn
+- **Dòng thời gian:** khối giọng và nhạc hiện **sóng âm**. Rê chuột lên đầu mỗi lớp có nút **tắt tiếng** (giọng, tiếng hiệu ứng, nhạc: tắt cả khi xem và khi xuất) và **khoá** (không kéo nhầm khối của lớp đó). Phím **S** hoặc nút **✂ Cắt** cắt cảnh tại đầu đọc.
+- **Chọn nhiều cảnh:** Shift + bấm để chọn một dải cảnh, Cmd/Ctrl + bấm để chọn từng cảnh; thanh "Đã chọn N cảnh" có **Nhân bản** và **Xoá** (Delete cũng xoá), Ctrl+Z hoàn tác.
+- **Thanh trên cùng gọn:** Hoàn tác, Làm lại, Phím tắt thành nút biểu tượng (rê chuột để xem tên). Bộ biểu tượng SVG thống nhất thay emoji ở thanh trên, nút Vùng an toàn, Toàn màn hình, Cắt và đầu các lớp dòng thời gian.
+- Chữ các thẻ bên phải to hơn; thẻ "Giọng & nhạc" đổi tên ngắn gọn thành **Âm thanh**.
+- Đoạn chữ hướng dẫn dài ở cột trái thu vào nút **Mẹo** (bấm để mở).

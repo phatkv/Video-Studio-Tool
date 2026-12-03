@@ -1,7 +1,7 @@
 /* ===== click-to-focus panel: click a character in the preview and the panel shows only that character's settings;
    click the background and it shows only the background's. Text and sticker clicks are handled in p2.js. ===== */
 let PF=null; // {k:'char'|'bg', sc:scene id, id?:character id}
-const pfIn=(h,x,y)=>h&&x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h;
+const pfIn=hitIn;
 function pfName(){if(!PF)return'';if(PF.k==='bg')return'Nền & bối cảnh';const ch=P.chars.find(c=>c.id===PF.id);return ch?ch.name:'Nhân vật'}
 
 /* the scene tab after a focus click: keep only the groups for what was clicked, opened, with a way back */
@@ -29,13 +29,15 @@ cv.addEventListener('pointerdown',e=>{const s0=at(T);if(!s0||s0.b>=0)return;cons
 cv.addEventListener('pointermove',e=>{if(e.buttons)return;const s0=at(T);let c='';if(s0&&s0.b<0){const sc=P.scenes[s0.a],r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*P.w,y=(e.clientY-r.top)/r.height*P.h;
  if(sc.texts.some(L=>pfIn(hits[L.id],x,y))||(sc.bg.type==='stick'&&(ST_HIT[sc.id]||[]).some(h=>pfIn(h,x,y))))c='pointer'}if(cv.style.cursor!==c)cv.style.cursor=c});
 /* a dashed outline around the character being edited (preview only, paused) */
+/* draw in a turned box's own frame (turned text) */
+const pfTurn=b=>{if(b&&b.rot){cx.translate(b.cx,b.cy);cx.rotate(b.rot*Math.PI/180);cx.translate(-b.cx,-b.cy)}};
 /* the box being edited: the clicked character, or the selected text layer in the Chữ tab (paused only) */
 function pfBox(){const s0=at(T);if(playing||!s0||s0.b>=0)return null;const sc=P.scenes[s0.a];
  if(PF&&PF.k==='char'&&sc.id===PF.sc)return (ST_HIT[PF.sc]||[]).find(z=>z.id===PF.id)||null;
  if(PF&&PF.k==='bg'&&sc.id===PF.sc)return{x:8,y:8,w:P.w-16,h:P.h-16};
- if(tab==='text'&&s0.a===selS){const L=curT();const h=L&&hits[L.id];if(h)return{x:h.x-12,y:h.y-10,w:h.w+24,h:h.h+20}}return null}
+ if(tab==='text'&&s0.a===selS){const L=curT();const h=L&&hits[L.id];if(h)return{x:h.x-12,y:h.y-10,w:h.w+24,h:h.h+20,cx:h.cx,cy:h.cy,rot:h.rot}}return null}
 {const _ds=drawSnap;drawSnap=function(){_ds();const h=pfBox();if(!h)return;
- cx.save();cx.setTransform(PR.scale,0,0,PR.scale,0,0);cx.strokeStyle='#ff3d6e';cx.lineWidth=4/PR.scale;cx.setLineDash([16/PR.scale,10/PR.scale]);cx.beginPath();cx.roundRect(h.x,h.y,h.w,h.h,20);cx.stroke();cx.restore()}}
+ cx.save();cx.setTransform(PR.scale,0,0,PR.scale,0,0);pfTurn(h);cx.strokeStyle='#ff3d6e';cx.lineWidth=4/PR.scale;cx.setLineDash([16/PR.scale,10/PR.scale]);cx.beginPath();cx.roundRect(h.x,h.y,h.w,h.h,20);cx.stroke();cx.restore()}}
 
 /* ---- edit words where they are: the line of the clicked character in the panel, and double-click on the frame ---- */
 function pfLineGrp(s){const ch=P.chars.find(c=>c.id===PF.id),sp=s.speaker===PF.id||s.bg.who===PF.id;

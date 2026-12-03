@@ -41,7 +41,7 @@ async def main():
         if not (kept and 'không có tiếng' in h2): raise SystemExit('ERR silent recording not explained')
         await pg.evaluate("document.querySelector('#modal [data-m=close]')?.click()")
         # 2. unreadable sound file -> Vietnamese message naming the formats
-        await pg.get_by_role('tab', name='Giọng & nhạc').click(); await pg.wait_for_timeout(300)
+        await pg.get_by_role('tab', name='Âm thanh').click(); await pg.wait_for_timeout(300)
         async with pg.expect_file_chooser() as fc: await pg.click('[data-act="music"]')
         await (await fc.value).set_files(files=[{'name': 'ghi-am.caf', 'mimeType': 'audio/x-caf', 'buffer': b'not really audio' * 40}]); await pg.wait_for_timeout(800)
         t = await pg.evaluate("[...document.querySelectorAll('.toast,#toast')].map(x=>x.textContent).join('|')")

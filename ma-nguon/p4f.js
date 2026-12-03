@@ -84,11 +84,11 @@ function stickDialogLg(){pause();modal(`<h2>🕴 Hoạt hình người que từ 
  <div class="grp"><label class="f"><span>Kịch bản</span><textarea id="st-txt" rows="10">${esc(ST_SAMPLE_LG)}</textarea></label>
  <div class="row"><label class="f"><span>Bối cảnh</span><select id="st-place">${ST_PLACES_LG.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('')}</select></label><label class="f"><span>Hiện lời thoại</span><select id="st-show"><option value="bubble">Bong bóng thoại</option><option value="cap">Phụ đề dưới</option><option value="both">Cả hai</option></select></label></div>
  <div class="row"><label class="f"><span>Khung hình</span><select id="st-asp"><option value="9:16">Shorts dọc 9:16</option><option value="16:9">Video dài ngang 16:9</option><option value="1:1">Vuông 1:1</option></select></label></div>
- <label class="ck"><input type="checkbox" id="st-voice" checked> Tạo giọng AI cho từng nhân vật (cần giọng AI ở thẻ Giọng & nhạc)</label>
+ <label class="ck"><input type="checkbox" id="st-voice" checked> Tạo giọng AI cho từng nhân vật (cần giọng AI ở thẻ Âm thanh)</label>
  <label class="ck"><input type="checkbox" id="st-new" checked> Làm dự án mới (bỏ chọn để thêm vào cuối dự án đang mở)</label></div>
  <div class="bar"><button class="btn pri" data-m="stl-go">Dựng hoạt hình</button><button class="btn" data-m="close">Huỷ</button></div>`)}
 function stickPropsLg(s){const b=s.bg,cast=b.cast||[];return `<div class="grp"><h3>🕴 Người que</h3>${F.sel('b:place','Bối cảnh',ST_PLACES_LG.filter(p=>p[0]!=='auto'),0)}${F.chk('b:bubble','Hiện bong bóng thoại')}${stBubbleAllBtns()}
  ${cast.map((c,i)=>{const ch=P.chars.find(z=>z.id===c.id);return `<label class="f"><span>${esc(ch?ch.name:'Nhân vật')}${c.id===b.who?' (đang nói)':''}</span><select data-stact="${i}">${ST_ACTS.map(a=>`<option value="${a[0]}"${(c.act||'auto')===a[0]?' selected':''}>${a[1]}</option>`).join('')}</select></label>`}).join('')}
- <p class="note">Lời thoại và người nói sửa ở nhóm Giọng đọc của cảnh. Đổi phụ kiện / màu nhân vật ở thẻ Giọng & nhạc → Nhân vật.</p></div>`}
+ <p class="note">Lời thoại và người nói sửa ở nhóm Giọng đọc của cảnh. Đổi phụ kiện / màu nhân vật ở thẻ Âm thanh → Nhân vật.</p></div>`}
 
 async function stickGoLg(){ST_BGM=null;const raw=$('#st-txt')?$('#st-txt').value:'';return stickGo({aspect:$('#st-asp')&&$('#st-asp').value,text:raw,look:'stick',legacy:true,bookends:false,place:$('#st-place')&&$('#st-place').value,show:$('#st-show')&&$('#st-show').value,voice:$('#st-voice')&&$('#st-voice').checked,fresh:!$('#st-new')||$('#st-new').checked,faces:[]})}

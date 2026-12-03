@@ -88,6 +88,9 @@ function chunkOf(L,txt,lt,st,en,sw,spoken,scn){const words=String(txt).replace(/
  {const WT=spoken&&scn?wordTimes(scn,sw,words.length):null;if(WT){let gi=-1;for(let g=0;g<G.length;g++)if(WT[g*n][0]<=lt+.05)gi=g;if(gi<0)return{txt:'',k:1};const g0=WT[gi*n][0],ge=WT[Math.min(words.length-1,gi*n+n-1)][1];if(gi===G.length-1&&lt>ge+.6)return{txt:'',k:1};return{txt:G[gi].join(' '),k:Math.max(.01,backOut(clamp((lt-g0)/.18)))}}}
  let p;if(spoken){const wt=G.map(g=>g.join('').replace(/[^\p{L}\p{N}]/gu,'').length+1),all=wt.reduce((a,b)=>a+b,0);p=clamp((lt-sw.t0)/Math.max(.1,sw.t1-sw.t0));let acc=0,gi=G.length-1;for(let i=0;i<G.length;i++){if((acc+wt[i])/all>=p){gi=i;break}acc+=wt[i]}const loc=clamp((p*all-acc)/Math.max(1,wt[gi])*(sw.t1-sw.t0)*wt[gi]/all/.18);return{txt:G[gi].join(' '),k:Math.max(.01,backOut(loc))}}
  p=clamp((lt-st)/Math.max(.1,en-st));const gi=Math.min(G.length-1,Math.floor(p*G.length)),loc=clamp((p*G.length-gi)*(en-st)/G.length/.18);return{txt:G[gi].join(' '),k:Math.max(.01,backOut(loc))}}
+/* a point in a hit box's own (unturned) frame, and the hit test that uses it */
+const hitLocal=(h,x,y)=>{if(!h||!h.rot)return[x,y];const a=-h.rot*Math.PI/180,dx=x-h.cx,dy=y-h.cy;return[h.cx+dx*Math.cos(a)-dy*Math.sin(a),h.cy+dx*Math.sin(a)+dy*Math.cos(a)]};
+const hitIn=(h,x,y)=>{if(!h)return false;[x,y]=hitLocal(h,x,y);return x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h};
 function drawText(ctx,R,L,lt,dur,rec,scn,sw=null){
  const spoken=sw&&L.role!=='name'&&L.role!=='tr'&&L.sync!==false,reveal=spoken&&REVEAL.includes(L.anIn);let st=L.start,inD=L.inD;if(reveal){st=Math.max(0,sw.t0-.05);inD=Math.max(.3,sw.t1-st)}
  const en=L.end>0?Math.min(L.end,dur):dur;if(lt<st||lt>en+1e-6||!String(L.text).trim())return;
@@ -98,14 +101,14 @@ function drawText(ctx,R,L,lt,dur,rec,scn,sw=null){
  const lines=wrap(ctx,txt,L.maxW/100*W),lh=fs*L.lh,ws=lines.map(l=>ctx.measureText(l).width),bw=Math.max(1,...ws),bh=lines.length*lh;
  let cx=L.x/100*W,cy=L.y/100*H;if(L.anchor==='left')cx+=bw/2;else if(L.anchor==='right')cx-=bw/2;if(L.vanchor==='top')cy+=bh/2;const left=cx-bw/2,top=cy-bh/2,pad=fs*.28;
  const lx=i=>L.align==='left'?left:L.align==='right'?left+bw-ws[i]:cx-ws[i]/2, ly=i=>top+lh*(i+.5);
- if(rec)rec[L.id]={x:left-pad*1.6,y:top-pad,w:bw+pad*3.2,h:bh+pad*2};
+ if(rec)rec[L.id]={x:left-pad*1.6,y:top-pad,w:bw+pad*3.2,h:bh+pad*2,cx,cy,rot:L.rot||0};
  const a=clamp((lt-st)/Math.max(.01,inD)),e=eOut(a),o=L.anOut==='none'?1:clamp((en-lt)/Math.max(.01,L.outD));
  let al=1,dx=0,dy=0,k=1,bl=0,wipe=1;
  switch(L.anIn){case'fade':al=e;break;case'slideUp':dy=(1-e)*110*sc;al=e;break;case'slideDown':dy=-(1-e)*110*sc;al=e;break;case'slideLeft':dx=(1-e)*160*sc;al=e;break;case'slideRight':dx=-(1-e)*160*sc;al=e;break;
   case'zoomIn':k=.4+.6*e;al=e;break;case'pop':k=Math.max(.01,backOut(a));al=clamp(a*4);break;case'bounce':dy=-(1-bounceOut(a))*H*.3;break;case'blurIn':bl=(1-e)*26*sc;al=e;break;case'wipe':wipe=ease(a);break;case'chunks':k=ck;break}
  if(o<1){const q=eIn(1-o);switch(L.anOut){case'fade':al*=1-q;break;case'slideUp':dy-=q*120*sc;al*=1-q;break;case'slideDown':dy+=q*120*sc;al*=1-q;break;case'zoomOut':k*=1-q*.7;al*=1-q;break;case'blurOut':bl+=q*26*sc;al*=1-q;break}}
  if(al<=.002){ctx.restore();return}
- ctx.globalAlpha=al;ctx.translate(cx+dx,cy+dy);ctx.scale(k,k);ctx.translate(-cx,-cy);
+ ctx.globalAlpha=al;ctx.translate(cx+dx,cy+dy);if(L.rot)ctx.rotate(L.rot*Math.PI/180);ctx.scale(k,k);ctx.translate(-cx,-cy);
  if(bl>.3)ctx.filter=`blur(${bl*R.scale}px)`;
  if(wipe<1){ctx.beginPath();ctx.rect(left-fs,top-fs,(bw+2*fs)*wipe,bh+2*fs);ctx.clip()}
  if(L.box==='box'){ctx.save();ctx.globalAlpha=al*L.boxOp;ctx.fillStyle=L.boxColor;rr(ctx,left-pad*1.6,top-pad,bw+pad*3.2,bh+pad*2,pad*1.3);ctx.fill();ctx.restore()}
