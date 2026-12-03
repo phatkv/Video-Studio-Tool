@@ -151,6 +151,9 @@ Chọn cảnh có ảnh / video → thẻ **Cảnh → Ảnh / video nền**:
 - **✂ Tách cảnh tại vạch đang xem:** kéo vạch thời gian tới chỗ muốn cắt rồi bấm — cảnh tách làm hai, nửa sau của video nối tiếp đúng chỗ. Muốn bỏ một đoạn giữa clip: tách hai lần rồi xoá cảnh ở giữa.
 - Ghép nhiều ảnh / video: kéo thả nhiều tệp vào danh sách cảnh, kéo cảnh để sắp xếp, chọn chuyển cảnh ở thẻ **Chuyển**.
 
+## Xuất video và đăng lên mạng
+Thẻ **Xuất**: bấm **Mẫu cho TikTok / YouTube Shorts / YouTube / Facebook Reels** để chọn sẵn cấu hình chuẩn, hoặc tự chọn **Độ phân giải** (720p → 4K), **Khung hình/giây**, **Chất lượng**, **Định dạng** (H.264 xem được mọi nơi; H.265 nhẹ hơn ~40%). Dòng dưới cho biết dung lượng ước tính. Xuất xong, mục **Đăng lên mạng** có sẵn tiêu đề, mô tả, thẻ và hashtag cho từng nền tảng: sửa nếu muốn, bấm **Sao chép**, **Tải về MP4**, rồi **Mở trang đăng** và kéo tệp vào.
+
 ## Dòng thời gian
 Dòng thời gian dưới khung xem trước cuộn ngang được khi video có nhiều cảnh: cuộn chuột (hoặc kéo thanh cuộn) để đi dọc video, nút **− / +** để thu nhỏ / phóng to, **Vừa khung** để thấy cả video; Ctrl (⌘ trên Mac) + cuộn chuột để phóng to đúng chỗ con trỏ. Chọn một cảnh ở danh sách bên trái thì dòng thời gian tự cuộn tới cảnh đó.
 
