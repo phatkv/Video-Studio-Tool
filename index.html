@@ -110,6 +110,10 @@ input[type=range]{width:100%;accent-color:var(--ac);height:28px}
 .tk-row.muted .tk-b{opacity:.4}.tk-row.locked .tk-b{cursor:not-allowed;background-image:repeating-linear-gradient(135deg,transparent 0 6px,rgba(0,0,0,.18) 6px 8px)!important}
 .sc.msel{outline:2px dashed var(--ac2);outline-offset:2px}.selm{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px;margin:6px 0;border:1px solid var(--ac);border-radius:10px;background:var(--pn2);font-size:13px}.selm b{margin-right:auto}
 details.help>summary{list-style:none;cursor:pointer;color:var(--mut);font-size:13px;display:inline-flex;align-items:center;gap:6px;padding:6px 0}details.help>summary::-webkit-details-marker{display:none}
+.tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:62vh;overflow:auto;padding:2px}
+.tpl{display:grid;gap:4px;justify-items:center;text-align:center;padding:8px;border:1px solid var(--ln);border-radius:12px;background:var(--pn2);color:var(--ink);cursor:pointer}.tpl:hover,.tpl:focus-visible{border-color:var(--ac)}
+.tpl canvas{width:135px;height:240px;border-radius:8px;background:#000}.tpl b{font-size:14px}.tpl span{font-size:12px;color:var(--mut);line-height:1.3}.tpl small{font-size:11.5px;color:var(--ac2)}
+.mood .tg{margin:4px 0}
 .pf-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--ac);border-radius:10px;background:var(--pn2);font-size:13px}.pf-bar .btn{margin-left:auto}
 .ly{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);cursor:pointer;min-height:42px}
 .ly[aria-current=true]{border-color:var(--ac)}
@@ -3035,7 +3039,7 @@ const thumbH=96;
 function renderScenes(){const tl=TL();
  $('#scenes').innerHTML=`<div class="h">Cảnh (${P.scenes.length}) · ${fmt(total())} · kéo để sắp xếp</div>`+P.scenes.map((s,i)=>{const m=MEDIA[s.bg.media];const sp=P.chars.find(c=>c.id===s.speaker),desc=sp?sp.name+': '+(s.script||''):s.texts[0]?s.texts[0].text:(s.bg.type==='media'?(m?m.name:'Chưa có tệp'):'Nền '+(s.bg.type==='color'?'màu':'chuyển sắc'));
   return `<div class="sc" data-i="${i}" aria-current="${i===selS}" draggable="true" tabindex="0" role="group" aria-roledescription="cảnh" aria-label="Cảnh ${i+1}, ${s.dur.toFixed(1)} giây. Enter để chọn"><canvas width="${Math.round(thumbH*P.w/P.h)}" height="${thumbH}" style="width:${Math.round(54*P.w/P.h)}px;height:54px" data-th="${i}"></canvas><div><b>Cảnh ${i+1} · ${s.dur.toFixed(1)}s${MEDIA[s.voice.media]?' · 🔊':''}</b><small>${esc(desc)}</small><div class="ops"><button data-op="up" title="Lên" aria-label="Chuyển cảnh ${i+1} lên">↑</button><button data-op="down" title="Xuống" aria-label="Chuyển cảnh ${i+1} xuống">↓</button><button data-op="dup" title="Nhân bản (Ctrl+D)" aria-label="Nhân bản cảnh ${i+1}">⧉</button><button data-op="del" title="Xoá" aria-label="Xoá cảnh ${i+1}">✕</button></div></div></div>`+(i<P.scenes.length-1?`<div class="tr-pill" data-tr="${i}"><span>${s.trans.type==='none'?'Cắt thẳng':esc((TRANS.find(t=>t[0]===s.trans.type)||[0,s.trans.type])[1])} · ${tl[i].td.toFixed(1)}s</span></div>`:'')}).join('')+
- `<div class="addbox"><label class="f vtype"><span>Kiểu video</span><select id="vtype" aria-label="Chọn kiểu video"><option value="">Tự dựng từng cảnh</option><option value="draw">✏️ Video vẽ phác thảo từ ảnh</option><option value="cast">🎬 Hoạt hình nhân vật dễ thương (cho bé)</option><option value="stick">🕴 Hoạt hình người que từ kịch bản</option><option value="product">🛍 Bán hàng từ ảnh sản phẩm</option><option value="script">📝 Từ kịch bản (chữ + giọng)</option><option value="kids">🧸 Video học cho bé</option></select></label><button class="btn" id="addFiles">＋ Từ ảnh/video</button><details class="addmore"><summary class="btn">＋ Thêm khác ▾</summary><div><button class="btn" id="addScene">＋ Cảnh trống</button><button class="btn" id="addScript">＋ Từ kịch bản</button><button class="btn" id="addProducts">🛍 Từ ảnh sản phẩm</button></div></details><p class="note">Chọn nhiều tệp: mỗi tệp thành một cảnh. Có thể kéo thả tệp vào đây.<br>Làm hoạt hình nhân vật: <b>✨ Tạo video mới</b> → <b>Hoạt hình nhân vật</b> (<a href="anh-huong-dan/chon-nhan-vat.png" target="_blank" rel="noopener">xem ảnh hướng dẫn</a>).</p></div>`;
+ `<div class="addbox"><label class="f vtype"><span>Kiểu video</span><select id="vtype" aria-label="Chọn kiểu video"><option value="">Tự dựng từng cảnh</option><option value="draw">✏️ Video vẽ phác thảo từ ảnh</option><option value="cast">🎬 Hoạt hình nhân vật dễ thương (cho bé)</option><option value="stick">🕴 Hoạt hình người que từ kịch bản</option><option value="product">🛍 Bán hàng từ ảnh sản phẩm</option><option value="script">📝 Từ kịch bản (chữ + giọng)</option><option value="kids">🧸 Video học cho bé</option></select></label><button class="btn" id="addFiles">＋ Từ ảnh/video</button><details class="addmore"><summary class="btn">＋ Thêm khác ▾</summary><div><button class="btn" id="addTpl">＋ Từ mẫu có sẵn</button><button class="btn" id="addScene">＋ Cảnh trống</button><button class="btn" id="addScript">＋ Từ kịch bản</button><button class="btn" id="addProducts">🛍 Từ ảnh sản phẩm</button></div></details><p class="note">Chọn nhiều tệp: mỗi tệp thành một cảnh. Có thể kéo thả tệp vào đây.<br>Làm hoạt hình nhân vật: <b>✨ Tạo video mới</b> → <b>Hoạt hình nhân vật</b> (<a href="anh-huong-dan/chon-nhan-vat.png" target="_blank" rel="noopener">xem ảnh hướng dẫn</a>).</p></div>`;
  drawThumbs()}
 /* only: redraw a single scene's thumbnail (while typing) instead of all of them */
 let thT=0,thAll=false;const thSet=new Set();function drawThumbs(only){if(only==null)thAll=true;else thSet.add(only);clearTimeout(thT);thT=setTimeout(()=>{const R=mkR(thumbH/P.h),all=thAll,set=new Set(thSet);thAll=false;thSet.clear();for(const c of document.querySelectorAll('[data-th]')){const i=+c.dataset.th,s=P.scenes[i];if(!s||!(all||set.has(i)))continue;const x=c.getContext('2d');x.setTransform(R.scale,0,0,R.scale,0,0);const lt=Math.min(s.dur-.05,Math.max(s.dur*.5,...s.texts.map(t=>t.start+t.inD+.05)));drawScene(x,R,i,lt,null)}},thAll?120:250)}
@@ -3376,7 +3380,7 @@ function renderProps(){renderTabs();const s=cur(),pp=$('#pp');if(!s){pp.innerHTM
   <button class="btn" data-act="pv-load"${PIPER_OK===false?' disabled':''}>＋ Thêm giọng AI (.onnx + .onnx.json)</button>
   <details${lib.length?'':' open'}><summary class="note" style="cursor:pointer">Tải giọng AI ở đâu?</summary><p class="note">Mở một link, tải <b>cả 2 file</b> .onnx và .onnx.json, rồi bấm Thêm giọng AI và chọn cả hai. Giọng được lưu trong trình duyệt này.</p>${PIPER_LINKS.map(l=>`<p class="note" style="margin:6px 0"><a href="${l[3]}" target="_blank" rel="noopener" style="color:var(--ac2)">${l[1]}</a> · ${l[2]}</p>`).join('')}</details></div>`}
   h+=`<div class="grp"><h3>💬 Phụ đề tự động</h3><p class="note">AI nghe giọng đọc của từng cảnh (ghi âm, mp3 hoặc giọng AI), thêm lớp phụ đề kiểu Shorts khớp từng từ, và làm tệp .SRT chính xác. Chạy offline.</p><div class="row"><label class="f"><span>Ngôn ngữ của giọng</span><select data-b="g:capLang">${[['auto','Tự nhận theo lời đọc'],['vi','Tiếng Việt'],['en','English']].map(o=>`<option value="${o[0]}"${(P.capLang||'auto')===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></label></div><div class="bar"><button class="btn sm" data-act="asr-all">💬 Phụ đề cho mọi cảnh có giọng</button>${P.scenes.some(hasCaption)?'<button class="btn sm" data-act="asr-del-all">🗑 Gỡ phụ đề tự động ở mọi cảnh</button>':''}</div></div>`;
-  h+=`<div class="grp"><h3>Nhạc nền</h3>${fileRow('m:media','Chọn nhạc','music')}${MEDIA[P.music.media]?`<div class="bar" style="align-items:center"><button class="btn sm" data-act="beat">🥁 Cắt cảnh theo nhịp</button><select id="beat-per" aria-label="Số phách mỗi cảnh">${[[2,'2 phách/cảnh'],[4,'4 phách/cảnh'],[8,'8 phách/cảnh']].map(o=>`<option value="${o[0]}"${(P.beatPer||4)==o[0]?' selected':''}>${o[1]}</option>`).join('')}</select>${MEDIA[P.music.media].beatInfo?'<span class="tag">'+MEDIA[P.music.media].beatInfo.bpm+' BPM</span>':''}</div>`:''}${F.rng('m:vol','Âm lượng',0,1.5,.05)}<div class="row">${F.num('m:fadeIn','Tăng dần đầu (s)',0,10,.1)}${F.num('m:fadeOut','Giảm dần cuối (s)',0,10,.1)}</div><div class="row">${F.num('m:offset','Bắt đầu từ giây của bài',0,600,.5)}<div style="align-self:end">${F.chk('m:loop','Lặp lại nếu bài ngắn')}</div></div></div>`;
+  h+=`<div class="grp"><h3>Nhạc nền</h3>${moodPanel()}${fileRow('m:media','Hoặc chọn tệp nhạc của bạn','music')}${MEDIA[P.music.media]?`<div class="bar" style="align-items:center"><button class="btn sm" data-act="beat">🥁 Cắt cảnh theo nhịp</button><select id="beat-per" aria-label="Số phách mỗi cảnh">${[[2,'2 phách/cảnh'],[4,'4 phách/cảnh'],[8,'8 phách/cảnh']].map(o=>`<option value="${o[0]}"${(P.beatPer||4)==o[0]?' selected':''}>${o[1]}</option>`).join('')}</select>${MEDIA[P.music.media].beatInfo?'<span class="tag">'+MEDIA[P.music.media].beatInfo.bpm+' BPM</span>':''}</div>`:''}${F.rng('m:vol','Âm lượng',0,1.5,.05)}<div class="row">${F.num('m:fadeIn','Tăng dần đầu (s)',0,10,.1)}${F.num('m:fadeOut','Giảm dần cuối (s)',0,10,.1)}</div><div class="row">${F.num('m:offset','Bắt đầu từ giây của bài',0,600,.5)}<div style="align-self:end">${F.chk('m:loop','Lặp lại nếu bài ngắn')}</div></div></div>`;
   h+=`<div class="grp adv"><h3>Hiệu ứng âm thanh</h3>${F.chk('g:sfx','Tiếng “vút” ở mỗi chuyển cảnh')}${F.rng('g:sfxVol','Âm lượng hiệu ứng',0,1,.05)}</div>`}
  else{
   h+=`<div class="grp"><h3>Xuất video</h3><div class="row">${F.sel('g:fps','Khung hình/giây',[[24,'24 fps'],[25,'25 fps'],[30,'30 fps'],[60,'60 fps']])}${F.sel('g:quality','Chất lượng',[['low','Thấp (nhẹ)'],['standard','Tiêu chuẩn'],['high','Cao'],['max','Rất cao']])}</div>${exOptsHtml()}<p class="note">Âm thanh AAC. Dùng Chrome hoặc Edge trên máy tính để xuất nhanh nhất.</p><div class="bar"><button class="btn pri" data-act="export">Xuất MP4</button><button class="btn" data-act="thumb">Ảnh thumbnail (PNG)</button></div><p class="note">Thumbnail lấy đúng khung hình đang hiện ở màn hình xem trước.</p></div>`;
@@ -6201,6 +6205,125 @@ $('#pp').addEventListener('click',e=>{const a=e.target.closest('[data-act="st-po
  if(a.dataset.act==='st-pos-reset'){delete c.dx;delete c.dy;delete c.sc}
  else{let n=0;for(const x of P.scenes){const d=x!==s&&(x.bg.cast||[]).find(z=>z.id===c.id);if(d){d.dx=c.dx;d.dy=c.dy;d.sc=c.sc;n++}}toast(n?'Đã dùng chỗ & cỡ này ở '+n+' cảnh khác':'Nhân vật không có ở cảnh khác')}
  commit();dirty=true;drawThumbs(selS);renderProps()},true);
+/* ===== background music by mood, composed in the browser (offline, no files, free to use):
+   chords + bass + an instrument + drums, rendered with an OfflineAudioContext into a loopable WAV ===== */
+const MOODS=[
+ {k:'vui',name:'Vui tươi',ico:'🌞',bpm:116,minor:0,prog:[0,4,5,3],lead:'pluck',pad:.10,drums:'pop',swing:0},
+ {k:'nhe',name:'Nhẹ nhàng',ico:'🍃',bpm:78,minor:0,prog:[0,5,3,4],lead:'piano',pad:.16,drums:'shaker',swing:0},
+ {k:'hao',name:'Năng động',ico:'⚡',bpm:126,minor:1,prog:[0,5,2,6],lead:'saw',pad:.08,drums:'edm',swing:0},
+ {k:'camdong',name:'Cảm động',ico:'💗',bpm:68,minor:1,prog:[0,5,2,6],lead:'piano',pad:.2,drums:'none',swing:0},
+ {k:'hoihop',name:'Hồi hộp',ico:'🕵',bpm:96,minor:1,prog:[0,0,5,4],lead:'ostinato',pad:.12,drums:'tension',swing:0},
+ {k:'tre',name:'Trẻ em',ico:'🧸',bpm:132,minor:0,prog:[0,3,4,0],lead:'bell',pad:.06,drums:'kids',swing:0},
+ {k:'chill',name:'Lo-fi thư giãn',ico:'☕',bpm:82,minor:0,prog:[0,5,1,4],lead:'piano',pad:.12,drums:'lofi',swing:.12}];
+/* deterministic random, so "the same mood, variant 2" is always the same song */
+const mzRng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const mzHz=m=>440*Math.pow(2,(m-69)/12);
+async function mzCompose(mood,variant,secs){const M=MOODS.find(x=>x.k===mood)||MOODS[0],R=mzRng(mood.length*977+variant*7919+M.bpm),sr=44100,beat=60/M.bpm,bar=beat*4,
+ bars=Math.max(4,Math.round(Math.min(120,Math.max(16,secs||30))/bar/4)*4),dur=bars*bar,c=new OfflineAudioContext(2,Math.ceil(dur*sr),sr),
+ out=c.createDynamicsCompressor();out.threshold.value=-14;out.ratio.value=3;out.connect(c.destination);
+ const key=[0,2,5,7,-3,-5][Math.floor(R()*6)]+(M.minor?57:60),scale=M.minor?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11],deg=(d,o=0)=>key+scale[((d%7)+7)%7]+12*(Math.floor(d/7)+o),
+ noise=(()=>{const b=c.createBuffer(1,sr,sr),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b})(),
+ tone=(type,f,t,len,vol,att=.01,rel=.25,cut=0,pan=0)=>{const o=c.createOscillator(),g=c.createGain(),p=c.createStereoPanner();o.type=type;o.frequency.value=f;p.pan.value=pan;let n=o;
+  if(cut){const fl=c.createBiquadFilter();fl.type='lowpass';fl.frequency.value=cut;o.connect(fl);n=fl}n.connect(g).connect(p).connect(out);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.setTargetAtTime(0,t+Math.max(att,len),rel/3);o.start(t);o.stop(t+len+rel+.05)},
+ hit=(t,kind,vol)=>{if(kind==='kick'){const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(out);o.start(t);o.stop(t+.32);return}
+  const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=noise;const hat=kind==='hat'||kind==='shaker';f.type=hat?'highpass':'bandpass';f.frequency.value=hat?(kind==='shaker'?6000:8000):kind==='clap'?1500:1800;
+  const len=hat?.05:kind==='clap'?.12:.18;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(f).connect(g).connect(out);s.start(t,R()*.5);s.stop(t+len+.02)};
+ const sw=i=>i%2?beat*.5*M.swing:0;let mel=2;
+ for(let b=0;b<bars;b++){const t0=b*bar,root=M.prog[b%M.prog.length],ch=[deg(root),deg(root+2),deg(root+4)];
+  /* pad */for(const[k,n]of ch.entries())tone(M.lead==='saw'?'sawtooth':'triangle',mzHz(n),t0,bar*.95,M.pad/(k?1.4:1),.25,.6,1400,(k-1)*.3);
+  /* bass */const bp=M.drums==='edm'||M.drums==='pop'?[0,1.5,2,3.5]:M.drums==='none'?[0]:[0,2];for(const q of bp)tone('triangle',mzHz(deg(root,-2)),t0+q*beat,beat*(M.drums==='none'?3.5:.9),.32,.01,.15,600);
+  /* lead */const steps=M.lead==='piano'?(M.bpm<80?4:8):8;
+  for(let s=0;s<steps;s++){const t=t0+s*bar/steps+sw(s);if(M.lead==='ostinato'){tone('square',mzHz(deg(root+(s%2?4:0),1)),t,bar/steps*.5,.05,.005,.08,1800,.2);continue}
+   if(M.lead==='piano'&&s%2&&R()<.35)continue;const arp=M.lead==='pluck'||M.lead==='bell';mel=arp?[root,root+2,root+4,root+7][s%4]:Math.max(root-2,Math.min(root+9,mel+[-2,-1,1,2,0][Math.floor(R()*5)]));
+   const f=mzHz(deg(mel,M.lead==='bell'?2:1)),v=M.lead==='bell'?.09:M.lead==='saw'?.05:.11;
+   if(M.lead==='bell'){tone('sine',f,t,.05,v,.003,.5,0,.15);tone('sine',f*2.01,t,.03,v*.4,.003,.3,0,.15)}else tone(M.lead==='saw'?'sawtooth':'triangle',f,t,bar/steps*(M.lead==='piano'?1.6:.45),v,.005,M.lead==='piano'?.6:.18,M.lead==='saw'?2400:3200,.15)}
+  /* drums (lighter on the first bar, a fill on every 4th) */if(M.drums==='none')continue;const intro=b===0,fill=b%4===3;
+  for(let q=0;q<8;q++){const t=t0+q*beat/2+sw(q);const D=M.drums;
+   if((D==='edm'||D==='pop'||D==='kids')&&q%2===0&&!intro)hit(t,'kick',D==='edm'?.9:.7);
+   if((D==='lofi'||D==='tension')&&(q===0||q===5)&&!intro)hit(t,'kick',.6);
+   if((D==='pop'||D==='edm'||D==='lofi')&&(q===2||q===6)&&!intro)hit(t,'snare',D==='lofi'?.25:.35);
+   if(D==='kids'&&(q===2||q===6))hit(t,'clap',.35);if(D==='tension'&&q===4)hit(t,'snare',.18);
+   if(D!=='tension')hit(t,D==='shaker'||D==='lofi'?'shaker':'hat',D==='shaker'?.07:.1);
+   if(fill&&q>=6&&D!=='shaker')hit(t+beat/4,'snare',.2)}
+}
+ const buf=await c.startRendering();
+ /* even level: peak at -1 dB */{let pk=0;for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch);for(let i=0;i<d.length;i+=2){const v=Math.abs(d[i]);if(v>pk)pk=v}}const k=pk>0?.89/pk:1;for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch);for(let i=0;i<d.length;i++)d[i]*=k}}
+ /* soften the joins so the loop is seamless */const fd=Math.floor(sr*.03);for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch);for(let i=0;i<fd;i++){d[i]*=i/fd;d[d.length-1-i]*=i/fd}}
+ return{buf,bpm:M.bpm,name:M.name}}
+/* AudioBuffer → 16-bit WAV file */
+function mzWav(buf,name){const n=buf.length,ch=buf.numberOfChannels,dv=new DataView(new ArrayBuffer(44+n*ch*2)),w=(o,s)=>{for(let i=0;i<s.length;i++)dv.setUint8(o+i,s.charCodeAt(i))};
+ w(0,'RIFF');dv.setUint32(4,36+n*ch*2,true);w(8,'WAVEfmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,ch,true);dv.setUint32(24,buf.sampleRate,true);dv.setUint32(28,buf.sampleRate*ch*2,true);dv.setUint16(32,ch*2,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,n*ch*2,true);
+ const C=[...Array(ch)].map((_,k)=>buf.getChannelData(k));let o=44;for(let i=0;i<n;i++)for(let k=0;k<ch;k++){const v=Math.max(-1,Math.min(1,C[k][i]));dv.setInt16(o,v<0?v*0x8000:v*0x7fff,true);o+=2}
+ return new File([dv.buffer],name,{type:'audio/wav'})}
+/* make a song for the project and put it on the music row (looped, beats known) */
+async function moodMusic(mood,variant){const v=variant||1,M=MOODS.find(x=>x.k===mood)||MOODS[0],r=await mzCompose(M.k,v,total()+2),id=await loadAudio(mzWav(r.buf,`Nhạc ${M.name} ${v}.wav`));
+ P.music.media=id;P.music.loop=true;P.music.offset=0;P.music.mood={k:M.k,v};if(!(P.music.vol>0))P.music.vol=.35;try{MEDIA[id].beatInfo=detectBeats(MEDIA[id].buf)}catch(e){}
+ commit();renderTimeline();if(tab==='audio')renderProps();if(playing){stopAudio();startAudio(T)}return id}
+const moodPanel=()=>{const cur=P.music.mood&&MEDIA[P.music.media]&&P.music.mood;return `<div class="mood"><p class="note">🎵 <b>Nhạc có sẵn theo tâm trạng</b> (tool tự sáng tác, dùng thoải mái, không lo bản quyền):</p><div class="tg">${MOODS.map(m=>`<button data-mood="${m.k}" aria-pressed="${!!cur&&cur.k===m.k}">${m.ico} ${m.name}</button>`).join('')}</div>${cur?`<div class="bar"><span class="tag">Đang dùng: ${esc((MOODS.find(m=>m.k===cur.k)||{}).name||'')} · bài ${cur.v}</span><button class="btn sm" data-mood="${cur.k}" data-next="1">🔀 Đổi bài khác</button></div>`:''}</div>`};
+let MZ_BUSY=false;
+$('#pp').addEventListener('click',async e=>{const b=e.target.closest('[data-mood]');if(!b)return;e.stopImmediatePropagation();if(MZ_BUSY)return;MZ_BUSY=true;const k=b.dataset.mood,v=b.dataset.next?((P.music.mood&&P.music.mood.v)||1)+1:1;
+ b.disabled=true;toast('Đang sáng tác nhạc…');try{await moodMusic(k,v);toast('Đã thêm nhạc nền · bấm ▶ để nghe')}catch(z){toast('Không tạo được nhạc: '+(z.message||z))}finally{b.disabled=false;MZ_BUSY=false}},true);
+/* ===== template gallery: ready-made short videos (scenes, text styles, transitions, a matching mood song).
+   The previews are real frames drawn by the renderer; hovering a card plays it. ===== */
+const tT=(text,o={})=>newText({text,shadow:'none',strokeW:0,start:.15,...o});
+const tS=(c1,c2,texts,o={})=>newScene({dur:3,manualDur:true,bg:{...newScene().bg,type:'gradient',c1,c2,angle:160,motion:'zoomIn'},trans:{type:'fade',d:.4},texts,...o});
+const BIG={font:'Anton',weight:400,size:150,upper:true,anIn:'pop'},MID={font:'Be Vietnam Pro',weight:800,size:76,anIn:'pop',start:.35,maxW:84},SMALL={font:'Be Vietnam Pro',weight:600,size:48,anIn:'fade'};
+const TEMPLATES=[
+ {k:'meo',name:'3 mẹo nhanh',desc:'Mở đầu gây tò mò, 3 mẹo đánh số, kêu gọi theo dõi',mood:'vui',build:()=>[
+  tS('#ff3d6e','#ff9f1c',[tT('3 mẹo',{...BIG,y:40}),tT('giúp bạn quay video đẹp hơn',{...MID,y:58})],{trans:{type:'whip',d:.35}}),
+  ...[['Quay ngang tầm mắt','Máy để ngang mắt người xem, hình tự nhiên hơn'],['Ánh sáng từ cửa sổ','Đứng đối diện cửa sổ, mặt sáng đều'],['Giữ máy thật chắc','Tựa khuỷu tay vào người, hình không rung']].map(([a,b],i)=>
+   tS(['#7b2ff7','#0f9b8e','#f7971e'][i],['#f107a3','#1d4e89','#ffd200'][i],[tT(String(i+1),{font:'Bungee',weight:400,size:220,y:30,anIn:'bounce'}),tT(a,{...MID,size:84,y:52}),tT(b,{...SMALL,y:66,maxW:80})],{dur:3.4,trans:{type:'pushleft',d:.4}})),
+  tS('#111111','#3a3a3a',[tT('Lưu lại kẻo trôi!',{...MID,y:46,color:'#ffd400'}),tT('Theo dõi để xem thêm mẹo',{...SMALL,y:58})],{trans:{type:'none',d:0}})]},
+ {k:'sanpham',name:'Giới thiệu sản phẩm',desc:'Tên sản phẩm, 3 lợi ích, giá ưu đãi, nút mua',mood:'hao',build:()=>[
+  tS('#141e30','#243b55',[tT('SẢN PHẨM MỚI',{...SMALL,y:36,color:'#ffd400',ls:4}),tT('Tên sản phẩm',{...BIG,size:130,y:48})],{trans:{type:'zoomin',d:.4}}),
+  ...['Lợi ích thứ nhất','Lợi ích thứ hai','Lợi ích thứ ba'].map((a,i)=>tS('#141e30','#2c5364',[tT('✓ '+a,{...MID,y:50,box:'line',boxColor:'#ffd400',boxOp:1,color:'#111111',anIn:'pop'})],{dur:2.4,trans:{type:'slideup',d:.35}})),
+  tS('#ff512f','#dd2476',[tT('Chỉ còn',{...SMALL,y:38}),tT('199K',{...BIG,size:200,y:50,color:'#ffd400',anIn:'bounce'}),tT('Giảm 30% hôm nay',{...SMALL,y:64})],{trans:{type:'flash',d:.3}}),
+  tS('#000000','#1f1f1f',[tT('Mua ngay',{...BIG,size:140,y:46}),tT('Link ở phần mô tả',{...SMALL,y:58})],{trans:{type:'none',d:0}})]},
+ {k:'trichdan',name:'Câu nói truyền cảm hứng',desc:'Chữ hiện dần kiểu đánh máy, phông thanh lịch',mood:'camdong',build:()=>[
+  tS('#2c3e50','#4ca1af',[tT('“Hành trình vạn dặm bắt đầu từ một bước chân.”',{font:'Playfair Display',weight:700,size:84,y:46,maxW:80,anIn:'typewriter',inD:2.2}),tT('— Lão Tử',{...SMALL,y:64,start:2.6,color:'#e0f7fa'})],{dur:5.5,trans:{type:'fadewhite',d:.6}}),
+  tS('#4ca1af','#c4e0e5',[tT('Hôm nay bạn bước bước nào?',{...MID,y:50,color:'#0b2a33'})],{dur:3.2,trans:{type:'none',d:0}})]},
+ {k:'truocsau',name:'Trước / Sau',desc:'So sánh hai trạng thái, chuyển cảnh lật nhanh',mood:'hao',build:()=>[
+  tS('#232526','#414345',[tT('TRƯỚC',{...BIG,y:30,color:'#ff5252'}),tT('Mô tả lúc trước',{...MID,y:62})],{trans:{type:'wipeleft',d:.45}}),
+  tS('#11998e','#38ef7d',[tT('SAU',{...BIG,y:30}),tT('Mô tả lúc sau',{...MID,y:62})],{trans:{type:'fade',d:.4}}),
+  tS('#0f0c29','#302b63',[tT('Bạn thấy khác biệt chưa?',{...MID,y:48})],{trans:{type:'none',d:0}})]},
+ {k:'top5',name:'Top 5 đếm ngược',desc:'Tiêu đề rồi đếm 5 → 1, chuyển cảnh quất nhanh',mood:'hao',build:()=>[
+  tS('#e52d27','#b31217',[tT('Top 5',{...BIG,size:190,y:40}),tT('điều bạn chưa biết',{...MID,y:56})],{trans:{type:'whip',d:.3}}),
+  ...[5,4,3,2,1].map((n,i)=>tS(['#1a2a6c','#b21f1f','#fdbb2d','#11998e','#8e2de2'][i],['#2a5298','#ff6a00','#f7971e','#38ef7d','#4a00e0'][i],[tT('#'+n,{font:'Bungee',weight:400,size:200,y:34,anIn:'bounce'}),tT('Điều số '+n,{...MID,y:56})],{dur:2.6,trans:{type:'whip',d:.3}})),
+  tS('#000000','#222222',[tT('Bạn biết điều nào rồi?',{...MID,y:48}),tT('Bình luận cho mình nhé',{...SMALL,y:58})],{trans:{type:'none',d:0}})]},
+ {k:'sukien',name:'Thông báo sự kiện',desc:'Tên sự kiện, thời gian, địa điểm, đăng ký',mood:'vui',build:()=>[
+  tS('#8e2de2','#4a00e0',[tT('Sắp diễn ra',{...SMALL,y:36,color:'#ffd400'}),tT('Tên sự kiện',{...BIG,size:130,y:48})],{trans:{type:'circleopen',d:.5}}),
+  tS('#4a00e0','#ff3d6e',[tT('20.12',{...BIG,size:170,y:42}),tT('19:00 · Thứ Bảy',{...MID,y:57})],{trans:{type:'slideleft',d:.4}}),
+  tS('#ff3d6e','#ff9f1c',[tT('📍 Địa điểm tổ chức',{...MID,y:48})],{trans:{type:'slideleft',d:.4}}),
+  tS('#111111','#333333',[tT('Đăng ký ngay',{...BIG,size:130,y:46,color:'#ffd400'}),tT('Số chỗ có hạn',{...SMALL,y:58})],{trans:{type:'none',d:0}})]},
+ {k:'naun',name:'Công thức nấu ăn',desc:'Nguyên liệu, 3 bước làm, thành phẩm',mood:'chill',build:()=>[
+  tS('#f12711','#f5af19',[tT('Món ngon 15 phút',{...MID,size:96,y:46,font:'Baloo 2'})],{trans:{type:'zoomin',d:.4}}),
+  tS('#fceabb','#f8b500',[tT('Nguyên liệu',{...MID,y:30,color:'#5a3200'}),tT('• Nguyên liệu 1\n• Nguyên liệu 2\n• Nguyên liệu 3',{...SMALL,size:56,y:52,color:'#3b2200',align:'left',maxW:70})],{dur:3.6,trans:{type:'pushleft',d:.4}}),
+  ...['Bước 1','Bước 2','Bước 3'].map((a,i)=>tS('#ff9966','#ff5e62',[tT(a,{...BIG,size:120,y:34}),tT('Mô tả '+a.toLowerCase(),{...MID,y:56})],{trans:{type:'pushleft',d:.4}})),
+  tS('#56ab2f','#a8e063',[tT('Thành phẩm 😋',{...MID,size:96,y:48})],{trans:{type:'none',d:0}})]},
+ {k:'tuvung',name:'Học 3 từ tiếng Anh',desc:'Từ, phiên âm, nghĩa tiếng Việt',mood:'tre',build:()=>[
+  tS('#00c6ff','#0072ff',[tT('3 từ tiếng Anh',{...MID,size:96,y:42}),tT('mỗi ngày',{...SMALL,y:54})],{trans:{type:'slideup',d:.4}}),
+  ...[['Apple','/ˈæp.əl/','quả táo'],['Happy','/ˈhæp.i/','vui vẻ'],['Friend','/frend/','bạn bè']].map(([w,ph,vi],i)=>tS(['#ff9a9e','#a18cd1','#84fab0'][i],['#fad0c4','#fbc2eb','#8fd3f4'][i],[tT(w,{font:'Baloo 2',weight:800,size:170,y:38,color:'#ffffff',stroke:'#3a1c71',strokeW:10,anIn:'bounce'}),tT(ph,{...SMALL,y:52,color:'#3a1c71'}),tT(vi,{...MID,y:62,color:'#3a1c71'})],{trans:{type:'slideleft',d:.4}})),
+  tS('#00c6ff','#0072ff',[tT('Nhắc lại cùng mình nhé!',{...MID,y:48})],{trans:{type:'none',d:0}})]}];
+
+/* draw a template frame with the real renderer (the open project is put back right away) */
+function tplDraw(cv2,tp,t){const keep=P;P=tp;try{const R=mkR(cv2.width/tp.w,tp.w,tp.h);renderFrame(cv2.getContext('2d'),R,t,null,false)}catch(e){}finally{P=keep}}
+const tplProj=k=>{const t=TEMPLATES.find(x=>x.k===k);return t&&{...sample(),w:1080,h:1920,aspect:'9:16',scenes:t.build(),music:{...sample().music,media:''}}};
+let TPL_ANIM=0;
+function templateDialog(){modal(`<h2>Mẫu video có sẵn</h2><p class="note">Chọn một mẫu, rồi sửa chữ cho hợp nội dung của bạn. Rê chuột lên mẫu để xem chạy thử.</p>
+ <div class="tpl-grid">${TEMPLATES.map(t=>`<button class="tpl" data-tpl="${t.k}"><canvas width="135" height="240"></canvas><b>${esc(t.name)}</b><span>${esc(t.desc)}</span><small>${(MOODS.find(m=>m.k===t.mood)||{}).ico||''} Nhạc ${esc((MOODS.find(m=>m.k===t.mood)||{}).name||'')}</small></button>`).join('')}</div>
+ <label class="ck"><input type="checkbox" id="tpl-music" checked> Thêm nhạc nền hợp mẫu (tool tự sáng tác)</label><div class="bar"><button class="btn" data-m="close">Huỷ</button></div>`);$('#dlg').classList.add('wide');
+ const cards=[...document.querySelectorAll('#modal .tpl')];for(const b of cards){const tp=tplProj(b.dataset.tpl);const c=b.querySelector('canvas'),pv=()=>tplDraw(c,tp,tp.scenes[0].dur*.8) /* first scene, all text in */;pv();
+  document.fonts.ready.then(()=>setTimeout(pv,60));Promise.all(['Anton','Bungee','Playfair Display','Baloo 2'].map(f=>document.fonts.load(`700 40px "${f}"`).catch(()=>0))).then(pv);
+  b.addEventListener('pointerenter',()=>{cancelAnimationFrame(TPL_ANIM);const t0=performance.now(),keep=P;P=tp;const tot=total();P=keep;const run=now=>{if(!c.isConnected)return;tplDraw(c,tp,((now-t0)/1000)%tot);TPL_ANIM=requestAnimationFrame(run)};TPL_ANIM=requestAnimationFrame(run)});
+  b.addEventListener('pointerleave',()=>{cancelAnimationFrame(TPL_ANIM);pv()})}}
+async function useTemplate(k,withMusic){const t=TEMPLATES.find(x=>x.k===k);if(!t)return;cancelAnimationFrame(TPL_ANIM);hideModal();await saveProjectNow();
+ const asp=P.aspect,w=P.w,h=P.h,keepVoice={...P.voice};P={...sample(),id:uid(),name:t.name,scenes:t.build(),voice:keepVoice,music:{...sample().music,media:''},aspect:asp,w,h};
+ HS=[];HI=-1;selS=0;selT=0;setupPreview();commit();renderAll();seek(0);toast('Đã tạo video từ mẫu “'+t.name+'” · bấm vào chữ trên khung để sửa');
+ if(withMusic){try{await moodMusic(t.mood,1)}catch(e){toast('Chưa thêm được nhạc: '+(e.message||e))}}}
+$('#modal').addEventListener('click',e=>{const b=e.target.closest('[data-tpl]');if(b){e.stopImmediatePropagation();useTemplate(b.dataset.tpl,!!($('#tpl-music')||{}).checked);return}
+ if(e.target.closest('[data-w="tpl"]')){e.stopImmediatePropagation();try{localStorage.setItem('xuong-video-welcomed','1')}catch(z){}templateDialog()}},true);
+$('#scenes').addEventListener('click',e=>{if(e.target.closest('#addTpl')){e.stopImmediatePropagation();templateDialog()}},true);
 
 /* ---------- kids animation: image assets, sprites, particles, fun SFX, generated music, templates ---------- */
 const KDEF={music:false,mvol:.35,style:'happy',bpm:112,duck:true,sfx:true,svol:.7,cute:0,rmWhite:true};
@@ -6436,6 +6559,7 @@ document.addEventListener('keydown',e=>{const tg=e.target.tagName;const typing=/
 function setMode(m){UIM=m;try{localStorage.setItem('xuong-video-ui',m)}catch(e){}document.body.classList.toggle('simple',m==='simple');$('#modeBtn').setAttribute('aria-pressed',m==='pro');if(m==='simple'&&tab==='kids')tab='scene';renderTabs();renderProps();if(tab==='proj')fillProjList()}
 $('#modeBtn').onclick=()=>{setMode(UIM==='simple'?'pro':'simple');toast(UIM==='simple'?'Chế độ cơ bản: ẩn bớt tuỳ chọn ít dùng':'Chế độ nâng cao: hiện mọi tuỳ chọn')};
 function welcome(again){try{localStorage.setItem('xuong-video-welcomed','1')}catch(e){}modal(`<h2>${again?'Tạo video mới':'Bạn muốn làm video thế nào?'}</h2><p class="note">${again?'Chọn một cách bắt đầu. Dự án đang mở đã được tự lưu.':'Chọn một cách bắt đầu. Dự án tự lưu trong trình duyệt này; nút ⚙ Nâng cao ở trên cùng hiện thêm tuỳ chọn.'}</p><div class="welcome">
+<button data-w="tpl"><i>🧩</i><b>Từ mẫu có sẵn</b><span>8 mẫu: mẹo, sản phẩm, top 5, sự kiện… có nhạc hợp mẫu.</span></button>
 <button data-w="ai"><i>✨</i><b>Từ một chủ đề</b><span>Claude viết kịch bản, tool chia cảnh và gắn phụ đề.</span></button>
 <button data-w="media"><i>🖼</i><b>Từ ảnh / video</b><span>Mỗi tệp thành một cảnh, rồi thêm chữ và nhạc.</span></button>
 <button data-w="script"><i>📝</i><b>Dán kịch bản có sẵn</b><span>Lời dẫn, hoặc hội thoại dạng “Tên: lời thoại”.</span></button>
@@ -6462,7 +6586,7 @@ Promise.all(FONTS.slice(0,3).map(f=>document.fonts.load(`900 40px "${f[0]}"`,'Ti
 {const used=new Set(P.scenes.flatMap(s=>s.texts.map(t=>`${t.weight} 40px "${t.font}"`)));Promise.all([...used].map(f=>document.fonts.load(f,'Tiếng Việt'))).catch(()=>{}).finally(()=>{dirty=true;drawThumbs()})}
 window.addEventListener('beforeunload',e=>{if(saving||REC){e.preventDefault();e.returnValue=''}});
 /* debug handle for automated tests */
-window.__app={get STU(){return STU},ST_HIT,ST_BUB,hitsOf:id=>hits[id],get ST3(){return ST3},stAct,stNormScript,stSprite,stSizeGuess,stSizeOf,get actx(){return actx},exportMP4,stTurn,stLag,stScrollAt,phonemize,phonemizeAll,piperInit,get P(){return P},MEDIA,total,seek,buildAudio,TL,renderAll,commit,encodeVideo,buildSubs,subCues,moveScene,makeFrameSource,seekVideo,synth,piperAddFiles,loadVisual,newScene,newText,DEPTH,cineAnalyze,cineReady,AI,aiRun,cineCam,renderFrame,mkR,setP:x=>{P=x},setView:v=>{CINE_VIEW=v},transcribe,captionScene,detectBeats,beatSync,timelineBeats,upscaleMedia,productGo,setPD:f=>{PD_FILES=f},loadAudio,saveProjectNow,memInfo:()=>({emb:Object.keys(EMB),bgRes:BG_RES.length,lru:GLX&&GLX.lru?GLX.lru.size:0,depth:Object.keys(DEPTH).length}),idbGet:k=>idb.get(k),exportFull,importFull,genAll,drawGo,drAnalyze,drStrokes,DR_ST,DR_STYLES,drReady,sketchDraw,stickGo,stickBuild,stParse,stHead,stRandomScript,ST_TEMPLATES,setStPick:v=>{ST_PICK=v},ST_PRESETS,stImportVoices,stBlocking,prepText,clParse,charFitVoice,stReactOf};
+window.__app={get STU(){return STU},MOODS,mzCompose,moodMusic,ST_HIT,ST_BUB,hitsOf:id=>hits[id],get ST3(){return ST3},stAct,stNormScript,stSprite,stSizeGuess,stSizeOf,get actx(){return actx},exportMP4,stTurn,stLag,stScrollAt,phonemize,phonemizeAll,piperInit,get P(){return P},MEDIA,total,seek,buildAudio,TL,renderAll,commit,encodeVideo,buildSubs,subCues,moveScene,makeFrameSource,seekVideo,synth,piperAddFiles,loadVisual,newScene,newText,DEPTH,cineAnalyze,cineReady,AI,aiRun,cineCam,renderFrame,mkR,setP:x=>{P=x},setView:v=>{CINE_VIEW=v},transcribe,captionScene,detectBeats,beatSync,timelineBeats,upscaleMedia,productGo,setPD:f=>{PD_FILES=f},loadAudio,saveProjectNow,memInfo:()=>({emb:Object.keys(EMB),bgRes:BG_RES.length,lru:GLX&&GLX.lru?GLX.lru.size:0,depth:Object.keys(DEPTH).length}),idbGet:k=>idb.get(k),exportFull,importFull,genAll,drawGo,drAnalyze,drStrokes,DR_ST,DR_STYLES,drReady,sketchDraw,stickGo,stickBuild,stParse,stHead,stRandomScript,ST_TEMPLATES,setStPick:v=>{ST_PICK=v},ST_PRESETS,stImportVoices,stBlocking,prepText,clParse,charFitVoice,stReactOf};
 requestAnimationFrame(tick);
 
 }

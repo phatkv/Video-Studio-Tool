@@ -140,7 +140,11 @@ Thẻ **Cảnh → nhóm Giọng đọc của cảnh → 🎙 Ghi âm giọng**,
 ## Ảnh HEIC chụp từ iPhone
 Chrome / Edge không tự mở được ảnh HEIC (định dạng mặc định của iPhone, nén bằng chuẩn HEVC có bản quyền). Tool tự chuyển HEIC sang JPG bằng bộ giải mã HEVC có sẵn trong máy, nên cứ chọn hoặc kéo thả ảnh HEIC như ảnh thường (làm cảnh, làm nền hoạt hình…), ảnh chụp dọc được xoay đúng chiều. Máy Mac và đa số máy Windows đời mới có sẵn bộ giải mã; nếu tool báo "máy chưa có bộ giải mã HEVC": trên Windows cài **HEVC Video Extensions** từ Microsoft Store, hoặc đổi ảnh sang JPG (iPhone: Cài đặt → Camera → Định dạng → Tương thích nhất).
 
+## Mẫu video có sẵn
+**✨ Tạo video mới → 🧩 Từ mẫu có sẵn** (hoặc cột trái → ＋ Thêm khác → Từ mẫu có sẵn). Rê chuột lên một mẫu để xem chạy thử, bấm để dùng. Sau đó nhấp đúp vào chữ trên khung để thay bằng nội dung của bạn. Tích "Thêm nhạc nền hợp mẫu" để có sẵn nhạc.
+
 ## Nhạc nền
+- **Nhạc theo tâm trạng:** thẻ Âm thanh → Nhạc nền → bấm một tâm trạng (Vui tươi, Nhẹ nhàng, Năng động, Cảm động, Hồi hộp, Trẻ em, Lo-fi). Tool tự sáng tác bài nhạc trong vài giây, dùng thoải mái không lo bản quyền. **🔀 Đổi bài khác** để nghe bài mới cùng tâm trạng.
 Thẻ **Âm thanh → Nhạc nền → Chọn nhạc**, hoặc **kéo thả** tệp nhạc vào danh sách cảnh bên trái. Dùng MP3, M4A, AAC, WAV hoặc OGG; tệp ghi âm dạng .amr, .caf, .wma (Zalo, iPhone) cần đổi sang MP3 trước, tool sẽ báo rõ nếu không đọc được.
 
 ## Cắt, xoay, phóng ảnh / video

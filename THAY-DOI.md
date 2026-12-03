@@ -341,3 +341,7 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 - **Thanh trên cùng gọn:** Hoàn tác, Làm lại, Phím tắt thành nút biểu tượng (rê chuột để xem tên). Bộ biểu tượng SVG thống nhất thay emoji ở thanh trên, nút Vùng an toàn, Toàn màn hình, Cắt và đầu các lớp dòng thời gian.
 - Chữ các thẻ bên phải to hơn; thẻ "Giọng & nhạc" đổi tên ngắn gọn thành **Âm thanh**.
 - Đoạn chữ hướng dẫn dài ở cột trái thu vào nút **Mẹo** (bấm để mở).
+
+## Đợt 44 — mẫu video có sẵn, nhạc nền theo tâm trạng
+- **Mẫu video có sẵn** (✨ Tạo video mới → 🧩 Từ mẫu có sẵn, hoặc ＋ Thêm khác → Từ mẫu có sẵn): 8 mẫu — 3 mẹo nhanh, Giới thiệu sản phẩm, Câu nói truyền cảm hứng, Trước / Sau, Top 5 đếm ngược, Thông báo sự kiện, Công thức nấu ăn, Học 3 từ tiếng Anh. Mỗi mẫu có ảnh xem trước vẽ thật; rê chuột lên để xem chạy thử. Dùng mẫu tạo dự án mới (dự án cũ được lưu), sửa chữ bằng cách nhấp đúp lên khung.
+- **Nhạc nền theo tâm trạng** (thẻ Âm thanh → Nhạc nền): Vui tươi, Nhẹ nhàng, Năng động, Cảm động, Hồi hộp, Trẻ em, Lo-fi thư giãn. Tool tự sáng tác ngay trong trình duyệt (hợp âm, bass, giai điệu, trống), chạy offline, không lo bản quyền; nhạc tự lặp vừa độ dài video, có nhịp để cắt cảnh theo nhịp. Nút **🔀 Đổi bài khác** cho bài mới cùng tâm trạng. Dùng mẫu video thì có sẵn nhạc hợp mẫu (bỏ tích nếu không muốn).
