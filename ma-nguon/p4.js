@@ -111,7 +111,11 @@ const idb=(()=>{let dbp=null;const open=()=>dbp||(dbp=new Promise((res,rej)=>{co
  return{get:k=>tx('readonly',st=>st.get(k)),put:(k,v)=>tx('readwrite',st=>st.put(v,k)),del:k=>tx('readwrite',st=>st.delete(k))}})();
 const loadScript=src=>new Promise((res,rej)=>{if(document.querySelector(`script[data-src="${src}"]`))return res();const s=document.createElement('script');s.src=src;s.dataset.src=src;s.onload=res;s.onerror=()=>rej(new Error('Không tải được '+src));document.head.appendChild(s)});
 async function embedBuf(name){if(EMB[name])return EMB[name];const src=new URL('embed/'+name+'.js',document.baseURI).href;if(!(window.__EMBED&&window.__EMBED[name])){const old=document.querySelector(`script[data-src="${src}"]`);if(old)old.remove()}await loadScript(src);const b64=window.__EMBED&&window.__EMBED[name];if(!b64)throw new Error('Thiếu dữ liệu nhúng embed/'+name+'.js');
- const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);delete window.__EMBED[name];return EMB[name]=u.buffer}
+ /* decode in slices of ~2 MB with a pause between them: a voice or AI model is tens of MB and decoding it in one go
+    froze the page for a moment (e.g. the first press of ▶ when the preview reads lines aloud) */
+ const out=new Uint8Array(Math.floor(b64.length*3/4)-(b64.endsWith('==')?2:b64.endsWith('=')?1:0)),SL=1<<21;let o=0;
+ for(let k=0;k<b64.length;k+=SL){const bin=atob(b64.slice(k,k+SL));for(let i=0;i<bin.length;i++)out[o++]=bin.charCodeAt(i);if(k+SL<b64.length)await new Promise(r=>setTimeout(r,0))}
+ const buf=out.buffer;delete window.__EMBED[name];return EMB[name]=buf}
 const fetchBuf=async u=>{if(USE_EMB)return embedBuf(u.split('/').pop());const r=await fetch(u);if(!r.ok)throw new Error('Không tải được '+u+' ('+r.status+')');return r.arrayBuffer()};
 /* espeak-ng data ships inside a wasm custom section (served type); unwrap the raw bytes */
 function unwrapWasmData(buf){const u=new Uint8Array(buf);let p=9;const leb=()=>{let r=0,sh=0,b;do{b=u[p++];r+=(b&127)*2**sh;sh+=7}while(b&128);return r};const size=leb(),start=p,nl=leb();p+=nl;return buf.slice(p,start+size)}
@@ -219,7 +223,7 @@ function voiceDistinct(list){const by={};for(const c of P.chars||[]){if(c.cuteAu
 const PAL=['#ff3d6e','#3d8bff','#ffb21a','#2ec27e','#a35dff','#ff7a1a'];
 function newChar(o={}){const n=P.chars.length;return{id:uid(),name:'Nhân vật '+(n+1),gender:'',lang:'',voice:'',spk:0,rate:1,color:PAL[n%PAL.length],side:n%2?'right':'left',...o}}
 function voiceOptsAll(cur){const o=(v,l)=>`<option value="${esc(v)}"${cur===v?' selected':''}>${esc(l)}</option>`,ai=Object.values(PIPER.stored).filter(m=>!isHidden('piper:'+m.name)),dev=[...vList(1),...vList(0)];
- return o('','Theo giọng mặc định của ngôn ngữ')+(ai.length?`<optgroup label="Giọng AI · có trong video">${ai.map(m=>{const g=genderOfName(m.name);return o('piper:'+m.name,m.name+' · '+(m.lang==='vi'?'Việt':'Anh')+((m.speakers||1)>1?' · '+m.speakers+' người':g?' · '+GN[g]:''))}).join('')}</optgroup>`:'')+
+ return o('','Tự chọn giọng hợp vai')+(ai.length?`<optgroup label="Giọng AI · có trong video">${ai.map(m=>{const g=genderOfName(m.name);return o('piper:'+m.name,m.name+' · '+(m.lang==='vi'?'Việt':'Anh')+((m.speakers||1)>1?' · '+m.speakers+' người':g?' · '+GN[g]:''))}).join('')}</optgroup>`:'')+
   (dev.length?`<optgroup label="Giọng của máy · chỉ nghe thử">${dev.map(v=>{const g=genderOfName(v.name);return o('dev:'+v.name,v.name.replace(/ - .*$/,'')+' · '+(v.lang.toLowerCase().startsWith('vi')?'Việt':'Anh')+(g?' · '+GN[g]:''))}).join('')}</optgroup>`:'')}
 function charCard(c,i){const r=resolveSel(c.voice),m=r&&r.type==='ai'?PIPER.stored[r.name]:null;
  return `<div class="chr" style="--c:${esc(c.color)}"><div class="row">${F.inp('c'+i+':name','Tên')}${F.sel('c'+i+':gender','Giới tính',[['','Không rõ'],['f','Nữ'],['m','Nam']])}</div>
@@ -267,13 +271,14 @@ async function genVoice(s,idx){const text=scriptOf(s),vi=isVi(text),r=sceneVoice
 function staleVoice(s){const m=MEDIA[s.voice.media];if(!m||!m.ai||!m.model)return false;const r=sceneVoice(s);return!!r&&r.type==='ai'&&(m.model!==r.name||(m.spk|0)!==(r.spk|0))}
 /* drop those clips so preview speaks with the new voice and export re-reads them; the old clips stay in MEDIA for undo */
 function dropStaleVoices(){let n=0;for(const s of P.scenes)if(staleVoice(s)){s.voice.media='';n++}if(n)toast(`Đã đổi giọng: ${n} cảnh sẽ được đọc lại bằng giọng mới (khi xuất video hoặc bấm Tạo giọng)`);return n}
-async function genAll(quiet){const list=P.scenes.map((s,i)=>[s,i]).filter(([s])=>{const m=MEDIA[s.voice.media];return scriptOf(s).trim()&&!(m&&!m.ai)});if(!list.length){if(!quiet)toast('Không có cảnh nào cần tạo giọng');return}if(quiet){/* keep going on errors, but say how many scenes stayed silent and why */let bad=0,why=null;for(const[s,i]of list){try{await genVoice(s,i)}catch(e){bad++;why=e;console.warn('voice',i,e)}}
+async function genAll(quiet,label){const list=P.scenes.map((s,i)=>[s,i]).filter(([s])=>{const m=MEDIA[s.voice.media];return scriptOf(s).trim()&&!(m&&!m.ai)});if(!list.length){if(!quiet)toast('Không có cảnh nào cần tạo giọng');return}if(quiet){/* keep going on errors, but say how many scenes stayed silent and why */let bad=0,why=null;for(const[s,i]of list){try{await genVoice(s,i)}catch(e){bad++;why=e;console.warn('voice',i,e)}}
   if(bad)toast(`Không tạo được giọng cho ${bad}/${list.length} cảnh: ${why&&why.message||why}`);return}
- let stop=false;modal(`<h2>Đang tạo giọng đọc</h2><p class="note" id="pv-st">Chuẩn bị…</p><div class="prog"><i id="pv-pg"></i></div><button class="btn" data-m="pv-stop">Dừng</button>`);
- const onStop=e=>{if(e.target.closest('[data-m="pv-stop"]'))stop=true};$('#modal').addEventListener('click',onStop);let n=0,k=0,err=null;
- try{for(const[s,i]of list){if(stop)break;const st=$('#pv-st');if(st)st.textContent=`Cảnh ${i+1} (${k+1}/${list.length}): ${scriptOf(s).slice(0,80)}`;try{await genVoice(s,i);n++}catch(e){err=e}k++;const pg=$('#pv-pg');if(pg)pg.style.width=(k/list.length*100)+'%'}}
+ /* "Dừng" stops at once: the line being read is raced against the button (it finishes quietly in the background) */
+ let stop=false,stopR;const stopP=new Promise(r=>stopR=r);modal(`<h2>Đang tạo giọng đọc</h2><p class="note" id="pv-st">Chuẩn bị…</p><div class="prog"><i id="pv-pg"></i></div><button class="btn" data-m="pv-stop">Dừng</button>`);
+ const onStop=e=>{if(e.target.closest('[data-m="pv-stop"]')){stop=true;stopR()}};$('#modal').addEventListener('click',onStop);let n=0,k=0,err=null;
+ try{for(const[s,i]of list){if(stop)break;const st=$('#pv-st');if(st)st.textContent=`Cảnh ${i+1} (${k+1}/${list.length}): ${scriptOf(s).slice(0,80)}`;try{await Promise.race([genVoice(s,i),stopP]);if(stop)break;n++}catch(e){err=e}k++;const pg=$('#pv-pg');if(pg)pg.style.width=(k/list.length*100)+'%'}}
  finally{$('#modal').removeEventListener('click',onStop);hideModal()}
- commit();renderAll();toast(err&&!n?err.message:`Đã tạo giọng cho ${n} cảnh`+(err?' · có cảnh lỗi: '+err.message:''))}
+ commit();renderAll();if(stop){toast(`Đã dừng${label?' '+label:''} · đã tạo giọng cho ${n} cảnh`);return{stopped:true,n}}toast(err&&!n?err.message:`Đã tạo giọng cho ${n} cảnh`+(err?' · có cảnh lỗi: '+err.message:''));return{n}}
 function voiceSelect(vi){const k=LANG(vi),cur=P.voice[k]||'',ai=aiVoices(vi),dev=vList(vi),r=resolveVoice(vi),o=(v,l)=>`<option value="${esc(v)}"${cur===v?' selected':''}>${esc(l)}</option>`;
  return `<label class="f"><span>Giọng ${LNAME(vi)}</span><select data-b="vo:${k}" data-r>${o('','Tự động')}${ai.length?`<optgroup label="Giọng AI · có trong video">${ai.map(m=>o('piper:'+m.name,m.name)).join('')}</optgroup>`:''}${dev.length?`<optgroup label="Giọng của máy · chỉ nghe thử">${dev.map(v=>o('dev:'+v.name,v.name.replace(/ - .*$/,'')+' · '+vTag(vQ(v)))).join('')}</optgroup>`:''}</select></label>`+(SY&&!VOICES.length?'<span class="tag">Đang tải danh sách giọng của máy…</span> ':'')+
   (r?(r.type==='ai'?`<span class="tag ok">Giọng AI ${esc(r.name)} · có trong video</span>`:`<span class="tag">${esc(r.voice.name.replace(/ - .*$/,''))} · chỉ nghe thử, không có trong video</span>`):`<span class="tag">Chưa có giọng ${LNAME(vi)}</span>`)}
@@ -356,7 +361,7 @@ async function batchRun(){const rows=batchRows($('#bt-txt').value);if(!rows.leng
  if(!('VideoEncoder' in window)){toast('Trình duyệt chưa hỗ trợ xuất MP4');return}
  const st0=STYLES[+$('#bt-style').value][1],o={split:'auto',style:st0,y:+$('#bt-pos').value,size:64,dlay:$('#bt-dlay').value,kar:$('#bt-kar').checked,chunk:st0.anIn==='chunks',rep:false},intro=$('#bt-intro').checked,useBg=$('#bt-bg').checked,useAi=!!$('#bt-ai')?.checked,withSrt=$('#bt-srt').checked;
  const base=JSON.parse(JSON.stringify(P));if(useBg&&base.scenes[0])o.bg=base.scenes[0].bg;
- batchStop=false;exporting=true;cancel=false;const files=[],errs=[];
+ batchStop=false;exporting=true;exArm();const files=[],errs=[];
  modal(`<h2>Đang làm hàng loạt</h2><p id="bt-row" class="note"></p><p id="ex-st" class="note">Chuẩn bị…</p><div class="prog"><i id="ex-pg"></i></div><button class="btn" data-m="batch-stop">Dừng sau video này</button>`);
  const st=m=>{const e=$('#ex-st');if(e)e.textContent=m},pg=q=>{const e=$('#ex-pg');if(e)e.style.width=(q*100).toFixed(1)+'%'};
  try{for(let i=0;i<rows.length&&!batchStop;i++){const r=rows[i],e=$('#bt-row');if(e)e.textContent=`Video ${i+1}/${rows.length}: ${r.title||r.script.slice(0,60)}`;

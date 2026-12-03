@@ -87,6 +87,10 @@ aside{background:var(--pn);overflow:auto}
 .f output{font-variant-numeric:tabular-nums;color:var(--ink);float:right}
 input[type=number],input[type=text],select,textarea{width:100%;background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:8px 10px;min-height:40px;font-size:16px}
 @media(min-width:761px){input[type=number],input[type=text],select,textarea{font-size:14px}}
+/* dropdowns: smaller type and a tighter right edge so the whole choice fits (phones keep 16px: iOS zooms in on smaller) */
+select{text-overflow:ellipsis;padding-right:6px}
+@media(min-width:761px){select{font-size:12.5px;padding:7px 4px 7px 8px;min-height:36px}select option,select optgroup{font-size:13px}}
+@media(max-width:760px){select{padding-left:8px;padding-right:2px}}
 textarea{resize:vertical;min-height:72px}
 input[type=color]{width:100%;height:40px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);padding:3px}
 input[type=range]{width:100%;accent-color:var(--ac);height:28px}

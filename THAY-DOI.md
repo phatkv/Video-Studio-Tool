@@ -235,3 +235,14 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 - Điện thoại / máy tính bảng: ô "Kiểu video" và nút thêm ảnh/video đưa lên đầu dải cảnh (trước phải cuộn ngang mới thấy, và để lại khoảng trống lớn phía dưới dải cảnh).
 - Thẻ Chuyển: ghi rõ bấm một kiểu là xem thử ngay trên khung hình.
 - Ảnh hướng dẫn 3 bước mở chỗ chọn nhân vật (`anh-huong-dan/chon-nhan-vat.png`): có trong HUONG-DAN.md và có link ngay dưới nút thêm ảnh/video ở cột trái.
+
+## Đợt 23 — dừng xuất video ngay lập tức
+- Bấm **Huỷ** khi đang xuất video, hoặc **Dừng** khi tool đang tạo giọng AI trước lúc xuất, giờ dừng ngay (dưới 0,1 giây). Trước đây nút chỉ được xét giữa hai khung hình / giữa hai cảnh, nên trong các bước dài (tạo giọng một cảnh, trộn âm thanh, nạp mô hình AI, chuẩn bị video nền, AI làm mượt từng khung) hộp thoại đứng yên tới vài chục giây.
+- Dừng lúc đang tạo giọng trước khi xuất là dừng hẳn việc xuất (trước đây vẫn đi tiếp sang hỏi "cảnh chưa có giọng"). Giọng đã tạo xong cho các cảnh trước đó được giữ lại.
+
+## Đợt 24 — ô chọn gọn hơn, mượt hơn
+- Chữ trong các ô chọn (dropdown) nhỏ hơn trên máy tính (12,5px, lề phải hẹp hơn) nên hiện đủ nội dung; điện thoại giữ 16px để iPhone không tự phóng to khi chạm. Lựa chọn giọng "Theo giọng mặc định của ngôn ngữ" đổi thành "Tự chọn giọng hợp vai" cho vừa ô.
+- Bấm ▶ lần đầu không còn khựng ~0,24 giây: bộ âm thanh của trình duyệt được tạo sẵn lúc trang rảnh.
+- Nạp giọng AI / mô hình AI (hàng chục MB) không còn làm đứng trang: giải mã theo từng đoạn nhỏ xen kẽ (đứng hình dài nhất từ ~0,17 giây xuống 0).
+- Hộp thoại Hoạt hình nhân vật mở lần đầu từ ~0,26 giây xuống ~0,03 giây: hình nhân vật và bối cảnh được vẽ sẵn lúc trang rảnh.
+- Đo trên dự án 20 cảnh: gõ chữ, chọn cảnh, đổi thẻ, bấm phát đều không có lần đứng hình nào quá 50 ms; vẽ một khung xem trước mất 2–5 ms.

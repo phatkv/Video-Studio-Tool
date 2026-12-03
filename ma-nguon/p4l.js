@@ -37,3 +37,6 @@ async function stuHear(i,btn){const c=STU.cast[i];if(!c)return;stopSpeak();const
  t={name:c.name,gender:stuGender(c),lang:vi?'vi':'en',voice:c.voice||'',spk:0};if(!t.voice)assignVoices([t]);const r=resolveSel(t.voice)||resolveVoice(vi);
  const text=line?String(line.text).replace(/\[[^\]]*\]/g,'').trim():vi?'Xin chào, mình là '+c.name+'!':"Hi, I'm "+c.name+'!';
  if(btn)btn.disabled=true;try{await speakR(text,r?{...r,spk:t.spk|0,rate:c.rate||1}:null)}catch(e){toast('Không phát được giọng: '+(e.message||e))}finally{if(btn)btn.disabled=false}}
+/* draw the gallery pictures (first group + places) while the page is idle, so opening the dialog the first time is instant */
+(window.requestIdleCallback||setTimeout)(async()=>{try{const ids=(ST_PGROUPS[1]||[])[1]||[],look='cute';for(const id of ids){const k=id+'|'+look;if(!STU_TH[k]){const was=STU;STU={look};try{stuThumb({preset:id})}finally{STU=was}}await new Promise(r=>setTimeout(r,30))}
+ for(const[p]of ST_PLACES){if(p!=='auto'&&p!=='media'){stuPlaceThumb(p);await new Promise(r=>setTimeout(r,30))}}}catch(e){}},{timeout:6000});

@@ -40,6 +40,9 @@ function buildAudio(ctx,from,base){const tl=TL(),tot=total(),srcs=[],master=ctx.
  if(P.sfx&&P.sfxVol>0){const nb=noiseBuf(ctx);tl.forEach((x,i)=>{if(!x.td||i+1>=tl.length)return;const tau=tl[i+1].start,d=x.td;if(tau<from)return;const s=ctx.createBufferSource();s.buffer=nb;s.loop=true;const f=ctx.createBiquadFilter();f.type='bandpass';f.Q.value=1.4;f.frequency.setValueAtTime(350,A(tau));f.frequency.exponentialRampToValueAtTime(4200,A(tau+d));const g=ctx.createGain();g.gain.setValueAtTime(0,A(tau));g.gain.linearRampToValueAtTime(.5*P.sfxVol,A(tau+d*.55));g.gain.linearRampToValueAtTime(0,A(tau+d));s.connect(f).connect(g).connect(master);s.start(A(tau));s.stop(A(tau+d+.05));srcs.push(s)})}
  kidsAudio(ctx,from,A,master,tl,tot,srcs);
  return{stop(){for(const s of srcs){try{s.stop()}catch(e){}}master.disconnect()}}}
+/* creating the AudioContext takes ~0.1 s the first time; make it while the page is idle so ▶ starts at once
+   (it starts suspended and is resumed by the click on ▶) */
+(window.requestIdleCallback||setTimeout)(()=>{try{actx=actx||new AudioContext()}catch(e){}},{timeout:3000});
 function startAudio(from){try{actx=actx||new AudioContext();actx.resume();live=buildAudio(actx,from,actx.currentTime+.03)}catch(e){console.warn(e)}}
 function stopAudio(){if(live){live.stop();live=null}}
 

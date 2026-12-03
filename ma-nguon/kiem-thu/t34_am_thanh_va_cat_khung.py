@@ -29,8 +29,11 @@ async def main():
         await pg.add_init_script("localStorage.setItem('xuong-video-welcomed','1');localStorage.setItem('xuong-video-fold',JSON.stringify({__all:true}))")
         await pg.goto(URL); await pg.wait_for_timeout(1500)
         # 1. silent take: kept, and the "no sound" help shows
-        await pg.click('[data-act="rec"]'); await pg.wait_for_timeout(2000); await pg.click('[data-act="rec"]'); await pg.wait_for_timeout(1500)
+        await pg.click('[data-act="rec"]'); await pg.wait_for_timeout(2000); await pg.click('[data-act="rec"]')
+        try: await pg.wait_for_function("!!window.__app.MEDIA[window.__app.P.scenes[0].voice.media]||/Không lưu/.test(document.querySelector('#toast')?.textContent||'')", timeout=8000)
+        except Exception: pass
         kept = await pg.evaluate("!!window.__app.MEDIA[window.__app.P.scenes[0].voice.media]")
+        if not kept: print('toast:', await pg.evaluate("[...document.querySelectorAll('.toast,#toast')].map(x=>x.textContent).join('|')"))
         h2 = await pg.evaluate("document.querySelector('#modal.on h2')?.textContent||''")
         print('silent take kept', kept, '·', h2)
         if not (kept and 'không có tiếng' in h2): raise SystemExit('ERR silent recording not explained')

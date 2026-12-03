@@ -245,7 +245,12 @@ let dl=null;const getDl=async()=>{if(dl)return dl;try{if(window.claude&&window.c
 async function saveFile(name,blob){await getDl();if(!dl){/* outside Claude (e.g. GitHub Pages): plain browser download */try{const u=URL.createObjectURL(blob),el=document.createElement('a');el.href=u;el.download=name;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return true}catch(e){toast('Không lưu được tệp ở chế độ xem này');return false}}try{await dl.save({filename:name,data:blob});return true}catch(e){toast(e&&e.code==='declined'?'Đã huỷ lưu':'Không lưu được: '+(e&&(e.message||e.code)));return false}}
 
 /* ---------- export ---------- */
-let cancel=false,exporting=false;
+let cancel=false,exporting=false,CANCEL_P=null,cancelNow=()=>{cancel=true};
+/* "Huỷ" while exporting must stop at once, also inside long waits (mixing sound, loading AI models, decoding clips,
+   AI frames): every wait of the export races this promise, which rejects the moment Huỷ is pressed; the step still
+   running in the background is simply dropped. exArm() starts a fresh one for each export. */
+function exArm(){cancel=false;CANCEL_P=new Promise((_,rej)=>{cancelNow=()=>{cancel=true;rej(new Error('cancel'))}});CANCEL_P.catch(()=>{})}
+const cx_=p=>CANCEL_P?Promise.race([p,CANCEL_P]):p;
 let modalReturn=null;
 function modal(html){const m=$('#modal'),d=$('#dlg');d.classList.remove('wide');if(!m.classList.contains('on'))modalReturn=document.activeElement;d.innerHTML=html;const h=d.querySelector('h2');if(h)h.id='dlgTitle';for(const p of d.querySelectorAll('#ex-st,#pv-st,#ms-st,#bt-row'))p.setAttribute('aria-live','polite');m.classList.add('on');
  const f=d.querySelector('input:not([type=hidden]):not([disabled]),textarea,select,button:not([disabled])');if(f)setTimeout(()=>{if(m.classList.contains('on')&&!d.contains(document.activeElement))f.focus()},30)}
@@ -269,7 +274,7 @@ $('#modal').addEventListener('click',async e=>{const a=e.target.closest('[data-m
  if(a==='stl-go'){try{await stickGoLg()}catch(err){hideModal();toast('Lỗi: '+(err.message||err))}return}
  if(a==='sk-go'){try{if($('#stu'))await stuGo();else await stickGo()}catch(err){hideModal();toast('Lỗi: '+(err.message||err))}return}
  if(a==='pd-go'){try{await productGo()}catch(err){hideModal();toast('Lỗi: '+(err.message||err))}return}
- if(a.startsWith('ckf:')){const s=cur();if(s){const b=s.bg,D=depthFor(b.media,b);b.keys=camKeysFrom({...b,cine:a.slice(4)},D,{W:P.w,H:P.h});b.cine='path';b.pathPin=a.slice(4)!=='truckL'&&a.slice(4)!=='truckR';CK_SEL=0;commit();renderProps();dirty=true}hideModal();return}if(a==='cancel')cancel=true;if(a==='batch-go'){batchRun();return}if(a==='kd-go'){kidsGo();return}if(a==='kd-batch'){kidsBatch();return}if(a==='batch-stop'){batchStop=true;return}if(a==='close'){closeModal()}if(a==='gen-export'){hideModal();await genAll();exportMP4(true);return}if(a==='export-anyway'){exportMP4(true);return}if(a==='save'&&lastBlob)saveFile(lastName,lastBlob);if(a==='srt')saveSubs('srt');if(a==='credit'&&lastCredit)saveFile(lastName.replace(/\.mp4$/,'')+'-ghi-nguon.txt',new Blob([lastCredit],{type:'text/plain'}));if(a==='credit-copy'&&lastCredit){navigator.clipboard?.writeText(lastCredit).then(()=>toast('Đã sao chép phần ghi nguồn'),()=>toast('Không sao chép được, hãy bôi đen và sao chép thủ công'))}if(a==='script-go')scriptGo();if(a==='ai-go'){if(aiCtl)aiCtl.abort();else aiWrite()}if(a==='ai-all'&&!aiCtl){if(await aiWrite())scriptGo()}});
+ if(a.startsWith('ckf:')){const s=cur();if(s){const b=s.bg,D=depthFor(b.media,b);b.keys=camKeysFrom({...b,cine:a.slice(4)},D,{W:P.w,H:P.h});b.cine='path';b.pathPin=a.slice(4)!=='truckL'&&a.slice(4)!=='truckR';CK_SEL=0;commit();renderProps();dirty=true}hideModal();return}if(a==='cancel'){cancelNow();const s=$('#ex-st');if(s)s.textContent='Đang huỷ…'}if(a==='batch-go'){batchRun();return}if(a==='kd-go'){kidsGo();return}if(a==='kd-batch'){kidsBatch();return}if(a==='batch-stop'){batchStop=true;return}if(a==='close'){closeModal()}if(a==='gen-export'){hideModal();if((await genAll(false,'xuất video'))?.stopped)return;exportMP4(true);return}if(a==='export-anyway'){exportMP4(true);return}if(a==='save'&&lastBlob)saveFile(lastName,lastBlob);if(a==='srt')saveSubs('srt');if(a==='credit'&&lastCredit)saveFile(lastName.replace(/\.mp4$/,'')+'-ghi-nguon.txt',new Blob([lastCredit],{type:'text/plain'}));if(a==='credit-copy'&&lastCredit){navigator.clipboard?.writeText(lastCredit).then(()=>toast('Đã sao chép phần ghi nguồn'),()=>toast('Không sao chép được, hãy bôi đen và sao chép thủ công'))}if(a==='script-go')scriptGo();if(a==='ai-go'){if(aiCtl)aiCtl.abort();else aiWrite()}if(a==='ai-all'&&!aiCtl){if(await aiWrite())scriptGo()}});
 let lastBlob=null,lastName='',lastCredit='',lastURL='';
 /* ---------- voice attribution notes (written next to the MP4 when a voice needs credit) ---------- */
 const QD_NAMES=/^(giahieu|yennhi|lolem|quockhanh|quynhtrang|tuongvy|baohan|chauanh|chinguyen|mailinh|nguyenhieu|nhat|thanhduy|thuminh)/i;
@@ -302,11 +307,11 @@ async function exportMP4(force){
  if(!force){dropStaleVoices();const miss=P.scenes.filter(s=>!MEDIA[s.voice.media]&&scriptOf(s).trim()),hasVoice=P.scenes.some(s=>MEDIA[s.voice.media]),scripted=P.scenes.some(s=>(s.script||'').trim());
   /* the device voice heard in preview cannot be recorded into the MP4: read those lines with the bundled AI voices first, then export */
   if(miss.length&&hasAI()){for(const k of['vi','en'])if(String(P.voice[k]||'').startsWith('dev:'))P.voice[k]='';/* keep every AI voice the user set up; only characters without one (none, device voice, or a voice this browser does not have) get one */const redo=(P.chars||[]).filter(c=>{const r=resolveSel(c.voice);return!r||r.type!=='ai'}),gone=redo.filter(c=>String(c.voice||'').startsWith('piper:')).map(c=>c.name+' ('+c.voice.slice(6)+')');redo.forEach(c=>c.voice='');if(redo.length)assignVoices(redo,true);if(gone.length)toast('Trình duyệt này chưa có giọng của '+gone.join(', ')+' → dùng giọng AI khác');
-   await genAll();hideModal();const left=P.scenes.filter(s=>!MEDIA[s.voice.media]&&scriptOf(s).trim());if(!left.length){commit();renderAll();return exportMP4(true)}miss.splice(0,miss.length,...left)}
+   if((await genAll(false,'xuất video'))?.stopped)return;hideModal();const left=P.scenes.filter(s=>!MEDIA[s.voice.media]&&scriptOf(s).trim());if(!left.length){commit();renderAll();return exportMP4(true)}miss.splice(0,miss.length,...left)}
   if(miss.length&&(hasAI()||hasVoice||scripted)){const canGen=miss.some(s=>{const r=sceneVoice(s);return r&&r.type==='ai'});
    modal(`<h2>${miss.length} cảnh chưa có giọng trong video</h2><p>Giọng bạn nghe khi xem trước là giọng của máy, chỉ để nghe thử, <b>không được ghi vào MP4</b>.</p>${canGen?'<p class="note">Tool sẽ đọc lời của các cảnh này bằng giọng AI đã chọn rồi xuất video.</p>':'<p class="note">Bấm 🎙 Ghi âm ở thẻ Cảnh để tự đọc, chèn file mp3, hoặc thêm giọng AI ở thẻ Giọng & nhạc.</p>'}<div class="bar">${canGen?'<button class="btn pri" data-m="gen-export">Tạo giọng rồi xuất</button>':''}<button class="btn" data-m="export-anyway">Vẫn xuất không có giọng</button><button class="btn" data-m="close">Huỷ</button></div>`);return}}
  if(!('VideoEncoder' in window)||!window.Mp4Muxer){modal(`<h2>Trình duyệt chưa hỗ trợ</h2><p>Hãy mở công cụ bằng Chrome hoặc Edge (bản 94 trở lên) trên máy tính để xuất MP4.</p><button class="btn" data-m="close">Đóng</button>`);return}
- applyAutoDur();pause();cancel=false;exporting=true;
+ applyAutoDur();pause();exArm();exporting=true;
  modal(`<h2>Đang xuất video</h2><p id="ex-st" class="note">Chuẩn bị…</p><div class="prog"><i id="ex-pg"></i></div><button class="btn" data-m="cancel">Huỷ</button>`);
  const st=m=>{const e=$('#ex-st');if(e)e.textContent=m},pg=q=>{const e=$('#ex-pg');if(e)e.style.width=(q*100).toFixed(1)+'%'};
  try{const{blob,acodec,W,H,fps,tot}=await encodeVideo(st,pg);
@@ -346,37 +351,37 @@ class FrameSource{constructor(d){this.d=d;this.cur=null;this.q=[];const S=d.samp
 async function makeFrameSource(m){if(!('VideoDecoder' in window)||!m.file)return null;try{const d=await demuxVideo(m.file);const cfg={codec:d.codec,codedWidth:d.w,codedHeight:d.h};if(d.desc)cfg.description=d.desc;if(!(await VideoDecoder.isConfigSupported(cfg)).supported)return null;return new FrameSource(d)}catch(e){console.warn('fast video path off:',e);return null}}
 /* render the current project to an MP4 blob; st/pg report status and progress */
 async function encodeVideo(st,pg){const W=P.w,H=P.h,fps=+P.fps,tot=total(),N=Math.max(1,Math.round(tot*fps));
-  const fonts=new Set(P.scenes.flatMap(s=>s.texts.map(t=>`${t.weight} 40px "${t.font}"`)));await Promise.all([...fonts].map(f=>document.fonts.load(f,'Tiếng Việt').catch(()=>{})));await document.fonts.ready;
+  const fonts=new Set(P.scenes.flatMap(s=>s.texts.map(t=>`${t.weight} 40px "${t.font}"`)));await cx_(Promise.all([...fonts].map(f=>document.fonts.load(f,'Tiếng Việt').catch(()=>{}))));await cx_(document.fonts.ready);
   /* make sure background-video sound is decoded before mixing */
-  await Promise.all(P.scenes.map(s=>{const m=MEDIA[s.bg.media];return s.bg.keepAudio&&m&&m.audioP?m.audioP:null}).filter(Boolean));
+  await cx_(Promise.all(P.scenes.map(s=>{const m=MEDIA[s.bg.media];return s.bg.keepAudio&&m&&m.audioP?m.audioP:null}).filter(Boolean)));
   const br=Math.round({standard:6e6,high:10e6,max:16e6}[P.quality]*(fps>30?1.5:1)*Math.max(.35,W*H/(1080*1920)));
   let vcfg=null;for(const codec of['avc1.640033','avc1.64002A','avc1.640028','avc1.4D0033','avc1.42003E','avc1.42E01F']){const c={codec,width:W,height:H,bitrate:br,framerate:fps};try{if((await VideoEncoder.isConfigSupported(c)).supported){vcfg=c;break}}catch(e){}}
   if(!vcfg)throw new Error('Trình duyệt không mã hoá được H.264 ở '+W+'×'+H);
   let acodec=null,acfg=null;if('AudioEncoder' in window)for(const[mc,codec]of[['aac','mp4a.40.2'],['opus','opus']]){const c={codec,sampleRate:48000,numberOfChannels:2,bitrate:192000};try{if((await AudioEncoder.isConfigSupported(c)).supported){acodec=mc;acfg=c;break}}catch(e){}}
   const muxer=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H,frameRate:fps},audio:acodec?{codec:acodec,numberOfChannels:2,sampleRate:48000}:undefined,fastStart:'in-memory',firstTimestampBehavior:'offset'});
   let err=null;
-  if(acodec){st('Đang trộn âm thanh…');const oc=new OfflineAudioContext(2,Math.max(1,Math.ceil(tot*48000)),48000);buildAudio(oc,0,0);const buf=await oc.startRendering();
+  if(acodec){st('Đang trộn âm thanh…');const oc=new OfflineAudioContext(2,Math.max(1,Math.ceil(tot*48000)),48000);buildAudio(oc,0,0);const buf=await cx_(oc.startRendering());
    const ae=new AudioEncoder({output:(c,m)=>muxer.addAudioChunk(c,m),error:e=>err=e});ae.configure(acfg);const c0=buf.getChannelData(0),c1=buf.getChannelData(1),CH=4096;
    for(let i=0;i<buf.length;i+=CH){const n=Math.min(CH,buf.length-i),d=new Float32Array(n*2);d.set(c0.subarray(i,i+n),0);d.set(c1.subarray(i,i+n),n);const ad=new AudioData({format:'f32-planar',sampleRate:48000,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(i/48000*1e6),data:d});ae.encode(ad);ad.close()}
-   await ae.flush();ae.close()}
+   await cx_(ae.flush());ae.close()}
   const ve=new VideoEncoder({output:(c,m)=>muxer.addVideoChunk(c,m),error:e=>err=e});ve.configure(vcfg);
   const R=mkR(1),ec=document.createElement('canvas');ec.width=W;ec.height=H;const ex=ec.getContext('2d',{alpha:false});
   for(const m of Object.values(MEDIA))if(m.kind==='video')m.el.pause();
   /* one decoder per background clip that is used in the project */
-  const srcs=new Map();for(const s of P.scenes){const m=bgVideo(s);if(m&&!srcs.has(m)){st('Đang chuẩn bị video nền…');srcs.set(m,await makeFrameSource(m))}}
-  await stReady();await drReady(st);await cineReady(st);let rifeOK=!SAFE(),nRife=0;
+  const srcs=new Map();for(const s of P.scenes){const m=bgVideo(s);if(m&&!srcs.has(m)){st('Đang chuẩn bị video nền…');srcs.set(m,await cx_(makeFrameSource(m)))}}
+  await cx_(stReady());await cx_(drReady(st));await cx_(cineReady(st));let rifeOK=!SAFE(),nRife=0;
   const t0=performance.now();
   try{
-  for(let i=0;i<N;i++){if(cancel)throw new Error('cancel');if(err)throw err;const t=i/fps;await cineFrameReady(t);
+  for(let i=0;i<N;i++){if(cancel)throw new Error('cancel');if(err)throw err;const t=i/fps;await cx_(cineFrameReady(t));
    for(const[m,want,sc]of videoTargets(t)){const fs=srcs.get(m);if(fs){try{
      /* slow motion / 60 fps: let RIFE paint the frame between two real ones */
-     if(sc.bg.vsmooth!=='off'&&rifeOK&&((+sc.bg.vslow||1)>1||fps>fs.fps*1.2)){const pr=await fs.pairAt(want);if(pr.a&&pr.b){const ta=pr.a.timestamp/1e6,tb=pr.b.timestamp/1e6,al=(want-ta)/Math.max(1e-4,tb-ta);if(al>.04&&al<.96){try{m.exFrame=await rifeFrame(m,pr.a,pr.b,al);nRife++;continue}catch(e){console.warn('RIFE off:',e);rifeOK=false;st('Không làm mượt được bằng AI ('+(e.message||e)+'), xuất tiếp không làm mượt…')}}}m.exFrame=pr.a;continue}
-     m.exFrame=await fs.frameAt(want);continue}catch(e){console.warn(e);fs.close();srcs.set(m,null);m.exFrame=null}}await seekVideo(m.el,want)}
+     if(sc.bg.vsmooth!=='off'&&rifeOK&&((+sc.bg.vslow||1)>1||fps>fs.fps*1.2)){const pr=await cx_(fs.pairAt(want));if(pr.a&&pr.b){const ta=pr.a.timestamp/1e6,tb=pr.b.timestamp/1e6,al=(want-ta)/Math.max(1e-4,tb-ta);if(al>.04&&al<.96){try{m.exFrame=await cx_(rifeFrame(m,pr.a,pr.b,al));nRife++;continue}catch(e){console.warn('RIFE off:',e);rifeOK=false;st('Không làm mượt được bằng AI ('+(e.message||e)+'), xuất tiếp không làm mượt…')}}}m.exFrame=pr.a;continue}
+     m.exFrame=await cx_(fs.frameAt(want));continue}catch(e){if(cancel)throw e;console.warn(e);fs.close();srcs.set(m,null);m.exFrame=null}}await cx_(seekVideo(m.el,want))}
    renderFrame(ex,R,t,null,false);const vf=new VideoFrame(ec,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});ve.encode(vf,{keyFrame:i%(fps*2)===0});vf.close();
-   while(ve.encodeQueueSize>6)await new Promise(r=>setTimeout(r,1));
+   while(ve.encodeQueueSize>6){if(cancel)throw new Error('cancel');await new Promise(r=>setTimeout(r,1))}
    if(i%4===0){pg(i/N);const el=(performance.now()-t0)/1000,eta=el/(i+1)*(N-i-1);st(`Khung ${i+1}/${N}${nRife?' · AI làm mượt '+nRife+' khung':''} · còn khoảng ${Math.ceil(eta)} giây`);await new Promise(r=>setTimeout(r,0))}}
   }catch(e){try{if(ve.state!=='closed')ve.close()}catch(z){}throw e}finally{for(const[m,fs]of srcs){m.exFrame=null;if(fs)fs.close()}}
-  st('Đang hoàn tất tệp…');await ve.flush();ve.close();if(err)throw err;muxer.finalize();
+  st('Đang hoàn tất tệp…');await cx_(ve.flush());ve.close();if(err)throw err;muxer.finalize();
   return{blob:new Blob([muxer.target.buffer],{type:'video/mp4'}),acodec,W,H,fps,tot}}
 const RESULT_TPL=(url,W,H,fps,tot,mb,acodec)=>`<h2>Video đã sẵn sàng</h2><video src="${url}" controls playsinline></video><p class="note">${W}×${H} · ${fps} fps · ${fmt(tot)} · ${mb} MB · H.264${acodec?' + '+acodec.toUpperCase():''}${acodec==='opus'?' (trình duyệt không có AAC; một số ứng dụng có thể không nhận âm thanh Opus)':''}</p>${!acodec&&projHasSound()?'<p class="tag bad">Video này KHÔNG có tiếng: trình duyệt này không ghi được âm thanh vào MP4. Hãy mở tool bằng Chrome hoặc Edge bản mới rồi xuất lại.</p>':''}<div class="bar"><button class="btn pri" data-m="save">Tải về MP4</button>${subCues().length?'<button class="btn" data-m="srt">Tải phụ đề .SRT</button>':''}${lastCredit?'<button class="btn" data-m="credit">Tải file ghi nguồn (.txt)</button>':''}<button class="btn" data-m="close">Đóng</button></div>${lastCredit?`<div class="grp"><h3>Video có dùng giọng cần ghi nguồn</h3><p class="note">Tải file ghi nguồn cùng video, rồi dán phần đầu vào mô tả khi đăng.</p><pre style="white-space:pre-wrap;font-size:12px;max-height:180px;overflow:auto;margin:0;color:var(--mut)">${esc(lastCredit)}</pre><button class="btn sm" data-m="credit-copy">Sao chép</button></div>`:''}${dl?'':'<p class="note">Nếu nút tải không hoạt động: nhấp chuột phải vào video và chọn “Lưu video thành…”.</p>'}`;
 
