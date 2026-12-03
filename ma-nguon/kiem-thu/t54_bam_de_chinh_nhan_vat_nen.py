@@ -1,0 +1,43 @@
+"""Click-to-focus panel ("click vào nhân vật thì bảng setup chỉ hiển thị setup của nhân vật đó, click vào nền thì
+setup cho nền"): a click on a character in the preview shows only that character's groups/rows; a click on the
+background shows only background groups; "Hiện mọi cài đặt" or a tab click brings everything back."""
+import asyncio
+from playwright.async_api import async_playwright
+from chung import URL, launch_kw, prep, OUT
+
+VIS = '''()=>[...document.querySelectorAll('#pp>.grp')].filter(g=>!g.hidden).map(g=>g.querySelector('h3').textContent.trim())'''
+ROWS = '''()=>[...document.querySelectorAll('#pp [data-pfc]')].filter(e=>!e.hidden&&!e.closest('[hidden]')).map(e=>e.dataset.pfc)'''
+
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(**launch_kw())
+        pg = await b.new_page(viewport={'width': 1400, 'height': 1000}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+        await prep(pg); await pg.goto(URL); await pg.wait_for_timeout(1500)
+        await pg.evaluate("window.__app.stickGo({text:'Nhân vật: Nam (nam), Lan (nữ)\\nNam: Chào Lan!\\nLan: Chào Nam!',voice:false,fresh:true,quiet:true,bookends:false})")
+        await pg.wait_for_timeout(500)
+        await pg.evaluate("window.__app.seek(window.__app.TL()[0].start+1)"); await pg.wait_for_timeout(400)
+        # where Lan stands, in screen pixels
+        box = await pg.evaluate('''()=>{const a=window.__app,sc=a.P.scenes[0],lan=a.P.chars.find(c=>c.name==='Lan'),h=a.ST_HIT[sc.id].find(z=>z.id===lan.id),r=document.querySelector('#cv').getBoundingClientRect();
+          return {x:r.left+(h.x+h.w/2)/a.P.w*r.width,y:r.top+(h.y+h.h*.6)/a.P.h*r.height,lan:lan.id,top:r.top+4,left:r.left+r.width/2}}''')
+        await pg.mouse.click(box['x'], box['y']); await pg.wait_for_timeout(300)
+        g, rows = await pg.evaluate(VIS), await pg.evaluate(ROWS)
+        bar = await pg.locator('.pf-bar').inner_text()
+        print('character click ->', bar.split('\n')[0], g, rows)
+        if 'Lan' not in bar or any('Cảnh ' in x or 'Giọng đọc' in x for x in g) or set(rows) != {box['lan']}:
+            raise SystemExit('ERR character focus shows the wrong settings')
+        await pg.screenshot(path=str(OUT / 't54-nhan-vat.png'))
+        # background
+        await pg.mouse.click(box['left'], box['top']); await pg.wait_for_timeout(300)
+        g = await pg.evaluate(VIS); print('background click ->', g)
+        if not g or any('Ngoại hình' in x or 'Động tác' in x for x in g) or not any('Hoạt hình' in x for x in g):
+            raise SystemExit('ERR background focus shows the wrong settings')
+        # back to everything
+        await pg.click('[data-act="pf-x"]'); await pg.wait_for_timeout(200)
+        n = len(await pg.evaluate(VIS)); print('all groups again', n)
+        if n < 5 or await pg.locator('.pf-bar').count(): raise SystemExit('ERR show-all did not restore the panel')
+        await pg.mouse.click(box['x'], box['y']); await pg.wait_for_timeout(200)
+        await pg.click('#tabs [data-tab="text"]'); await pg.click('#tabs [data-tab="scene"]'); await pg.wait_for_timeout(200)
+        if await pg.locator('.pf-bar').count(): raise SystemExit('ERR a tab click should drop the focus')
+        if errs: raise SystemExit('ERR page errors ' + str(errs[:2]))
+        print('OK'); await b.close()
+asyncio.run(main())

@@ -1,7 +1,7 @@
 """Build index.html (repo root) from head.html + mp4-muxer.js + the app parts, in order."""
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
-PARTS = ['p1.js', 'p1b.js', 'p1c.js', 'p2.js', 'p2b.js', 'p2c.js', 'p2d.js', 'p2e.js', 'p3.js', 'p3b.js', 'p3c.js', 'p4.js', 'p4b.js', 'p4d.js', 'p4e.js', 'p4f.js', 'p4g.js', 'p4h.js', 'p4i.js', 'p4j.js', 'p4k.js', 'p4l.js', 'p4m.js', 'p4n.js', 'p4o.js', 'p4p.js', 'p5.js']
+PARTS = ['p1.js', 'p1b.js', 'p1c.js', 'p2.js', 'p2b.js', 'p2c.js', 'p2d.js', 'p2e.js', 'p3.js', 'p3b.js', 'p3c.js', 'p4.js', 'p4b.js', 'p4d.js', 'p4e.js', 'p4f.js', 'p4g.js', 'p4h.js', 'p4i.js', 'p4j.js', 'p4k.js', 'p4l.js', 'p4m.js', 'p4n.js', 'p4o.js', 'p4p.js', 'p4q.js', 'p5.js']
 rd = lambda f: (HERE / f).read_text(encoding='utf-8')
 mux = rd('mp4-muxer.js')
 app = ''.join(rd(f) for f in PARTS)

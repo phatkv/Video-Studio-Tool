@@ -319,3 +319,7 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 ## Đợt 40 — gỡ phụ đề tự động, ẩn / hiện bong bóng
 - **Gỡ phụ đề tự động:** thẻ Cảnh có nút **🗑 Gỡ phụ đề tự động** cho cảnh đang chọn; thẻ Giọng & nhạc có nút **🗑 Gỡ phụ đề tự động ở mọi cảnh** (hỏi lại trước khi gỡ). Chỉ gỡ lớp phụ đề AI và phần khớp từng từ, các lớp chữ khác giữ nguyên; Ctrl+Z hoàn tác. Ở thẻ Chữ, lớp phụ đề tự động có nhãn 💬 để dễ nhận ra và xoá riêng.
 - **Ẩn / hiện bong bóng thoại cho cả video:** nút **🙈 Ẩn bong bóng mọi cảnh** / **💬 Hiện bong bóng mọi cảnh** ở thẻ Cảnh → 🎬 Hoạt hình nhân vật và ở thẻ Chung. Cảnh tiêu đề và cảnh kết giữ nguyên.
+
+## Đợt 41 — bấm vào nhân vật hoặc nền để chỉnh
+- Bấm vào một nhân vật trên khung xem trước: bảng cài đặt chỉ hiện phần của nhân vật đó (ngoại hình & giọng, động tác trong cảnh, bong bóng thoại), nhân vật được viền nét đứt. Bấm vào nền: chỉ hiện phần nền & bối cảnh. Thanh "🎯 Đang chỉnh" + nút "Hiện mọi cài đặt" để quay lại; đổi thẻ cũng quay lại. Rê chuột lên nhân vật / chữ có con trỏ bàn tay.
+- Nhóm "Hoạt hình nhân vật" ở thẻ Cảnh tách gọn thành: 🎬 Hoạt hình nhân vật (bối cảnh, góc máy), 💬 Bong bóng thoại, 🕺 Động tác trong cảnh, Ngoại hình & giọng nhân vật.
