@@ -39,3 +39,18 @@ function stGw(s){const b=s&&s.bg;if(!b||b.type!=='stick'||b.legacy||!(b.stroll||
 /* how far the scenery has slid (seconds of walking, signed) at time lt of scene sc: it adds up over the strolling scenes,
    so when the group stops the scenery stays where they got to instead of jumping back */
 function stScrollAt(sc,lt){let s=0;for(const e of TL()){const g=stGw(e.s);if(e.s===sc)return s-(g?g.dir*lt:0);if(g)s-=g.dir*(e.end-e.start)}return s}
+/* face by age: eye size (e), eye height (ey) and spacing (sp), blush strength, chin length (ch) */
+const ST_FACE={baby:{e:1,ey:.3,sp:.4,blush:.42,ch:.9},toddler:{e:1,ey:.3,sp:.4,blush:.42,ch:.9},kid:{e:1,ey:.3,sp:.4,blush:.42,ch:.9},
+ teen:{e:.84,ey:.28,sp:.39,blush:.3,ch:.94},adult:{e:.64,ey:.25,sp:.37,blush:.2,ch:1},elder:{e:.55,ey:.25,sp:.37,blush:.16,ch:1}};
+/* an elder's face: crow's feet, soft bags under the eyes, smile lines beside the mouth, two lines on the forehead */
+function stWrinkles(x,hc,r,FE,ex,cX,skin,brow,specs){x.save();x.strokeStyle=stShade(skin,.7);x.lineWidth=Math.max(1.2,r*.024);x.lineCap='round';const ey=hc[1]+r*FE.ey,ew=r*.2*FE.e,eh=r*.25*FE.e;
+ for(const sg of[-1,1]){const e0=cX(sg*r*FE.sp)+ex,ox=e0+sg*(specs?r*.3:ew*1.3);for(const k of[-1,0,1]){x.beginPath();x.moveTo(ox,ey+k*eh*.4);x.lineTo(ox+sg*r*.08,ey+k*eh*.7);x.stroke()}
+  x.beginPath();x.arc(e0,ey+eh*.75,ew*.75,.45,Math.PI-.45);x.stroke();
+  x.beginPath();x.moveTo(cX(sg*r*.2)+ex*.5,hc[1]+r*.5);x.quadraticCurveTo(cX(sg*r*.31)+ex*.5,hc[1]+r*.64,cX(sg*r*.23)+ex*.5,hc[1]+r*.78);x.stroke()}
+ if(brow)for(const k of[0,1]){const y0=hc[1]-r*(.44-k*.11);x.beginPath();x.moveTo(cX(-r*.32),y0);x.quadraticCurveTo(cX(0),y0-r*.05,cX(r*.32),y0);x.stroke()}x.restore()}
+/* the grey hair a bald grandpa keeps over the ears */
+function stFringe(x,hc,r,col,ol){x.fillStyle=col;x.strokeStyle=ol;x.lineWidth=Math.max(2,r*.04);for(const sg of[-1,1]){x.beginPath();x.moveTo(hc[0]+sg*r*.9,hc[1]-r*.45);
+ x.quadraticCurveTo(hc[0]+sg*r*1.18,hc[1]-r*.2,hc[0]+sg*r*1.07,hc[1]+r*.2);x.quadraticCurveTo(hc[0]+sg*r*.99,hc[1]+r*.06,hc[0]+sg*r*.91,hc[1]+r*.1);x.quadraticCurveTo(hc[0]+sg*r*.99,hc[1]-r*.16,hc[0]+sg*r*.9,hc[1]-r*.45);x.closePath();x.fill();x.stroke()}}
+/* an elder's upper eyelid, drooping softly over the top of the eye, with its lid line */
+function stLid(x,cx,cy,ew,eh,skin,r){x.save();x.beginPath();x.ellipse(cx,cy,ew*1.12,eh*1.12,0,0,7);x.clip();x.fillStyle=skin;x.beginPath();x.moveTo(cx-ew*1.3,cy-eh*1.3);x.lineTo(cx+ew*1.3,cy-eh*1.3);x.lineTo(cx+ew*1.3,cy-eh*.3);x.quadraticCurveTo(cx,cy-eh*.58,cx-ew*1.3,cy-eh*.3);x.closePath();x.fill();x.restore();
+ x.strokeStyle='#24141c';x.lineWidth=Math.max(2.5,r*.055);x.beginPath();x.moveTo(cx-ew*1.08,cy-eh*.28);x.quadraticCurveTo(cx,cy-eh*.6,cx+ew*1.08,cy-eh*.28);x.stroke()}

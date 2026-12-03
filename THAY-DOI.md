@@ -149,7 +149,7 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 - Nhân vật không chọn mẫu: tên bắt đầu bằng "em bé", "bé sơ sinh", "baby" tự thành em bé; "anh", "chị" thành thiếu niên.
 - Phụ kiện mới: ti giả, mũ sơ sinh, nón lá, mũ Noel, mũ cứu hoả, mũ bảo hộ, mũ nồi, mũ tốt nghiệp, mũ y tá; kiểu tóc "chỏm sơ sinh".
 - **Thêm bố mẹ, thầy cô (tổng 62 nhân vật)**, mỗi nhóm có ô riêng trong danh sách:
-  - Bố mẹ: mẹ (áo dài), mẹ (tạp dề nấu ăn), mẹ đi làm (công sở), bố đi làm (vest, cà vạt), bố (áo phông, ở nhà), bố (râu quai nón), cùng mẹ và bố như cũ.
+  - Bố mẹ: mẹ (áo dài), mẹ (tạp dề nấu ăn), mẹ đi làm (công sở), bố đi làm (vest, cà vạt), bố (áo phông, ở nhà), bố (sơ mi trắng, cà vạt), cùng mẹ và bố như cũ.
   - Thầy cô: cô giáo (áo dài), cô giáo mầm non (tạp dề, nơ), thầy giáo (vest), thầy giáo lớn tuổi (tóc bạc), cùng cô giáo và thầy giáo như cũ.
   - Trang phục mới: áo vest có sơ mi trắng, cà vạt, khăn túi ngực.
 
@@ -191,7 +191,7 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 - Giọng theo giới tính: đổi ô Giới tính của nhân vật, chọn mẫu nhân vật (Mẹ, Bố, công chúa…) hay ảnh từ thư viện nhân vật thì giọng tự đổi sang giọng hợp giới tính (và các cảnh của nhân vật được đọc lại). Giọng bạn tự chọn thì giữ nguyên. Thư viện nhân vật đọc giới tính từ tên thư mục/ảnh (`nam/`, `nu/`, `boy`, `girl`, `Lan_nu.png`…), không có thì đoán theo tên. Giới tính ghi trong kịch bản (`Lan (nữ)`) được coi là bạn đã chọn. Kiểm thử: `t30_giong_theo_gioi_tinh.py`.
 
 ## Đợt 17 — khung làm việc gọn hơn
-- Mọi nhóm trong khung bên phải thu gọn / mở ra được (bấm tiêu đề, hoặc Enter); tool nhớ nhóm nào đang mở theo từng thẻ. Lần đầu mỗi thẻ chỉ mở 2 nhóm đầu. Nút **Mở hết / Thu gọn hết** ở đầu thẻ. Thẻ Giọng & nhạc từ ~5.100px còn ~2.200px, thẻ Xuất từ ~2.000px còn ~770px.
+- Mọi nhóm trong khung bên phải thu gọn / mở ra được (bấm tiêu đề, hoặc Enter); tool nhớ nhóm nào đang mở theo từng thẻ. Lần đầu mọi nhóm đều thu gọn (từ đợt 20). Nút **Mở hết / Thu gọn hết** ở đầu thẻ. Thẻ Giọng & nhạc từ ~5.100px còn ~2.200px, thẻ Xuất từ ~2.000px còn ~770px.
 - Khung hình (9:16, 16:9, 1:1, 4:5) chuyển thành một ô chọn trên thanh trên cùng.
 - Nút thêm cảnh: giữ **＋ Từ ảnh/video**, các nút còn lại (cảnh trống, từ kịch bản, từ ảnh sản phẩm) gộp vào menu **＋ Thêm khác ▾**.
 - Hàng thẻ (Cảnh · Chữ · Hoạt hình · Chuyển · Giọng & nhạc · Xuất) co vừa khung, không còn bị cắt chữ "Xuất".
@@ -213,3 +213,9 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 - Chuyển động phụ: tóc dài, bím tóc, nơ, váy, tai thú, tai chó, đuôi, áo choàng lắc theo đà — bay ra sau khi đang đi/chạy, đưa tới trước rồi lắng lại khi vừa dừng, xoè ra khi rơi xuống lúc nhảy. Kiểm thử: `t33_di_dao_va_chuyen_dong_phu.py`.
 - Hướng đi dạo: "đi dạo sang trái" / "về phía bên trái" cho cả nhóm đi sang trái (mặc định sang phải), giữ nguyên hướng suốt đoạn đi dạo.
 - Sửa lỗi có từ trước: tóc bím của nhân vật hoạt hình bị xoay vào trong nên khuất sau đầu (chỉ thấy hai kẹp tóc); nay bím buông ra hai bên và lắc theo đà.
+
+## Đợt 20 — gương mặt người lớn, ông bà, khung cài đặt gọn
+- Người lớn không còn mặt "em bé": mắt nhỏ hơn và đặt cao hơn, lông mày luôn có, mũi, miệng một nét (phụ nữ có màu môi), má hồng nhạt hơn, mặt dài hơn; đàn ông cằm rộng hơn, không có mi cong.
+- Ông bà có tuổi riêng: mí mắt hơi sụp, nếp nhăn đuôi mắt, bọng mắt, rãnh cười, nếp trán (chỉ khi không có tóc mái), ông hói có tóc bạc hai bên. Tên bắt đầu bằng "Ông / Bà / Cụ" tự thành người già tóc bạc.
+- Mẫu mới: "Bà (áo nâu, tóc búi)", "Ông (tóc bạc)"; nhóm mẫu "Ông bà" và "Người lớn". Mẫu "Bố (râu quai nón)" thay bằng "Bố (sơ mi trắng, cà vạt)" — không râu. Đàn ông mặc định giày nâu sẫm.
+- Khung cài đặt bên phải: mọi nhóm mặc định thu gọn (trước đây mở sẵn 2 nhóm đầu); bấm tiêu đề để mở, tool vẫn nhớ nhóm bạn đã mở.
