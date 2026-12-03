@@ -30,6 +30,9 @@ async function captionScene(s,onp){const vm=MEDIA[s.voice.media];if(!vm||!vm.buf
  const busy=s.texts.some(t=>t.role!=='cap'&&String(t.text).trim()&&t.y>60&&t.y<90),cy=busy?55:70;
  if(!L){L=newText({text:txt,role:'cap',anIn:'chunks',chunk:3,size:80,weight:900,y:cy,maxW:88,stroke:'#000000',strokeW:10,shadow:'none',start:0,inD:.3,anOut:'none'});s.texts.push(L)}else if(L.auto!==false)L.text=txt;
  return W.length}
+/* remove the auto captions of a scene: its 'cap' text layers and the word timings; returns how many layers went */
+function uncaptionScene(s){const n=s.texts.length;s.texts=s.texts.filter(t=>t.role!=='cap');delete s.voice.words;delete s.voice.wordsFor;return n-s.texts.length}
+const hasCaption=s=>s.texts.some(t=>t.role==='cap')||!!(s.voice.words&&s.voice.words.length);
 
 /* ===== beat detection: spectral-flux onsets, tempo by autocorrelation, beats by dynamic programming ===== */
 function fftR(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}

@@ -315,3 +315,7 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 ## Đợt 39 — mở một, đóng cái khác
 - Khung cài đặt bên phải: mở một nhóm thì nhóm đang mở tự đóng (chỉ một nhóm mở một lúc, khung luôn gọn); nút "Mở hết" vẫn mở tất cả. Các mục bấm-mở khác (menu "Thêm khác ▾", các mục YouTube / TikTok / Facebook khi đăng…) cũng vậy; menu "▾" còn tự đóng khi bấm ra ngoài.
 - Sửa: chọn Kiểu vẽ **3D** trong hộp thoại Hoạt hình nhân vật làm trang vẽ lại không dừng (đơ), và video dựng ra vẫn là nhân vật 2D (mẫu nhân vật đè mất kiểu vẽ đã chọn). Thêm ảnh hướng dẫn `anh-huong-dan/tao-hoat-hinh-3d.png`.
+
+## Đợt 40 — gỡ phụ đề tự động, ẩn / hiện bong bóng
+- **Gỡ phụ đề tự động:** thẻ Cảnh có nút **🗑 Gỡ phụ đề tự động** cho cảnh đang chọn; thẻ Giọng & nhạc có nút **🗑 Gỡ phụ đề tự động ở mọi cảnh** (hỏi lại trước khi gỡ). Chỉ gỡ lớp phụ đề AI và phần khớp từng từ, các lớp chữ khác giữ nguyên; Ctrl+Z hoàn tác. Ở thẻ Chữ, lớp phụ đề tự động có nhãn 💬 để dễ nhận ra và xoá riêng.
+- **Ẩn / hiện bong bóng thoại cho cả video:** nút **🙈 Ẩn bong bóng mọi cảnh** / **💬 Hiện bong bóng mọi cảnh** ở thẻ Cảnh → 🎬 Hoạt hình nhân vật và ở thẻ Chung. Cảnh tiêu đề và cảnh kết giữ nguyên.

@@ -87,7 +87,7 @@ function stickDialogLg(){pause();modal(`<h2>🕴 Hoạt hình người que từ 
  <label class="ck"><input type="checkbox" id="st-voice" checked> Tạo giọng AI cho từng nhân vật (cần giọng AI ở thẻ Giọng & nhạc)</label>
  <label class="ck"><input type="checkbox" id="st-new" checked> Làm dự án mới (bỏ chọn để thêm vào cuối dự án đang mở)</label></div>
  <div class="bar"><button class="btn pri" data-m="stl-go">Dựng hoạt hình</button><button class="btn" data-m="close">Huỷ</button></div>`)}
-function stickPropsLg(s){const b=s.bg,cast=b.cast||[];return `<div class="grp"><h3>🕴 Người que</h3>${F.sel('b:place','Bối cảnh',ST_PLACES_LG.filter(p=>p[0]!=='auto'),0)}${F.chk('b:bubble','Hiện bong bóng thoại')}
+function stickPropsLg(s){const b=s.bg,cast=b.cast||[];return `<div class="grp"><h3>🕴 Người que</h3>${F.sel('b:place','Bối cảnh',ST_PLACES_LG.filter(p=>p[0]!=='auto'),0)}${F.chk('b:bubble','Hiện bong bóng thoại')}${stBubbleAllBtns()}
  ${cast.map((c,i)=>{const ch=P.chars.find(z=>z.id===c.id);return `<label class="f"><span>${esc(ch?ch.name:'Nhân vật')}${c.id===b.who?' (đang nói)':''}</span><select data-stact="${i}">${ST_ACTS.map(a=>`<option value="${a[0]}"${(c.act||'auto')===a[0]?' selected':''}>${a[1]}</option>`).join('')}</select></label>`}).join('')}
  <p class="note">Lời thoại và người nói sửa ở nhóm Giọng đọc của cảnh. Đổi phụ kiện / màu nhân vật ở thẻ Giọng & nhạc → Nhân vật.</p></div>`}
 

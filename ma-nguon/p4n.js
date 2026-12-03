@@ -67,3 +67,8 @@ function stBubble(x,text,hx,hy,W,H,k,think,prog,topY,sty,opt){if(!text||k<=0)ret
  stBubbleShape(x,sty,bx,by,bw,bh,f,hx,hy,W,H,Math.min(W,H)*.006);
  const[, ,txt,dim,hi0]=ST_BCOL[sty],hi=opt.hl&&opt.hl!=='auto'&&opt.hl!=='none'?opt.hl:hi0;if(opt.hl==='none')prog=1;x.textAlign='left';x.textBaseline='middle';const total=lines.reduce((a,l)=>a+l.length+1,0),upto=Math.max(0,Math.min(1,prog))*total;let acc=0;
  lines.forEach((l,i)=>{const lw2=x.measureText(l).width;let px=bx+bw/2-lw2/2;const py=by+f*.45+lh*(i+.5);for(const w of l.split(' ')){const ww=x.measureText(w).width,done=acc+w.length<=upto,curw=!done&&acc<=upto;x.fillStyle=prog>=1||done?txt:curw?hi:dim;x.fillText(w,px,py);px+=ww+x.measureText(' ').width;acc+=w.length+1}});x.restore()}
+
+/* show or hide the speech bubbles in every talking cartoon scene; returns how many scenes changed */
+const stTalkScenes=()=>P.scenes.filter(s=>s.bg.type==='stick'&&!s.bg.title&&s.bg.ending==null);
+function stBubbleAll(on){let k=0;stTalkScenes().forEach(s=>{if((s.bg.bubble!==false)!==on){s.bg.bubble=on;k++}});return k}
+const stBubbleAllBtns=()=>stTalkScenes().length>1?`<div class="bar"><button class="btn sm" data-act="bub-all" data-on="0">🙈 Ẩn bong bóng mọi cảnh</button><button class="btn sm" data-act="bub-all" data-on="1">💬 Hiện bong bóng mọi cảnh</button></div>`:'';
