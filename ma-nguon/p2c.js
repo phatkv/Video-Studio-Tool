@@ -20,7 +20,7 @@ function splitScene(i){const s=P.scenes[i],x=TL()[i];if(!s||!x)return;const lt=M
 
 /* the still picture shown before anything is played: a moment of the first scene where its words are already in
    (texts usually animate in from 0, which would show an empty frame); playing still starts from 0 */
-function posterT(){const s=P.scenes[0];if(!s)return 0;const st=(s.texts||[]).map(L=>+L.start||0);if(!st.length||!Math.max(...st))return 0;return Math.min(s.dur-.05,Math.max(...st)+.7)}
+function posterT(){const s=P.scenes[0];if(!s)return 0;/* a cartoon's first scene: the characters have walked in */if(s.bg&&s.bg.type==='stick')return Math.min(s.dur-.05,1.4);const st=(s.texts||[]).map(L=>+L.start||0);if(!st.length||!Math.max(...st))return 0;return Math.min(s.dur-.05,Math.max(...st)+.7)}
 
 /* ---------- sound checks ---------- */
 /* iPhone: let the page's sound play even when the ring/silent switch is on silent (Safari 16.4+) */

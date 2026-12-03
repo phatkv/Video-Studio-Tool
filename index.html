@@ -191,6 +191,7 @@ kbd{font:11px/1 ui-monospace,monospace;border:1px solid var(--ln);border-bottom-
 .stu-av{grid-area:av;width:30px;height:34px;object-fit:contain;display:grid;place-items:center;font-size:16px}
 .stu-ci{border-left:4px solid var(--c);padding-left:8px}.stu-ci+.stu-ci .f>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.stu-meta{display:flex;gap:6px;align-items:center;flex-basis:100%;padding-left:50px}
 .stu-row.playing{background:#3a1424;box-shadow:0 0 0 2px var(--c)}.stu-dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid #fff6}.stu-foot .btn.pri:disabled{opacity:.45;cursor:not-allowed}
+.tlscroll{overflow-x:auto;overflow-y:hidden;padding-bottom:6px;scrollbar-width:thin}.tlin{min-width:100%;position:relative}.tlzoom{display:inline-flex;gap:4px;margin-left:10px}.tlzoom .btn.sm{min-height:28px;padding:2px 10px}
 </style>
 </head>
 <body>
@@ -216,9 +217,12 @@ kbd{font:11px/1 ui-monospace,monospace;border:1px solid var(--ln);border-bottom-
       <button class="btn sm" id="bGuides" aria-pressed="false" title="Vùng bị giao diện TikTok/Shorts che">▦<span class="hide-s"> Vùng an toàn</span></button>
       <button class="btn sm" id="bFull" title="Toàn màn hình">⛶<span class="hide-s"> Toàn màn hình</span></button>
       <span class="note hide-s" style="margin-left:auto">Kéo chữ để đổi vị trí · kéo mép khối dưới để đổi thời lượng · <kbd>Space</kbd> phát</span>
+      <span class="tlzoom" role="group" aria-label="Thu phóng dòng thời gian"><button class="btn sm" id="tlZo" title="Thu nhỏ dòng thời gian (Ctrl + cuộn chuột)" aria-label="Thu nhỏ dòng thời gian">−</button><button class="btn sm" id="tlZf" title="Vừa khung: thấy cả video">Vừa khung</button><button class="btn sm" id="tlZi" title="Phóng to dòng thời gian (Ctrl + cuộn chuột)" aria-label="Phóng to dòng thời gian">+</button></span>
     </div>
+    <div class="tlscroll" id="tlscroll"><div class="tlin" id="tlin">
     <div class="tl" id="tl" role="slider" tabindex="0" aria-label="Dòng thời gian, dùng phím mũi tên để tua" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></div>
     <div class="tracks" id="tracks" aria-label="Các lớp chữ, giọng, tiếng hiệu ứng, nhạc" hidden></div>
+    </div></div>
   </section>
   <aside id="props" aria-label="Thuộc tính">
     <div class="tabs" role="tablist" id="tabs"></div>
@@ -3134,7 +3138,7 @@ function splitScene(i){const s=P.scenes[i],x=TL()[i];if(!s||!x)return;const lt=M
 
 /* the still picture shown before anything is played: a moment of the first scene where its words are already in
    (texts usually animate in from 0, which would show an empty frame); playing still starts from 0 */
-function posterT(){const s=P.scenes[0];if(!s)return 0;const st=(s.texts||[]).map(L=>+L.start||0);if(!st.length||!Math.max(...st))return 0;return Math.min(s.dur-.05,Math.max(...st)+.7)}
+function posterT(){const s=P.scenes[0];if(!s)return 0;/* a cartoon's first scene: the characters have walked in */if(s.bg&&s.bg.type==='stick')return Math.min(s.dur-.05,1.4);const st=(s.texts||[]).map(L=>+L.start||0);if(!st.length||!Math.max(...st))return 0;return Math.min(s.dur-.05,Math.max(...st)+.7)}
 
 /* ---------- sound checks ---------- */
 /* iPhone: let the page's sound play even when the ring/silent switch is on silent (Safari 16.4+) */
@@ -3189,6 +3193,29 @@ async function heicToJpeg(file){if(!('VideoDecoder' in window))throw new Error('
  const ir=H.prop(id,'irot'),rot=ir?(H.u8[ir.s]&3):0,im=H.prop(id,'imir'),mir=im?(H.u8[im.s]&1):-1;let out=c;
  if(rot||mir>=0){out=document.createElement('canvas');const sw=rot%2;out.width=sw?Ht:W;out.height=sw?W:Ht;const y=out.getContext('2d');y.translate(out.width/2,out.height/2);/* turn first, then mirror (imir axis 0 = left-right flip) */if(mir===0)y.scale(-1,1);else if(mir===1)y.scale(1,-1);y.rotate(-rot*Math.PI/2);y.drawImage(c,-W/2,-Ht/2)}
  const blob=await new Promise(r=>out.toBlob(r,'image/jpeg',.92));return new File([blob],file.name.replace(/\.(heic|heif)$/i,'')+'.jpg',{type:'image/jpeg'})}
+
+/* ---------- timeline zoom and horizontal scrolling ----------
+   The scene bar and the layer rows place everything in % of their width, so widening the box #tlin they sit in
+   stretches the whole timeline; #tlscroll scrolls it sideways. TLZ = pixels per second, 0 = automatic: fits the
+   frame unless that squeezes scenes below ~56 px each. − / + / "Vừa khung", Ctrl / ⌘ + wheel zooms at the pointer,
+   a plain wheel scrolls sideways, and while playing the view follows the playhead. */
+let TLZ=0;const TL_MINW=56;
+function tlWidth(){const box=$('#tlscroll');if(!box)return 0;const fit=box.clientWidth,tot=total()||1;if(TLZ<0)return fit;if(TLZ>0)return Math.max(fit,tot*TLZ);return Math.max(fit,P.scenes.length*TL_MINW)}
+function tlLayout(){const inn=$('#tlin');if(!inn)return;const w=tlWidth();inn.style.width=w+'px'}
+function tlZoom(k,atX){const box=$('#tlscroll'),inn=$('#tlin');if(!box||!inn)return;const tot=total()||1,w0=inn.offsetWidth,px=atX==null?box.clientWidth/2:atX,tAt=(box.scrollLeft+px)/w0*tot;
+ TLZ=k===0?-1:Math.min(400,Math.max(box.clientWidth/tot,w0/tot*k));tlLayout();box.scrollLeft=tAt/tot*inn.offsetWidth-px}
+function tlFollow(){if(!playing)return;const box=$('#tlscroll'),inn=$('#tlin');if(!box||!inn||inn.offsetWidth<=box.clientWidth+2)return;const x=T/(total()||1)*inn.offsetWidth;
+ if(x<box.scrollLeft+20||x>box.scrollLeft+box.clientWidth*.85)box.scrollLeft=Math.max(0,x-box.clientWidth*.3)}
+/* keep the chosen scene in view when it is picked from the list */
+let tlLastSel=-1;function tlShowSel(){if(selS===tlLastSel)return;tlLastSel=selS;const box=$('#tlscroll'),inn=$('#tlin'),x=TL()[selS];if(!box||!inn||!x)return;const tot=total()||1,a=x.start/tot*inn.offsetWidth,b=x.end/tot*inn.offsetWidth;
+ if(a<box.scrollLeft||b>box.scrollLeft+box.clientWidth)box.scrollLeft=Math.max(0,a-box.clientWidth*.15)}
+$('#tlZi').onclick=()=>tlZoom(1.6);$('#tlZo').onclick=()=>tlZoom(1/1.6);$('#tlZf').onclick=()=>tlZoom(0);
+$('#tlscroll').addEventListener('wheel',e=>{const box=$('#tlscroll');if(e.ctrlKey||e.metaKey){e.preventDefault();tlZoom(e.deltaY<0?1.25:1/1.25,e.clientX-box.getBoundingClientRect().left);return}
+ if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&box.scrollWidth>box.clientWidth+2){e.preventDefault();box.scrollLeft+=e.deltaY}},{passive:false});
+addEventListener('resize',()=>tlLayout());
+/* lay the timeline out before it is drawn, show the chosen scene after; follow the playhead with the clock */
+{const rt=renderTimeline;renderTimeline=function(){tlLayout();rt();tlShowSel()}}
+{const uc=updClock;updClock=function(){uc();tlFollow()}}
 
 /* ---------- UI: properties ---------- */
 const TABS=[['scene','Cảnh'],['text','Chữ'],['kids','Hoạt hình'],['trans','Chuyển'],['audio','Giọng & nhạc'],['proj','Xuất']];

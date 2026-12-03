@@ -191,6 +191,7 @@ kbd{font:11px/1 ui-monospace,monospace;border:1px solid var(--ln);border-bottom-
 .stu-av{grid-area:av;width:30px;height:34px;object-fit:contain;display:grid;place-items:center;font-size:16px}
 .stu-ci{border-left:4px solid var(--c);padding-left:8px}.stu-ci+.stu-ci .f>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.stu-meta{display:flex;gap:6px;align-items:center;flex-basis:100%;padding-left:50px}
 .stu-row.playing{background:#3a1424;box-shadow:0 0 0 2px var(--c)}.stu-dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid #fff6}.stu-foot .btn.pri:disabled{opacity:.45;cursor:not-allowed}
+.tlscroll{overflow-x:auto;overflow-y:hidden;padding-bottom:6px;scrollbar-width:thin}.tlin{min-width:100%;position:relative}.tlzoom{display:inline-flex;gap:4px;margin-left:10px}.tlzoom .btn.sm{min-height:28px;padding:2px 10px}
 </style>
 </head>
 <body>
@@ -216,9 +217,12 @@ kbd{font:11px/1 ui-monospace,monospace;border:1px solid var(--ln);border-bottom-
       <button class="btn sm" id="bGuides" aria-pressed="false" title="Vùng bị giao diện TikTok/Shorts che">▦<span class="hide-s"> Vùng an toàn</span></button>
       <button class="btn sm" id="bFull" title="Toàn màn hình">⛶<span class="hide-s"> Toàn màn hình</span></button>
       <span class="note hide-s" style="margin-left:auto">Kéo chữ để đổi vị trí · kéo mép khối dưới để đổi thời lượng · <kbd>Space</kbd> phát</span>
+      <span class="tlzoom" role="group" aria-label="Thu phóng dòng thời gian"><button class="btn sm" id="tlZo" title="Thu nhỏ dòng thời gian (Ctrl + cuộn chuột)" aria-label="Thu nhỏ dòng thời gian">−</button><button class="btn sm" id="tlZf" title="Vừa khung: thấy cả video">Vừa khung</button><button class="btn sm" id="tlZi" title="Phóng to dòng thời gian (Ctrl + cuộn chuột)" aria-label="Phóng to dòng thời gian">+</button></span>
     </div>
+    <div class="tlscroll" id="tlscroll"><div class="tlin" id="tlin">
     <div class="tl" id="tl" role="slider" tabindex="0" aria-label="Dòng thời gian, dùng phím mũi tên để tua" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></div>
     <div class="tracks" id="tracks" aria-label="Các lớp chữ, giọng, tiếng hiệu ứng, nhạc" hidden></div>
+    </div></div>
   </section>
   <aside id="props" aria-label="Thuộc tính">
     <div class="tabs" role="tablist" id="tabs"></div>

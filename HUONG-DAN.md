@@ -151,6 +151,9 @@ Chọn cảnh có ảnh / video → thẻ **Cảnh → Ảnh / video nền**:
 - **✂ Tách cảnh tại vạch đang xem:** kéo vạch thời gian tới chỗ muốn cắt rồi bấm — cảnh tách làm hai, nửa sau của video nối tiếp đúng chỗ. Muốn bỏ một đoạn giữa clip: tách hai lần rồi xoá cảnh ở giữa.
 - Ghép nhiều ảnh / video: kéo thả nhiều tệp vào danh sách cảnh, kéo cảnh để sắp xếp, chọn chuyển cảnh ở thẻ **Chuyển**.
 
+## Dòng thời gian
+Dòng thời gian dưới khung xem trước cuộn ngang được khi video có nhiều cảnh: cuộn chuột (hoặc kéo thanh cuộn) để đi dọc video, nút **− / +** để thu nhỏ / phóng to, **Vừa khung** để thấy cả video; Ctrl (⌘ trên Mac) + cuộn chuột để phóng to đúng chỗ con trỏ. Chọn một cảnh ở danh sách bên trái thì dòng thời gian tự cuộn tới cảnh đó.
+
 ## Phím tắt
 Bấm nút ⌨ trên thanh trên cùng. Các phím chính: `Space`/`K` phát, `J`/`L` tua, `Ctrl+D` nhân bản cảnh, `Ctrl+S` lưu, mũi tên dịch chữ, `Esc` đóng hộp thoại.
 
