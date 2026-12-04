@@ -349,3 +349,11 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 ## Đợt 45 — kéo chữ rồi áp dụng cho chữ cùng chỗ
 - Kéo một lớp chữ sang chỗ mới rồi thả chuột: nếu ở các cảnh khác còn chữ nằm đúng chỗ cũ (lệch không quá 1,5%), một ô nhỏ hiện ngay dưới chữ hỏi **Áp dụng tất cả** hay **Chỉ chữ này**. Chỉ những chữ đúng chỗ cũ mới dời theo; chữ ở chỗ khác giữ nguyên. Bấm chỗ khác, gõ phím khác hoặc Esc là bỏ qua (ô hỏi không chiếm bàn phím nên Space vẫn là phát); Ctrl+Z hoàn tác riêng bước áp dụng.
 - **Nhân vật cũng vậy:** kéo hoặc đổi cỡ một nhân vật trong cảnh, nếu ở các cảnh khác nhân vật đó vẫn đứng đúng chỗ cũ (cùng độ lệch và cỡ, thường là chỗ tự động), ô hỏi đề nghị **Áp dụng tất cả** hay **Chỉ cảnh này**. Cảnh mà nhân vật đã được dời đi chỗ khác thì giữ nguyên.
+- **Sửa:** áp dụng vị trí cho chữ kịch bản bỏ sót cảnh. Kịch bản hội thoại đặt lời của người bên trái ở x=9% neo trái, người bên phải ở x=91% neo phải, nên các câu của phía kia không được coi là "cùng chỗ". Giờ chữ do kịch bản tạo được nhận theo loại (lời thoại / tên người nói / dòng dịch / chữ trùng nội dung kịch bản của cảnh) và được chép cả cách neo, nên mọi câu về đúng một chỗ.
+- **Sửa:** ô hỏi chỉ hiện một lần. Bấm "Chỉ chữ này / Chỉ cảnh này" rồi kéo tiếp thì tool vẫn nhớ nhóm cùng chỗ ban đầu và hỏi lại.
+
+## Đợt 46 — lưu kịch bản để sửa và áp dụng lại
+- Kịch bản dùng để dựng video (Tạo cảnh từ kịch bản, Hoạt hình nhân vật, Hoạt hình người que) được lưu cùng dự án trong trình duyệt.
+- Nút **📜 Sửa kịch bản** ở cột cảnh mở lại đúng hộp đã dùng, điền sẵn kịch bản và tích sẵn **Thay các cảnh của video đang mở** (giữ nhân vật, giọng, nhạc; không tạo dự án mới). Sửa rồi bấm dựng là áp dụng lại; Ctrl+Z quay về các cảnh cũ.
+- **Sửa lỗi Hoàn tác bị kẹt:** khi vẽ lại sau khi hoàn tác, tool có thể tự điền vài giá trị mặc định khiến lần Hoàn tác sau lại lưu thêm một bước và đứng yên tại chỗ. Giờ bước vừa khôi phục được cập nhật luôn nên bấm Hoàn tác lùi đúng từng bước.
+

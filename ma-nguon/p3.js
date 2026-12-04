@@ -411,13 +411,13 @@ function scriptDialog(){pause();modal(`<h2>Tạo cảnh từ kịch bản</h2>
 <div class="row"><label class="f"><span>Dạng nội dung</span><select id="sc-form">${[['narr','Lời dẫn (1 người đọc)'],['d2','Hội thoại 2 người'],['d3','Hội thoại 3 người'],['d4','Hội thoại 4 người']].map(o=>`<option value="${o[0]}"${P.ai.form===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></label><label class="f"><span>Phong cách</span><select id="sc-tone">${AITONES.map((t,i)=>`<option value="${i}"${+P.ai.tone===i?' selected':''}>${t[0]}</option>`).join('')}</select></label></div>
 <div class="row"><label class="f"><span>Trình độ (khi viết tiếng Anh)</span><select id="sc-lvl">${['A1','A2','B1','B2','C1'].map(l=>`<option${P.ai.lvl===l?' selected':''}>${l}</option>`).join('')}</select></label><label class="ck" style="align-self:end"><input type="checkbox" id="sc-tr"${P.ai.tr?' checked':''}> Kèm bản dịch tiếng Việt</label></div>
 <div class="bar"><button class="btn pri" data-m="ai-go" id="ai-btn">✨ Viết kịch bản</button><button class="btn" data-m="ai-all" id="ai-all">✨ Viết & tạo cảnh luôn</button></div><p class="note" id="ai-note">Claude viết kịch bản theo từ khoá vào ô bên dưới; bạn sửa lại thoải mái rồi bấm Tạo cảnh.</p></div>
-<p class="note">Hoặc tự dán kịch bản. Hội thoại: mỗi dòng “Tên: lời thoại”, thêm “ | bản dịch” nếu muốn hiện bản dịch.</p><textarea id="sc-txt" rows="9" placeholder="Anna: Hi Tom! Do you want some coffee? | Chào Tom! Cậu uống cà phê không?&#10;Tom: Sure, a latte please. | Có chứ, cho mình latte nhé."></textarea>
+<p class="note">Hoặc tự dán kịch bản. Hội thoại: mỗi dòng “Tên: lời thoại”, thêm “ | bản dịch” nếu muốn hiện bản dịch.</p><textarea id="sc-txt" rows="9" placeholder="Anna: Hi Tom! Do you want some coffee? | Chào Tom! Cậu uống cà phê không?&#10;Tom: Sure, a latte please. | Có chứ, cho mình latte nhé.">${esc(P.src&&P.src.k==='script'?P.src.text:'')}</textarea>
 <div class="row"><label class="f"><span>Chia cảnh theo</span><select id="sc-split"><option value="auto">Tự nhận diện</option><option value="dialog">Hội thoại (Tên: lời thoại)</option><option value="para">Đoạn (cách 1 dòng trống)</option><option value="line">Mỗi dòng</option><option value="sent">Mỗi câu</option></select></label><label class="f"><span>Kiểu phụ đề</span><select id="sc-style">${STYLES.map((x,i)=>`<option value="${i}"${i===0?' selected':''}>${x[0]}</option>`).join('')}</select></label></div>
 <div class="row"><label class="f"><span>Vị trí chữ</span><select id="sc-pos"><option value="70">Dưới (vùng an toàn)</option><option value="50">Giữa</option><option value="22">Trên</option></select></label><label class="f"><span>Cỡ chữ</span><select id="sc-size"><option value="64">Vừa</option><option value="84">Lớn</option><option value="52">Nhỏ</option></select></label></div>
 <label class="f"><span>Kiểu hiển thị hội thoại</span><select id="sc-dlay"><option value="bubble">Bong bóng chat trái / phải</option><option value="sub">Phụ đề có tên người nói</option></select></label>
 <label class="ck"><input type="checkbox" id="sc-kar" checked> Tô sáng từng từ theo giọng đọc</label>
 <label class="ck"><input type="checkbox" id="sc-chunk"> Phụ đề cụm 3 từ kiểu Shorts (thay cho tô sáng)</label>
-<label class="ck"><input type="checkbox" id="sc-rep"> Thay các cảnh hiện có (giữ nền, ảnh/video, giọng của từng cảnh)</label>${hasAI()?'<label class="ck"><input type="checkbox" id="sc-ai" checked> Tạo giọng đọc AI cho từng cảnh (có trong video)</label>':''}
+<label class="ck"><input type="checkbox" id="sc-rep"${P.src&&P.src.k==='script'&&P.scenes.length?' checked':''}> Thay các cảnh hiện có (giữ nền, ảnh/video, giọng của từng cảnh)</label>${hasAI()?'<label class="ck"><input type="checkbox" id="sc-ai" checked> Tạo giọng đọc AI cho từng cảnh (có trong video)</label>':''}
 <div class="bar"><button class="btn pri" data-m="script-go">Tạo cảnh</button><button class="btn" data-m="close">Huỷ</button></div>`);setTimeout(()=>$('#sc-txt')?.focus(),50)}
 const gOf=t=>/nữ|female|woman|girl/i.test(t)?'f':/\bnam\b|male|\bman\b|boy/i.test(t)?'m':'';
 function parseDialogue(raw){const cast={},lines=[];let total=0;
@@ -456,7 +456,8 @@ async function scriptGo(){const raw=$('#sc-txt').value.trim();if(!raw){toast('Ch
  const o=dialogOpts(),useAi=!!$('#sc-ai')?.checked;let res;try{res=scriptToScenes(raw,o)}catch(e){toast(e.message);return}
  const made=res.scenes;if(o.rep)P.scenes=made;else P.scenes.push(...made);const first=o.rep?0:P.scenes.length-made.length;
  for(const sc of P.scenes)if(MEDIA[sc.voice.media]&&P.autoFit)fitVoice(sc);
- hideModal();selS=first;selT=0;commit();renderAll();
+ hideModal();selS=first;selT=0;P.src={k:'script',text:raw}; // giữ kịch bản để mở lại sửa (p4v.js)
+ commit();renderAll();
  if(useAi)await genAll();seek(TL()[first].start+.01);toast(res.dialog?`Đã tạo ${made.length} câu thoại · ${res.people} nhân vật`:'Đã tạo '+made.length+' cảnh')}
 
 /* ---------- cinematic camera panel (scene tab, photo backgrounds) ---------- */

@@ -79,12 +79,12 @@ function stuChange(e){const S=STU,t=e.target,k=t.dataset.suCh,ci=t.closest('[dat
  if(ci&&k){const c=S.cast[+ci.dataset.ci];if(k==='rate')c.rate=parseFloat(t.value)||1;else if(k==='voice')c.voice=t.value;else if(k==='preset'&&t.value!=='img'){c.preset=t.value;c.img=null}stuRender();return}
  if(ri&&t.dataset.suR){S.rows[+ri.dataset.ri][t.dataset.suR]=t.value;stuRender();return}
  if(k==='tpl'){const tp=ST_TEMPLATES.find(x=>x[0]===t.value);if(tp){stuMerge(tp[2]);if(S.textMode)S.text=tp[2]}}
- else if(k==='bfont')S.bfont=t.value;else if(k==='look')S.look=t.value;else if(k==='show')S.show=t.value;else if(k==='style')S.music.style=t.value;else if(k==='voice2')S.voice=t.checked;else if(k==='fresh')S.fresh=t.checked;else return;
+ else if(k==='bfont')S.bfont=t.value;else if(k==='look')S.look=t.value;else if(k==='show')S.show=t.value;else if(k==='style')S.music.style=t.value;else if(k==='voice2')S.voice=t.checked;else if(k==='fresh')S.fresh=t.checked;else if(k==='replace')S.replace=t.checked;else return;
  stuRender()}
 function stuInput(e){const t=e.target,ri=t.closest('[data-ri]');if(ri&&t.dataset.suRin){STU.rows[+ri.dataset.ri].text=t.value;stuSum()}else if(t.id==='st-txt')STU.text=t.value}
 async function stuGo(){const S=STU;if(S.textMode){stuMerge($('#st-txt').value);S.textMode=false}
  if(!S.rows.some(r=>stuIsChar(r.who)&&String(r.text).trim())&&!S.rows.some(r=>r.who==='_n'&&String(r.text).trim())){toast('Chưa có lời thoại nào — thêm ít nhất một câu');stuRender();return}
  const txt=stuText();ST_PICK={};for(const c of S.cast)ST_PICK[c.name.toLowerCase()]={preset:c.preset,voice:c.voice||'',rate:c.rate||1,img:c.img||null};const mus={...S.music};
- try{const r=await stickGo({text:txt,place:S.place,bstyle:S.bstyle||'auto',bhl:S.bhl||'auto',bfont:S.bfont||'',look:S.look,show:S.show,aspect:S.asp,voice:S.voice,fresh:S.fresh});if(!r)return;
+ try{const r=await stickGo({text:txt,place:S.place,bstyle:S.bstyle||'auto',bhl:S.bhl||'auto',bfont:S.bfont||'',look:S.look,show:S.show,aspect:S.asp,voice:S.voice,fresh:S.fresh,replace:(()=>{const r=!!S.replace;delete S.replace;return r})()}); // thay cảnh chỉ một lần (mở từ 📜 Sửa kịch bản)if(!r)return;
   if(mus.mode==='none'){P.music.media='';K().music=false}else if(mus.mode==='gen'){K().music=true;K().style=mus.style}else if(mus.mode==='file'&&mus.file){try{P.music.media=await loadAudio(mus.file);K().music=false}catch(err){toast(err.message||String(err))}}
   commit();renderAll()}catch(err){hideModal();toast('Lỗi: '+(err.message||err))}}

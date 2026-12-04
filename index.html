@@ -138,6 +138,7 @@ kbd{font:11px/1 ui-monospace,monospace;border:1px solid var(--ln);border-bottom-
 .prog{height:10px;background:var(--bg);border-radius:99px;overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),#ff9f1c);transition:width .2s}
 .dlg video{width:100%;max-height:52dvh;background:#000;border-radius:10px}
+.btn[hidden]{display:none!important}
 .mvall{position:fixed;z-index:25;display:flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:420px;padding:8px 10px;border:1px solid var(--ac);border-radius:10px;background:var(--pn2);box-shadow:0 6px 20px #0008;font-size:13px}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#000;border:1px solid var(--ln);padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
 #toast.on{opacity:1}
@@ -3025,7 +3026,8 @@ async function fillProjList(){const el=$('#projList');if(!el)return;try{if(!PROJ
 let HS=[],HI=-1,ht=0;const KEY='xuong-video-shorts-v1';
 function commit(noSave){if(applyAutoDur()){renderScenes();renderTimeline();const el=document.querySelector('[data-b="s:dur"]');if(el&&document.activeElement!==el&&cur())el.value=cur().dur}renderTracks();const s=JSON.stringify(P);if(HS[HI]===s)return;if(!noSave)scheduleSave();HS=HS.slice(0,HI+1);HS.push(s);if(HS.length>60)HS.shift();HI=HS.length-1;updUndo()}
 function hist(){clearTimeout(ht);ht=setTimeout(commit,350)}
-function restore(s){P=JSON.parse(s);selS=clamp(selS,0,Math.max(0,P.scenes.length-1));selT=0;selSp=0;setupPreview();T=clamp(T,0,total());renderAll();scheduleSave();updUndo()}
+function restore(s){P=JSON.parse(s);selS=clamp(selS,0,Math.max(0,P.scenes.length-1));selT=0;selSp=0;setupPreview();T=clamp(T,0,total());renderAll();if(HS[HI]===s)HS[HI]=JSON.stringify(P); // lúc vẽ lại có thể điền giá trị mặc định: ghi đè để Hoàn tác lần sau không kẹt ở cùng một bước
+ scheduleSave();updUndo()}
 function updUndo(){$('#undo').disabled=HI<=0;$('#redo').disabled=HI>=HS.length-1}
 $('#undo').onclick=()=>{clearTimeout(ht);commit();if(HI>0){HI--;restore(HS[HI])}};
 $('#redo').onclick=()=>{if(HI<HS.length-1){HI++;restore(HS[HI])}};
@@ -3040,7 +3042,7 @@ const thumbH=96;
 function renderScenes(){const tl=TL();
  $('#scenes').innerHTML=`<div class="h">Cảnh (${P.scenes.length}) · ${fmt(total())} · kéo để sắp xếp</div>`+P.scenes.map((s,i)=>{const m=MEDIA[s.bg.media];const sp=P.chars.find(c=>c.id===s.speaker),desc=sp?sp.name+': '+(s.script||''):s.texts[0]?s.texts[0].text:(s.bg.type==='media'?(m?m.name:'Chưa có tệp'):'Nền '+(s.bg.type==='color'?'màu':'chuyển sắc'));
   return `<div class="sc" data-i="${i}" aria-current="${i===selS}" draggable="true" tabindex="0" role="group" aria-roledescription="cảnh" aria-label="Cảnh ${i+1}, ${s.dur.toFixed(1)} giây. Enter để chọn"><canvas width="${Math.round(thumbH*P.w/P.h)}" height="${thumbH}" style="width:${Math.round(54*P.w/P.h)}px;height:54px" data-th="${i}"></canvas><div><b>Cảnh ${i+1} · ${s.dur.toFixed(1)}s${MEDIA[s.voice.media]?' · 🔊':''}</b><small>${esc(desc)}</small><div class="ops"><button data-op="up" title="Lên" aria-label="Chuyển cảnh ${i+1} lên">↑</button><button data-op="down" title="Xuống" aria-label="Chuyển cảnh ${i+1} xuống">↓</button><button data-op="dup" title="Nhân bản (Ctrl+D)" aria-label="Nhân bản cảnh ${i+1}">⧉</button><button data-op="del" title="Xoá" aria-label="Xoá cảnh ${i+1}">✕</button></div></div></div>`+(i<P.scenes.length-1?`<div class="tr-pill" data-tr="${i}"><span>${s.trans.type==='none'?'Cắt thẳng':esc((TRANS.find(t=>t[0]===s.trans.type)||[0,s.trans.type])[1])} · ${tl[i].td.toFixed(1)}s</span></div>`:'')}).join('')+
- `<div class="addbox"><label class="f vtype"><span>Kiểu video</span><select id="vtype" aria-label="Chọn kiểu video"><option value="">Tự dựng từng cảnh</option><option value="draw">✏️ Video vẽ phác thảo từ ảnh</option><option value="cast">🎬 Hoạt hình nhân vật dễ thương (cho bé)</option><option value="stick">🕴 Hoạt hình người que từ kịch bản</option><option value="product">🛍 Bán hàng từ ảnh sản phẩm</option><option value="script">📝 Từ kịch bản (chữ + giọng)</option><option value="kids">🧸 Video học cho bé</option></select></label><button class="btn" id="addFiles">＋ Từ ảnh/video</button><details class="addmore"><summary class="btn">＋ Thêm khác ▾</summary><div><button class="btn" id="addTpl">＋ Từ mẫu có sẵn</button><button class="btn" id="addScene">＋ Cảnh trống</button><button class="btn" id="addScript">＋ Từ kịch bản</button><button class="btn" id="addProducts">🛍 Từ ảnh sản phẩm</button></div></details><p class="note">Chọn nhiều tệp: mỗi tệp thành một cảnh. Có thể kéo thả tệp vào đây.<br>Làm hoạt hình nhân vật: <b>✨ Tạo video mới</b> → <b>Hoạt hình nhân vật</b> (<a href="anh-huong-dan/chon-nhan-vat.png" target="_blank" rel="noopener">xem ảnh hướng dẫn</a>).</p></div>`;
+ `<div class="addbox"><label class="f vtype"><span>Kiểu video</span><select id="vtype" aria-label="Chọn kiểu video"><option value="">Tự dựng từng cảnh</option><option value="draw">✏️ Video vẽ phác thảo từ ảnh</option><option value="cast">🎬 Hoạt hình nhân vật dễ thương (cho bé)</option><option value="stick">🕴 Hoạt hình người que từ kịch bản</option><option value="product">🛍 Bán hàng từ ảnh sản phẩm</option><option value="script">📝 Từ kịch bản (chữ + giọng)</option><option value="kids">🧸 Video học cho bé</option></select></label><button class="btn" id="addFiles">＋ Từ ảnh/video</button><button class="btn" id="editSrc" hidden title="Mở lại kịch bản đã dùng để sửa và áp dụng lại">📜 Sửa kịch bản</button><details class="addmore"><summary class="btn">＋ Thêm khác ▾</summary><div><button class="btn" id="addTpl">＋ Từ mẫu có sẵn</button><button class="btn" id="addScene">＋ Cảnh trống</button><button class="btn" id="addScript">＋ Từ kịch bản</button><button class="btn" id="addProducts">🛍 Từ ảnh sản phẩm</button></div></details><p class="note">Chọn nhiều tệp: mỗi tệp thành một cảnh. Có thể kéo thả tệp vào đây.<br>Làm hoạt hình nhân vật: <b>✨ Tạo video mới</b> → <b>Hoạt hình nhân vật</b> (<a href="anh-huong-dan/chon-nhan-vat.png" target="_blank" rel="noopener">xem ảnh hướng dẫn</a>).</p></div>`;
  drawThumbs()}
 /* only: redraw a single scene's thumbnail (while typing) instead of all of them */
 let thT=0,thAll=false;const thSet=new Set();function drawThumbs(only){if(only==null)thAll=true;else thSet.add(only);clearTimeout(thT);thT=setTimeout(()=>{const R=mkR(thumbH/P.h),all=thAll,set=new Set(thSet);thAll=false;thSet.clear();for(const c of document.querySelectorAll('[data-th]')){const i=+c.dataset.th,s=P.scenes[i];if(!s||!(all||set.has(i)))continue;const x=c.getContext('2d');x.setTransform(R.scale,0,0,R.scale,0,0);const lt=Math.min(s.dur-.05,Math.max(s.dur*.5,...s.texts.map(t=>t.start+t.inD+.05)));drawScene(x,R,i,lt,null)}},thAll?120:250)}
@@ -3721,13 +3723,13 @@ function scriptDialog(){pause();modal(`<h2>Tạo cảnh từ kịch bản</h2>
 <div class="row"><label class="f"><span>Dạng nội dung</span><select id="sc-form">${[['narr','Lời dẫn (1 người đọc)'],['d2','Hội thoại 2 người'],['d3','Hội thoại 3 người'],['d4','Hội thoại 4 người']].map(o=>`<option value="${o[0]}"${P.ai.form===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></label><label class="f"><span>Phong cách</span><select id="sc-tone">${AITONES.map((t,i)=>`<option value="${i}"${+P.ai.tone===i?' selected':''}>${t[0]}</option>`).join('')}</select></label></div>
 <div class="row"><label class="f"><span>Trình độ (khi viết tiếng Anh)</span><select id="sc-lvl">${['A1','A2','B1','B2','C1'].map(l=>`<option${P.ai.lvl===l?' selected':''}>${l}</option>`).join('')}</select></label><label class="ck" style="align-self:end"><input type="checkbox" id="sc-tr"${P.ai.tr?' checked':''}> Kèm bản dịch tiếng Việt</label></div>
 <div class="bar"><button class="btn pri" data-m="ai-go" id="ai-btn">✨ Viết kịch bản</button><button class="btn" data-m="ai-all" id="ai-all">✨ Viết & tạo cảnh luôn</button></div><p class="note" id="ai-note">Claude viết kịch bản theo từ khoá vào ô bên dưới; bạn sửa lại thoải mái rồi bấm Tạo cảnh.</p></div>
-<p class="note">Hoặc tự dán kịch bản. Hội thoại: mỗi dòng “Tên: lời thoại”, thêm “ | bản dịch” nếu muốn hiện bản dịch.</p><textarea id="sc-txt" rows="9" placeholder="Anna: Hi Tom! Do you want some coffee? | Chào Tom! Cậu uống cà phê không?&#10;Tom: Sure, a latte please. | Có chứ, cho mình latte nhé."></textarea>
+<p class="note">Hoặc tự dán kịch bản. Hội thoại: mỗi dòng “Tên: lời thoại”, thêm “ | bản dịch” nếu muốn hiện bản dịch.</p><textarea id="sc-txt" rows="9" placeholder="Anna: Hi Tom! Do you want some coffee? | Chào Tom! Cậu uống cà phê không?&#10;Tom: Sure, a latte please. | Có chứ, cho mình latte nhé.">${esc(P.src&&P.src.k==='script'?P.src.text:'')}</textarea>
 <div class="row"><label class="f"><span>Chia cảnh theo</span><select id="sc-split"><option value="auto">Tự nhận diện</option><option value="dialog">Hội thoại (Tên: lời thoại)</option><option value="para">Đoạn (cách 1 dòng trống)</option><option value="line">Mỗi dòng</option><option value="sent">Mỗi câu</option></select></label><label class="f"><span>Kiểu phụ đề</span><select id="sc-style">${STYLES.map((x,i)=>`<option value="${i}"${i===0?' selected':''}>${x[0]}</option>`).join('')}</select></label></div>
 <div class="row"><label class="f"><span>Vị trí chữ</span><select id="sc-pos"><option value="70">Dưới (vùng an toàn)</option><option value="50">Giữa</option><option value="22">Trên</option></select></label><label class="f"><span>Cỡ chữ</span><select id="sc-size"><option value="64">Vừa</option><option value="84">Lớn</option><option value="52">Nhỏ</option></select></label></div>
 <label class="f"><span>Kiểu hiển thị hội thoại</span><select id="sc-dlay"><option value="bubble">Bong bóng chat trái / phải</option><option value="sub">Phụ đề có tên người nói</option></select></label>
 <label class="ck"><input type="checkbox" id="sc-kar" checked> Tô sáng từng từ theo giọng đọc</label>
 <label class="ck"><input type="checkbox" id="sc-chunk"> Phụ đề cụm 3 từ kiểu Shorts (thay cho tô sáng)</label>
-<label class="ck"><input type="checkbox" id="sc-rep"> Thay các cảnh hiện có (giữ nền, ảnh/video, giọng của từng cảnh)</label>${hasAI()?'<label class="ck"><input type="checkbox" id="sc-ai" checked> Tạo giọng đọc AI cho từng cảnh (có trong video)</label>':''}
+<label class="ck"><input type="checkbox" id="sc-rep"${P.src&&P.src.k==='script'&&P.scenes.length?' checked':''}> Thay các cảnh hiện có (giữ nền, ảnh/video, giọng của từng cảnh)</label>${hasAI()?'<label class="ck"><input type="checkbox" id="sc-ai" checked> Tạo giọng đọc AI cho từng cảnh (có trong video)</label>':''}
 <div class="bar"><button class="btn pri" data-m="script-go">Tạo cảnh</button><button class="btn" data-m="close">Huỷ</button></div>`);setTimeout(()=>$('#sc-txt')?.focus(),50)}
 const gOf=t=>/nữ|female|woman|girl/i.test(t)?'f':/\bnam\b|male|\bman\b|boy/i.test(t)?'m':'';
 function parseDialogue(raw){const cast={},lines=[];let total=0;
@@ -3766,7 +3768,8 @@ async function scriptGo(){const raw=$('#sc-txt').value.trim();if(!raw){toast('Ch
  const o=dialogOpts(),useAi=!!$('#sc-ai')?.checked;let res;try{res=scriptToScenes(raw,o)}catch(e){toast(e.message);return}
  const made=res.scenes;if(o.rep)P.scenes=made;else P.scenes.push(...made);const first=o.rep?0:P.scenes.length-made.length;
  for(const sc of P.scenes)if(MEDIA[sc.voice.media]&&P.autoFit)fitVoice(sc);
- hideModal();selS=first;selT=0;commit();renderAll();
+ hideModal();selS=first;selT=0;P.src={k:'script',text:raw}; // giữ kịch bản để mở lại sửa (p4v.js)
+ commit();renderAll();
  if(useAi)await genAll();seek(TL()[first].start+.01);toast(res.dialog?`Đã tạo ${made.length} câu thoại · ${res.people} nhân vật`:'Đã tạo '+made.length+' cảnh')}
 
 /* ---------- cinematic camera panel (scene tab, photo backgrounds) ---------- */
@@ -5365,12 +5368,14 @@ function stCastTable(){const box=$('#st-cast');if(!box)return;const d=stParse($(
  const nv=Object.keys(PIPER.stored||{}).length;box.innerHTML=(names.length?`<div class="grp">${rows}</div>`:'<p class="note">Chưa thấy nhân vật nào (viết dòng "Tên: lời").</p>')+`<div class="row"><button class="btn sm" data-m="st-vadd">➕ Thêm giọng AI (.onnx + .onnx.json, chọn nhiều)</button> <small class="note">Đang có ${nv} giọng AI. Nhân vật để “Theo giọng mặc định” sẽ tự được chia giọng như trước.</small></div>`;
  box.onchange=async e=>{const row=e.target.closest('[data-stp]');if(!row)return;const pk=ST_PICK[row.dataset.stp]||(ST_PICK[row.dataset.stp]={}),k=e.target.dataset.k,v=e.target.value;if(k==='rate')pk.rate=parseFloat(v);else pk[k]=v;
   if(k==='preset'&&v==='img'){const f=(await pick($('#fMulti'))).find(f=>/^image\//.test(f.type));if(f){pk.img=f;stCastTable()}else{pk.preset='';stCastTable()}}}}
-async function stickGo(o){o=o||{};const raw=o.text!=null?o.text:($('#st-txt')?$('#st-txt').value:'');if(!raw.trim()){toast('Chưa có kịch bản');return}const show=o.show||($('#st-show')&&$('#st-show').value)||'bubble',voice=o.voice!=null?o.voice:$('#st-voice')&&$('#st-voice').checked,fresh=o.fresh!=null?o.fresh:!$('#st-new')||$('#st-new').checked,
+async function stickGo(o){o=o||{};const rep0=o.replace!=null?o.replace:!!($('#st-rep')&&$('#st-rep').checked);const raw=o.text!=null?o.text:($('#st-txt')?$('#st-txt').value:'');if(!raw.trim()){toast('Chưa có kịch bản');return}const show=o.show||($('#st-show')&&$('#st-show').value)||'bubble',voice=o.voice!=null?o.voice:$('#st-voice')&&$('#st-voice').checked,fresh=o.fresh!=null?o.fresh:!$('#st-new')||$('#st-new').checked,
  look=o.look||($('#st-look')&&$('#st-look').value)||'cute',faces=o.faces||ST_FACES,bgFile=o.bgFile||ST_BGM,asp=o.aspect||($('#st-asp')&&$('#st-asp').value)||'',bstyle=o.bstyle||($('#st-bst')&&$('#st-bst').value)||'auto',bhl=o.bhl||($('#st-bhl')&&$('#st-bhl').value)||'auto',bfont=o.bfont!=null?o.bfont:($('#st-bfont')&&$('#st-bfont').value)||'';let place=o.place||($('#st-place')&&$('#st-place').value)||'auto';
  if(!o.quiet)modal(`<h2>Đang dựng hoạt hình…</h2><p class="note" id="st-st">Đang đọc kịch bản…</p><div class="prog"><i style="width:30%"></i></div>`);const say=t=>{const a=$('#st-st');if(a)a.textContent=t};
  try{let bgMedia='';if(bgFile){bgMedia=bgFile._mediaId&&MEDIA[bgFile._mediaId]?bgFile._mediaId:await loadVisual(bgFile);place='media'}
+  if(!fresh&&rep0)P.scenes=[]; // sửa kịch bản rồi áp dụng lại: thay cảnh của video đang mở
   if(fresh){await saveProjectNow();const keepMusic={...P.music},keepVoice={...P.voice};P={...sample(),id:uid(),name:'Hoạt hình nhân vật',scenes:[],autoDur:true,autoFit:true,music:keepMusic,voice:keepVoice,chars:[]};if(asp&&ASPECTS[asp]){P.aspect=asp;P.w=ASPECTS[asp][0];P.h=ASPECTS[asp][1]}HS=[];HI=-1;selS=0;selT=0;setupPreview()}
   else if(asp&&ASPECTS[asp]&&asp!==P.aspect){P.aspect=asp;P.w=ASPECTS[asp][0];P.h=ASPECTS[asp][1];setupPreview()}
+  P.src={k:o.legacy?'stick':'cast',text:raw}; // giữ kịch bản để mở lại sửa (p4v.js)
   P.storyTitle=stParse(raw).title||P.storyTitle||'';const r=stickBuild(raw,{place,bstyle,bhl,bfont,bubble:show!=='cap',captions:show!=='bubble',look,bgMedia,legacy:o.legacy,bookends:o.bookends,title:o.title,endText:o.endText});
   /* photo heads: match by file name, otherwise in order of appearance */
   await clLoad();for(const c of r.chars){const pk=ST_PICK[c.name.toLowerCase()]||{preset:clFind(c.name)?'lib:'+clFind(c.name).key:''};if(pk.preset&&pk.preset.startsWith('lib:')){say('Đang nạp ảnh nhân vật từ thư viện…');await clApply(c,clByKey(pk.preset.slice(4)))}else if(pk.preset&&pk.preset!=='img')stApplyPreset(c,pk.preset);if(pk.preset==='img'&&pk.img){say('AI đang tách nhân vật khỏi ảnh…');c.sprite=await loadVisual(pk.img);await stSprite(c.sprite)}if(pk.voice){c.voice=pk.voice;c.voiceManual=1}if(pk.rate)c.rate=pk.rate;/* the drawing style chosen in the dialog wins over the picture's own (pictures are cute chibis) */if(look)c.look=look}
@@ -5475,11 +5480,11 @@ Nam: Hôm nay trời đẹp, mình đi dạo đi? [chỉ]
 Lan: Hmm… để mình nghĩ đã.
 Lan: Đi thôi! Yeah!`;
 function stickDialogLg(){pause();modal(`<h2>🕴 Hoạt hình người que từ kịch bản</h2><p class="note">Mỗi dòng <b>Tên: lời thoại</b> là một cảnh: người que nói bằng giọng AI, miệng mấp máy theo giọng, lời hiện trong bong bóng thoại, cử chỉ tự chọn theo lời. Thêm hành động bằng ngoặc vuông: [vẫy] [chạy] [nhảy] [hoan hô] [múa] [nghĩ] [chỉ] [buồn] [giận] [nhún vai] [ngạc nhiên] [cười] [ngồi]. Dòng không có tên là lời dẫn; dòng trong ngoặc tròn là chỉ dẫn hành động, ví dụ (Nam nhảy lên).</p>
- <div class="grp"><label class="f"><span>Kịch bản</span><textarea id="st-txt" rows="10">${esc(ST_SAMPLE_LG)}</textarea></label>
+ <div class="grp"><label class="f"><span>Kịch bản</span><textarea id="st-txt" rows="10">${esc(P.src&&P.src.k==='stick'?P.src.text:ST_SAMPLE_LG)}</textarea></label>
  <div class="row"><label class="f"><span>Bối cảnh</span><select id="st-place">${ST_PLACES_LG.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('')}</select></label><label class="f"><span>Hiện lời thoại</span><select id="st-show"><option value="bubble">Bong bóng thoại</option><option value="cap">Phụ đề dưới</option><option value="both">Cả hai</option></select></label></div>
  <div class="row"><label class="f"><span>Khung hình</span><select id="st-asp"><option value="9:16">Shorts dọc 9:16</option><option value="16:9">Video dài ngang 16:9</option><option value="1:1">Vuông 1:1</option></select></label></div>
  <label class="ck"><input type="checkbox" id="st-voice" checked> Tạo giọng AI cho từng nhân vật (cần giọng AI ở thẻ Âm thanh)</label>
- <label class="ck"><input type="checkbox" id="st-new" checked> Làm dự án mới (bỏ chọn để thêm vào cuối dự án đang mở)</label></div>
+ ${P.src&&P.src.k==='stick'&&P.scenes.length?'<label class="ck"><input type="checkbox" id="st-rep" checked> Thay các cảnh của video đang mở bằng kịch bản đã sửa (giữ nhân vật, giọng, nhạc)</label><label class="ck"><input type="checkbox" id="st-new"> Làm dự án mới (bỏ chọn để thêm vào cuối dự án đang mở)</label>':'<label class="ck"><input type="checkbox" id="st-new" checked> Làm dự án mới (bỏ chọn để thêm vào cuối dự án đang mở)</label>'}</div>
  <div class="bar"><button class="btn pri" data-m="stl-go">Dựng hoạt hình</button><button class="btn" data-m="close">Huỷ</button></div>`)}
 function stickPropsLg(s){const b=s.bg,cast=b.cast||[];return `<div class="grp"><h3>🕴 Người que</h3>${F.sel('b:place','Bối cảnh',ST_PLACES_LG.filter(p=>p[0]!=='auto'),0)}${F.chk('b:bubble','Hiện bong bóng thoại')}${stBubbleAllBtns()}
  ${cast.map((c,i)=>{const ch=P.chars.find(z=>z.id===c.id);return `<label class="f"><span>${esc(ch?ch.name:'Nhân vật')}${c.id===b.who?' (đang nói)':''}</span><select data-stact="${i}">${ST_ACTS.map(a=>`<option value="${a[0]}"${(c.act||'auto')===a[0]?' selected':''}>${a[1]}</option>`).join('')}</select></label>`}).join('')}
@@ -5732,13 +5737,13 @@ function stuChange(e){const S=STU,t=e.target,k=t.dataset.suCh,ci=t.closest('[dat
  if(ci&&k){const c=S.cast[+ci.dataset.ci];if(k==='rate')c.rate=parseFloat(t.value)||1;else if(k==='voice')c.voice=t.value;else if(k==='preset'&&t.value!=='img'){c.preset=t.value;c.img=null}stuRender();return}
  if(ri&&t.dataset.suR){S.rows[+ri.dataset.ri][t.dataset.suR]=t.value;stuRender();return}
  if(k==='tpl'){const tp=ST_TEMPLATES.find(x=>x[0]===t.value);if(tp){stuMerge(tp[2]);if(S.textMode)S.text=tp[2]}}
- else if(k==='bfont')S.bfont=t.value;else if(k==='look')S.look=t.value;else if(k==='show')S.show=t.value;else if(k==='style')S.music.style=t.value;else if(k==='voice2')S.voice=t.checked;else if(k==='fresh')S.fresh=t.checked;else return;
+ else if(k==='bfont')S.bfont=t.value;else if(k==='look')S.look=t.value;else if(k==='show')S.show=t.value;else if(k==='style')S.music.style=t.value;else if(k==='voice2')S.voice=t.checked;else if(k==='fresh')S.fresh=t.checked;else if(k==='replace')S.replace=t.checked;else return;
  stuRender()}
 function stuInput(e){const t=e.target,ri=t.closest('[data-ri]');if(ri&&t.dataset.suRin){STU.rows[+ri.dataset.ri].text=t.value;stuSum()}else if(t.id==='st-txt')STU.text=t.value}
 async function stuGo(){const S=STU;if(S.textMode){stuMerge($('#st-txt').value);S.textMode=false}
  if(!S.rows.some(r=>stuIsChar(r.who)&&String(r.text).trim())&&!S.rows.some(r=>r.who==='_n'&&String(r.text).trim())){toast('Chưa có lời thoại nào — thêm ít nhất một câu');stuRender();return}
  const txt=stuText();ST_PICK={};for(const c of S.cast)ST_PICK[c.name.toLowerCase()]={preset:c.preset,voice:c.voice||'',rate:c.rate||1,img:c.img||null};const mus={...S.music};
- try{const r=await stickGo({text:txt,place:S.place,bstyle:S.bstyle||'auto',bhl:S.bhl||'auto',bfont:S.bfont||'',look:S.look,show:S.show,aspect:S.asp,voice:S.voice,fresh:S.fresh});if(!r)return;
+ try{const r=await stickGo({text:txt,place:S.place,bstyle:S.bstyle||'auto',bhl:S.bhl||'auto',bfont:S.bfont||'',look:S.look,show:S.show,aspect:S.asp,voice:S.voice,fresh:S.fresh,replace:(()=>{const r=!!S.replace;delete S.replace;return r})()}); // thay cảnh chỉ một lần (mở từ 📜 Sửa kịch bản)if(!r)return;
   if(mus.mode==='none'){P.music.media='';K().music=false}else if(mus.mode==='gen'){K().music=true;K().style=mus.style}else if(mus.mode==='file'&&mus.file){try{P.music.media=await loadAudio(mus.file);K().music=false}catch(err){toast(err.message||String(err))}}
   commit();renderAll()}catch(err){hideModal();toast('Lỗi: '+(err.message||err))}}
 
@@ -5786,7 +5791,7 @@ function stuLookHtml(){const S=STU,ac=(a,l)=>`<button class="chip" data-su="asp"
   ${S.show!=='cap'?`<div class="chips" role="group" aria-label="Kiểu bong bóng"><span class="note" style="align-self:center">Bong bóng:</span>${ST_BSTYLES.map(([k,l])=>`<button class="chip" data-su="bst" data-v="${k}" aria-pressed="${(S.bstyle||'auto')===k}">${l}</button>`).join('')}</div><input type="hidden" id="st-bst" value="${S.bstyle||'auto'}">
   <div class="chips" role="group" aria-label="Màu chữ đang đọc"><span class="note" style="align-self:center">Chữ đang đọc:</span>${ST_BHL.map(([k,l])=>`<button class="chip" data-su="bhl" data-v="${k}" aria-pressed="${(S.bhl||'auto')===k}" title="${l}">${k.startsWith('#')?`<i class="stu-dot" style="background:${k}"></i>`:''}${l}</button>`).join('')}</div><input type="hidden" id="st-bhl" value="${S.bhl||'auto'}">
   <label class="f" style="max-width:320px"><span>Font chữ bong bóng</span><select id="st-bfont" data-su-ch="bfont">${stBubbleFonts().map(([v,l])=>`<option value="${esc(v)}"${(S.bfont||'')===v?' selected':''} style="font-family:'${esc(v||'Be Vietnam Pro')}'">${esc(l)}</option>`).join('')}</select></label>`:''}
-  <label class="ck"><input type="checkbox" id="st-voice" data-su-ch="voice2"${S.voice?' checked':''}> Đọc lời bằng giọng AI</label><label class="ck"><input type="checkbox" id="st-new" data-su-ch="fresh"${S.fresh?' checked':''}> Làm dự án mới (bỏ chọn để thêm vào cuối dự án đang mở)</label>`)}
+  <label class="ck"><input type="checkbox" id="st-voice" data-su-ch="voice2"${S.voice?' checked':''}> Đọc lời bằng giọng AI</label><label class="ck"><input type="checkbox" id="st-new" data-su-ch="fresh"${S.fresh?' checked':''}> Làm dự án mới (bỏ chọn để thêm vào cuối dự án đang mở)</label>${S.replace!=null&&P.scenes.length?`<label class="ck"><input type="checkbox" id="st-rep" data-su-ch="replace"${S.replace?' checked':''}> Thay các cảnh của video đang mở bằng kịch bản đã sửa (giữ nhân vật, giọng, nhạc)</label>`:''}`)}
 /* the bottom line: what will be made and what is missing */
 function stuSummary(){const S=STU,says=S.rows.filter(r=>stuIsChar(r.who)&&String(r.text).trim()),names=S.cast.map(c=>c.name),warn=[];
  const sec=S.rows.filter(r=>String(r.text).trim()&&r.who!=='_t'&&r.who!=='_p').reduce((a,r)=>a+Math.max(1.8,String(r.text).trim().split(/\s+/).length/2.6+.8),0);
@@ -6329,7 +6334,17 @@ $('#scenes').addEventListener('click',e=>{if(e.target.closest('#addTpl')){e.stop
 // Chỉ đụng tới cái trùng chỗ cũ; cái ở chỗ khác giữ nguyên.
 const MV_TOL=1.5; // sai lệch (%) vẫn coi là "cùng chỗ" (chữ)
 let MV=null;      // {list,apply,alive,unit}
-function mvSame(L,ox,oy){const out=[];for(const s of P.scenes)for(const t of s.texts||[])if(t!==L&&Math.abs(t.x-ox)<=MV_TOL&&Math.abs(t.y-oy)<=MV_TOL)out.push(t);return out}
+// nhớ nhóm "cùng chỗ" của từng vật đã hỏi: bấm "Chỉ … này" rồi kéo tiếp thì vẫn hỏi lại cho nhóm đó
+const MV_PEERS=new WeakMap();
+function mvMerge(o,list,has){const all=[...new Set([...list,...(MV_PEERS.get(o)||[]).filter(has)])].filter(x=>x!==o);MV_PEERS.set(o,all);return all}
+// loại chữ của kịch bản: lời thoại / tên / bản dịch (role), hoặc chữ trùng nội dung kịch bản của cảnh.
+// Chữ kịch bản cùng loại luôn đi theo nhau dù đang ở chỗ khác (vd. lời người bên trái x=9 neo trái, bên phải x=91 neo phải).
+const mvNorm=t=>String(t||'').replace(/\s+/g,' ').trim();
+function mvKind(s,t){if(t.role&&t.role!=='cap')return t.role;const a=mvNorm(t.text);return a&&a===mvNorm(s.script)?'script':''}
+function mvSame(L,ox,oy){const home=P.scenes.find(s=>(s.texts||[]).includes(L)),k=home?mvKind(home,L):'',out=[];
+ for(const s of P.scenes)for(const t of s.texts||[])if(t!==L&&((k&&mvKind(s,t)===k)||Math.abs(t.x-ox)<=MV_TOL&&Math.abs(t.y-oy)<=MV_TOL))out.push(t);return out}
+// chép chỗ + cách neo (để chữ neo trái/phải khác nhau về đúng cùng một chỗ trên khung)
+function mvPlace(L,t){t.x=L.x;t.y=L.y;for(const k of['anchor','vanchor'])if(L[k]==null)delete t[k];else t[k]=L[k]}
 function mvClose(){MV=null;const b=document.querySelector('.mvall');if(b)b.remove()}
 // ô hỏi dùng chung: list = các vật sẽ dời theo, box = khung (toạ độ canvas) để đặt ô gần đó,
 // apply(x) = chép vị trí mới sang x, alive() = vật gốc còn trong dự án (sau hoàn tác thì không)
@@ -6347,21 +6362,31 @@ function mvShow(list,box,msg,apply,alive,unit){
 function mvApply(){if(!MV)return;const{list,apply,alive,unit}=MV;if(!alive())return mvClose(); // đã hoàn tác/đổi dự án
  list.forEach(apply);mvClose();commit();renderScenes();drawThumbs();dirty=true;toast(`Đã áp dụng vị trí mới cho ${list.length} ${unit} khác`)}
 // gọi từ pointerup của p2.js sau khi thả một chữ
-function mvAfterDrag(L,ox,oy){if(L.x===ox&&L.y===oy)return;const list=mvSame(L,ox,oy);
- mvShow(list,hits[L.id],`Còn <b>${list.length}</b> chữ khác ở đúng chỗ cũ. Dời luôn sang vị trí mới?`,t=>{t.x=L.x;t.y=L.y},()=>P.scenes.some(s=>(s.texts||[]).includes(L)),'chữ')}
+function mvAfterDrag(L,ox,oy){if(L.x===ox&&L.y===oy)return;const list=mvMerge(L,mvSame(L,ox,oy),t=>P.scenes.some(s=>(s.texts||[]).includes(t)));
+ const home=P.scenes.find(s=>(s.texts||[]).includes(L)),k=home&&mvKind(home,L),what={line:'lời thoại',name:'tên người nói',tr:'dòng dịch',script:'chữ kịch bản'}[k];
+ mvShow(list,hits[L.id],what?`Còn <b>${list.length}</b> ${what} khác trong video. Đặt tất cả vào vị trí mới?`:`Còn <b>${list.length}</b> chữ khác cùng chỗ với chữ này (lúc đầu). Dời luôn sang vị trí mới?`,t=>mvPlace(L,t),()=>P.scenes.some(s=>(s.texts||[]).includes(L)),'chữ')}
 // gọi từ pointerup của p4r.js sau khi kéo / đổi cỡ một nhân vật trong cảnh sc.
 // "Cùng chỗ" = cùng nhân vật ở cảnh khác đang có đúng độ lệch & cỡ cũ (thường là chỗ tự động).
 const mvEq=(a,b)=>Math.abs((a||0)-(b||0))<=.005;
 function mvAfterChar(sc,c,dx0,dy0,s0){
  if(mvEq(c.dx,dx0)&&mvEq(c.dy,dy0)&&mvEq(c.sc||1,s0))return;
  const list=[];for(const s of P.scenes)if(s!==sc&&s.bg&&s.bg.cast)for(const o of s.bg.cast)if(o!==c&&o.id===c.id&&mvEq(o.dx,dx0)&&mvEq(o.dy,dy0)&&mvEq(o.sc||1,s0))list.push(o);
+ const all=mvMerge(c,list,o=>P.scenes.some(s=>s.bg&&(s.bg.cast||[]).includes(o)));list.length=0;list.push(...all);
  const ch=(P.chars||[]).find(z=>z.id===c.id),nm=esc(ch&&ch.name||'Nhân vật');
  const set=(o,k)=>{if(c[k]==null)delete o[k];else o[k]=c[k]};
- mvShow(list,(ST_HIT[sc.id]||[]).find(z=>z.id===c.id),`<b>${nm}</b> còn ở đúng chỗ cũ trong <b>${list.length}</b> cảnh khác. Đặt giống vậy cho các cảnh đó?`,o=>{set(o,'dx');set(o,'dy');set(o,'sc')},()=>P.scenes.some(s=>s.bg&&(s.bg.cast||[]).includes(c)),'cảnh')}
+ mvShow(list,(ST_HIT[sc.id]||[]).find(z=>z.id===c.id),`<b>${nm}</b> ở <b>${list.length}</b> cảnh khác đang đứng cùng chỗ (lúc đầu). Đặt giống vậy cho các cảnh đó?`,o=>{set(o,'dx');set(o,'dy');set(o,'sc')},()=>P.scenes.some(s=>s.bg&&(s.bg.cast||[]).includes(c)),'cảnh')}
 // bấm ở bất kỳ đâu ngoài ô hỏi (khung, danh sách cảnh, nút hoàn tác…) hay gõ phím khác = bỏ qua
 document.addEventListener('pointerdown',e=>{if(MV&&!e.target.closest('.mvall'))mvClose()},true);
 document.addEventListener('click',e=>{const m=e.target.closest('[data-mv]');if(!m)return;if(m.dataset.mv==='all')mvApply();else mvClose()});
 document.addEventListener('keydown',e=>{if(!MV)return;if(e.key==='Escape'){e.stopPropagation();return mvClose()}if(!e.target.closest('.mvall')&&!/^(Shift|Control|Alt|Meta)$/.test(e.key))mvClose()},true);
+// Kịch bản gốc được giữ trong dự án (P.src = {k:'script'|'stick', text}; ghi ở scriptGo / stickGo) — lưu cùng dự án
+// trong trình duyệt (IndexedDB). Nút "📜 Sửa kịch bản" mở lại đúng hộp kịch bản với bài cũ để sửa rồi áp dụng lại.
+function srcBtn(){const b=$('#editSrc');if(b)b.hidden=!(P.src&&P.src.text)}
+{const _r=renderScenes;renderScenes=function(){_r.apply(this,arguments);srcBtn()}}
+// 'stick' = hộp người que (stickDialogLg), 'cast' = hộp Hoạt hình nhân vật (studio), 'script' = Tạo cảnh từ kịch bản
+document.addEventListener('click',e=>{if(!e.target.closest('#editSrc')||!P.src)return;const k=P.src.k;
+ if(k==='stick')return stickDialogLg();if(k!=='cast')return scriptDialog();
+ STU=null;stickDialog();stuLoad(P.src.text);STU.fresh=false;STU.replace=true;STU.textMode=true;STU.text=P.src.text;stuRender()});
 
 /* ---------- kids animation: image assets, sprites, particles, fun SFX, generated music, templates ---------- */
 const KDEF={music:false,mvol:.35,style:'happy',bpm:112,duck:true,sfx:true,svol:.7,cute:0,rmWhite:true};

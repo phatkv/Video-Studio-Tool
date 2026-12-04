@@ -45,8 +45,15 @@ async def main():
         await pg.click('[data-mv="one"]'); await pg.wait_for_timeout(200)
         pos3 = await pg.evaluate(POS); print('only this one', pos3)
         if pos3['B'] != [50, 72] or pos3['D'] != [50.8, 71.5] or pos3['A'] == [50, 72]: raise SystemExit('ERR "only this one" changed other texts')
-        # 4. no match at the old place → no popup; Esc closes
+        # 4. after "Chỉ chữ này", dragging the same text again asks again for the same group
         await drag_a(pg, 60)
+        if not await bar.count() or '2' not in await bar.inner_text(): raise SystemExit('ERR popup was not shown again on the next drag')
+        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(150)
+        # a lone text (nothing else ever at its place) → no popup
+        await pg.evaluate("(()=>{const a=window.__app;a.P.scenes[0].texts.push(a.newText({text:'E',x:20,y:90,anIn:'none',anOut:'none',size:60}));a.commit();a.renderAll()})()"); await pg.wait_for_timeout(250)
+        h = await pg.evaluate("(()=>{const a=window.__app,t=a.P.scenes[0].texts;return a.hitsOf(t[t.length-1].id)})()")
+        st = await pg.evaluate(TO_SCREEN, [h['x'] + h['w'] / 2, h['y'] + h['h'] / 2])
+        await pg.mouse.move(*st); await pg.mouse.down(); await pg.mouse.move(st[0] + 80, st[1] - 60, steps=8); await pg.mouse.up(); await pg.wait_for_timeout(250)
         if await bar.count(): raise SystemExit('ERR popup shown though no other text sat at the old place')
         await pg.evaluate("(()=>{const t=window.__app.P.scenes[0].texts[0];t.x=50;t.y=72;window.__app.commit();window.__app.renderAll()})()"); await pg.wait_for_timeout(250)
         await drag_a(pg, -100)
@@ -59,7 +66,30 @@ async def main():
         await pg.mouse.click(20, 980); await pg.wait_for_timeout(150)
         if await bar.count(): raise SystemExit('ERR clicking elsewhere did not close the popup')
         if (await pg.evaluate(POS))['B'] != [50, 72]: raise SystemExit('ERR dismissing moved other texts')
-        # 6. characters: drag Nam in scene 1 → offer the other scenes where Nam still stands at the same (auto) place;
+        # 6. script texts follow by kind, not only by exact place: a dialogue line of the left speaker (x=9, anchored left)
+        #    also takes along the right speaker's lines (x=91, anchored right) and plain script text placed lower;
+        #    name tags and free texts are left alone
+        await pg.evaluate("""(()=>{const a=window.__app,P=a.P,T=o=>a.newText({anIn:'none',anOut:'none',size:60,...o});
+          const line=(t,L)=>T({role:'line',text:t,anchor:L?'left':'right',vanchor:'top',x:L?9:91,y:38,maxW:74});
+          P.scenes=[a.newScene({script:'Xin chào',texts:[T({role:'name',text:'Nam',anchor:'left',x:9,y:34}),line('Xin chào',1)]}),
+            a.newScene({script:'Chào bạn',texts:[T({role:'name',text:'Lan',anchor:'right',x:91,y:34}),line('Chào bạn',0)]}),
+            a.newScene({script:'Đi chơi nhé',texts:[line('Đi chơi nhé',1),T({text:'logo',x:50,y:8})]}),
+            a.newScene({script:'Kết thúc',texts:[T({text:'Kết thúc',x:50,y:80})]})];
+          a.commit();a.renderAll();a.seek(a.TL()[0].start+1)})()"""); await pg.wait_for_timeout(400)
+        h = await pg.evaluate("(()=>{const a=window.__app;return a.hitsOf(a.P.scenes[0].texts[1].id)})()")
+        st = await pg.evaluate(TO_SCREEN, [h['x'] + h['w'] / 2, h['y'] + h['h'] / 2])
+        await pg.mouse.move(*st); await pg.mouse.down(); await pg.mouse.move(st[0] + 60, st[1] + 250, steps=8); await pg.mouse.up(); await pg.wait_for_timeout(300)
+        txt = await bar.inner_text(); print('script popup:', txt.replace('\n', ' '))
+        if 'lời thoại' not in txt or '2' not in txt: raise SystemExit('ERR popup should offer the 2 other dialogue lines')
+        await pg.click('[data-mv="all"]'); await pg.wait_for_timeout(200)
+        lines = await pg.evaluate("window.__app.P.scenes.flatMap(s=>s.texts).map(t=>[t.text,t.role||'',t.anchor||'',t.x,t.y])")
+        print('after', lines)
+        L0 = lines[1]
+        for t in lines:
+            if t[1] == 'line' and t[2:] != L0[2:]: raise SystemExit('ERR a dialogue line did not land on the same place: %s' % t)
+        if lines[0][3:] != [9, 34] or lines[2][3:] != [91, 34]: raise SystemExit('ERR name tags were moved')
+        if lines[5][3:] != [50, 8] or lines[6][3:] != [50, 80]: raise SystemExit('ERR a free text / a text of another kind was moved')
+        # 7. characters: drag Nam in scene 1 → offer the other scenes where Nam still stands at the same (auto) place;
         #    a scene where Nam was already moved elsewhere is left alone
         await pg.evaluate("window.__app.stickGo({text:'Nhân vật: Nam (nam), Lan (nữ)\\nNam: Chào Lan!\\nLan: Chào Nam!\\nNam: Đi chơi nhé!\\nLan: Ừ!',voice:false,fresh:true,quiet:true,bookends:false})")
         await pg.wait_for_timeout(600)
@@ -86,6 +116,17 @@ async def main():
         for i in withNam[1:-1]:
             if cast1[i] != moved: raise SystemExit('ERR scene %d did not follow' % i)
         if abs(cast1[other][0] - .1) > 1e-9: raise SystemExit('ERR a scene where Nam stood elsewhere was changed')
+        # "Chỉ cảnh này", then move Nam again → asked again for the same scenes
+        async def drag_nam(dx):
+            h = await pg.evaluate("(i=>{const a=window.__app,sc=a.P.scenes[i];return a.ST_HIT[sc.id].find(z=>a.P.chars.find(c=>c.id===z.id).name==='Nam')})(%d)" % first)
+            st = await pg.evaluate(TO_SCREEN, [h['x'] + h['w'] / 2, h['y'] + h['h'] * .65])
+            await pg.mouse.move(*st); await pg.mouse.down(); await pg.mouse.move(st[0] + dx, st[1], steps=8); await pg.mouse.up(); await pg.wait_for_timeout(300)
+        await drag_nam(30)
+        if not await bar.count(): raise SystemExit('ERR no popup on the second character move')
+        await pg.click('[data-mv="one"]'); await pg.wait_for_timeout(150)
+        await drag_nam(30)
+        if not await bar.count() or str(want) not in await bar.inner_text(): raise SystemExit('ERR the character popup was not asked again after "Chỉ cảnh này"')
+        await pg.keyboard.press('Escape')
         if errs: raise SystemExit('ERR page errors: ' + '; '.join(errs))
         print('OK'); await b.close()
 
