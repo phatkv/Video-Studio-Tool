@@ -66,6 +66,12 @@ async def main():
         await pg.mouse.click(20, 980); await pg.wait_for_timeout(150)
         if await bar.count(): raise SystemExit('ERR clicking elsewhere did not close the popup')
         if (await pg.evaluate(POS))['B'] != [50, 72]: raise SystemExit('ERR dismissing moved other texts')
+        # a popup left open closes by itself once its text is gone (undo)
+        await pg.evaluate("(()=>{const a=window.__app;a.seek(a.TL()[0].start+1)})()"); await pg.wait_for_timeout(200)
+        await drag_a(pg, 40)
+        if not await bar.count(): raise SystemExit('ERR no popup')
+        await pg.evaluate("document.querySelector('#undo').click()"); await pg.wait_for_timeout(250)
+        if await bar.count(): raise SystemExit('ERR the popup stayed after undo')
         # 6. script texts follow by kind, not only by exact place: a dialogue line of the left speaker (x=9, anchored left)
         #    also takes along the right speaker's lines (x=91, anchored right) and plain script text placed lower;
         #    name tags and free texts are left alone

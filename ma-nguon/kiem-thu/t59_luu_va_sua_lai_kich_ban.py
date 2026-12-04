@@ -59,6 +59,10 @@ async def main():
         if not src or src['k'] != 'script' or src['text'] != 'Câu một\nCâu hai': raise SystemExit('ERR the plain script was not kept')
         await btn.click(); await pg.wait_for_timeout(300)
         if await pg.input_value('#sc-txt') != 'Câu một\nCâu hai' or not await pg.is_checked('#sc-rep'): raise SystemExit('ERR the plain script dialog did not reopen filled / replacing')
+        # opened the usual way (to add scenes), the dialog must not offer to wipe the open video
+        await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200)
+        await pg.evaluate("scriptDialog()"); await pg.wait_for_timeout(300)
+        if await pg.is_checked('#sc-rep') or await pg.input_value('#sc-txt'): raise SystemExit('ERR the script dialog opened from elsewhere is set to replace the scenes')
         if errs: raise SystemExit('ERR page errors: ' + '; '.join(errs))
         print('OK'); await b.close()
 

@@ -359,3 +359,8 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 - **3D:** khung viền nét đứt quanh nhân vật 3D giờ ôm đúng mô hình (đo theo hộp bao thật của mô hình khi đang xoay), không còn kéo dài lên tận bong bóng thoại hay tràn ra ngoài khung. Bấm chọn, kéo dời, kéo ô góc để đổi cỡ và hỏi áp dụng cho các cảnh khác đều chạy với nhân vật 3D.
 - **Thú 3D:** đã kiểm kéo / đổi cỡ với chó, cáo, ngựa, bò sữa. Sửa: ngựa và bò bị cắt mất đầu / đuôi thành mép vuông (vùng vẽ 3D giờ rộng theo con vật); thú to hơn khung hình vẫn có ô góc để đổi cỡ (ô góc được giữ trong khung); ngựa và bò thu về cỡ hợp lý so với người (ngựa ≈ cao hơn người một chút, bò thấp hơn).
 - **Sửa: chọn giọng khi đang chỉnh một nhân vật bị áp dụng cho mọi người.** Bấm nhân vật rồi sang thẻ Âm thanh trước đây mất chế độ "Đang chỉnh" và hiện ô **Giọng tiếng Việt** của cả video lên đầu. Giờ thẻ Âm thanh giữ "🎯 Đang chỉnh giọng: <tên> (chỉ người này)", chỉ hiện ô giọng của nhân vật đó (ẩn giọng chung và giọng người khác); **Hiện mọi cài đặt** để thấy lại tất cả.
+
+## Đợt 47 — rà soát, sửa lỗi
+- Sửa: dự án đã lưu kịch bản, mở **Tạo cảnh từ kịch bản** từ menu (để thêm cảnh) thì ô **Thay các cảnh hiện có** bị tích sẵn — bấm tạo là mất các cảnh đang có. Giờ chỉ nút **📜 Sửa kịch bản** mới điền sẵn kịch bản và tích ô thay cảnh; mở từ chỗ khác thì hộp như cũ.
+- Sửa: ô hỏi "Áp dụng tất cả" còn treo trên màn hình sau khi hoàn tác hoặc đổi dự án; giờ tự đóng.
+

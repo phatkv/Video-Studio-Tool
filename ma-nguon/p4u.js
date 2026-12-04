@@ -47,3 +47,4 @@ function mvAfterChar(sc,c,dx0,dy0,s0){
 document.addEventListener('pointerdown',e=>{if(MV&&!e.target.closest('.mvall'))mvClose()},true);
 document.addEventListener('click',e=>{const m=e.target.closest('[data-mv]');if(!m)return;if(m.dataset.mv==='all')mvApply();else mvClose()});
 document.addEventListener('keydown',e=>{if(!MV)return;if(e.key==='Escape'){e.stopPropagation();return mvClose()}if(!e.target.closest('.mvall')&&!/^(Shift|Control|Alt|Meta)$/.test(e.key))mvClose()},true);
+{const _r=renderScenes;renderScenes=function(){_r.apply(this,arguments);if(MV&&!MV.alive())mvClose()}}
