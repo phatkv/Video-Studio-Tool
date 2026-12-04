@@ -168,6 +168,7 @@ Trong hộp thoại Hoạt hình nhân vật → bước 4 → **Kiểu vẽ nh�
 - Ở các nhóm nút chọn kiểu (Kiểu nhanh của chữ, chuyển cảnh, phong cách quay), nút đang dùng có nền hồng đậm, chữ trắng.
 - **Sửa lời ngay tại khung:** nhấp đúp vào bong bóng thoại hoặc vào chữ → gõ lời mới → Enter để lưu (Shift+Enter xuống dòng, Esc huỷ). Bấm vào nhân vật thì nhóm **✏️ Lời thoại của cảnh** ở đầu bảng cho đổi người nói và sửa lời.
 - **Kéo, đổi cỡ, xoay:** kéo nhân vật để dời chỗ, kéo ô vuông ở góc để to / nhỏ (nút **↺ Về chỗ & cỡ tự động** để bỏ). Với chữ: kéo ô góc để đổi cỡ, kéo nút tròn phía trên để xoay (Shift: từng 15°). Khi kéo, vật tự bám vào giữa khung, mép vùng an toàn và các vật khác (đường gióng xanh); giữ **Alt** để đặt tự do.
+- **Giọng riêng của một nhân vật:** bấm vào nhân vật trên khung rồi mở thẻ **Âm thanh**: chỉ còn ô giọng của người đó, chọn giọng là chỉ người đó đổi.
 - **Sửa kịch bản:** nút **📜 Sửa kịch bản** ở cột cảnh mở lại kịch bản đã dùng (lưu cùng dự án). Sửa rồi dựng lại là thay các cảnh của video đang mở; Ctrl+Z để quay lại.
 - **Áp dụng vị trí cho chữ cùng chỗ:** thả chữ ở chỗ mới, nếu các cảnh khác có chữ nằm đúng chỗ cũ, tool hỏi **Áp dụng tất cả** (dời hết sang chỗ mới) hay **Chỉ chữ này**. Chữ ở chỗ khác không bị đụng tới. Kéo / đổi cỡ nhân vật cũng hỏi tương tự cho các cảnh mà nhân vật đó còn đứng đúng chỗ cũ.
 - Thanh **🎯 Đang chỉnh** ở đầu bảng cho biết đang xem gì; bấm **Hiện mọi cài đặt** hoặc bấm một thẻ khác để thấy lại đầy đủ.

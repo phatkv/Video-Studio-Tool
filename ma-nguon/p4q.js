@@ -6,15 +6,19 @@ function pfName(){if(!PF)return'';if(PF.k==='bg')return'Nền & bối cảnh';co
 
 /* the scene tab after a focus click: keep only the groups for what was clicked, opened, with a way back */
 function pfApply(){const s=cur(),pp=$('#pp');
- if(PF&&(tab!=='scene'||!s||s.id!==PF.sc||(PF.k==='char'&&!(s.bg.cast||[]).some(c=>c.id===PF.id))))PF=null;
+ if(PF&&((tab!=='scene'&&!(tab==='audio'&&PF.k==='char'))||!s||s.id!==PF.sc||(PF.k==='char'&&!(s.bg.cast||[]).some(c=>c.id===PF.id))))PF=null;
  if(!PF)return;
+ /* thẻ Âm thanh: chỉ giọng của nhân vật đang chỉnh — ẩn giọng chung của cả video và giọng của người khác */
+ if(tab==='audio'){pp.querySelectorAll(':scope>.grp[data-pfvo]').forEach(g=>g.hidden=true);pp.querySelectorAll('.chr[data-pfc]').forEach(e=>e.hidden=e.dataset.pfc!==PF.id);
+  const g=pp.querySelector('.chr[data-pfc]');if(g)pp.prepend(g.closest('.grp'));
+  pp.insertAdjacentHTML('afterbegin',`<div class="pf-bar" role="status">🎯 Đang chỉnh giọng: <b>${esc(pfName())}</b> (chỉ người này)<button class="btn sm" data-act="pf-x">Hiện mọi cài đặt</button></div>`);return}
  pp.querySelectorAll(':scope>.grp').forEach(g=>{const on=(g.dataset.pf||'').split(' ').includes(PF.k);g.hidden=!on;if(on){g.classList.remove('fold');const h=g.querySelector(':scope>h3');if(h)h.setAttribute('aria-expanded','true')}});
  if(PF.k==='char')pp.querySelectorAll('[data-pfc]').forEach(e=>{e.hidden=e.dataset.pfc!==PF.id});
  pp.querySelectorAll(':scope>.grp[data-pf~="char"]').forEach(g=>{if(PF.k==='char'&&g.querySelector('[data-pfc]')&&!g.querySelector(`[data-pfc="${CSS.escape(PF.id)}"]`))g.hidden=true});
  pp.querySelectorAll(':scope>.grp[data-pfl]').forEach(g=>pp.append(g)); // shared bits (bubbles) after the character's own
  pp.insertAdjacentHTML('afterbegin',`<div class="pf-bar" role="status">🎯 Đang chỉnh: <b>${esc(pfName())}</b><button class="btn sm" data-act="pf-x">Hiện mọi cài đặt</button></div>`)}
 {const _rp=renderProps;renderProps=function(){_rp();pfApply();dirty=true}}
-$('#tabs').addEventListener('click',e=>{if(e.target.closest('[data-tab]'))PF=null},true);
+$('#tabs').addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t&&!(PF&&PF.k==='char'&&['scene','audio'].includes(t.dataset.tab)))PF=null},true); // giữ nhân vật đang chỉnh khi sang thẻ Âm thanh (giọng riêng)
 $('#pp').addEventListener('click',e=>{if(e.target.closest('[data-act="pf-x"]')){e.stopImmediatePropagation();PF=null;renderProps()}},true);
 
 /* what is under a point of the preview: a character of a cartoon scene, else the background */
@@ -43,7 +47,7 @@ function pfBox(){const s0=at(T);if(playing||!s0||s0.b>=0)return null;const sc=P.
 function pfLineGrp(s){const ch=P.chars.find(c=>c.id===PF.id),sp=s.speaker===PF.id||s.bg.who===PF.id;
  return `<div class="grp" data-pf="char"><h3>✏️ Lời thoại của cảnh</h3><label class="f"><span>Người nói</span><select data-b="s:speaker" data-r><option value="">Người dẫn</option>${P.chars.map(c=>`<option value="${esc(c.id)}"${s.speaker===c.id?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
  ${F.txt('s:script','Lời thoại (hiện trong bong bóng)')}${sp?'':`<button class="btn sm" data-act="pf-say">🗣 Cho ${esc(ch?ch.name:'nhân vật này')} nói câu này</button>`}<p class="note">Mẹo: nhấp đúp vào bong bóng hoặc chữ trên khung để sửa ngay tại chỗ.</p></div>`}
-{const _pa=pfApply;pfApply=function(){_pa();if(!PF||PF.k!=='char')return;const s=cur(),g=$('#pp>.grp:not([hidden])');if(s&&g)g.insertAdjacentHTML('beforebegin',pfLineGrp(s))}}
+{const _pa=pfApply;pfApply=function(){_pa();if(!PF||PF.k!=='char'||tab!=='scene')return;const s=cur(),g=$('#pp>.grp:not([hidden])');if(s&&g)g.insertAdjacentHTML('beforebegin',pfLineGrp(s))}}
 $('#pp').addEventListener('click',e=>{if(!e.target.closest('[data-act="pf-say"]')||!PF)return;e.stopImmediatePropagation();const s=cur();s.speaker=PF.id;s.bg.who=PF.id;commit();dirty=true;drawThumbs(selS);renderProps()},true);
 
 /* a text box laid over the frame; Enter saves (Shift+Enter: new line), Esc cancels */

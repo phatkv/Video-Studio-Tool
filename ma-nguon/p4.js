@@ -226,7 +226,7 @@ function voiceOptsAll(cur){const o=(v,l)=>`<option value="${esc(v)}"${cur===v?' 
  return o('','Tự chọn giọng hợp vai')+(ai.length?`<optgroup label="Giọng AI · có trong video">${ai.map(m=>{const g=genderOfName(m.name);return o('piper:'+m.name,m.name+' · '+(m.lang==='vi'?'Việt':'Anh')+((m.speakers||1)>1?' · '+m.speakers+' người':g?' · '+GN[g]:''))}).join('')}</optgroup>`:'')+
   (dev.length?`<optgroup label="Giọng của máy · chỉ nghe thử">${dev.map(v=>{const g=genderOfName(v.name);return o('dev:'+v.name,v.name.replace(/ - .*$/,'')+' · '+(v.lang.toLowerCase().startsWith('vi')?'Việt':'Anh')+(g?' · '+GN[g]:''))}).join('')}</optgroup>`:'')}
 function charCard(c,i){const r=resolveSel(c.voice),m=r&&r.type==='ai'?PIPER.stored[r.name]:null;
- return `<div class="chr" style="--c:${esc(c.color)}"><div class="row">${F.inp('c'+i+':name','Tên')}${F.sel('c'+i+':gender','Giới tính',[['','Không rõ'],['f','Nữ'],['m','Nam']])}</div>
+ return `<div class="chr" data-pfc="${esc(c.id)}" style="--c:${esc(c.color)}"><div class="row">${F.inp('c'+i+':name','Tên')}${F.sel('c'+i+':gender','Giới tính',[['','Không rõ'],['f','Nữ'],['m','Nam']])}</div>
  <label class="f"><span>Giọng</span><select data-b="c${i}:voice" data-r>${voiceOptsAll(c.voice||'')}</select></label>${r?(r.type==='ai'?'<span class="tag ok">Có trong video</span>':'<span class="tag">Chỉ nghe thử</span>'):''}
  ${m&&(m.speakers||1)>1?(spkOptions(m.name,m.speakers)?F.sel('c'+i+':spk','Người đọc',spkOptions(m.name,m.speakers)):F.num('c'+i+':spk','Người đọc trong giọng này (0–'+(m.speakers-1)+')',0,m.speakers-1,1)):''}
  <div class="row">${F.rng('c'+i+':rate','Tốc độ',.7,1.4,.05,'×')}${F.col('c'+i+':color','Màu')}</div>${F.sel('c'+i+':side','Bong bóng chat',[['left','Bên trái'],['right','Bên phải']])}
