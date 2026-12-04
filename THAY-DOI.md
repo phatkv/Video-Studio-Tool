@@ -345,3 +345,6 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 ## Đợt 44 — mẫu video có sẵn, nhạc nền theo tâm trạng
 - **Mẫu video có sẵn** (✨ Tạo video mới → 🧩 Từ mẫu có sẵn, hoặc ＋ Thêm khác → Từ mẫu có sẵn): 8 mẫu — 3 mẹo nhanh, Giới thiệu sản phẩm, Câu nói truyền cảm hứng, Trước / Sau, Top 5 đếm ngược, Thông báo sự kiện, Công thức nấu ăn, Học 3 từ tiếng Anh. Mỗi mẫu có ảnh xem trước vẽ thật; rê chuột lên để xem chạy thử. Dùng mẫu tạo dự án mới (dự án cũ được lưu), sửa chữ bằng cách nhấp đúp lên khung.
 - **Nhạc nền theo tâm trạng** (thẻ Âm thanh → Nhạc nền): Vui tươi, Nhẹ nhàng, Năng động, Cảm động, Hồi hộp, Trẻ em, Lo-fi thư giãn. Tool tự sáng tác ngay trong trình duyệt (hợp âm, bass, giai điệu, trống), chạy offline, không lo bản quyền; nhạc tự lặp vừa độ dài video, có nhịp để cắt cảnh theo nhịp. Nút **🔀 Đổi bài khác** cho bài mới cùng tâm trạng. Dùng mẫu video thì có sẵn nhạc hợp mẫu (bỏ tích nếu không muốn).
+
+## Đợt 45 — kéo chữ rồi áp dụng cho chữ cùng chỗ
+- Kéo một lớp chữ sang chỗ mới rồi thả chuột: nếu ở các cảnh khác còn chữ nằm đúng chỗ cũ (lệch không quá 1,5%), một ô nhỏ hiện ngay dưới chữ hỏi **Áp dụng tất cả** hay **Chỉ chữ này**. Chỉ những chữ đúng chỗ cũ mới dời theo; chữ ở chỗ khác giữ nguyên. Bấm chỗ khác, gõ phím khác hoặc Esc là bỏ qua (ô hỏi không chiếm bàn phím nên Space vẫn là phát); Ctrl+Z hoàn tác riêng bước áp dụng.

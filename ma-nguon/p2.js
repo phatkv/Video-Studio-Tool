@@ -193,4 +193,4 @@ function beatTicks(tot){const mm=MEDIA[P.music.media];if(!mm||!mm.beatInfo)retur
  cv.addEventListener('pointermove',e=>{if(!dragging)return;const[x,y]=pt(e),L=dragging.L;let nx=Math.round(clamp(dragging.ox+(x-dragging.x)/P.w*100,0,100)*10)/10,ny=Math.round(clamp(dragging.oy+(y-dragging.y)/P.h*100,0,100)*10)/10;
   {const h0=dragging.h0,sn=snapBox({x:h0.x+(nx-dragging.ox)/100*P.w,y:h0.y+(ny-dragging.oy)/100*P.h,w:h0.w,h:h0.h},snapOthers(L),!e.altKey);nx=Math.round(clamp(nx+sn.dx/P.w*100,0,100)*10)/10;ny=Math.round(clamp(ny+sn.dy/P.h*100,0,100)*10)/10}L.x=nx;L.y=ny;dirty=true;
   for(const k of['x','y']){const el=document.querySelector(`[data-b="${dragging.pre||'t'}:${k}"]`);if(el){el.value=L[k];const o=el.parentElement.querySelector('output');if(o)o.textContent=L[k]+(el.dataset.u||'')}}});
- cv.addEventListener('pointerup',()=>{SNAP.v=SNAP.h=false;SNAPL.xs=[];SNAPL.ys=[];dirty=true;if(dragging){dragging=null;commit();drawThumbs(selS)}})}
+ cv.addEventListener('pointerup',()=>{SNAP.v=SNAP.h=false;SNAPL.xs=[];SNAPL.ys=[];dirty=true;if(dragging){const d=dragging;dragging=null;commit();drawThumbs(selS);if(!d.pre)mvAfterDrag(d.L,d.ox,d.oy)}})}
