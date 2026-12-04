@@ -14,7 +14,7 @@ const ST3_BUILTIN={robot:{label:'Robot',embed:'robot-expressive.glb',tint:{Main:
 for(const[k,l]of[['casualM','Anh / bố (áo thun)'],['casualF','Chị / mẹ (áo thun)'],['casual2M','Bé trai / anh (áo khoác)'],['casual2F','Bé gái / chị (áo khoác)'],['casual3F','Cô gái (váy)'],['suitM','Bố đi làm (vest)'],['suitF','Mẹ đi làm (công sở)'],
  ['oldM','Ông'],['oldF','Bà'],['docF','Cô bác sĩ / y tá'],['chefM','Chú đầu bếp'],['workerM','Chú công nhân'],['pug','Cún Pug']])ST3_BUILTIN[k]={label:l,embed:'3d-'+k+'.glb',tint:{Shirt:'color',Pants:'pants',Skin:'skin',Hair:'hairCol'},pack:1};
 /* the animal pack (Quaternius, CC0): own colours, own size next to the people, standing a little sideways */
-for(const[k,l,h]of[['shiba','Chó Shiba',.5],['husky','Chó Husky',.55],['fox','Cáo',.45],['horse','Ngựa',1.15],['cow','Bò sữa',1]])ST3_BUILTIN[k]={label:l,embed:'3d-'+k+'.glb',pack:1,h,side:.85};
+for(const[k,l,h]of[['shiba','Chó Shiba',.5],['husky','Chó Husky',.55],['fox','Cáo',.45],['horse','Ngựa',1],['cow','Bò sữa',.78]])ST3_BUILTIN[k]={label:l,embed:'3d-'+k+'.glb',pack:1,h,side:.85};
 /* a fitting model for a character when none is chosen: by kind, age and gender */
 function st3Auto(ch){const sp=ch.species||'',g=ch.gender,a=ch.age||(ch.adult?'adult':'kid');if(sp==='dog')return 'shiba';if(sp==='fox')return 'fox';if(sp)return 'robot';
  if(a==='elder')return g==='f'?'oldF':'oldM';if(a==='adult')return ch.acc==='tie'?'suitM':g==='f'?'casualF':'casualM';return g==='f'?'casual2F':'casual2M'}
@@ -56,13 +56,16 @@ function st3Draw(x,o){const{cx,gy,H,pose:p,ch,mk}=o,key=st3Key(ch),M=ST3.models[
   if(mood)for(const k in d)if(k.toLowerCase().startsWith(mood))inf[d[k]]=.85;if(mk){const mk2=mouth||Object.keys(d).find(k=>/^surpris/i.test(k));if(mk2)inf[d[mk2]]=Math.max(inf[d[mk2]],Math.min(1,mk*(mouth?1:.9)))}}
  for(const[m,f]of I.tint){const c=ch[f];if(c)m.color.set(c)}
  /* size and turn: feet on the ground at cx, as tall as the 2D character would be, turned 3/4 with the pose */
- const k=H*(M.h||.88*st3Kid(ch))/M.H,bw=H*1.25,bh=H*1.22,sc=Math.min(2.4,Math.max(.25,Math.abs(x.getTransform().a))),pw=Math.min(1600,Math.max(96,Math.round(bw*sc/32)*32)),ph=Math.round(pw*bh/bw);
+ const mh=H*(M.h||.88*st3Kid(ch)),k=mh/M.H;
  I.root.scale.setScalar(k);I.root.rotation.y=(p&&p.yaw||0)*1.25+(ch.model3dTurn||0)*Math.PI+(M.side?M.side*(o.want<0?-1:1):0); /* four-legged animals stand side-on, facing the way they look */I.root.position.set(0,-M.y0*k,0);ST3.scene.add(I.root);
+ /* the model's real width at this turn: long animals (horse, cow) need a wider drawing area, else they are cut off */
+ let ext=null;if(M.bb){const[a0,a1,z0,z1]=M.bb,ry=I.root.rotation.y,c=Math.cos(ry),s=Math.sin(ry),xs=[];for(const X of[a0,a1])for(const Z of[z0,z1])xs.push(X*c+Z*s);ext=[Math.min(...xs)*k,Math.max(...xs)*k]}
+ const bw=Math.max(H*1.25,ext?2*Math.max(-ext[0],ext[1])*1.1:0),bh=Math.max(H*1.22,mh*1.12),sc=Math.min(2.4,Math.max(.25,Math.abs(x.getTransform().a))),pw=Math.min(1600,Math.max(96,Math.round(bw*sc/32)*32)),ph=Math.round(pw*bh/bw);
  const cam=ST3.cam;cam.left=-bw/2;cam.right=bw/2;cam.top=bh;cam.bottom=0;cam.near=-bh*6;cam.far=bh*6;cam.updateProjectionMatrix();if(ST3.R.domElement.width!==pw||ST3.R.domElement.height!==ph)ST3.R.setSize(pw,ph,false);
  ST3.R.render(ST3.scene,cam);ST3.scene.remove(I.root);
  const lift=p&&p.jump&&!/jump/i.test(want)?p.jump*H:0;x.drawImage(ST3.R.domElement,cx-bw/2,gy-bh-lift,bw,bh);const top=gy-H*(M.h||.88*st3Kid(ch))-lift;
  /* khung thật của mô hình (để viền, bấm chọn, kéo, đổi cỡ): bề ngang theo hộp bao của mô hình khi đang xoay */
- let box=null;if(M.bb){const[a0,a1,z0,z1]=M.bb,ry=I.root.rotation.y,c=Math.cos(ry),s=Math.sin(ry),xs=[];for(const X of[a0,a1])for(const Z of[z0,z1])xs.push(X*c+Z*s);const pad=H*.03,px=H*.06;box={x0:cx+Math.min(...xs)*k-px,x1:cx+Math.max(...xs)*k+px,y0:top-pad,y1:gy-lift+pad}}
+ let box=null;if(ext){const pad=H*.03,px=H*.06;box={x0:cx+ext[0]-px,x1:cx+ext[1]+px,y0:top-pad,y1:gy-lift+pad}}
  return{head:[cx,top],r:H*.13,box}}
 /* importing a .glb for a character: kept in the project like pictures and sounds */
 async function loadModel3D(file,fixedId){const id=fixedId||uid();MEDIA[id]={kind:'model',name:file.name,file,w:0};return id}

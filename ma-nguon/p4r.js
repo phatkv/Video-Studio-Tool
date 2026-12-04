@@ -13,7 +13,8 @@ function snapOthers(me){const s0=at(T);if(!s0||s0.b>=0)return[];const sc=P.scene
  for(const h of ST_HIT[sc.id]||[])if(!me||h.id!==me.id)o.push(h);return o}
 
 const pfHalf=()=>{const r=cv.getBoundingClientRect();return 8*P.w/Math.max(1,r.width)}; // half a handle, in frame px (8 screen px)
-const pfHandles=(b,knob)=>({corners:[[b.x,b.y],[b.x+b.w,b.y],[b.x,b.y+b.h],[b.x+b.w,b.y+b.h]],knob:knob?[b.x+b.w/2,b.y-pfHalf()*5]:null});
+// góc của vật to hơn khung (ngựa, bò…) được kéo vào trong khung để vẫn bấm được
+const pfIn1=(v,m)=>Math.min(m-pfHalf(),Math.max(pfHalf(),v)),pfHandles=(b,knob)=>({corners:[[b.x,b.y],[b.x+b.w,b.y],[b.x,b.y+b.h],[b.x+b.w,b.y+b.h]].map(([x,y])=>b.rot?[x,y]:[pfIn1(x,P.w),pfIn1(y,P.h)]),knob:knob?[b.x+b.w/2,b.y-pfHalf()*5]:null});
 const pfPt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*P.w,(e.clientY-r.top)/r.height*P.h]};
 const pfNear=(x,y,p)=>p&&Math.abs(x-p[0])<pfHalf()*1.8&&Math.abs(y-p[1])<pfHalf()*1.8;
 
