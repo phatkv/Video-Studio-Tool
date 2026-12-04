@@ -39,7 +39,7 @@ function st3Load(key){if(ST3.models[key])return Promise.resolve(ST3.models[key])
  const{THREE}=THREE3,box=new THREE.Box3().setFromObject(g.scene),size=box.getSize(new THREE.Vector3());
  /* matte, not metal: glTF materials default to fully metallic, which renders black without reflections around */
  g.scene.traverse(o=>{if(o.isMesh)for(const m of[].concat(o.material)){if(m&&'metalness'in m){m.metalness=Math.min(m.metalness,.05);m.roughness=Math.max(m.roughness??1,.6)}}});
- ST3.models[key]={g,H:size.y||1,y0:box.min.y,tint:b&&b.tint||null,h:b&&b.h||0,side:b&&b.side||0,clips:g.animations.map(a=>({a,n:a.name.toLowerCase().replace(/^.*[|:]/,'')}))};dirty=true;if(document.querySelector('#stu-stage'))stuStage();return ST3.models[key]})().catch(e=>{console.warn('3D model',key,e);delete ST3.loading[key];(ST3.failed=ST3.failed||{})[key]=1;dirty=true;throw e}))}
+ ST3.models[key]={g,H:size.y||1,y0:box.min.y,bb:[box.min.x,box.max.x,box.min.z,box.max.z],tint:b&&b.tint||null,h:b&&b.h||0,side:b&&b.side||0,clips:g.animations.map(a=>({a,n:a.name.toLowerCase().replace(/^.*[|:]/,'')}))};dirty=true;if(document.querySelector('#stu-stage'))stuStage();return ST3.models[key]})().catch(e=>{console.warn('3D model',key,e);delete ST3.loading[key];(ST3.failed=ST3.failed||{})[key]=1;dirty=true;throw e}))}
 function st3Ready(){const keys=new Set(['b:robot',...(P.chars||[]).filter(c=>c.look==='3d').map(st3Key)]);return Promise.all([...keys].map(k=>st3Load(k).catch(()=>null)))}
 function st3Clip(M,act){for(const w of ST3_WANT[act]||['idle']){const re=new RegExp(w,'i'),c=M.clips.find(x=>re.test(x.n));if(c)return c.a.name}const i=M.clips.find(x=>/idle|stand/.test(x.n))||M.clips[0];return i?i.a.name:''}
 /* one model instance per character: its own skeleton, animation mixer and tinted body material */
@@ -60,7 +60,10 @@ function st3Draw(x,o){const{cx,gy,H,pose:p,ch,mk}=o,key=st3Key(ch),M=ST3.models[
  I.root.scale.setScalar(k);I.root.rotation.y=(p&&p.yaw||0)*1.25+(ch.model3dTurn||0)*Math.PI+(M.side?M.side*(o.want<0?-1:1):0); /* four-legged animals stand side-on, facing the way they look */I.root.position.set(0,-M.y0*k,0);ST3.scene.add(I.root);
  const cam=ST3.cam;cam.left=-bw/2;cam.right=bw/2;cam.top=bh;cam.bottom=0;cam.near=-bh*6;cam.far=bh*6;cam.updateProjectionMatrix();if(ST3.R.domElement.width!==pw||ST3.R.domElement.height!==ph)ST3.R.setSize(pw,ph,false);
  ST3.R.render(ST3.scene,cam);ST3.scene.remove(I.root);
- const lift=p&&p.jump&&!/jump/i.test(want)?p.jump*H:0;x.drawImage(ST3.R.domElement,cx-bw/2,gy-bh-lift,bw,bh);return{head:[cx,gy-H*(M.h||.88*st3Kid(ch))-lift],r:H*.13}}
+ const lift=p&&p.jump&&!/jump/i.test(want)?p.jump*H:0;x.drawImage(ST3.R.domElement,cx-bw/2,gy-bh-lift,bw,bh);const top=gy-H*(M.h||.88*st3Kid(ch))-lift;
+ /* khung thật của mô hình (để viền, bấm chọn, kéo, đổi cỡ): bề ngang theo hộp bao của mô hình khi đang xoay */
+ let box=null;if(M.bb){const[a0,a1,z0,z1]=M.bb,ry=I.root.rotation.y,c=Math.cos(ry),s=Math.sin(ry),xs=[];for(const X of[a0,a1])for(const Z of[z0,z1])xs.push(X*c+Z*s);const pad=H*.03,px=H*.06;box={x0:cx+Math.min(...xs)*k-px,x1:cx+Math.max(...xs)*k+px,y0:top-pad,y1:gy-lift+pad}}
+ return{head:[cx,top],r:H*.13,box}}
 /* importing a .glb for a character: kept in the project like pictures and sounds */
 async function loadModel3D(file,fixedId){const id=fixedId||uid();MEDIA[id]={kind:'model',name:file.name,file,w:0};return id}
 function st3Options(ch){const cur=ch.model3d&&MEDIA[ch.model3d]?'m:'+ch.model3d:ch.model3dB?'b:'+ch.model3dB:'';return [['','Tự chọn theo nhân vật ('+(ST3_BUILTIN[st3Auto(ch)]||{label:''}).label+')'],...Object.entries(ST3_BUILTIN).map(([k,v])=>['b:'+k,v.label]),...(ch.model3d&&MEDIA[ch.model3d]?[['m:'+ch.model3d,'📦 '+MEDIA[ch.model3d].name]]:[])].map(([v,l])=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`).join('')}

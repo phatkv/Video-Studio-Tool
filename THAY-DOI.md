@@ -356,4 +356,4 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 - Kịch bản dùng để dựng video (Tạo cảnh từ kịch bản, Hoạt hình nhân vật, Hoạt hình người que) được lưu cùng dự án trong trình duyệt.
 - Nút **📜 Sửa kịch bản** ở cột cảnh mở lại đúng hộp đã dùng, điền sẵn kịch bản và tích sẵn **Thay các cảnh của video đang mở** (giữ nhân vật, giọng, nhạc; không tạo dự án mới). Sửa rồi bấm dựng là áp dụng lại; Ctrl+Z quay về các cảnh cũ.
 - **Sửa lỗi Hoàn tác bị kẹt:** khi vẽ lại sau khi hoàn tác, tool có thể tự điền vài giá trị mặc định khiến lần Hoàn tác sau lại lưu thêm một bước và đứng yên tại chỗ. Giờ bước vừa khôi phục được cập nhật luôn nên bấm Hoàn tác lùi đúng từng bước.
-
+- **3D:** khung viền nét đứt quanh nhân vật 3D giờ ôm đúng mô hình (đo theo hộp bao thật của mô hình khi đang xoay), không còn kéo dài lên tận bong bóng thoại hay tràn ra ngoài khung. Bấm chọn, kéo dời, kéo ô góc để đổi cỡ và hỏi áp dụng cho các cảnh khác đều chạy với nhân vật 3D.
