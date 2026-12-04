@@ -348,3 +348,4 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 
 ## Đợt 45 — kéo chữ rồi áp dụng cho chữ cùng chỗ
 - Kéo một lớp chữ sang chỗ mới rồi thả chuột: nếu ở các cảnh khác còn chữ nằm đúng chỗ cũ (lệch không quá 1,5%), một ô nhỏ hiện ngay dưới chữ hỏi **Áp dụng tất cả** hay **Chỉ chữ này**. Chỉ những chữ đúng chỗ cũ mới dời theo; chữ ở chỗ khác giữ nguyên. Bấm chỗ khác, gõ phím khác hoặc Esc là bỏ qua (ô hỏi không chiếm bàn phím nên Space vẫn là phát); Ctrl+Z hoàn tác riêng bước áp dụng.
+- **Nhân vật cũng vậy:** kéo hoặc đổi cỡ một nhân vật trong cảnh, nếu ở các cảnh khác nhân vật đó vẫn đứng đúng chỗ cũ (cùng độ lệch và cỡ, thường là chỗ tự động), ô hỏi đề nghị **Áp dụng tất cả** hay **Chỉ cảnh này**. Cảnh mà nhân vật đã được dời đi chỗ khác thì giữ nguyên.

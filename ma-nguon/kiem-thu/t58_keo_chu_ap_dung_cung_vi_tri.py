@@ -59,6 +59,33 @@ async def main():
         await pg.mouse.click(20, 980); await pg.wait_for_timeout(150)
         if await bar.count(): raise SystemExit('ERR clicking elsewhere did not close the popup')
         if (await pg.evaluate(POS))['B'] != [50, 72]: raise SystemExit('ERR dismissing moved other texts')
+        # 6. characters: drag Nam in scene 1 → offer the other scenes where Nam still stands at the same (auto) place;
+        #    a scene where Nam was already moved elsewhere is left alone
+        await pg.evaluate("window.__app.stickGo({text:'Nhân vật: Nam (nam), Lan (nữ)\\nNam: Chào Lan!\\nLan: Chào Nam!\\nNam: Đi chơi nhé!\\nLan: Ừ!',voice:false,fresh:true,quiet:true,bookends:false})")
+        await pg.wait_for_timeout(600)
+        CAST = "(()=>{const a=window.__app,id=a.P.chars.find(c=>c.name==='Nam').id;return a.P.scenes.map(s=>{const c=(s.bg.cast||[]).find(c=>c.id===id);return c?[c.dx||0,c.dy||0,c.sc||1]:null})})()"
+        cast0 = await pg.evaluate(CAST); print('Nam per scene before', cast0)
+        withNam = [i for i, c in enumerate(cast0) if c]
+        if len(withNam) < 3: raise SystemExit('ERR need Nam in at least 3 scenes for this check')
+        other = withNam[-1]
+        await pg.evaluate("(i=>{const a=window.__app,id=a.P.chars.find(c=>c.name==='Nam').id;a.P.scenes[i].bg.cast.find(c=>c.id===id).dx=.1;a.commit()})(%d)" % other)
+        first = withNam[0]
+        await pg.evaluate("(i=>window.__app.seek(window.__app.TL()[i].start+1))(%d)" % first); await pg.wait_for_timeout(400)
+        h = await pg.evaluate("(i=>{const a=window.__app,sc=a.P.scenes[i];return a.ST_HIT[sc.id].find(z=>a.P.chars.find(c=>c.id===z.id).name==='Nam')})(%d)" % first)
+        st = await pg.evaluate(TO_SCREEN, [h['x'] + h['w'] / 2, h['y'] + h['h'] * .65])
+        await pg.mouse.move(*st); await pg.mouse.down(); await pg.mouse.move(st[0] - 50, st[1], steps=8); await pg.mouse.up(); await pg.wait_for_timeout(300)
+        if not await bar.count(): raise SystemExit('ERR no popup after moving a character')
+        txt = await bar.inner_text(); print('char popup:', txt.replace('\n', ' '))
+        want = len(withNam) - 2
+        if 'Nam' not in txt or str(want) not in txt: raise SystemExit('ERR character popup should name Nam and count %d scenes' % want)
+        await pg.screenshot(path=str(OUT / 't58-nhan-vat.png'))
+        await pg.click('[data-mv="all"]'); await pg.wait_for_timeout(200)
+        cast1 = await pg.evaluate(CAST); print('Nam per scene after', cast1)
+        moved = cast1[first]
+        if moved[0] > -0.03: raise SystemExit('ERR Nam was not moved')
+        for i in withNam[1:-1]:
+            if cast1[i] != moved: raise SystemExit('ERR scene %d did not follow' % i)
+        if abs(cast1[other][0] - .1) > 1e-9: raise SystemExit('ERR a scene where Nam stood elsewhere was changed')
         if errs: raise SystemExit('ERR page errors: ' + '; '.join(errs))
         print('OK'); await b.close()
 

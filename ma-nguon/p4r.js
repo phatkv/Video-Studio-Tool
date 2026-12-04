@@ -39,7 +39,7 @@ cv.addEventListener('pointermove',e=>{const M=MANIP;if(!M)return;const[x,y]=pfPt
  else if(M.k==='tsize')M.L.size=Math.round(clamp(M.s0*Math.hypot(x-M.cx,y-M.cy)/Math.max(1,M.d0),12,400));
  else if(M.k==='rot'){let a=Math.atan2(y-M.cy,x-M.cx)*180/Math.PI+90;if(a>180)a-=360;const st=e.shiftKey?15:45,r=Math.round(a/st)*st;if(e.shiftKey||Math.abs(a-r)<5)a=r;M.L.rot=Math.round(a)}
  dirty=true});
-cv.addEventListener('pointerup',()=>{const M=MANIP;if(!M)return;MANIP=null;SNAPL.xs=[];SNAPL.ys=[];dirty=true;if(M.moved){commit();drawThumbs(selS);renderProps()}});
+cv.addEventListener('pointerup',()=>{const M=MANIP;if(!M)return;MANIP=null;SNAPL.xs=[];SNAPL.ys=[];dirty=true;if(M.moved){commit();drawThumbs(selS);renderProps();if(M.c){const sc=P.scenes.find(s=>s.bg&&(s.bg.cast||[]).includes(M.c));if(sc)mvAfterChar(sc,M.c,M.k==='cmove'?M.dx0:M.c.dx,M.k==='cmove'?M.dy0:M.c.dy,M.k==='csize'?M.s0:M.c.sc||1)}}});
 /* cursors: resize on corners, turn on the knob, move on a character */
 cv.addEventListener('pointermove',e=>{if(e.buttons)return;const[x,y]=pfPt(e),b=pfBox();let c='';
  if(b&&!(PF&&PF.k==='bg')){const H=pfHandles(b,tab==='text'),[lx,ly]=hitLocal(b,x,y),pfNear=(_x,_y,p)=>p&&Math.abs(lx-p[0])<pfHalf()*1.8&&Math.abs(ly-p[1])<pfHalf()*1.8;if(pfNear(x,y,H.knob))c='grab';else{const k=H.corners.findIndex(p=>pfNear(x,y,p));if(k>=0)c=k===0||k===3?'nwse-resize':'nesw-resize'}}
