@@ -364,3 +364,4 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 - Sửa: dự án đã lưu kịch bản, mở **Tạo cảnh từ kịch bản** từ menu (để thêm cảnh) thì ô **Thay các cảnh hiện có** bị tích sẵn — bấm tạo là mất các cảnh đang có. Giờ chỉ nút **📜 Sửa kịch bản** mới điền sẵn kịch bản và tích ô thay cảnh; mở từ chỗ khác thì hộp như cũ.
 - Sửa: ô hỏi "Áp dụng tất cả" còn treo trên màn hình sau khi hoàn tác hoặc đổi dự án; giờ tự đóng.
 
+- **Chạm vào chữ để sửa:** bấm (hoặc chạm trên điện thoại) **một lần** vào chữ trên khung là mở ô sửa ngay tại chỗ (Enter lưu, Esc huỷ). Trước đây phải nhấp đúp, mà trên điện thoại chạm đúp hay không ăn. Kéo chữ vẫn chỉ dời chỗ, không mở ô sửa.

@@ -46,7 +46,7 @@ function pfBox(){const s0=at(T);if(playing||!s0||s0.b>=0)return null;const sc=P.
 /* ---- edit words where they are: the line of the clicked character in the panel, and double-click on the frame ---- */
 function pfLineGrp(s){const ch=P.chars.find(c=>c.id===PF.id),sp=s.speaker===PF.id||s.bg.who===PF.id;
  return `<div class="grp" data-pf="char"><h3>✏️ Lời thoại của cảnh</h3><label class="f"><span>Người nói</span><select data-b="s:speaker" data-r><option value="">Người dẫn</option>${P.chars.map(c=>`<option value="${esc(c.id)}"${s.speaker===c.id?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
- ${F.txt('s:script','Lời thoại (hiện trong bong bóng)')}${sp?'':`<button class="btn sm" data-act="pf-say">🗣 Cho ${esc(ch?ch.name:'nhân vật này')} nói câu này</button>`}<p class="note">Mẹo: nhấp đúp vào bong bóng hoặc chữ trên khung để sửa ngay tại chỗ.</p></div>`}
+ ${F.txt('s:script','Lời thoại (hiện trong bong bóng)')}${sp?'':`<button class="btn sm" data-act="pf-say">🗣 Cho ${esc(ch?ch.name:'nhân vật này')} nói câu này</button>`}<p class="note">Mẹo: chạm vào chữ, hoặc nhấp đúp vào bong bóng trên khung, để sửa ngay tại chỗ.</p></div>`}
 {const _pa=pfApply;pfApply=function(){_pa();if(!PF||PF.k!=='char'||tab!=='scene')return;const s=cur(),g=$('#pp>.grp:not([hidden])');if(s&&g)g.insertAdjacentHTML('beforebegin',pfLineGrp(s))}}
 $('#pp').addEventListener('click',e=>{if(!e.target.closest('[data-act="pf-say"]')||!PF)return;e.stopImmediatePropagation();const s=cur();s.speaker=PF.id;s.bg.who=PF.id;commit();dirty=true;drawThumbs(selS);renderProps()},true);
 
@@ -60,6 +60,14 @@ cv.addEventListener('dblclick',e=>{const s0=at(T);if(!s0||s0.b>=0)return;const s
  for(let k=sc.texts.length-1;k>=0;k--){const L=sc.texts[k],h=hits[L.id];if(pfIn(h,x,y)){pfEdit(h,L.text,v=>{L.text=v});return}}
  const bub=ST_BUB[sc.id],ch=sc.bg.type==='stick'&&(ST_HIT[sc.id]||[]).find(h=>pfIn(h,x,y));
  if(pfIn(bub,x,y)||(ch&&(ch.id===sc.speaker||ch.id===sc.bg.who))){pfEdit(bub||ch,sc.script||'',v=>{sc.script=v});return}});
+/* one tap on a text layer (no drag) opens the same box: on phones a double tap is unreliable.
+   Opened on 'click', after the touch's late mouse events, so they do not blur the new box at once. */
+{let tap=null;
+ cv.addEventListener('pointerdown',e=>{tap=null;const s0=at(T);if(!s0||s0.b>=0)return;const sc=P.scenes[s0.a],r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*P.w,y=(e.clientY-r.top)/r.height*P.h;
+  for(let k=sc.texts.length-1;k>=0;k--){const L=sc.texts[k];if(pfIn(hits[L.id],x,y)){tap={L,cx:e.clientX,cy:e.clientY,ox:L.x,oy:L.y,size:L.size,rot:L.rot};return}}});
+ cv.addEventListener('click',e=>{const t=tap;tap=null;if(!t||document.querySelector('.pf-edit'))return;const L=t.L,h=hits[L.id];
+  if(!h||Math.hypot(e.clientX-t.cx,e.clientY-t.cy)>8||L.x!==t.ox||L.y!==t.oy||L.size!==t.size||L.rot!==t.rot)return; // it was a drag, not a tap
+  pfEdit(h,L.text,v=>{L.text=v})})}
 
 /* background focus: changing the picture is the first thing offered */
 function pfBgGrp(s){const b=s.bg,stick=b.type==='stick',has=stick?b.place==='media'&&b.bgMedia:b.type==='media'&&b.media,m=MEDIA[stick?b.bgMedia:b.media];
