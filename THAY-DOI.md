@@ -365,3 +365,9 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 - Sửa: ô hỏi "Áp dụng tất cả" còn treo trên màn hình sau khi hoàn tác hoặc đổi dự án; giờ tự đóng.
 
 - **Chạm vào chữ để sửa (bên bảng setup):** bấm (hoặc chạm trên điện thoại) **một lần** vào chữ trên khung → bảng setup mở ô **Chữ**, cuộn tới và bôi chọn sẵn để gõ. Nhấp đúp vào bong bóng thoại thì con trỏ vào ô **Lời thoại**. Bỏ hẳn ô sửa nổi đè lên video. Kéo chữ vẫn chỉ dời chỗ.
+
+## Đợt 48 — đồng dao, vè & bài hát thiếu nhi không lời
+- Thẻ Âm thanh → Nhạc nền có thêm nhóm **🎶 Đồng dao, vè & bài hát thiếu nhi không lời** (26 bài), tạo ngay trong trình duyệt bằng tiếng hộp nhạc, không cần tệp, không vướng bản quyền.
+- 11 bài thiếu nhi quốc tế lấy đúng giai điệu dân gian đã chép tay trong Baby says (Kìa con bướm vàng, Ngôi sao lấp lánh, Jingle Bells…).
+- Bổ sung 11 bài đồng dao và 4 bài vè (Vè con vật, Vè trái cây là lời mới). Vì không có giai điệu chuẩn, tool viết giai điệu theo dấu thanh của lời trên ngũ cung, thêm tiếng mõ giữ nhịp.
+- Cố ý không có Thằng Bờm, Bà Còng đi chợ: bản nhạc quen thuộc của hai bài này còn bản quyền.

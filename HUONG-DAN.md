@@ -145,6 +145,7 @@ Chrome / Edge không tự mở được ảnh HEIC (định dạng mặc định
 
 ## Nhạc nền
 - **Nhạc theo tâm trạng:** thẻ Âm thanh → Nhạc nền → bấm một tâm trạng (Vui tươi, Nhẹ nhàng, Năng động, Cảm động, Hồi hộp, Trẻ em, Lo-fi). Tool tự sáng tác bài nhạc trong vài giây, dùng thoải mái không lo bản quyền. **🔀 Đổi bài khác** để nghe bài mới cùng tâm trạng.
+- **Đồng dao, vè & bài hát thiếu nhi không lời:** ngay dưới các tâm trạng, mở **🎶 Đồng dao, vè & bài hát thiếu nhi không lời** rồi bấm một bài: 11 bài đồng dao (Chi chi chành chành, Nu na nu nống, Kéo cưa lừa xẻ…), 4 bài vè (Vè chim, Vè nói ngược, Vè con vật, Vè trái cây) và 11 bài thiếu nhi quốc tế (Kìa con bướm vàng, Ngôi sao lấp lánh, Jingle Bells…). Nhạc hộp nhạc, tự lặp cho hết video. Đồng dao và vè không có giai điệu cố định nên tool viết giai điệu theo dấu thanh của lời, kèm tiếng mõ giữ nhịp. Rê chuột lên nút để xem mấy câu đầu.
 Thẻ **Âm thanh → Nhạc nền → Chọn nhạc**, hoặc **kéo thả** tệp nhạc vào danh sách cảnh bên trái. Dùng MP3, M4A, AAC, WAV hoặc OGG; tệp ghi âm dạng .amr, .caf, .wma (Zalo, iPhone) cần đổi sang MP3 trước, tool sẽ báo rõ nếu không đọc được.
 
 ## Cắt, xoay, phóng ảnh / video
