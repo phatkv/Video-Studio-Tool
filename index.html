@@ -101,7 +101,6 @@ input[type=range]{width:100%;accent-color:var(--ac);height:28px}
 .tg button[aria-pressed=true]{border-color:var(--acf);background:var(--acf);color:#fff;font-weight:700}
 .layers{display:grid;gap:6px}
 .grp[hidden],#pp [data-pfc][hidden]{display:none!important}
-.pf-edit{position:fixed;z-index:60;font:600 18px/1.3 'Be Vietnam Pro',sans-serif;padding:8px 10px;border:2px solid var(--ac);border-radius:12px;background:#fff;color:#111;resize:none;box-shadow:0 8px 30px #0008}
 .ic{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
 .btn.ib{padding-left:9px;padding-right:9px}header .btn .ic+span,.trans .btn .ic+span{margin-left:2px}
 .tk-ctl{position:sticky;left:0;z-index:3;display:inline-flex;align-items:center;gap:1px;height:100%;padding:0 3px;background:var(--pn);border-radius:6px 0 0 6px;color:var(--mut)}.tk-ctl .ic{width:13px;height:13px}
@@ -6143,31 +6142,29 @@ function pfBox(){const s0=at(T);if(playing||!s0||s0.b>=0)return null;const sc=P.
 {const _ds=drawSnap;drawSnap=function(){_ds();const h=pfBox();if(!h)return;
  cx.save();cx.setTransform(PR.scale,0,0,PR.scale,0,0);pfTurn(h);cx.strokeStyle='#ff3d6e';cx.lineWidth=4/PR.scale;cx.setLineDash([16/PR.scale,10/PR.scale]);cx.beginPath();cx.roundRect(h.x,h.y,h.w,h.h,20);cx.stroke();cx.restore()}}
 
-/* ---- edit words where they are: the line of the clicked character in the panel, and double-click on the frame ---- */
+/* ---- edit words in the setup panel: tap a text (or double-click a bubble) and its field there gets the cursor ---- */
 function pfLineGrp(s){const ch=P.chars.find(c=>c.id===PF.id),sp=s.speaker===PF.id||s.bg.who===PF.id;
  return `<div class="grp" data-pf="char"><h3>✏️ Lời thoại của cảnh</h3><label class="f"><span>Người nói</span><select data-b="s:speaker" data-r><option value="">Người dẫn</option>${P.chars.map(c=>`<option value="${esc(c.id)}"${s.speaker===c.id?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
- ${F.txt('s:script','Lời thoại (hiện trong bong bóng)')}${sp?'':`<button class="btn sm" data-act="pf-say">🗣 Cho ${esc(ch?ch.name:'nhân vật này')} nói câu này</button>`}<p class="note">Mẹo: chạm vào chữ, hoặc nhấp đúp vào bong bóng trên khung, để sửa ngay tại chỗ.</p></div>`}
+ ${F.txt('s:script','Lời thoại (hiện trong bong bóng)')}${sp?'':`<button class="btn sm" data-act="pf-say">🗣 Cho ${esc(ch?ch.name:'nhân vật này')} nói câu này</button>`}<p class="note">Mẹo: chạm vào chữ, hoặc nhấp đúp vào bong bóng trên khung, để sửa lời ở ô này.</p></div>`}
 {const _pa=pfApply;pfApply=function(){_pa();if(!PF||PF.k!=='char'||tab!=='scene')return;const s=cur(),g=$('#pp>.grp:not([hidden])');if(s&&g)g.insertAdjacentHTML('beforebegin',pfLineGrp(s))}}
 $('#pp').addEventListener('click',e=>{if(!e.target.closest('[data-act="pf-say"]')||!PF)return;e.stopImmediatePropagation();const s=cur();s.speaker=PF.id;s.bg.who=PF.id;commit();dirty=true;drawThumbs(selS);renderProps()},true);
 
-/* a text box laid over the frame; Enter saves (Shift+Enter: new line), Esc cancels */
-function pfEdit(box,value,save){const r=cv.getBoundingClientRect(),k=r.width/P.w,ta=document.createElement('textarea');ta.className='pf-edit';ta.value=value;
- const w=Math.max(box.w*k,180),h=Math.max(box.h*k,48);Object.assign(ta.style,{left:Math.max(4,r.left+(box.x+box.w/2)*k-w/2)+'px',top:Math.max(4,r.top+box.y*k)+'px',width:w+'px',height:h+'px'});
- let done=false;const end=ok=>{if(done)return;done=true;if(ok&&ta.value!==value){save(ta.value);commit();dirty=true;renderAll()}ta.remove()};
- ta.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();end(false)}else if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();end(true)}});
- ta.addEventListener('blur',()=>end(true));document.body.append(ta);ta.focus();ta.select()}
-cv.addEventListener('dblclick',e=>{const s0=at(T);if(!s0||s0.b>=0)return;const sc=P.scenes[s0.a],r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*P.w,y=(e.clientY-r.top)/r.height*P.h;if(playing)pause();
- for(let k=sc.texts.length-1;k>=0;k--){const L=sc.texts[k],h=hits[L.id];if(pfIn(h,x,y)){pfEdit(h,L.text,v=>{L.text=v});return}}
+/* put the cursor in a field of the setup panel: open its group if folded, bring it into view, select the words */
+function pfFocusField(b){const ta=[...document.querySelectorAll(`#pp textarea[data-b="${b}"]`)].find(t=>!t.closest('[hidden]'));if(!ta)return false;/* skip copies in groups hidden by the focus filter */const g=ta.closest('.grp'),h=g&&g.querySelector(':scope>h3');
+ if(g&&h&&g.classList.contains('fold'))grpToggle(h,false);ta.scrollIntoView({block:'center',behavior:'smooth'});ta.focus({preventScroll:true});ta.select();return true}
+/* a bubble (or the speaker) double-clicked: its line in the panel */
+cv.addEventListener('dblclick',e=>{const s0=at(T);if(!s0||s0.b>=0)return;const sc=P.scenes[s0.a],r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*P.w,y=(e.clientY-r.top)/r.height*P.h;
+ if(sc.texts.some(L=>pfIn(hits[L.id],x,y)))return; // texts: the single tap already did it
  const bub=ST_BUB[sc.id],ch=sc.bg.type==='stick'&&(ST_HIT[sc.id]||[]).find(h=>pfIn(h,x,y));
- if(pfIn(bub,x,y)||(ch&&(ch.id===sc.speaker||ch.id===sc.bg.who))){pfEdit(bub||ch,sc.script||'',v=>{sc.script=v});return}});
-/* one tap on a text layer (no drag) opens the same box: on phones a double tap is unreliable.
-   Opened on 'click', after the touch's late mouse events, so they do not blur the new box at once. */
+ if(pfIn(bub,x,y)||(ch&&(ch.id===sc.speaker||ch.id===sc.bg.who))){if(playing)pause();const id=sc.bg.who||sc.speaker||(ch&&ch.id);
+  if(id&&!(PF&&PF.k==='char'&&PF.id===id&&tab==='scene')){PF={k:'char',sc:sc.id,id};selS=s0.a;selT=0;tab='scene';renderScenes();renderProps()}pfFocusField('s:script')}});
+/* one tap on a text layer (no drag): its "Chữ" field in the panel. On 'click', after the touch's late mouse events, so they do not take the focus back */
 {let tap=null;
  cv.addEventListener('pointerdown',e=>{tap=null;const s0=at(T);if(!s0||s0.b>=0)return;const sc=P.scenes[s0.a],r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*P.w,y=(e.clientY-r.top)/r.height*P.h;
   for(let k=sc.texts.length-1;k>=0;k--){const L=sc.texts[k];if(pfIn(hits[L.id],x,y)){tap={L,cx:e.clientX,cy:e.clientY,ox:L.x,oy:L.y,size:L.size,rot:L.rot};return}}});
- cv.addEventListener('click',e=>{const t=tap;tap=null;if(!t||document.querySelector('.pf-edit'))return;const L=t.L,h=hits[L.id];
-  if(!h||Math.hypot(e.clientX-t.cx,e.clientY-t.cy)>8||L.x!==t.ox||L.y!==t.oy||L.size!==t.size||L.rot!==t.rot)return; // it was a drag, not a tap
-  pfEdit(h,L.text,v=>{L.text=v})})}
+ cv.addEventListener('click',e=>{const t=tap;tap=null;if(!t)return;const L=t.L;
+  if(Math.hypot(e.clientX-t.cx,e.clientY-t.cy)>8||L.x!==t.ox||L.y!==t.oy||L.size!==t.size||L.rot!==t.rot)return; // it was a drag, not a tap
+  if(tab!=='text'||curT()!==L)return;pfFocusField('t:text')})}
 
 /* background focus: changing the picture is the first thing offered */
 function pfBgGrp(s){const b=s.bg,stick=b.type==='stick',has=stick?b.place==='media'&&b.bgMedia:b.type==='media'&&b.media,m=MEDIA[stick?b.bgMedia:b.media];

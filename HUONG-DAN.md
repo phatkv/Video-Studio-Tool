@@ -141,7 +141,7 @@ Thẻ **Cảnh → nhóm Giọng đọc của cảnh → 🎙 Ghi âm giọng**,
 Chrome / Edge không tự mở được ảnh HEIC (định dạng mặc định của iPhone, nén bằng chuẩn HEVC có bản quyền). Tool tự chuyển HEIC sang JPG bằng bộ giải mã HEVC có sẵn trong máy, nên cứ chọn hoặc kéo thả ảnh HEIC như ảnh thường (làm cảnh, làm nền hoạt hình…), ảnh chụp dọc được xoay đúng chiều. Máy Mac và đa số máy Windows đời mới có sẵn bộ giải mã; nếu tool báo "máy chưa có bộ giải mã HEVC": trên Windows cài **HEVC Video Extensions** từ Microsoft Store, hoặc đổi ảnh sang JPG (iPhone: Cài đặt → Camera → Định dạng → Tương thích nhất).
 
 ## Mẫu video có sẵn
-**✨ Tạo video mới → 🧩 Từ mẫu có sẵn** (hoặc cột trái → ＋ Thêm khác → Từ mẫu có sẵn). Rê chuột lên một mẫu để xem chạy thử, bấm để dùng. Sau đó chạm (bấm một lần) vào chữ trên khung để thay bằng nội dung của bạn. Tích "Thêm nhạc nền hợp mẫu" để có sẵn nhạc.
+**✨ Tạo video mới → 🧩 Từ mẫu có sẵn** (hoặc cột trái → ＋ Thêm khác → Từ mẫu có sẵn). Rê chuột lên một mẫu để xem chạy thử, bấm để dùng. Sau đó chạm (bấm một lần) vào chữ trên khung: ô **Chữ** bên bảng setup được mở sẵn để bạn gõ nội dung của mình. Tích "Thêm nhạc nền hợp mẫu" để có sẵn nhạc.
 
 ## Nhạc nền
 - **Nhạc theo tâm trạng:** thẻ Âm thanh → Nhạc nền → bấm một tâm trạng (Vui tươi, Nhẹ nhàng, Năng động, Cảm động, Hồi hộp, Trẻ em, Lo-fi). Tool tự sáng tác bài nhạc trong vài giây, dùng thoải mái không lo bản quyền. **🔀 Đổi bài khác** để nghe bài mới cùng tâm trạng.
@@ -166,7 +166,7 @@ Trong hộp thoại Hoạt hình nhân vật → bước 4 → **Kiểu vẽ nh�
 - **Bấm vào nền** (chỗ trống): cả khung có viền nét đứt; bảng chỉ còn phần nền. Nhóm **🖼 Đổi nền** ở đầu: **Chọn / Đổi ảnh / video nền…** để dùng ảnh hay video của bạn làm nền (cả với cảnh hoạt hình), **Dùng nền này cho mọi cảnh** để áp cho cả video; bên dưới là loại nền, bối cảnh vẽ sẵn, góc máy, màu sắc & lớp phủ.
 - **Bấm vào chữ:** mở thẻ Chữ của lớp chữ đó (kéo để dời chỗ); lớp chữ đang chọn có viền nét đứt.
 - Ở các nhóm nút chọn kiểu (Kiểu nhanh của chữ, chuyển cảnh, phong cách quay), nút đang dùng có nền hồng đậm, chữ trắng.
-- **Sửa lời ngay tại khung:** chạm (bấm một lần) vào chữ, hoặc nhấp đúp vào bong bóng thoại → gõ lời mới → Enter để lưu (Shift+Enter xuống dòng, Esc huỷ). Bấm vào nhân vật thì nhóm **✏️ Lời thoại của cảnh** ở đầu bảng cho đổi người nói và sửa lời.
+- **Sửa lời:** chạm (bấm một lần) vào chữ, hoặc nhấp đúp vào bong bóng thoại trên khung → con trỏ nhảy vào đúng ô chữ / lời thoại bên bảng setup, chữ cũ được bôi chọn sẵn → gõ lời mới (Enter xuống dòng). Bấm vào nhân vật thì nhóm **✏️ Lời thoại của cảnh** ở đầu bảng cho đổi người nói và sửa lời.
 - **Kéo, đổi cỡ, xoay:** kéo nhân vật để dời chỗ, kéo ô vuông ở góc để to / nhỏ (nút **↺ Về chỗ & cỡ tự động** để bỏ). Với chữ: kéo ô góc để đổi cỡ, kéo nút tròn phía trên để xoay (Shift: từng 15°). Khi kéo, vật tự bám vào giữa khung, mép vùng an toàn và các vật khác (đường gióng xanh); giữ **Alt** để đặt tự do.
 - **Giọng riêng của một nhân vật:** bấm vào nhân vật trên khung rồi mở thẻ **Âm thanh**: chỉ còn ô giọng của người đó, chọn giọng là chỉ người đó đổi.
 - **Sửa kịch bản:** nút **📜 Sửa kịch bản** ở cột cảnh mở lại kịch bản đã dùng (lưu cùng dự án). Sửa rồi dựng lại là thay các cảnh của video đang mở; Ctrl+Z để quay lại.

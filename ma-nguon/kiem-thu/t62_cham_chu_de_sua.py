@@ -1,5 +1,6 @@
-"""Tap a text on the frame to edit it ("tap vào chữ trên màn hình để sửa"): one click with a mouse, or one
-touch tap on a phone, opens the edit box over the text; Enter saves. Dragging the text must not open it."""
+"""Tap a text on the frame to edit it in the setup panel ("sửa là sửa bên setup chứ không sửa trực tiếp trên video"):
+one click with a mouse, or one touch tap on a phone, puts the cursor in the panel's "Chữ" field; no box opens on the
+frame. Dragging the text must not take the cursor there."""
 import asyncio
 from playwright.async_api import async_playwright
 from chung import URL, launch_kw, prep, OUT
@@ -12,12 +13,12 @@ LAST = "window.__app.P.scenes[0].texts.at(-1).text"
 async def check(pg, tap, new, label):
     p = await pg.evaluate(WHERE)
     await tap(p['x'], p['y']); await pg.wait_for_timeout(400)
-    if not await pg.locator('.pf-edit').count(): raise SystemExit(f'ERR {label}: one tap did not open the edit box')
-    if not await pg.evaluate("document.activeElement.classList.contains('pf-edit')"): raise SystemExit(f'ERR {label}: the edit box lost focus')
+    if await pg.evaluate("document.activeElement.dataset.b") != 't:text': raise SystemExit(f'ERR {label}: one tap did not put the cursor in the panel text field')
+    if await pg.evaluate("document.querySelectorAll('body>textarea').length"): raise SystemExit(f'ERR {label}: a box opened on the frame')
     await pg.screenshot(path=str(OUT / f't62-{label}.png'))
-    await pg.keyboard.press('ControlOrMeta+A'); await pg.keyboard.type(new); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(300)
+    await pg.keyboard.press('ControlOrMeta+A'); await pg.keyboard.type(new); await pg.wait_for_timeout(300)
     t = await pg.evaluate(LAST); print(label, '->', t)
-    if t != new or await pg.locator('.pf-edit').count(): raise SystemExit(f'ERR {label}: the text was not saved')
+    if t != new: raise SystemExit(f'ERR {label}: the text was not saved')
 
 async def main():
     async with async_playwright() as p:
@@ -29,7 +30,7 @@ async def main():
         await check(pg, pg.mouse.click, 'Chào chuột', 'chuot')
         p0 = await pg.evaluate(WHERE)
         await pg.mouse.move(p0['x'], p0['y']); await pg.mouse.down(); await pg.mouse.move(p0['x'] + 60, p0['y'] + 40, steps=6); await pg.mouse.up(); await pg.wait_for_timeout(300)
-        if await pg.locator('.pf-edit').count(): raise SystemExit('ERR a drag opened the edit box')
+        if await pg.evaluate("document.activeElement.dataset.b") == 't:text': raise SystemExit('ERR a drag put the cursor in the text field')
         # phone: one touch tap edits
         ctx = await b.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
         pm = await ctx.new_page(); pm.on('pageerror', lambda e: errs.append(str(e)))
