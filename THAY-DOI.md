@@ -386,3 +386,6 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 - **Nằm** (`[lie]`, "nằm xuống"): cả người nằm ngang, đầu quay theo hướng nhìn. Chó con thì nằm phục, co chân.
 - **Ôm** (`[hug]`, "ôm", "welcome home"): bước tới người đứng gần nhất và vòng hai tay ôm. Nếu cả hai cùng ôm thì gặp nhau ở giữa.
 - Bàn chải và thìa vẽ cho kiểu nhân vật dễ thương; ở các kiểu khác chỉ có động tác tay.
+- **Ôm đúng người:** nếu câu thoại gọi tên ai ("Daddy! Welcome home!") thì ôm người đó, không thì ôm người đứng gần nhất.
+- **Đặt chỗ bằng tay** (`at` của nhân vật trong cảnh, 0..1 bề ngang): nhân vật đứng yên ở đó, không bị xếp lại theo các cảnh trước. Dùng để đặt nhân vật nằm đúng trên cái giường của ảnh nền.
+- Khi nằm, bong bóng thoại và hiệu ứng chỉ đúng vào cái đầu đã nằm ngang.
