@@ -51,7 +51,7 @@ function mzWav(buf,name){const n=buf.length,ch=buf.numberOfChannels,dv=new DataV
  return new File([dv.buffer],name,{type:'audio/wav'})}
 /* make a song for the project and put it on the music row (looped, beats known) */
 async function moodMusic(mood,variant){const v=variant||1,M=MOODS.find(x=>x.k===mood)||MOODS[0],r=await mzCompose(M.k,v,total()+2),id=await loadAudio(mzWav(r.buf,`Nhạc ${M.name} ${v}.wav`));
- P.music.media=id;P.music.loop=true;P.music.offset=0;P.music.mood={k:M.k,v};if(!(P.music.vol>0))P.music.vol=.35;try{MEDIA[id].beatInfo=detectBeats(MEDIA[id].buf)}catch(e){}
+ P.music.media=id;P.music.loop=true;P.music.offset=0;P.music.mood={k:M.k,v};P.music.rhyme=null;if(!(P.music.vol>0))P.music.vol=.35;try{MEDIA[id].beatInfo=detectBeats(MEDIA[id].buf)}catch(e){}
  commit();renderTimeline();if(tab==='audio')renderProps();if(playing){stopAudio();startAudio(T)}return id}
 const moodPanel=()=>{const cur=P.music.mood&&MEDIA[P.music.media]&&P.music.mood;return `<div class="mood"><p class="note">🎵 <b>Nhạc có sẵn theo tâm trạng</b> (tool tự sáng tác, dùng thoải mái, không lo bản quyền):</p><div class="tg">${MOODS.map(m=>`<button data-mood="${m.k}" aria-pressed="${!!cur&&cur.k===m.k}">${m.ico} ${m.name}</button>`).join('')}</div>${cur?`<div class="bar"><span class="tag">Đang dùng: ${esc((MOODS.find(m=>m.k===cur.k)||{}).name||'')} · bài ${cur.v}</span><button class="btn sm" data-mood="${cur.k}" data-next="1">🔀 Đổi bài khác</button></div>`:''}</div>`};
 let MZ_BUSY=false;
