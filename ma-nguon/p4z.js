@@ -14,6 +14,8 @@ function stHeld(x,o){const{p,hand,elbow,hc,r,H,lw,skin,ol}=o;if(!p||!p.hold||!ha
   x.fillStyle='#fff3c4';x.beginPath();x.ellipse(H*.003,0,H*.016,H*.01,0,0,7);x.fill();x.restore()}
  /* the hand again, over the handle */
  x.fillStyle=skin;x.strokeStyle=ol;x.lineWidth=Math.max(1.5,lw*.2);x.beginPath();x.ellipse(hand[0],hand[1],lw*.55,lw*.47,0,0,7);x.fill();x.stroke();x.restore()}
-/* act 'hug': where a hugger stands — next to the nearest other cast member (both meet halfway when both hug) */
-function stHugAt(cast,xs,i,x0,lt,FH){let j=-1,bd=1e9;cast.forEach((o,k)=>{const dd=Math.abs(xs[k]-xs[i]);if(k!==i&&dd<bd){bd=dd;j=k}});if(j<0)return{x0,d:0};
+/* act 'hug': where a hugger stands — next to the one the line names ("Daddy! Welcome home!" → Dad), else the nearest
+   other cast member; both meet halfway when both hug */
+function stHugAt(cast,xs,i,x0,lt,FH,txt){let j=-1,bd=1e9;cast.forEach((o,k)=>{const dd=Math.abs(xs[k]-xs[i]);if(k!==i&&dd<bd){bd=dd;j=k}});if(j<0)return{x0,d:0};
+ const said=String(txt||'');cast.forEach((o,k)=>{const nm=((P.chars||[]).find(z=>z.id===o.id)||{}).name;if(k!==i&&nm&&new RegExp('(^|[^\\p{L}])'+nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'iu').test(said))j=k});
  const d=Math.sign(xs[j]-xs[i])||1,both=cast[j].act==='hug',meet=both?(xs[i]+xs[j])/2-d*FH*.1:xs[j]-d*FH*.26,q=Math.min(1,lt/.6),e=q*q*(3-2*q);return{x0:x0+(meet-x0)*e,d}}

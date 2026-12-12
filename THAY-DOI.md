@@ -376,7 +376,7 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 - **Chó con 4 chân** ở kiểu dễ thương: Max đứng bốn chân, có mõm, mũi, vòng cổ, vẫy đuôi, sủa thì há miệng và quay theo hướng nhìn (trước đây giống con gấu đứng thẳng).
 - **Nhảy lên** trông thật hơn: chuẩn bị thì nhún gối và vung tay, lúc bay thì co chân gọn và giơ tay hình chữ V mềm (trước đây ống chân đá ngang như ếch).
 - **Phòng mới:** phòng ngủ, phòng ngủ ban đêm, phòng tắm. Tên tiếng Anh (Mom, Dad, Grandma…) được vẽ thành người lớn, và người lớn chibi cao hơn hẳn trẻ em.
-- **Ảnh nền có tiền cảnh** (`bgFront`): phần ảnh dưới mức đặt (ví dụ bàn ăn) được vẽ đè lên nhân vật, nên cả nhà ngồi sau bàn thay vì đứng trên bàn.
+- **Ảnh nền có tiền cảnh** (`bgFg`): một ảnh trong suốt cắt từ chính ảnh nền (bàn ăn và đồ trên bàn) được vẽ đè lên nhân vật, nên cả nhà ngồi sau bàn theo đúng đường viền của bàn thay vì đứng trên bàn.
 - **Chỉ tay vào một điểm trên khung** (`aim` của nhân vật trong cảnh): tay và mặt hướng về mặt trời, cái cây, con chim… thay vì luôn chỉ ngang vào người hoặc con vật đứng cạnh. Góc giơ tay tối đa 120° để đầu chibi không che mất tay.
 - Sửa: đuôi bong bóng thoại cong ngược lên chui vào chữ khi có thẻ chữ to phía trên đẩy bong bóng xuống. Giờ đuôi luôn chĩa xuống, chỉ là mẩu ngắn khi bong bóng nằm thấp hơn đầu người nói. Chấm của bong bóng mây cũng vậy.
 
@@ -386,3 +386,6 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 - **Nằm** (`[lie]`, "nằm xuống"): cả người nằm ngang, đầu quay theo hướng nhìn. Chó con thì nằm phục, co chân.
 - **Ôm** (`[hug]`, "ôm", "welcome home"): bước tới người đứng gần nhất và vòng hai tay ôm. Nếu cả hai cùng ôm thì gặp nhau ở giữa.
 - Bàn chải và thìa vẽ cho kiểu nhân vật dễ thương; ở các kiểu khác chỉ có động tác tay.
+- **Ôm đúng người:** nếu câu thoại gọi tên ai ("Daddy! Welcome home!") thì ôm người đó, không thì ôm người đứng gần nhất.
+- **Đặt chỗ bằng tay** (`at` của nhân vật trong cảnh, 0..1 bề ngang): nhân vật đứng yên ở đó, không bị xếp lại theo các cảnh trước. Dùng để đặt nhân vật nằm đúng trên cái giường của ảnh nền.
+- Khi nằm, bong bóng thoại và hiệu ứng chỉ đúng vào cái đầu đã nằm ngang.
