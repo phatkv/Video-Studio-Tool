@@ -87,7 +87,9 @@ function stPose(act,t,f,ctx){const p={lean:0,tilt:0,armL:[-12,12],armR:[12,-12],
   case'nod':{p.nod=6*sn(t*7);p.eyes='happy';p.mouth='smile';break}
   case'bow':{const k=Math.min(1,t*2.2)*(t<1.6?1:Math.max(0,1-(t-1.6)*2));p.lean=-0;p.bow=k;p.armL=[-6,0];p.armR=[6,0];p.eyes='closed';break}
   case'think':{p.armR=[20,145];p.armL=[-25,95];p.tilt=9;p.eyes='up';p.mouth='flat';p.brow=1;break}
-  case'point':{const d=ctx&&ctx.toward||f;if(d>0)p.armR=[84,-8];else p.armL=[-84,8];p.hands=d>0?'pointR':'pointL';p.mouth='open';break}
+  case'point':{/* ctx.aim: the arm's angle to a spot in the picture (the sun, a tree); otherwise sideways toward the others */
+   if(ctx&&ctx.aim!=null){/* at most 120° from straight down: higher, the short chibi arm hides behind the big head */const a=Math.max(-120,Math.min(120,ctx.aim)),d=a>=0?1:-1;if(d>0)p.armR=[Math.max(35,a),-4];else p.armL=[Math.min(-35,a),4];p.hands=d>0?'pointR':'pointL';p.mouth='open';break}
+   const d=ctx&&ctx.toward||f;if(d>0)p.armR=[84,-8];else p.armL=[-84,8];p.hands=d>0?'pointR':'pointL';p.mouth='open';break}
   case'sad':{p.tilt=-12;p.sh=.02;p.armL=[-4,0];p.armR=[4,0];p.eyes='sad';p.mouth='frown';p.brow=-1;p.dx=.004*sn(t*1.2);break}
   case'angry':{p.armL=[-42,100];p.armR=[42,-100];p.dx=.004*sn(t*40);p.eyes='angry';p.mouth='frown';p.brow=2;break}
   case'shrug':{const k=Math.min(1,t*3);p.armL=[-25,-85*k];p.armR=[25,85*k];p.sh=-.025*k;p.tilt=8*k;p.mouth='flat';p.brow=1;break}
@@ -519,10 +521,12 @@ function stickDraw(ctx,R,sc,lt){if(sc.bg.legacy)return stickDrawLg(ctx,R,sc,lt);
   else{if(act==='walk'||act==='run'){const q=Math.min(1,lt/mdur),from=x0-f*W*(act==='run'?.55:.3);x0=drMix(from,x0,q<1?q*(2-q):1)}moving=(act==='walk'||act==='run')&&lt<mdur;if(act==='walk'||act==='run')mvd=f}
   let a=moving?(act==='run'?'run':'walk'):act==='walk'||act==='run'?(isSp?'talk':'idle'):act;if(ch.dancer&&a==='idle')a='dance';if(gw&&!moving&&['stroll','idle','talk'].includes(a)&&(!c.act||['auto','idle','talk','stroll'].includes(c.act))&&!stOff(x0/W)){a='stroll';fdir=gw.dir}
   let kk=Math.min(1,lt/.3);if(RE&&!isSp&&!moving&&a==='idle'&&(!c.act||c.act==='auto')&&lt>=RE.t0){a=RE.act;kk=Math.min(1,(lt-RE.t0)/.35)}
-  const pose=stMixPose((lt<.4&&stPrevPose(sc,c.id,fdir))||stPose('idle',lt+i,fdir),stPose(a,lt,fdir,{toward:sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):f}),kk);
-  pose.yaw=a==='stroll'?gw.dir*.75:stTurn(moving,lt,mdur,fdir,isSp?stTowardOthers(xs,i):sp>=0?Math.sign(xs[sp]-xs[i]):0);
+  /* c.aim {x,y} (0..1 of the frame): point at that spot, e.g. the sun in the window, and turn toward it */
+  const aimA=c.aim&&a==='point'?Math.atan2(c.aim.x*W-x0,c.aim.y*H-(gyc-FHc*.55))*180/Math.PI:null;if(aimA!=null)fdir=aimA>=0?1:-1;
+  const pose=stMixPose((lt<.4&&stPrevPose(sc,c.id,fdir))||stPose('idle',lt+i,fdir),stPose(a,lt,fdir,{toward:sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):f,aim:aimA}),kk);
+  pose.yaw=aimA!=null?fdir*.45:a==='stroll'?gw.dir*.75:stTurn(moving,lt,mdur,fdir,isSp?stTowardOthers(xs,i):sp>=0?Math.sign(xs[sp]-xs[i]):0);
   let mk=0;if(isSp&&vm&&vm.buf){const tt=lt-voStart(sc);if(tt>=0&&tt<vm.dur){const e=stEnv(vm);mk=e[Math.min(e.length-1,Math.floor(tt*30))]||0}}else if(isSp&&!vm){const tt=lt-.2,ed=Math.max(.5,estDur(sc.script||'')-.6);if(tt>0&&tt<ed)mk=Math.max(0,sn(tt*13))*.8}
-  const look=sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):a==='think'?.3:0,blink=((lt+i*1.7)%3.4)<.12,pop=b.enter?stEase((lt-i*.18)/.5):1;if(pop<=0)return;
+  const look=aimA!=null?fdir:sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):a==='think'?.3:0,blink=((lt+i*1.7)%3.4)<.12,pop=b.enter?stEase((lt-i*.18)/.5):1;if(pop<=0)return;
   ctx.save();if(pop<1){ctx.translate(x0,gyc);ctx.scale(pop,pop);ctx.translate(-x0,-gyc)}
   if(!stick&&place!=='none'){ctx.fillStyle='rgba(0,0,0,.16)';ctx.beginPath();ctx.ellipse(x0,gyc+FHc*.01,FHc*.2*(1-pose.jump*1.5),FHc*.03,0,0,7);ctx.fill()}
   const r=stCharacter(ctx,{cx:x0,gy:gyc,H:FHc,pose,lag:stLag(a==='stroll'?'loop':'',lt,mdur,a==='stroll'?gw.dir:mvd,a==='run',(pose.jump-stPose(a,Math.max(0,lt-.08),fdir,{toward:1}).jump)/.08),ch,boil,look,mk,blink,seed:i*101+7,t:lt+i*.7,act:a,prev3:(lt<.4&&stPrevAct(sc,c.id))||'idle',k3:kk,want:moving?fdir:sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):stTowardOthers(xs,i)});r.x0=x0;r.gy=gyc;r.fh=FHc;heads[i]=r;ctx.restore();

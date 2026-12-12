@@ -4681,8 +4681,8 @@ const ST_KW=[['stroll',/(đi dạo|dạo bộ|vừa đi vừa|cùng đi|đi cùn
  ['sleep',/(buồn ngủ|ngủ gật|ngủ quên|zzz|\bsleep)/i],['sit',/(ngồi|\bsit\b)/i],['point',/(nhìn kìa|ở kia|đây này|cái này|chỗ kia|\blook\b|over there|mẫu này)/i],['think',/(suy nghĩ|nghĩ xem|hmm|ừm|hình như|tại sao|vì sao|\bthink|wonder|\?)/i]];
 const ST_TAG={'vẫy':'wave','chào':'wave','đi':'walk','chạy':'run','đi dạo':'stroll','dạo':'stroll','dạo bộ':'stroll','cùng đi':'stroll','vừa đi vừa nói':'stroll','đi dạo sang trái':'stroll','đi dạo sang phải':'stroll','nhảy':'jump','hoan hô':'cheer','vui':'cheer','múa':'dance','nhảy múa':'dance','vỗ tay':'clap','gật':'nod','gật đầu':'nod','cúi chào':'bow','cúi':'bow','nghĩ':'think','suy nghĩ':'think','chỉ':'point',
  'buồn':'sad','khóc':'sad','giận':'angry','tức':'angry','nhún vai':'shrug','ngạc nhiên':'surprise','bất ngờ':'surprise','sợ':'scared','ôm mặt':'facepalm','cười':'laugh','ngủ':'sleep','ngủ gật':'sleep','ngồi':'sit','đứng':'idle','nói':'talk'};
-const ST_PLACES=[['auto','Tự chọn theo kịch bản'],['park','Công viên'],['street','Đường phố'],['home','Phòng khách'],['office','Văn phòng'],['school','Lớp học'],['cafe','Quán cà phê'],['shop','Cửa hàng'],['kitchen','Nhà bếp'],['forest','Khu rừng'],['beach','Bãi biển'],['night','Phố đêm'],['none','Giấy trắng'],['media','Ảnh / video của bạn']];
-const ST_PLACE_KW=[['beach',/(biển|bãi biển|beach)/i],['cafe',/(cà phê|cafe|coffee|trà sữa)/i],['shop',/(cửa hàng|shop|chốt đơn|khách hàng|mua hàng|giá bao nhiêu|sale)/i],['kitchen',/(bếp|nấu|món ăn|cơm|kitchen|cook)/i],
+const ST_PLACES=[['auto','Tự chọn theo kịch bản'],['park','Công viên'],['street','Đường phố'],['home','Phòng khách'],['office','Văn phòng'],['school','Lớp học'],['cafe','Quán cà phê'],['shop','Cửa hàng'],['kitchen','Nhà bếp'],['bedroom','Phòng ngủ'],['bedtime','Phòng ngủ ban đêm'],['bathroom','Phòng tắm'],['forest','Khu rừng'],['beach','Bãi biển'],['night','Phố đêm'],['none','Giấy trắng'],['media','Ảnh / video của bạn']];
+const ST_PLACE_KW=[['beach',/(biển|bãi biển|beach)/i],['cafe',/(cà phê|cafe|coffee|trà sữa)/i],['shop',/(cửa hàng|shop|chốt đơn|khách hàng|mua hàng|giá bao nhiêu|sale)/i],['bathroom',/(phòng tắm|nhà tắm|bathroom|bath time)/i],['bedtime',/(giờ đi ngủ|bedtime|bedroom at night)/i],['bedroom',/(phòng ngủ|bedroom)/i],['kitchen',/(bếp|nấu|món ăn|cơm|kitchen|cook)/i],
  ['office',/(văn phòng|công ty|sếp|họp|deadline|office|boss)/i],['school',/(lớp học|trường|cô giáo|thầy giáo|bài tập|kiểm tra|school|teacher)/i],['forest',/(rừng|cổ tích|ngày xửa|forest)/i],['park',/(công viên|ghế đá|hồ|bờ hồ|sông|bờ sông|suối|vườn|bãi cỏ|cánh đồng|lake|river|pond|garden|meadow|field|park)/i],['street',/(đường|phố|xe|street|road)/i],['home',/(nhà|phòng|home|house|bedroom|living room)/i],['night',/(ban đêm|buổi tối|đêm nay|tối nay|night)/i]];
 const ST_ACC=['cap','bow','glasses','tie','none','hair'];
 const ST_LOOKS=[['cute','Dễ thương (chibi, cho bé)'],['3d','3D (người, thú, robot)'],['cartoon','Hoạt hình thường'],['stick','Người que']];
@@ -4692,7 +4692,7 @@ const ST_PANTS=['#3b4a6b','#2d2d35','#5b6b3a','#6b4a3b','#1f3a5f'];
 const ST_HAIRCOL=['#2b1d16','#4a2f20','#1a1a1a','#7a4a24','#b8862e'];
 /* ready-made characters: kids, grown-ups and animals (all drawn in the cute style) */
 /* body proportions per age: height factor, head radius, limb lengths */
-const ST_AGE={baby:{k:.64,r:.33,L:{tor:.12,ua:.065,fa:.055,th:.05,sh:.045}},toddler:{k:.8,r:.3,L:{tor:.13,ua:.075,fa:.065,th:.06,sh:.055}},kid:{k:1,r:.27,L:{tor:.15,ua:.085,fa:.075,th:.075,sh:.065}},teen:{k:1.06,r:.24,L:{tor:.17,ua:.095,fa:.08,th:.09,sh:.08}},adult:{k:1.14,r:.22,L:{tor:.2,ua:.105,fa:.09,th:.1,sh:.09}},elder:{k:1.06,r:.22,L:{tor:.18,ua:.1,fa:.085,th:.095,sh:.085}}};
+const ST_AGE={baby:{k:.64,r:.33,L:{tor:.12,ua:.065,fa:.055,th:.05,sh:.045}},toddler:{k:.8,r:.3,L:{tor:.13,ua:.075,fa:.065,th:.06,sh:.055}},kid:{k:1,r:.27,L:{tor:.15,ua:.085,fa:.075,th:.075,sh:.065}},teen:{k:1.06,r:.24,L:{tor:.17,ua:.095,fa:.08,th:.09,sh:.08}},adult:{k:1.3,r:.2,L:{tor:.2,ua:.105,fa:.09,th:.1,sh:.09}},elder:{k:1.2,r:.2,L:{tor:.18,ua:.1,fa:.085,th:.095,sh:.085}}};
 const ST_PRESETS=[['boy','Bé trai',{gender:'m',adult:0,hair:'tuft',hairCol:'#2b1d16',acc:'cap',color:'#7ec8ff',pants:'#5b7fd6',skin:'#f6d2b4'}],['girl','Bé gái',{gender:'f',adult:0,hair:'pigtails',hairCol:'#5a3a2a',acc:'bow',color:'#ff8fab',pants:'#7a6bd1',skin:'#f6d2b4'}],
  ['boy2','Bé trai đeo kính',{gender:'m',adult:0,hair:'curly',hairCol:'#4a2f20',acc:'glasses',color:'#ffd166',pants:'#4fb3a5',skin:'#eebf98'}],['girl2','Bé gái tai thỏ',{gender:'f',adult:0,hair:'bangs',hairCol:'#2b1d16',acc:'bunny',color:'#c3a6ff',pants:'#e08aa8',skin:'#f6d2b4'}],
  ['mom','Mẹ',{gender:'f',adult:1,hair:'bun',hairCol:'#3b2418',acc:'none',color:'#ff9fb8',pants:'#6b5bd1',skin:'#f6d2b4'}],['dad','Bố',{gender:'m',adult:1,hair:'short',hairCol:'#2b1d16',acc:'tie',color:'#8fd3ff',pants:'#3b4a6b',skin:'#eebf98'}],
@@ -4748,14 +4748,16 @@ function stPose(act,t,f,ctx){const p={lean:0,tilt:0,armL:[-12,12],armR:[12,-12],
   case'walk':case'run':case'stroll':{const run=act==='run',sp=run?11:7,ph=t*sp,s2=sn(ph),LA=run?.95:.6,lL=LA*Math.max(0,s2)**1.4,lR=LA*Math.max(0,-s2)**1.4;
    const SA=run?38:22,KB=run?62:26;p.legL=[SA*s2*f,-KB*Math.max(0,-cs(ph))*f,.25*lL];p.legR=[-SA*s2*f,-KB*Math.max(0,cs(ph))*f,.25*lR];
    p.armL=[-6-(run?36:18)*s2*f,(run?80:18)*f];p.armR=[6+(run?36:18)*s2*f,(run?80:18)*f];p.jump=(run?.03:.012)*Math.abs(s2);p.lean=-(run?7:2)*f;p.tilt=(run?3:2.5)*sn(ph);p.dx+=(run?.004:.003)*sn(ph);if(run)p.mouth='open';break}
-  case'jump':{const c=(t*1.4)%1,air=c<.55?sn(c/.55*Math.PI):0,g=(c-.55)/.45,cr=c<.55?0:g<.3?1-g/.3:g>.7?(g-.7)/.3:0;p.jump=air*.22;p.armL=[-150*air-14*(1-air)+10*cr,-10];p.armR=[150*air+14*(1-air)-10*cr,10];p.legL=[-15*air-24*cr,-40*air+44*cr];p.legR=[15*air+24*cr,40*air-44*cr];p.lean=0;p.eyes=air>.2?'happy':'open';p.mouth='open';break}
+  case'jump':{const c=(t*1.4)%1,air=c<.55?sn(c/.55*Math.PI):0,g=(c-.55)/.45,cr=c<.55?0:g<.3?1-g/.3:g>.7?(g-.7)/.3:0;p.jump=air*.2;p.armL=[-14-118*air-16*cr,-18*air+24*cr];p.armR=[14+118*air+16*cr,18*air-24*cr];p.legL=[-6*air-12*cr,12*air+22*cr,.5*air+.45*cr];p.legR=[6*air+12*cr,-12*air-22*cr,.5*air+.45*cr];p.lean=0;p.eyes=air>.2?'happy':'open';p.mouth='open';break}
   case'cheer':{const k=sn(t*8);p.armL=[-150+8*k,22];p.armR=[150-8*k,-22];p.jump=.035*Math.abs(sn(t*6));p.eyes='happy';p.mouth='open';break}
   case'dance':{const k=sn(t*5);p.armL=[-120+50*k,-40];p.armR=[120+50*k,40];p.dx=.025*k;p.lean=8*k;p.legL=[-12+10*k,0];p.legR=[12+10*k,0];p.jump=.015*Math.abs(cs(t*5));p.eyes='happy';p.mouth='open';break}
   case'clap':{const k=Math.abs(sn(t*9));p.armL=[-4,112-34*k];p.armR=[4,-112+34*k];p.eyes='happy';p.mouth='open';p.jump=.006*k;break}
   case'nod':{p.nod=6*sn(t*7);p.eyes='happy';p.mouth='smile';break}
   case'bow':{const k=Math.min(1,t*2.2)*(t<1.6?1:Math.max(0,1-(t-1.6)*2));p.lean=-0;p.bow=k;p.armL=[-6,0];p.armR=[6,0];p.eyes='closed';break}
   case'think':{p.armR=[20,145];p.armL=[-25,95];p.tilt=9;p.eyes='up';p.mouth='flat';p.brow=1;break}
-  case'point':{const d=ctx&&ctx.toward||f;if(d>0)p.armR=[84,-8];else p.armL=[-84,8];p.hands=d>0?'pointR':'pointL';p.mouth='open';break}
+  case'point':{/* ctx.aim: the arm's angle to a spot in the picture (the sun, a tree); otherwise sideways toward the others */
+   if(ctx&&ctx.aim!=null){/* at most 120° from straight down: higher, the short chibi arm hides behind the big head */const a=Math.max(-120,Math.min(120,ctx.aim)),d=a>=0?1:-1;if(d>0)p.armR=[Math.max(35,a),-4];else p.armL=[Math.min(-35,a),4];p.hands=d>0?'pointR':'pointL';p.mouth='open';break}
+   const d=ctx&&ctx.toward||f;if(d>0)p.armR=[84,-8];else p.armL=[-84,8];p.hands=d>0?'pointR':'pointL';p.mouth='open';break}
   case'sad':{p.tilt=-12;p.sh=.02;p.armL=[-4,0];p.armR=[4,0];p.eyes='sad';p.mouth='frown';p.brow=-1;p.dx=.004*sn(t*1.2);break}
   case'angry':{p.armL=[-42,100];p.armR=[42,-100];p.dx=.004*sn(t*40);p.eyes='angry';p.mouth='frown';p.brow=2;break}
   case'shrug':{const k=Math.min(1,t*3);p.armL=[-25,-85*k];p.armR=[25,85*k];p.sh=-.025*k;p.tilt=8*k;p.mouth='flat';p.brow=1;break}
@@ -4851,6 +4853,7 @@ function stCharacter(x,o){const{cx,gy,H,pose:p,ch,boil,look,mk,blink,seed}=o,loo
  if(fig){const base=ST_SPR[fig],ready=v=>v&&!v.then,fid=fig===ch.sprite?clFrame(ch,o):fig;let sp=ST_SPR[fid];if(!sp)stSprite(fid,fig).then(()=>{dirty=true});if(!ready(sp))sp=base;if(ready(sp))return stSpriteDraw(x,{...o,H:o.H*stSizeOf(ch),baseDir:ready(base)?base.dir:null},sp);if(!base)stSprite(fig).then(()=>{dirty=true})}
  if(look2==='3d')return st3Draw(x,o);
  if(look2==='stick')return stStick(x,{...o,photo});
+ if(look2==='cute'&&ch.species==='dog'&&!ch.outfit&&!photo)return stCuteDog(x,o);
  if(look2==='cute')return stCute(x,{...o,photo});
  const r=H*(photo?.17:.135),J0=stJoints(cx,gy,H,p,r),ol='#2a2230',skin=photo?photo.skin:ch.skin||ST_SKIN[1],shirt=ch.color||'#ff3d6e',pants=ch.pants||ST_PANTS[0],lw=H*.072;x.save();
  const ang0=Math.atan2(J0.chest[0]-J0.hip[0],-(J0.chest[1]-J0.hip[1])),px=cs(ang0),py=sn(ang0),so=H*.115,ho=H*.05,mv=(P,k)=>[P[0]+px*k,P[1]+py*k];
@@ -5053,6 +5056,7 @@ function stRect(x,a,b,w,h,c,r){x.fillStyle=c;if(r){x.beginPath();x.roundRect(a,b
 function stTree(x,tx,gy,s,c1,c2){stRect(x,tx-s*.07,gy-s*.9,s*.14,s*.9,'#7a5236');x.fillStyle=c1;for(const[a,b,r]of[[0,-1.05,.5],[-.32,-.85,.38],[.34,-.88,.4],[0,-1.35,.36]]){x.beginPath();x.arc(tx+a*s,gy+b*s,r*s,0,7);x.fill()}x.fillStyle=c2;x.beginPath();x.arc(tx+.18*s,gy-1.18*s,.2*s,0,7);x.fill()}
 function stWindowCity(x,a,b,w,h,night){stRect(x,a,b,w,h,night?'#1d2a44':'#bfe3ff');for(let i=0;i<6;i++){const bw=w/6,bh=h*(.35+((i*37)%5)/10);stRect(x,a+i*bw,b+h-bh,bw*.9,bh,night?'#2f3b5a':'#8fb3cf')}x.strokeStyle='#fff';x.lineWidth=Math.max(3,w*.02);x.strokeRect(a,b,w,h);x.beginPath();x.moveTo(a+w/2,b);x.lineTo(a+w/2,b+h);x.moveTo(a,b+h/2);x.lineTo(a+w,b+h/2);x.stroke()}
 function stSetFar(place,W,H,gy){const c=drC(W,H),x=c.getContext('2d'),S=Math.min(W,H);x.lineCap='round';x.lineJoin='round';
+ if(ST_ROOMS.includes(place)){stRoomFar(x,place,W,H,gy,S);return c}
  switch(place){
   case'park':{stSky(x,W,H,'#86ceff','#e8f7ff');x.fillStyle='#ffe066';x.beginPath();x.arc(W*.82,H*.12,S*.08,0,7);x.fill();x.fillStyle='#a8dd8c';x.beginPath();x.ellipse(W*.25,gy,W*.6,H*.14,0,Math.PI,0);x.fill();x.fillStyle='#93d07a';x.beginPath();x.ellipse(W*.85,gy,W*.55,H*.11,0,Math.PI,0);x.fill();
    for(const[tx,s]of[[.08,.2],[.92,.22],[.62,.14]])stTree(x,W*tx,gy-H*.01,S*s,'#3fae5a','#5cc271');break}
@@ -5079,6 +5083,7 @@ function stSetFar(place,W,H,gy){const c=drC(W,H),x=c.getContext('2d'),S=Math.min
   default:{stSky(x,W,H,'#9fd8ff','#f2fbff')}}
  return c}
 function stSetNear(place,W,H,gy){const c=drC(W,H),x=c.getContext('2d'),S=Math.min(W,H);
+ if(ST_ROOMS.includes(place)){stRoomNear(x,place,W,H,gy,S);return c}
  const ground={park:['#7cc96b','#6ab85a'],street:['#b0b7c3','#9aa3b1'],night:['#3a3f5c','#2c304a'],beach:['#f6dfa8','#ecd08f'],forest:['#6fb36f','#5ea35e'],home:['#c08a5a','#a8764a'],office:['#cfd8dc','#b0bec5'],school:['#d7b48a','#c49f74'],cafe:['#8d5a3b','#7a4b30'],shop:['#e0e0e0','#cfcfcf'],kitchen:['#eceff1','#cfd8dc'],none:['#fbfaf6','#fbfaf6']}[place]||['#7cc96b','#6ab85a'];
  stRect(x,0,gy,W,H-gy,ground[0]);stRect(x,0,gy,W,H*.012,ground[1]);
  if(place==='home'||place==='school'||place==='cafe'||place==='office')for(let i=0;i<W;i+=W*.12){x.fillStyle='rgba(0,0,0,.05)';x.fillRect(i,gy,2,H-gy)}
@@ -5098,6 +5103,7 @@ function stSetNear(place,W,H,gy){const c=drC(W,H),x=c.getContext('2d'),S=Math.mi
  if(place==='forest'){for(let i=0;i<6;i++){const mx=W*((i*.19+.05)%1),my=gy+H*(.03+(i%3)*.02);stRect(x,mx-S*.006,my-S*.025,S*.012,S*.025,'#fff8e1');x.fillStyle='#e53935';x.beginPath();x.arc(mx,my-S*.025,S*.022,Math.PI,0);x.fill()}}
  return c}
 function stSetLive(x,place,W,H,gy,t){const S=Math.min(W,H);
+ if(ST_ROOMS.includes(place)){stRoomLive(x,place,W,H,gy,t);return}
  {const kind={park:'petal',forest:'leaf',beach:'bubble',home:'dust',office:'dust',school:'dust',cafe:'dust',shop:'dust',kitchen:'dust',street:'petal'}[place];if(kind){for(let i=0;i<14;i++){const R=drRng(i*13+5),sp=.04+R()*.05,ph=(t*sp+R())%1;let px,py;
   if(kind==='bubble'){px=R()*W+sn(t*1.5+i)*S*.02;py=gy-ph*H*.7;x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=S*.003;x.beginPath();x.arc(px,py,S*(.008+R()*.01),0,7);x.stroke();continue}
   px=((R()*W+t*S*(kind==='dust'?.01:.06)*(.5+R()))%(W*1.1))-W*.05;py=kind==='dust'?H*(.15+R()*.6)+sn(t*.8+i)*H*.02:ph*gy*1.05;
@@ -5183,14 +5189,19 @@ function stickDraw(ctx,R,sc,lt){if(sc.bg.legacy)return stickDrawLg(ctx,R,sc,lt);
   else{if(act==='walk'||act==='run'){const q=Math.min(1,lt/mdur),from=x0-f*W*(act==='run'?.55:.3);x0=drMix(from,x0,q<1?q*(2-q):1)}moving=(act==='walk'||act==='run')&&lt<mdur;if(act==='walk'||act==='run')mvd=f}
   let a=moving?(act==='run'?'run':'walk'):act==='walk'||act==='run'?(isSp?'talk':'idle'):act;if(ch.dancer&&a==='idle')a='dance';if(gw&&!moving&&['stroll','idle','talk'].includes(a)&&(!c.act||['auto','idle','talk','stroll'].includes(c.act))&&!stOff(x0/W)){a='stroll';fdir=gw.dir}
   let kk=Math.min(1,lt/.3);if(RE&&!isSp&&!moving&&a==='idle'&&(!c.act||c.act==='auto')&&lt>=RE.t0){a=RE.act;kk=Math.min(1,(lt-RE.t0)/.35)}
-  const pose=stMixPose((lt<.4&&stPrevPose(sc,c.id,fdir))||stPose('idle',lt+i,fdir),stPose(a,lt,fdir,{toward:sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):f}),kk);
-  pose.yaw=a==='stroll'?gw.dir*.75:stTurn(moving,lt,mdur,fdir,isSp?stTowardOthers(xs,i):sp>=0?Math.sign(xs[sp]-xs[i]):0);
+  /* c.aim {x,y} (0..1 of the frame): point at that spot, e.g. the sun in the window, and turn toward it */
+  const aimA=c.aim&&a==='point'?Math.atan2(c.aim.x*W-x0,c.aim.y*H-(gyc-FHc*.55))*180/Math.PI:null;if(aimA!=null)fdir=aimA>=0?1:-1;
+  const pose=stMixPose((lt<.4&&stPrevPose(sc,c.id,fdir))||stPose('idle',lt+i,fdir),stPose(a,lt,fdir,{toward:sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):f,aim:aimA}),kk);
+  pose.yaw=aimA!=null?fdir*.45:a==='stroll'?gw.dir*.75:stTurn(moving,lt,mdur,fdir,isSp?stTowardOthers(xs,i):sp>=0?Math.sign(xs[sp]-xs[i]):0);
   let mk=0;if(isSp&&vm&&vm.buf){const tt=lt-voStart(sc);if(tt>=0&&tt<vm.dur){const e=stEnv(vm);mk=e[Math.min(e.length-1,Math.floor(tt*30))]||0}}else if(isSp&&!vm){const tt=lt-.2,ed=Math.max(.5,estDur(sc.script||'')-.6);if(tt>0&&tt<ed)mk=Math.max(0,sn(tt*13))*.8}
-  const look=sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):a==='think'?.3:0,blink=((lt+i*1.7)%3.4)<.12,pop=b.enter?stEase((lt-i*.18)/.5):1;if(pop<=0)return;
+  const look=aimA!=null?fdir:sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):a==='think'?.3:0,blink=((lt+i*1.7)%3.4)<.12,pop=b.enter?stEase((lt-i*.18)/.5):1;if(pop<=0)return;
   ctx.save();if(pop<1){ctx.translate(x0,gyc);ctx.scale(pop,pop);ctx.translate(-x0,-gyc)}
   if(!stick&&place!=='none'){ctx.fillStyle='rgba(0,0,0,.16)';ctx.beginPath();ctx.ellipse(x0,gyc+FHc*.01,FHc*.2*(1-pose.jump*1.5),FHc*.03,0,0,7);ctx.fill()}
   const r=stCharacter(ctx,{cx:x0,gy:gyc,H:FHc,pose,lag:stLag(a==='stroll'?'loop':'',lt,mdur,a==='stroll'?gw.dir:mvd,a==='run',(pose.jump-stPose(a,Math.max(0,lt-.08),fdir,{toward:1}).jump)/.08),ch,boil,look,mk,blink,seed:i*101+7,t:lt+i*.7,act:a,prev3:(lt<.4&&stPrevAct(sc,c.id))||'idle',k3:kk,want:moving?fdir:sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):stTowardOthers(xs,i)});r.x0=x0;r.gy=gyc;r.fh=FHc;heads[i]=r;ctx.restore();
   const fxk=b.ending?'confetti':b.title?(i%2?'wave':'jump'):isSp&&b.mood==='love'?'love':['cheer','clap','laugh','surprise','sad','angry','scared','facepalm','dance','sleep','jump','shrug'].includes(a)?a:isSp&&a==='think'?'think':'';if(fxk)fxList.push([fxk,r,i])});
+ /* a painted background can have a foreground: everything below bgFront (0..1 of the height, e.g. a dining table)
+    is drawn again over the cast, so people stand behind the table instead of on it */
+ if(place==='media'&&b.bgFront>0&&MEDIA[b.bgMedia]){const m=MEDIA[b.bgMedia],el=m.el,mw=m.w||el.videoWidth,mh=m.h||el.videoHeight,s=Math.max(W/mw,H/mh);ctx.save();ctx.beginPath();ctx.rect(-W,H*b.bgFront,W*3,H*2);ctx.clip();if(z>1.2)ctx.filter=`blur(${3*(R.scale||1)}px)`;ctx.drawImage(m.exFrame||el,(W-mw*s)/2,(H-mh*s)/2,mw*s,mh*s);ctx.filter='none';ctx.restore()}
  for(const[kd,r,i]of fxList)stFx(ctx,kd,r.head,r.r,lt,FH,i*31+7);
  ctx.restore();
  /* soft vignette */
@@ -5214,8 +5225,8 @@ function stParse(raw){const lines=[];let cast=null,place='',title='';for(const l
  m=l.match(/^([\p{L}][\p{L}\p{N} .'’-]{0,23}?)\s*(\[[^\]]+\])?\s*:\s*(.+)$/u);if(m){const tags=stTags((m[2]||'')+' '+m[3]);lines.push({kind:'say',name:m[1].trim(),text:stClean(m[3]),tags,raw:m[3],card:stCard(m[3])});continue}
  lines.push({kind:'narr',text:stClean(l),tags:stTags(l),card:stCard(l)})}return{lines,cast,place,title}}
 function stPlaceOf(raw,sel){if(sel&&sel!=='auto')return sel;const r=String(raw||'');for(const[p,re]of ST_PLACE_KW)if(re.test(r))return p;return 'park'}
-const ST_ADULT=/^(mẹ|má|bố|ba|cha|cô|thầy|bác|ông|bà|sếp|chị|anh|chú|dì|thím|mợ|cậu|phóng viên|giáo viên|bác sĩ|cô giáo|thầy giáo|chị chủ|khách)(\s|$)/i;
-function stLookFor(c,i,R){const g=c.gender||'';if(c.age==null&&!c.preset){const nm=(c.name||'').toLowerCase();if(/^(bé sơ sinh|sơ sinh|em bé|baby|bé bi|bé na)(\s|$)/.test(nm))c.age='toddler';else if(/^(ông|bà|cụ)(\s|$)/.test(nm))c.age='elder';else if(/^(anh|chị)(\s|$)/.test(nm)&&!ST_ADULT.test(nm))c.age='teen'}if(c.adult==null)c.adult=ST_ADULT.test(c.name||'')?1:0;if(!c.skin)c.skin=ST_SKIN[Math.floor(R()*3)];if(!c.hair)c.hair=g==='f'?['long','bun','bob'][Math.floor(R()*3)]:g==='m'?['short','spiky','short','bald'][Math.floor(R()*4)]:ST_HAIR[Math.floor(R()*ST_HAIR.length)];
+const ST_ADULT=/^(mẹ|má|bố|ba|cha|cô|thầy|bác|ông|bà|sếp|chị|anh|chú|dì|thím|mợ|cậu|phóng viên|giáo viên|bác sĩ|cô giáo|thầy giáo|chị chủ|khách|mom|mommy|mum|mummy|mother|dad|daddy|father|grandma|grandpa|granny|grandmother|grandfather|teacher|doctor|aunt|uncle|mr|mrs|ms)(\s|$|\.)/i; // English names too: an English family cartoon drew Mom and Dad as kids
+function stLookFor(c,i,R){const g=c.gender||'';if(c.age==null&&!c.preset){const nm=(c.name||'').toLowerCase();if(/^(bé sơ sinh|sơ sinh|em bé|baby|bé bi|bé na)(\s|$)/.test(nm))c.age='toddler';else if(/^(ông|bà|cụ|grandma|grandpa|granny|grandmother|grandfather)(\s|$)/.test(nm))c.age='elder';else if(/^(anh|chị)(\s|$)/.test(nm)&&!ST_ADULT.test(nm))c.age='teen'}if(c.adult==null)c.adult=ST_ADULT.test(c.name||'')?1:0;if(!c.skin)c.skin=ST_SKIN[Math.floor(R()*3)];if(!c.hair)c.hair=g==='f'?['long','bun','bob'][Math.floor(R()*3)]:g==='m'?['short','spiky','short','bald'][Math.floor(R()*4)]:ST_HAIR[Math.floor(R()*ST_HAIR.length)];
  if(!c.hairCol)c.hairCol=c.age==='elder'?['#e0e0e0','#cfcfcf','#f1f1f1'][Math.floor(R()*3)]:ST_HAIRCOL[Math.floor(R()*ST_HAIRCOL.length)];if(!c.pants)c.pants=ST_PANTS[i%ST_PANTS.length];if(!c.look)c.look='cute';if(!c.acc)c.acc=c.look==='cute'?(g==='f'?['bow','bunny','cat','none'][i%4]:['cap','bear','none','cat'][i%4]):g==='f'?['bow','none','glasses'][i%3]:['cap','glasses','tie','none'][i%4];if(c.look==='cute'&&!c.hair2)c.hair=c.age==='elder'?(g==='f'?'bun':['short','bald'][Math.floor(R()*2)]):c.adult?(g==='f'?['bun','long','bob'][Math.floor(R()*3)]:['short','tuft','short'][Math.floor(R()*3)]):g==='f'?['pigtails','bangs','bun','curly'][Math.floor(R()*4)]:['tuft','bangs','curly','tuft'][Math.floor(R()*4)];if(c.adult&&c.look==='cute'&&['bunny','cat','bear'].includes(c.acc))c.acc=g==='f'?'none':'glasses';c.hair2=1;if(c.look==='cute'&&!c.cuteCol){c.color=['#ff8fab','#7ec8ff','#ffd166','#8fe3b0','#c3a6ff','#ffb38a'][i%6];c.pants=['#5b7fd6','#7a6bd1','#4fb3a5','#e08aa8'][i%4];c.cuteCol=1}}
 function stickBuild(raw,o={}){const d=stParse(raw);if(!d.lines.some(l=>l.kind!=='place'))throw new Error('Kịch bản trống');const names=[],castInfo={},castKind={},R=drRng(o.seed||Date.now()&0xffff);
  if(d.cast)d.cast.split(/[,;]/).forEach(x=>{const m=x.trim().match(/^(.+?)\s*\(([^)]*)\)\s*$/),name=(m?m[1]:x).trim();if(name){names.push(name);castInfo[name.toLowerCase()]=m?gOf(m[2]):'';if(m&&stAnimalOf(m[2]))castKind[name.toLowerCase()]=stAnimalOf(m[2])}});
@@ -5964,8 +5975,11 @@ function stBubbleDeco(x,sty,bx,by,bw,bh,f,lw,back){const[fill,ink]=ST_BCOL[sty];
  if(!back&&sty==='sparkle'){for(const[sx,sy,s,c]of[[bx+bw-f*.1,by+f*.05,f*.85,'#ffcf3f'],[bx+bw+f*.65,by+f*.85,f*.45,'#ffe68a'],[bx+f*.05,by+bh-f*.05,f*.6,'#ffcf3f'],[bx-f*.5,by+bh*.3,f*.35,'#9fdcff']]){x.beginPath();stStar4(x,sx,sy,s);x.fillStyle=c;x.fill()}}
  if(!back&&sty==='cat'){x.fillStyle='#f8a5c2';for(const dx of[-1,1]){x.beginPath();x.ellipse(bx+bw/2+dx*f*.55,by+bh-f*.32,f*.2,f*.12,0,0,7);x.globalAlpha*=.8;x.fill();x.globalAlpha/=.8}}}
 function stBubbleShape(x,sty,bx,by,bw,bh,f,hx,hy,W,H,lw){const soft=ST_BCUTE.has(sty)||sty==='round'||sty==='dark';
- const tail=(w0,len)=>{const tx=Math.min(bx+bw-f,Math.max(bx+f,hx)),ex=hx+(hx<tx?-f*.2:f*.2)*len,ey=hy-H*.035;x.moveTo(tx-f*w0,by+bh-1);
-  if(soft){/* a curly tail: bends toward the speaker */const mx=(tx+ex)/2,my=(by+bh+ey)/2,bend=(hx<tx?-1:1)*f*.5;x.quadraticCurveTo(mx-f*w0*.4+bend,my,ex,ey);x.quadraticCurveTo(mx+f*w0*.6+bend,my,tx+f*w0,by+bh-1)}
+ /* the tail always points down from the bubble. A card above can push the bubble down past the speaker's head
+    (user: "mũi tên bị cong lên" — the tail curled back up into the words); then it is a short stub toward the head. */
+ const low=hy-H*.035<by+bh+f*1.2;
+ const tail=(w0,len)=>{const tx=Math.min(bx+bw-f,Math.max(bx+f,hx)),ex=low?tx+(hx<tx?-f*.35:hx>tx?f*.35:0):hx+(hx<tx?-f*.2:f*.2)*len,ey=low?by+bh+f*1.1:hy-H*.035;x.moveTo(tx-f*w0,by+bh-1);
+  if(soft){/* a gently curved tail toward the speaker */const mx=(tx+ex)/2,my=(by+bh+ey)/2,bend=(hx<tx?-1:1)*f*Math.min(.3,(ey-by-bh)/(f*8));x.quadraticCurveTo(mx-f*w0*.4+bend,my,ex,ey);x.quadraticCurveTo(mx+f*w0*.6+bend,my,tx+f*w0,by+bh-1)}
   else{x.lineTo(ex,ey);x.lineTo(tx+f*w0,by+bh-1)}};
  x.lineJoin='round';x.lineCap='round';if(sty==='bunny'||sty==='cat')stBubbleDeco(x,sty,bx,by,bw,bh,f,lw*1.2,true);
  if(sty==='heart'&&hy-H*.035>by+bh+f){/* the tail is a little heart toward the speaker */const tx=Math.min(bx+bw-f,Math.max(bx+f,hx)),ex=(tx+hx)/2,ey=by+bh+(hy-H*.035-by-bh)*.55;
@@ -5976,7 +5990,7 @@ function stBubbleShape(x,sty,bx,by,bw,bh,f,hx,hy,W,H,lw){const soft=ST_BCUTE.has
   for(let i=0;i<=nx;i++){bumps.push([bx+bw*i/nx,by]);bumps.push([bx+bw*i/nx,by+bh])}for(let j=1;j<ny;j++){bumps.push([bx,by+bh*j/ny]);bumps.push([bx+bw,by+bh*j/ny])}
   x.save();x.shadowColor='rgba(0,0,0,.16)';x.shadowBlur=f*.5;x.shadowOffsetY=f*.15;x.beginPath();x.roundRect(bx,by,bw,bh,f*.4);x.fill();x.restore();
   for(const[cx,cy]of bumps){x.beginPath();x.arc(cx,cy,r,0,7);x.stroke()}for(const[cx,cy]of bumps){x.beginPath();x.arc(cx,cy,r-x.lineWidth*.6,0,7);x.fill()}x.beginPath();x.roundRect(bx,by,bw,bh,f*.4);x.fill();
-  for(const[k2,rr]of[[.3,.02],[.58,.013],[.8,.008]]){x.beginPath();x.arc(bx+bw/2+(hx-bx-bw/2)*(k2+.1),by+bh+r+(hy-H*.02-by-bh-r)*k2,S*rr,0,7);x.fill();x.stroke()}return}
+  for(const[k2,rr]of[[.3,.02],[.58,.013],[.8,.008]]){x.beginPath();x.arc(bx+bw/2+(hx-bx-bw/2)*(k2+.1),by+bh+r+Math.max(f*2.2,hy-H*.02-by-bh-r)*k2,S*rr,0,7);x.fill();x.stroke()}return}
  if(sty==='shout'){/* a burst round the words with one long spike toward the speaker */
   /* the spike ends at the speaker's head (at least a little below the burst) */
   const cx=bx+bw/2,cy=by+bh/2,rx=bw/2*1.16,ry=bh/2*1.45,n=22,ty=Math.max(hy-H*.03,cy+ry*1.3),aim=Math.atan2(ty-cy,hx-cx);x.beginPath();let used=false;
@@ -6485,6 +6499,93 @@ const rhymePanel=()=>{const cur=P.music.rhyme&&P.music.rhyme.id===P.music.media&
 let RH_BUSY=false;
 $('#pp').addEventListener('click',async e=>{const b=e.target.closest('[data-rhyme]');if(!b)return;e.stopImmediatePropagation();if(RH_BUSY)return;RH_BUSY=true;b.disabled=true;toast('Đang tạo nhạc…');
  try{await rhymeMusic(b.dataset.rhyme);toast('Đã thêm nhạc nền · bấm ▶ để nghe')}catch(z){toast('Không tạo được nhạc: '+(z.message||z))}finally{b.disabled=false;RH_BUSY=false}},true);
+/* ---------- home rooms for family cartoons: bedroom (day), bedtime (bedroom at night), bathroom ----------
+   Same three layers as the other places in p4e.js: stRoomFar = wall + window (behind everyone), stRoomNear = floor +
+   furniture (kept to the sides so the cast stands in the middle), stRoomLive = what moves (dust, stars, bubbles). */
+const ST_ROOMS=['bedroom','bedtime','bathroom'];
+function stRoomWindow(x,X,Y,w,h,night,S){stRect(x,X-S*.012,Y-S*.012,w+S*.024,h+S*.024,night?'#c5b8e8':'#fff',10);
+ if(night){const g=x.createLinearGradient(0,Y,0,Y+h);g.addColorStop(0,'#1b2350');g.addColorStop(1,'#3a3f7a');x.fillStyle=g;x.fillRect(X,Y,w,h);x.fillStyle='#fff6c8';x.beginPath();x.arc(X+w*.7,Y+h*.3,S*.045,0,7);x.fill();x.fillStyle='#1b2350';x.beginPath();x.arc(X+w*.7+S*.02,Y+h*.3-S*.012,S*.04,0,7);x.fill()}
+ else{const g=x.createLinearGradient(0,Y,0,Y+h);g.addColorStop(0,'#86ceff');g.addColorStop(1,'#dff3ff');x.fillStyle=g;x.fillRect(X,Y,w,h);x.fillStyle='#ffe066';x.beginPath();x.arc(X+w*.25,Y+h*.3,S*.04,0,7);x.fill();x.fillStyle='rgba(255,255,255,.95)';for(const[a,b,r]of[[.6,.45,.05],[.68,.42,.06],[.76,.46,.045]]){x.beginPath();x.arc(X+w*a,Y+h*b,S*r*.7,0,7);x.fill()}}
+ x.fillStyle=night?'#c5b8e8':'#fff';x.fillRect(X+w/2-S*.006,Y,S*.012,h);x.fillRect(X,Y+h/2-S*.006,w,S*.012)}
+function stRoomFar(x,place,W,H,gy,S){
+ if(place==='bathroom'){stRect(x,0,0,W,gy,'#e0f7fa');x.strokeStyle='rgba(120,190,200,.45)';x.lineWidth=2;for(let y=0;y<gy;y+=H*.06){x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke()}for(let i=0;i<W;i+=H*.06){x.beginPath();x.moveTo(i,0);x.lineTo(i,gy);x.stroke()}
+  x.fillStyle='#b3e5fc';x.beginPath();x.ellipse(W*.18,H*.22,W*.07,H*.11,0,0,7);x.fill();x.strokeStyle='#90a4ae';x.lineWidth=S*.008;x.stroke();x.fillStyle='rgba(255,255,255,.55)';x.beginPath();x.ellipse(W*.16,H*.19,W*.015,H*.04,-.4,0,7);x.fill();
+  stRect(x,W*.1,H*.36,W*.16,H*.012,'#90a4ae',4);stRect(x,W*.12,H*.31,W*.03,H*.05,'#ffab91',5);for(const[dx,col]of[[.125,'#f06292'],[.14,'#4fc3f7']])stRect(x,W*dx,H*.27,S*.006,H*.05,col,3);stRect(x,W*.2,H*.32,W*.035,H*.04,'#fff59d',6);
+  stRect(x,W*.78,H*.12,W*.012,H*.06,'#b0bec5');stRect(x,W*.74,H*.17,W*.09,H*.16,'#f48fb1',10);x.fillStyle='rgba(255,255,255,.4)';for(let k=0;k<3;k++)x.fillRect(W*.74,H*(.2+k*.04),W*.09,H*.01);return}
+ const night=place==='bedtime';stRect(x,0,0,W,gy,night?'#3d4275':'#f3e5f5');x.fillStyle=night?'rgba(255,255,255,.06)':'rgba(206,147,216,.35)';for(let r=0;r*H*.08<gy;r++)for(let i=(r%2)*W*.04;i<W;i+=W*.08){x.beginPath();x.arc(i,r*H*.08+H*.03,S*.007,0,7);x.fill()}
+ stRoomWindow(x,W*.08,H*.1,W*.26,H*.25,night,S);x.fillStyle=night?'#5c4b8a':'#f48fb1';for(const cx of[.055,.345]){x.beginPath();x.moveTo(W*cx,H*.07);x.lineTo(W*(cx+.04),H*.07);x.quadraticCurveTo(W*(cx+.01),H*.25,W*(cx+.03),H*.4);x.lineTo(W*(cx-.01),H*.4);x.closePath();x.fill()}
+ stRect(x,W*.6,H*.12,W*.12,H*.13,night?'#6b5f9e':'#fff',6);stRect(x,W*.61,H*.135,W*.1,H*.1,night?'#4a417a':'#fff3e0',4);x.fillStyle=night?'#ffe58a':'#ffb74d';x.beginPath();for(let k=0;k<10;k++){const a=k*Math.PI/5-Math.PI/2,r=(k%2?.4:1)*S*.035;x.lineTo(W*.66+Math.cos(a)*r,H*.185+Math.sin(a)*r)}x.closePath();x.fill();
+ stRect(x,W*.78,H*.3,W*.16,H*.012,night?'#8d7fbf':'#a1887f',4);for(const[dx,col]of[[.8,'#ef9a9a'],[.84,'#81d4fa'],[.88,'#fff59d']])stRect(x,W*dx,H*.255,W*.03,H*.045,col,4);
+ if(night){const g=x.createRadialGradient(W*.06,gy-H*.2,0,W*.06,gy-H*.2,S*.35);g.addColorStop(0,'rgba(255,214,130,.35)');g.addColorStop(1,'rgba(255,214,130,0)');x.fillStyle=g;x.fillRect(0,0,W,gy)}}
+function stRoomNear(x,place,W,H,gy,S){
+ if(place==='bathroom'){stRect(x,0,gy,W,H-gy,'#b2ebf2');x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=2;for(let i=0;i<W;i+=W*.06){x.beginPath();x.moveTo(i,gy);x.lineTo(i,H);x.stroke()}stRect(x,0,gy,W,H*.012,'#80deea');
+  stRect(x,W*.05,gy-H*.2,W*.04,H*.2,'#eceff1',8);stRect(x,W*.015,gy-H*.25,W*.11,H*.06,'#fff',14);x.strokeStyle='#b0bec5';x.lineWidth=S*.005;x.strokeRect(W*.015,gy-H*.25,W*.11,H*.06);stRect(x,W*.065,gy-H*.28,S*.008,H*.03,'#90a4ae');
+  stRect(x,W*.68,gy-H*.17,W*.31,H*.17,'#fff',30);x.strokeStyle='#cfd8dc';x.lineWidth=S*.006;x.beginPath();x.moveTo(W*.69,gy-H*.135);x.lineTo(W*.98,gy-H*.135);x.stroke();for(const fx of[.71,.96])stRect(x,W*fx,gy-H*.01,W*.012,H*.02,'#ffca28',4);
+  x.fillStyle='rgba(255,255,255,.95)';for(let i=0;i<9;i++){x.beginPath();x.arc(W*(.7+i*.033),gy-H*(.17+(i%3)*.012),S*(.022+(i%2)*.01),0,7);x.fill()}x.fillStyle='#ffd54f';x.beginPath();x.ellipse(W*.86,gy-H*.2,S*.022,S*.016,0,0,7);x.fill();x.beginPath();x.arc(W*.875,gy-H*.215,S*.012,0,7);x.fill();x.fillStyle='#ff8f00';x.beginPath();x.moveTo(W*.885,gy-H*.215);x.lineTo(W*.895,gy-H*.21);x.lineTo(W*.885,gy-H*.205);x.fill();return}
+ const night=place==='bedtime';stRect(x,0,gy,W,H-gy,night?'#5a4a6e':'#d7a86e');stRect(x,0,gy,W,H*.012,night?'#4a3c5c':'#c08a5a');x.fillStyle='rgba(0,0,0,.06)';for(let i=0;i<W;i+=W*.12)x.fillRect(i,gy,2,H-gy);
+ x.fillStyle=night?'#7e6ba8':'#ffcdd2';x.beginPath();x.ellipse(W*.5,gy+H*.07,W*.2,H*.05,0,0,7);x.fill();
+ stRect(x,W*.97,gy-H*.3,W*.025,H*.3,night?'#6d5a8f':'#bcaaa4',6);stRect(x,W*.66,gy-H*.1,W*.33,H*.1,night?'#4e4176':'#8d6e63',8);stRect(x,W*.66,gy-H*.16,W*.33,H*.07,'#fff',14);stRect(x,W*.73,gy-H*.17,W*.26,H*.085,night?'#5c6bc0':'#f48fb1',16);
+ stRect(x,W*.665,gy-H*.21,W*.07,H*.055,night?'#e8eaf6':'#fff8e1',18);
+ stRect(x,W*.02,gy-H*.12,W*.07,H*.12,night?'#6d5a8f':'#a1887f',6);stRect(x,W*.05,gy-H*.17,W*.008,H*.05,'#757575');x.fillStyle=night?'#ffe082':'#fff3c4';x.beginPath();x.moveTo(W*.03,gy-H*.17);x.lineTo(W*.08,gy-H*.17);x.lineTo(W*.07,gy-H*.21);x.lineTo(W*.04,gy-H*.21);x.closePath();x.fill();
+ if(night){const g=x.createRadialGradient(W*.055,gy-H*.18,0,W*.055,gy-H*.18,S*.18);g.addColorStop(0,'rgba(255,224,130,.5)');g.addColorStop(1,'rgba(255,224,130,0)');x.fillStyle=g;x.fillRect(0,gy-H*.4,W*.3,H*.4)}}
+function stRoomLive(x,place,W,H,gy,t){const S=Math.min(W,H);
+ if(place==='bathroom'){for(let i=0;i<16;i++){const R=drRng(i*7+11),ph=(t*(.05+R()*.05)+R())%1,px=W*(.68+R()*.3)+sn(t*1.4+i)*S*.02,py=gy-H*.16-ph*H*.55;x.globalAlpha=1-ph;x.strokeStyle='rgba(255,255,255,.9)';x.fillStyle='rgba(225,245,255,.35)';x.lineWidth=S*.003;x.beginPath();x.arc(px,py,S*(.008+R()*.012),0,7);x.fill();x.stroke()}x.globalAlpha=1;return}
+ if(place==='bedtime'){for(let i=0;i<14;i++){const R=drRng(i+21);x.globalAlpha=.3+.7*Math.abs(sn(t*1.6+i));x.fillStyle='#fff';const s=S*.004*(1+R());x.fillRect(W*(.08+R()*.26),H*(.1+R()*.25),s,s)}x.globalAlpha=1;return}
+ for(let i=0;i<10;i++){const R=drRng(i*13+5);x.fillStyle=`rgba(255,250,220,${.25+.35*Math.abs(sn(t*1.3+i))})`;x.beginPath();x.arc(((R()*W+t*S*.01)%(W*1.1))-W*.05,H*(.15+R()*.6)+sn(t*.8+i)*H*.02,S*.004,0,7);x.fill()}}
+/* ---------- chibi puppy: a real four-legged dog for the "cute" look ----------
+   The shared chibi body stands every animal up like a child; a dog drawn that way read as a bear in a bow tie.
+   This one stands on four stubby legs in a 3/4 view, faces whoever it looks at, wags, trots, hops and opens its
+   mouth when it talks. Returns {head, r} like stCute, so speech bubbles and effects anchor to its head. */
+function stCuteDog(x,o){const{cx,gy,ch,look,mk,blink}=o,p=o.pose||{},lt=o.t||0,act=o.act||'idle',H=o.H,u=H*.1,
+ f=(look||0)<-.05?-1:1,fur=ch.skin||'#f2d3a8',patch=ch.hairCol||'#b07a48',collar=ch.color||'#7ec8ff',ln=c=>stShade(c,.72),lw=Math.max(2,u*.09),
+ moving=['walk','run','stroll','dance'].includes(act),run=act==='run',air=Math.min(1,(p.jump||0)/.12),happy=p.eyes==='happy'||['cheer','jump','laugh','dance','clap'].includes(act);
+ const lift=(p.jump||0)*H*.75,bx=cx+(p.dx||0)*H*3,by=gy-lift-u*1.75,bob=moving?Math.abs(sn(lt*(run?14:9)))*u*.12:sn(lt*2.4)*u*.03;
+ const body=[bx,by-bob],hc=[bx+f*u*1.35,by-bob-u*1.55+(p.nod||0)*u*.04],hr=u*1.42;
+ const blob=(cxx,cyy,rx,ry,rot,fill)=>{x.fillStyle=fill;x.strokeStyle=ln(fill);x.lineWidth=lw;x.beginPath();x.ellipse(cxx,cyy,rx,ry,rot,0,7);x.fill();x.stroke()};
+ x.save();x.lineCap='round';x.lineJoin='round';
+ /* tail: wags faster when happy, curls up */
+ const wag=sn(lt*(happy?16:8))*(happy?.55:.35);x.save();x.translate(body[0]-f*u*1.45,body[1]-u*.35);x.scale(f,1);x.rotate(-.5+wag);
+ x.strokeStyle=ln(fur);x.lineWidth=u*.42;x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(-u*.55,-u*.25,-u*.55,-u*.85);x.stroke();x.strokeStyle=fur;x.lineWidth=u*.3;x.stroke();x.restore();
+ /* legs: far pair darker and behind the body, near pair in front; trot swing, stretch out in the air */
+ const leg=(lx,ph,near)=>{const sw=moving?sn(lt*(run?14:9)+ph)*(run?.45:.3):0,front=(lx-body[0])*f>0,st=air*(front?.55:-.55),a=(sw+st)*f,
+  top=[lx,body[1]+u*.35],len=u*1.15+lift*.0,foot=[lx+sn(a)*len,top[1]+cs(a)*len*(1-.15*air)],col=near?fur:stShade(fur,.86);
+  x.strokeStyle=ln(col);x.lineWidth=u*.62;x.beginPath();x.moveTo(top[0],top[1]);x.lineTo(foot[0],foot[1]);x.stroke();x.strokeStyle=col;x.lineWidth=u*.46;x.stroke();
+  blob(foot[0]+f*u*.08,foot[1]+u*.06,u*.3,u*.17,0,near?stShade(fur,1.04):stShade(fur,.86))};
+ leg(body[0]+f*u*.95,0,false);leg(body[0]-f*u*.7,Math.PI,false);
+ /* body: a soft round loaf with a cream belly and a brown patch on the back */
+ blob(body[0],body[1],u*1.55,u*.95,0,fur);
+ x.save();x.beginPath();x.ellipse(body[0],body[1],u*1.55,u*.95,0,0,7);x.clip();
+ x.fillStyle='#fff6ea';x.beginPath();x.ellipse(body[0]+f*u*.35,body[1]+u*.55,u*1.05,u*.5,0,0,7);x.fill();
+ x.fillStyle=patch;x.beginPath();x.ellipse(body[0]-f*u*.45,body[1]-u*.75,u*.7,u*.45,f*.2,0,7);x.fill();
+ x.fillStyle='rgba(255,255,255,.28)';x.beginPath();x.ellipse(body[0]-f*u*.2,body[1]-u*.45,u*.55,u*.18,0,0,7);x.fill();x.restore();
+ leg(body[0]+f*u*.6,Math.PI,true);leg(body[0]-f*u*1.0,0,true);
+ /* far ear behind the head */
+ const flop=sn(lt*5)*.08-air*.5;
+ const ear=(sx,near)=>{x.save();x.translate(hc[0]+sx*hr,hc[1]-hr*.5);x.scale(f,1);x.rotate((near?.35:-.35)+(near?flop:-flop));blob(0,hr*.42,hr*.26,hr*.52,0,near?patch:stShade(patch,.85));x.restore()};
+ ear(f*.55,false);
+ /* collar with a gold tag */
+ x.strokeStyle=ln(collar);x.lineWidth=u*.32;x.beginPath();x.arc(hc[0]-f*u*.25,hc[1]+hr*.55,hr*.62,Math.PI*.2,Math.PI*.8);x.stroke();x.strokeStyle=collar;x.lineWidth=u*.22;x.stroke();
+ blob(hc[0]-f*u*.25,hc[1]+hr*1.25,u*.13,u*.13,0,'#ffd166');
+ /* head: a big round puppy head, muzzle toward the facing side */
+ const g=x.createRadialGradient(hc[0]-hr*.3,hc[1]-hr*.35,hr*.1,hc[0],hc[1],hr*1.05);g.addColorStop(0,stShade(fur,1.08));g.addColorStop(1,fur);
+ x.fillStyle=g;x.strokeStyle=ln(fur);x.lineWidth=lw;x.beginPath();x.ellipse(hc[0],hc[1],hr*1.02,hr*.92,0,0,7);x.fill();x.stroke();
+ x.fillStyle=patch;x.globalAlpha=.85;x.beginPath();x.ellipse(hc[0]-f*hr*.45,hc[1]-hr*.4,hr*.35,hr*.3,f*.4,0,7);x.fill();x.globalAlpha=1;
+ const mz=[hc[0]+f*hr*.38,hc[1]+hr*.32];blob(mz[0],mz[1],hr*.46,hr*.33,0,'#fff6ea');
+ /* eyes: big and glossy, the far one a little smaller and closer to the muzzle */
+ for(const[ex,k]of[[-.08,1],[.46,.82]]){const ecx=hc[0]+f*hr*ex,ecy=hc[1]-hr*.12,ew=hr*.15*k,eh=hr*.2*k;x.strokeStyle='#2a1c24';x.lineWidth=Math.max(2.5,hr*.06);
+  if(blink||p.eyes==='closed'){x.beginPath();x.arc(ecx,ecy-eh*.2,ew*.9,.3,Math.PI-.3);x.stroke();continue}
+  if(happy){x.beginPath();x.arc(ecx,ecy+eh*.25,ew*.95,Math.PI+.35,-.35);x.stroke();continue}
+  x.fillStyle='#2a1c24';x.beginPath();x.ellipse(ecx,ecy,ew,eh,0,0,7);x.fill();x.fillStyle='#6b4226';x.beginPath();x.ellipse(ecx,ecy+eh*.3,ew*.7,eh*.5,0,0,7);x.fill();
+  x.fillStyle='#fff';x.beginPath();x.arc(ecx-ew*.3+f*ew*.1,ecy-eh*.38,ew*.38,0,7);x.fill();x.beginPath();x.arc(ecx+ew*.3,ecy+eh*.3,ew*.16,0,7);x.fill()}
+ /* cheeks, nose, mouth: a little "w", wide open with a tongue when it barks */
+ x.fillStyle='rgba(255,120,140,.35)';x.beginPath();x.ellipse(hc[0]-f*hr*.45,hc[1]+hr*.22,hr*.14,hr*.08,0,0,7);x.fill();
+ const nose=[mz[0]+f*hr*.22,mz[1]-hr*.14];x.fillStyle='#2a1c24';x.beginPath();x.ellipse(nose[0],nose[1],hr*.13,hr*.09,0,0,7);x.fill();x.fillStyle='rgba(255,255,255,.6)';x.beginPath();x.ellipse(nose[0]-hr*.04,nose[1]-hr*.03,hr*.04,hr*.02,0,0,7);x.fill();
+ const open=Math.max(mk||0,p.mouth==='open'?.6:p.mouth==='o'?.5:0),my=nose[1]+hr*.14;x.strokeStyle='#2a1c24';x.lineWidth=Math.max(2,hr*.045);
+ if(open>.08){const oh=hr*(.06+.18*open),ow=hr*.15;x.fillStyle='#b03a4e';x.beginPath();x.ellipse(nose[0]-f*hr*.02,my+oh*.55,ow,oh,0,0,7);x.fill();x.stroke();x.fillStyle='#ff8fa3';x.beginPath();x.ellipse(nose[0]-f*hr*.02,my+oh*1.05,ow*.62,oh*.45,0,0,7);x.fill()}
+ else{x.beginPath();x.moveTo(nose[0],nose[1]+hr*.06);x.lineTo(nose[0],my);x.moveTo(nose[0]-hr*.13,my-hr*.02);x.quadraticCurveTo(nose[0]-hr*.07,my+hr*.07,nose[0],my);x.quadraticCurveTo(nose[0]+hr*.07,my+hr*.07,nose[0]+hr*.13,my-hr*.02);x.stroke()}
+ /* near ear over the head side */
+ ear(-f*.62,true);
+ x.restore();return{head:hc,r:hr}}
 
 /* ---------- kids animation: image assets, sprites, particles, fun SFX, generated music, templates ---------- */
 const KDEF={music:false,mvol:.35,style:'happy',bpm:112,duck:true,sfx:true,svol:.7,cute:0,rmWhite:true};
@@ -6747,7 +6848,7 @@ Promise.all(FONTS.slice(0,3).map(f=>document.fonts.load(`900 40px "${f[0]}"`,'Ti
 {const used=new Set(P.scenes.flatMap(s=>s.texts.map(t=>`${t.weight} 40px "${t.font}"`)));Promise.all([...used].map(f=>document.fonts.load(f,'Tiếng Việt'))).catch(()=>{}).finally(()=>{dirty=true;drawThumbs()})}
 window.addEventListener('beforeunload',e=>{if(saving||REC){e.preventDefault();e.returnValue=''}});
 /* debug handle for automated tests */
-window.__app={get STU(){return STU},MOODS,mzCompose,moodMusic,RHYMES,rhCompose,rhChant,rhymeMusic,ST_HIT,ST_BUB,hitsOf:id=>hits[id],get ST3(){return ST3},stAct,stNormScript,stSprite,stSizeGuess,stSizeOf,get actx(){return actx},exportMP4,stTurn,stLag,stScrollAt,phonemize,phonemizeAll,piperInit,get P(){return P},MEDIA,total,seek,buildAudio,TL,renderAll,commit,encodeVideo,buildSubs,subCues,moveScene,makeFrameSource,seekVideo,synth,piperAddFiles,loadVisual,newScene,newText,DEPTH,cineAnalyze,cineReady,AI,aiRun,cineCam,renderFrame,mkR,setP:x=>{P=x},setView:v=>{CINE_VIEW=v},transcribe,captionScene,detectBeats,beatSync,timelineBeats,upscaleMedia,productGo,setPD:f=>{PD_FILES=f},loadAudio,saveProjectNow,memInfo:()=>({emb:Object.keys(EMB),bgRes:BG_RES.length,lru:GLX&&GLX.lru?GLX.lru.size:0,depth:Object.keys(DEPTH).length}),idbGet:k=>idb.get(k),exportFull,importFull,genAll,drawGo,drAnalyze,drStrokes,DR_ST,DR_STYLES,drReady,sketchDraw,stickGo,stickBuild,stParse,stHead,stRandomScript,ST_TEMPLATES,setStPick:v=>{ST_PICK=v},ST_PRESETS,stImportVoices,stBlocking,prepText,clParse,charFitVoice,stReactOf};
+window.__app={get STU(){return STU},MOODS,mzCompose,moodMusic,RHYMES,rhCompose,rhChant,rhymeMusic,ST_HIT,ST_BUB,hitsOf:id=>hits[id],get ST3(){return ST3},stAct,stNormScript,stSprite,stSizeGuess,stSizeOf,get actx(){return actx},exportMP4,stTurn,stLag,stScrollAt,phonemize,phonemizeAll,piperInit,get P(){return P},MEDIA,total,seek,buildAudio,TL,renderAll,commit,encodeVideo,buildSubs,subCues,moveScene,makeFrameSource,seekVideo,synth,piperAddFiles,loadVisual,newScene,newText,DEPTH,cineAnalyze,cineReady,AI,aiRun,cineCam,renderFrame,mkR,setP:x=>{P=x},setView:v=>{CINE_VIEW=v},transcribe,captionScene,detectBeats,beatSync,timelineBeats,upscaleMedia,productGo,setPD:f=>{PD_FILES=f},loadAudio,saveProjectNow,memInfo:()=>({emb:Object.keys(EMB),bgRes:BG_RES.length,lru:GLX&&GLX.lru?GLX.lru.size:0,depth:Object.keys(DEPTH).length}),idbGet:k=>idb.get(k),exportFull,importFull,genAll,drawGo,drAnalyze,drStrokes,DR_ST,DR_STYLES,drReady,sketchDraw,stickGo,stickBuild,stParse,stHead,stRandomScript,ST_TEMPLATES,setStPick:v=>{ST_PICK=v},ST_PRESETS,stImportVoices,stBlocking,prepText,clParse,charFitVoice,stReactOf,scriptOf,fitVoice};
 requestAnimationFrame(tick);
 
 }
