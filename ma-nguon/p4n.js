@@ -33,8 +33,11 @@ function stBubbleDeco(x,sty,bx,by,bw,bh,f,lw,back){const[fill,ink]=ST_BCOL[sty];
  if(!back&&sty==='sparkle'){for(const[sx,sy,s,c]of[[bx+bw-f*.1,by+f*.05,f*.85,'#ffcf3f'],[bx+bw+f*.65,by+f*.85,f*.45,'#ffe68a'],[bx+f*.05,by+bh-f*.05,f*.6,'#ffcf3f'],[bx-f*.5,by+bh*.3,f*.35,'#9fdcff']]){x.beginPath();stStar4(x,sx,sy,s);x.fillStyle=c;x.fill()}}
  if(!back&&sty==='cat'){x.fillStyle='#f8a5c2';for(const dx of[-1,1]){x.beginPath();x.ellipse(bx+bw/2+dx*f*.55,by+bh-f*.32,f*.2,f*.12,0,0,7);x.globalAlpha*=.8;x.fill();x.globalAlpha/=.8}}}
 function stBubbleShape(x,sty,bx,by,bw,bh,f,hx,hy,W,H,lw){const soft=ST_BCUTE.has(sty)||sty==='round'||sty==='dark';
- const tail=(w0,len)=>{const tx=Math.min(bx+bw-f,Math.max(bx+f,hx)),ex=hx+(hx<tx?-f*.2:f*.2)*len,ey=hy-H*.035;x.moveTo(tx-f*w0,by+bh-1);
-  if(soft){/* a curly tail: bends toward the speaker */const mx=(tx+ex)/2,my=(by+bh+ey)/2,bend=(hx<tx?-1:1)*f*.5;x.quadraticCurveTo(mx-f*w0*.4+bend,my,ex,ey);x.quadraticCurveTo(mx+f*w0*.6+bend,my,tx+f*w0,by+bh-1)}
+ /* the tail always points down from the bubble. A card above can push the bubble down past the speaker's head
+    (user: "mũi tên bị cong lên" — the tail curled back up into the words); then it is a short stub toward the head. */
+ const low=hy-H*.035<by+bh+f*1.2;
+ const tail=(w0,len)=>{const tx=Math.min(bx+bw-f,Math.max(bx+f,hx)),ex=low?tx+(hx<tx?-f*.35:hx>tx?f*.35:0):hx+(hx<tx?-f*.2:f*.2)*len,ey=low?by+bh+f*1.1:hy-H*.035;x.moveTo(tx-f*w0,by+bh-1);
+  if(soft){/* a gently curved tail toward the speaker */const mx=(tx+ex)/2,my=(by+bh+ey)/2,bend=(hx<tx?-1:1)*f*Math.min(.3,(ey-by-bh)/(f*8));x.quadraticCurveTo(mx-f*w0*.4+bend,my,ex,ey);x.quadraticCurveTo(mx+f*w0*.6+bend,my,tx+f*w0,by+bh-1)}
   else{x.lineTo(ex,ey);x.lineTo(tx+f*w0,by+bh-1)}};
  x.lineJoin='round';x.lineCap='round';if(sty==='bunny'||sty==='cat')stBubbleDeco(x,sty,bx,by,bw,bh,f,lw*1.2,true);
  if(sty==='heart'&&hy-H*.035>by+bh+f){/* the tail is a little heart toward the speaker */const tx=Math.min(bx+bw-f,Math.max(bx+f,hx)),ex=(tx+hx)/2,ey=by+bh+(hy-H*.035-by-bh)*.55;
@@ -45,7 +48,7 @@ function stBubbleShape(x,sty,bx,by,bw,bh,f,hx,hy,W,H,lw){const soft=ST_BCUTE.has
   for(let i=0;i<=nx;i++){bumps.push([bx+bw*i/nx,by]);bumps.push([bx+bw*i/nx,by+bh])}for(let j=1;j<ny;j++){bumps.push([bx,by+bh*j/ny]);bumps.push([bx+bw,by+bh*j/ny])}
   x.save();x.shadowColor='rgba(0,0,0,.16)';x.shadowBlur=f*.5;x.shadowOffsetY=f*.15;x.beginPath();x.roundRect(bx,by,bw,bh,f*.4);x.fill();x.restore();
   for(const[cx,cy]of bumps){x.beginPath();x.arc(cx,cy,r,0,7);x.stroke()}for(const[cx,cy]of bumps){x.beginPath();x.arc(cx,cy,r-x.lineWidth*.6,0,7);x.fill()}x.beginPath();x.roundRect(bx,by,bw,bh,f*.4);x.fill();
-  for(const[k2,rr]of[[.3,.02],[.58,.013],[.8,.008]]){x.beginPath();x.arc(bx+bw/2+(hx-bx-bw/2)*(k2+.1),by+bh+r+(hy-H*.02-by-bh-r)*k2,S*rr,0,7);x.fill();x.stroke()}return}
+  for(const[k2,rr]of[[.3,.02],[.58,.013],[.8,.008]]){x.beginPath();x.arc(bx+bw/2+(hx-bx-bw/2)*(k2+.1),by+bh+r+Math.max(f*2.2,hy-H*.02-by-bh-r)*k2,S*rr,0,7);x.fill();x.stroke()}return}
  if(sty==='shout'){/* a burst round the words with one long spike toward the speaker */
   /* the spike ends at the speaker's head (at least a little below the burst) */
   const cx=bx+bw/2,cy=by+bh/2,rx=bw/2*1.16,ry=bh/2*1.45,n=22,ty=Math.max(hy-H*.03,cy+ry*1.3),aim=Math.atan2(ty-cy,hx-cx);x.beginPath();let used=false;
