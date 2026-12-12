@@ -4673,14 +4673,14 @@ async function drawGo(o){o=o||{};const file=o.file||DR_FILE;if(!file&&!o.id){toa
    bubble, and the camera alternates wide shots and close shots. Characters are cartoon people (clothes, faces)
    or stick figures; any character can get a real photo head (cut out by AI) whose jaw moves with the voice. ===== */
 const ST_ACTS=[['auto','Tự chọn theo lời'],['idle','Đứng yên'],['talk','Nói + cử chỉ'],['wave','Vẫy tay'],['walk','Đi vào'],['run','Chạy vào'],['stroll','Vừa đi vừa nói'],['jump','Nhảy lên'],['cheer','Hoan hô'],['dance','Nhảy múa'],['clap','Vỗ tay'],['nod','Gật đầu'],['bow','Cúi chào'],
- ['think','Suy nghĩ'],['point','Chỉ tay'],['sad','Buồn'],['angry','Tức giận'],['shrug','Nhún vai'],['surprise','Ngạc nhiên'],['scared','Sợ hãi'],['facepalm','Ôm mặt'],['laugh','Cười lớn'],['sleep','Ngủ gật'],['sit','Ngồi']];
-const ST_KW=[['stroll',/(đi dạo|dạo bộ|vừa đi vừa|cùng đi|đi cùng nhau|walk together|walking along|stroll)/i],['wave',/(xin chào|chào|tạm biệt|hello|\bhi\b|\bbye\b|vẫy)/i],['bow',/(cảm ơn|cám ơn|xin phép|kính chào|thank)/i],['run',/(chạy|nhanh lên|vội|\brun\b|hurry)/i],['walk',/(đi bộ|bước vào|đi vào|đi tới|\bwalk)/i],
+ ['think','Suy nghĩ'],['point','Chỉ tay'],['sad','Buồn'],['angry','Tức giận'],['shrug','Nhún vai'],['surprise','Ngạc nhiên'],['scared','Sợ hãi'],['facepalm','Ôm mặt'],['laugh','Cười lớn'],['sleep','Ngủ gật'],['sit','Ngồi'],['brush','Đánh răng'],['eat','Ăn'],['lie','Nằm'],['hug','Ôm']];
+const ST_KW=[['brush',/(đánh răng|brush (my|your|our) teeth|brush, brush)/i],['hug',/((?<!\p{L})ôm(?!\p{L})(?! mặt)|\bhugs?\b|welcome home)/iu],['eat',/(măm|ăn đi|ăn ngon|yummy|ngon quá|\bi eat\b|eat your)/i],['lie',/(nằm xuống|nằm ngủ|lie down|lying in bed)/i],['stroll',/(đi dạo|dạo bộ|vừa đi vừa|cùng đi|đi cùng nhau|walk together|walking along|stroll)/i],['wave',/(xin chào|chào|tạm biệt|hello|\bhi\b|\bbye\b|vẫy)/i],['bow',/(cảm ơn|cám ơn|xin phép|kính chào|thank)/i],['run',/(chạy|nhanh lên|vội|\brun\b|hurry)/i],['walk',/(đi bộ|bước vào|đi vào|đi tới|\bwalk)/i],
  ['dance',/(nhảy múa|quẩy|nhảy đi|\bdance)/i],['jump',/(nhảy lên|nhảy cẫng|\bjump)/i],['clap',/(vỗ tay|hay quá|bravo|clap)/i],['cheer',/(hoan hô|tuyệt vời|tuyệt quá|thắng rồi|yeah|yay|hurray|woohoo|giỏi quá|đỉnh quá|chốt đơn)/i],
  ['laugh',/(haha|hihi|hehe|buồn cười|\blol\b|cười)/i],['facepalm',/(trời ơi|chết rồi|toang|thôi xong|ôi không|oh no)/i],['scared',/((?<!\p{L})sợ(?!\p{L})|(?<!\p{L})ma(?!\p{L})|hãi|scary|help)/iu],['surprise',/(thật á|thật sao|\bwow\b|(?<!\p{L})ối(?!\p{L})|(?<!\p{L})hả(?!\p{L})\?|\bwhat\b|\boh\b|bất ngờ|(?<!\p{L})ồ(?!\p{L}))/iu],
  ['angry',/((?<!lập\s)(?<!\p{L})tức(?!\p{L})(?!\s+(?:là|thì|khắc))|giận|bực|(?<!\p{L})hừ(?!\p{L})|angry|\bmad\b)/iu],['sad',/(buồn|tiếc|khóc|chán|mệt|haiz|\bsad\b|sorry|xin lỗi)/i],['shrug',/(chịu thôi|không biết|ai mà biết|tuỳ|tùy|whatever|dunno)/i],['nod',/(đúng rồi|(?<!\p{L})ừ(?!\p{L})|vâng|(?<!\p{L})dạ(?!\p{L})|\bok\b|được thôi|được rồi|được chứ|được mà|đồng ý|\byes\b)/iu],
  ['sleep',/(buồn ngủ|ngủ gật|ngủ quên|zzz|\bsleep)/i],['sit',/(ngồi|\bsit\b)/i],['point',/(nhìn kìa|ở kia|đây này|cái này|chỗ kia|\blook\b|over there|mẫu này)/i],['think',/(suy nghĩ|nghĩ xem|hmm|ừm|hình như|tại sao|vì sao|\bthink|wonder|\?)/i]];
 const ST_TAG={'vẫy':'wave','chào':'wave','đi':'walk','chạy':'run','đi dạo':'stroll','dạo':'stroll','dạo bộ':'stroll','cùng đi':'stroll','vừa đi vừa nói':'stroll','đi dạo sang trái':'stroll','đi dạo sang phải':'stroll','nhảy':'jump','hoan hô':'cheer','vui':'cheer','múa':'dance','nhảy múa':'dance','vỗ tay':'clap','gật':'nod','gật đầu':'nod','cúi chào':'bow','cúi':'bow','nghĩ':'think','suy nghĩ':'think','chỉ':'point',
- 'buồn':'sad','khóc':'sad','giận':'angry','tức':'angry','nhún vai':'shrug','ngạc nhiên':'surprise','bất ngờ':'surprise','sợ':'scared','ôm mặt':'facepalm','cười':'laugh','ngủ':'sleep','ngủ gật':'sleep','ngồi':'sit','đứng':'idle','nói':'talk'};
+ 'buồn':'sad','khóc':'sad','giận':'angry','tức':'angry','nhún vai':'shrug','ngạc nhiên':'surprise','bất ngờ':'surprise','sợ':'scared','ôm mặt':'facepalm','cười':'laugh','ngủ':'sleep','ngủ gật':'sleep','ngồi':'sit','đứng':'idle','nói':'talk','đánh răng':'brush','ăn':'eat','nằm':'lie','ôm':'hug'};
 const ST_PLACES=[['auto','Tự chọn theo kịch bản'],['park','Công viên'],['street','Đường phố'],['home','Phòng khách'],['office','Văn phòng'],['school','Lớp học'],['cafe','Quán cà phê'],['shop','Cửa hàng'],['kitchen','Nhà bếp'],['bedroom','Phòng ngủ'],['bedtime','Phòng ngủ ban đêm'],['bathroom','Phòng tắm'],['forest','Khu rừng'],['beach','Bãi biển'],['night','Phố đêm'],['none','Giấy trắng'],['media','Ảnh / video của bạn']];
 const ST_PLACE_KW=[['beach',/(biển|bãi biển|beach)/i],['cafe',/(cà phê|cafe|coffee|trà sữa)/i],['shop',/(cửa hàng|shop|chốt đơn|khách hàng|mua hàng|giá bao nhiêu|sale)/i],['bathroom',/(phòng tắm|nhà tắm|bathroom|bath time)/i],['bedtime',/(giờ đi ngủ|bedtime|bedroom at night)/i],['bedroom',/(phòng ngủ|bedroom)/i],['kitchen',/(bếp|nấu|món ăn|cơm|kitchen|cook)/i],
  ['office',/(văn phòng|công ty|sếp|họp|deadline|office|boss)/i],['school',/(lớp học|trường|cô giáo|thầy giáo|bài tập|kiểm tra|school|teacher)/i],['forest',/(rừng|cổ tích|ngày xửa|forest)/i],['park',/(công viên|ghế đá|hồ|bờ hồ|sông|bờ sông|suối|vườn|bãi cỏ|cánh đồng|lake|river|pond|garden|meadow|field|park)/i],['street',/(đường|phố|xe|street|road)/i],['home',/(nhà|phòng|home|house|bedroom|living room)/i],['night',/(ban đêm|buổi tối|đêm nay|tối nay|night)/i]];
@@ -4766,9 +4766,17 @@ function stPose(act,t,f,ctx){const p={lean:0,tilt:0,armL:[-12,12],armR:[12,-12],
   case'facepalm':{p.armR=[10,165];p.armL=[-10,0];p.tilt=-10;p.eyes='closed';p.mouth='frown';p.brow=-1;p.hands='face';break}
   case'laugh':{const k=Math.abs(sn(t*9));p.armL=[-25,70];p.armR=[25,-70];p.jump=.012*k;p.lean=-4+3*k;p.eyes='happy';p.mouth='open';break}
   case'sleep':{p.tilt=-14;p.sh=.015;p.armL=[-4,0];p.armR=[4,0];p.eyes='closed';p.mouth='o';p.nod=3*sn(t*1.3);break}
-  case'sit':{p.legL=[-34,30,.92];p.legR=[34,-30,.92];p.armL=[-6,32];p.armR=[6,-32];p.seat=1;break}}
+  case'sit':{p.legL=[-34,30,.92];p.legR=[34,-30,.92];p.armL=[-6,32];p.armR=[6,-32];p.seat=1;break}
+  /* brushing teeth: right hand at the mouth scrubbing quickly, a toothbrush in it (stHeld) */
+  case'brush':{const k=sn(t*18);p.armR=[58,140+12*k];p.armL=[-10,20];p.hold='brush';p.tilt=-3;p.nod=.4*sn(t*18);break}
+  /* eating: the spoon goes from the bowl to the mouth and back; the mouth opens for it, then chews */
+  case'eat':{const c=(t*.8)%1,up=c<.45?sn(c/.45*Math.PI):0;p.armR=[40+18*up,70+95*up];p.armL=[-25,-40];p.hold='spoon';p.mouth=up>.6?'open':sn(t*9)>0?'smile':'flat';p.eyes=up>.6?'open':'happy';break}
+  /* lying down: the whole figure is turned flat (render), arms and legs straight along the body */
+  case'lie':{p.lie=1;p.armL=[-8,0];p.armR=[8,0];p.legL=[-3,0];p.legR=[3,0];p.dx=0;break}
+  /* hugging: both arms reach round the one next to us (the render walks us there, stHugAt) */
+  case'hug':{const d=ctx&&ctx.toward||f;p.armL=d>0?[35,70]:[-80,-20];p.armR=d>0?[80,20]:[-35,-70];p.lean=4*d;p.tilt=-6*d;p.eyes='happy';p.mouth='smile';break}}
  return p}
-function stMixPose(a,b,k){if(k>=1)return b;if(k<=0)return a;const q=k-1,kb=1+2.2*q*q*q+1.2*q*q;k=k*k*(3-2*k);const m=(x,y)=>x+(y-x)*k,o={...b};for(const key of['lean','tilt','jump','dx','brow','sh','seat','nod'])o[key]=m(a[key]||0,b[key]||0);o.bow=m(a.bow||0,b.bow||0);const mb=(x,y)=>x+(y-x)*kb;for(const key of['armL','armR'])o[key]=[mb(a[key][0],b[key][0]),mb(a[key][1],b[key][1])];for(const key of['legL','legR'])o[key]=[m(a[key][0],b[key][0]),m(a[key][1],b[key][1]),m(a[key][2]||0,b[key][2]||0)];return o}
+function stMixPose(a,b,k){if(k>=1)return b;if(k<=0)return a;const q=k-1,kb=1+2.2*q*q*q+1.2*q*q;k=k*k*(3-2*k);const m=(x,y)=>x+(y-x)*k,o={...b};for(const key of['lean','tilt','jump','dx','brow','sh','seat','nod','lie'])o[key]=m(a[key]||0,b[key]||0);o.bow=m(a.bow||0,b.bow||0);const mb=(x,y)=>x+(y-x)*kb;for(const key of['armL','armR'])o[key]=[mb(a[key][0],b[key][0]),mb(a[key][1],b[key][1])];for(const key of['legL','legR'])o[key]=[m(a[key][0],b[key][0]),m(a[key][1],b[key][1]),m(a[key][2]||0,b[key][2]||0)];return o}
 /* joint positions for a pose; H = full character height */
 function stJoints(cx,gy,H,p,headR,LL){const L=LL||{tor:.3,ua:.15,fa:.14,th:.19,sh:.19},dir=a=>[sn(a*DEG),cs(a*DEG)],add=(P,a,l)=>{const d=dir(a);return[P[0]+d[0]*l*H,P[1]+d[1]*l*H]};
  const fL=add([0,0],p.legL[0],L.th*(1-.68*(p.legL[2]||0))),fL2=add(fL,p.legL[0]+p.legL[1],L.sh),fR=add([0,0],p.legR[0],L.th*(1-.68*(p.legR[2]||0))),fR2=add(fR,p.legR[0]+p.legR[1],L.sh),low=Math.max(fL2[1],fR2[1],fL[1],fR[1]);
@@ -5035,7 +5043,7 @@ function stCute(x,o){const{cx,gy,ch,look,mk,blink,photo}=o,ad=ch.adult?1:0,age=c
  if(acc==='nursecap'){x.fillStyle='#fff';x.strokeStyle='#cfd8dc';x.lineWidth=Math.max(2,r*.04);x.beginPath();x.moveTo(hc[0]-r*.55,hc[1]-r*.78);x.lineTo(hc[0]-r*.42,hc[1]-r*1.22);x.lineTo(hc[0]+r*.42,hc[1]-r*1.22);x.lineTo(hc[0]+r*.55,hc[1]-r*.78);x.closePath();x.fill();x.stroke();x.fillStyle='#e63946';x.fillRect(hc[0]-r*.05,hc[1]-r*1.12,r*.1,r*.26);x.fillRect(hc[0]-r*.13,hc[1]-r*1.04,r*.26,r*.1)}
  if(acc==='glasses'){x.strokeStyle='#3b2a33';x.lineWidth=Math.max(2,r*.04);const gx=dx=>hc[0]+(th?stYawX(dx,r,th).x:dx)+ex;const gs=r*(spc?.42:FE.sp+.03),gr=r*(spc?.27:.27-.04*(1-FE.e));for(const sg of[-1,1]){const q=th?stYawX(sg*gs,r,th).k:1;x.beginPath();x.ellipse(gx(sg*gs),hc[1]+ey,gr*q,gr,0,0,7);x.stroke()}x.beginPath();x.moveTo(gx(-(gs-gr)),hc[1]+ey);x.lineTo(gx(gs-gr),hc[1]+ey);x.stroke()}
  if(acc==='helmet'){x.strokeStyle='rgba(180,200,220,.95)';x.lineWidth=Math.max(3,r*.09);x.fillStyle='rgba(190,230,255,.22)';x.beginPath();x.arc(hc[0],hc[1]-r*.05,r*1.32,0,7);x.fill();x.stroke();x.fillStyle='rgba(255,255,255,.55)';x.beginPath();x.ellipse(hc[0]-r*.6,hc[1]-r*.65,r*.22,r*.1,-.6,0,7);x.fill()}
- x.restore();x.restore();return{head:hc,r}}
+ x.restore();stHeld(x,{p,hand:J.hR,elbow:J.eR,hc,r,H,lw,skin:paw,ol:ln(paw)});x.restore();return{head:hc,r}}
 function stStick(x,o){const{cx,gy,H,pose:p,ch,boil,look,mk,blink,seed,photo}=o,lw=H*.032,amp=H*.006,r=H*.11,J=stJoints(cx,gy,H,p,r);x.save();x.lineCap='round';x.lineJoin='round';x.strokeStyle='#1d1d22';x.lineWidth=lw;
  if(p.seat){x.save();x.strokeStyle='#6b5b4b';x.lineWidth=lw*.8;const sy=J.hip[1]+H*.015,sw=H*.17;stWob(x,[[J.hip[0]-sw/2,sy],[J.hip[0]+sw/2,sy]],seed+71,amp);x.stroke();stSeg(x,[J.hip[0]-sw*.4,sy],[J.hip[0]-sw*.45,gy],seed+72,amp);stSeg(x,[J.hip[0]+sw*.4,sy],[J.hip[0]+sw*.45,gy],seed+73,amp);x.restore()}
  const s0=seed*31+boil*7,neck=[J.head[0]-(J.head[0]-J.chest[0])*.45,J.head[1]-(J.head[1]-J.chest[1])*.45];stSeg(x,J.hip,J.kL,s0+1,amp);stSeg(x,J.kL,J.fL,s0+2,amp);stSeg(x,J.hip,J.kR,s0+3,amp);stSeg(x,J.kR,J.fR,s0+4,amp);stSeg(x,J.hip,J.chest,s0+5,amp);stSeg(x,J.chest,neck,s0+6,amp);
@@ -5190,12 +5198,15 @@ function stickDraw(ctx,R,sc,lt){if(sc.bg.legacy)return stickDrawLg(ctx,R,sc,lt);
   let a=moving?(act==='run'?'run':'walk'):act==='walk'||act==='run'?(isSp?'talk':'idle'):act;if(ch.dancer&&a==='idle')a='dance';if(gw&&!moving&&['stroll','idle','talk'].includes(a)&&(!c.act||['auto','idle','talk','stroll'].includes(c.act))&&!stOff(x0/W)){a='stroll';fdir=gw.dir}
   let kk=Math.min(1,lt/.3);if(RE&&!isSp&&!moving&&a==='idle'&&(!c.act||c.act==='auto')&&lt>=RE.t0){a=RE.act;kk=Math.min(1,(lt-RE.t0)/.35)}
   /* c.aim {x,y} (0..1 of the frame): point at that spot, e.g. the sun in the window, and turn toward it */
+  let hugD=0;if(a==='hug'){const hg=stHugAt(cast,xs,i,x0,lt,FHc);x0=hg.x0;hugD=hg.d;if(hugD)fdir=hugD}
   const aimA=c.aim&&a==='point'?Math.atan2(c.aim.x*W-x0,c.aim.y*H-(gyc-FHc*.55))*180/Math.PI:null;if(aimA!=null)fdir=aimA>=0?1:-1;
-  const pose=stMixPose((lt<.4&&stPrevPose(sc,c.id,fdir))||stPose('idle',lt+i,fdir),stPose(a,lt,fdir,{toward:sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):f,aim:aimA}),kk);
+  const pose=stMixPose((lt<.4&&stPrevPose(sc,c.id,fdir))||stPose('idle',lt+i,fdir),stPose(a,lt,fdir,{toward:hugD||(sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):f),aim:aimA}),kk);
   pose.yaw=aimA!=null?fdir*.45:a==='stroll'?gw.dir*.75:stTurn(moving,lt,mdur,fdir,isSp?stTowardOthers(xs,i):sp>=0?Math.sign(xs[sp]-xs[i]):0);
   let mk=0;if(isSp&&vm&&vm.buf){const tt=lt-voStart(sc);if(tt>=0&&tt<vm.dur){const e=stEnv(vm);mk=e[Math.min(e.length-1,Math.floor(tt*30))]||0}}else if(isSp&&!vm){const tt=lt-.2,ed=Math.max(.5,estDur(sc.script||'')-.6);if(tt>0&&tt<ed)mk=Math.max(0,sn(tt*13))*.8}
   const look=aimA!=null?fdir:sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):a==='think'?.3:0,blink=((lt+i*1.7)%3.4)<.12,pop=b.enter?stEase((lt-i*.18)/.5):1;if(pop<=0)return;
   ctx.save();if(pop<1){ctx.translate(x0,gyc);ctx.scale(pop,pop);ctx.translate(-x0,-gyc)}
+  /* lying down: turn the whole figure flat about the feet, head toward where it faces, resting on its back */
+  if(pose.lie&&!(ch.species==='dog'&&(ch.look||'cute')==='cute')){/* the cute puppy lies down on its own (stCuteDog) */const k=pose.lie;ctx.translate(x0,gyc-FHc*.17*k);ctx.rotate(fdir*k*Math.PI/2);ctx.translate(-x0,-gyc)}
   if(!stick&&place!=='none'){ctx.fillStyle='rgba(0,0,0,.16)';ctx.beginPath();ctx.ellipse(x0,gyc+FHc*.01,FHc*.2*(1-pose.jump*1.5),FHc*.03,0,0,7);ctx.fill()}
   const r=stCharacter(ctx,{cx:x0,gy:gyc,H:FHc,pose,lag:stLag(a==='stroll'?'loop':'',lt,mdur,a==='stroll'?gw.dir:mvd,a==='run',(pose.jump-stPose(a,Math.max(0,lt-.08),fdir,{toward:1}).jump)/.08),ch,boil,look,mk,blink,seed:i*101+7,t:lt+i*.7,act:a,prev3:(lt<.4&&stPrevAct(sc,c.id))||'idle',k3:kk,want:moving?fdir:sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):stTowardOthers(xs,i)});r.x0=x0;r.gy=gyc;r.fh=FHc;heads[i]=r;ctx.restore();
   const fxk=b.ending?'confetti':b.title?(i%2?'wave':'jump'):isSp&&b.mood==='love'?'love':['cheer','clap','laugh','surprise','sad','angry','scared','facepalm','dance','sleep','jump','shrug'].includes(a)?a:isSp&&a==='think'?'think':'';if(fxk)fxList.push([fxk,r,i])});
@@ -6539,16 +6550,16 @@ function stRoomLive(x,place,W,H,gy,t){const S=Math.min(W,H);
 function stCuteDog(x,o){const{cx,gy,ch,look,mk,blink}=o,p=o.pose||{},lt=o.t||0,act=o.act||'idle',H=o.H,u=H*.1,
  f=(look||0)<-.05?-1:1,fur=ch.skin||'#f2d3a8',patch=ch.hairCol||'#b07a48',collar=ch.color||'#7ec8ff',ln=c=>stShade(c,.72),lw=Math.max(2,u*.09),
  moving=['walk','run','stroll','dance'].includes(act),run=act==='run',air=Math.min(1,(p.jump||0)/.12),happy=p.eyes==='happy'||['cheer','jump','laugh','dance','clap'].includes(act);
- const lift=(p.jump||0)*H*.75,bx=cx+(p.dx||0)*H*3,by=gy-lift-u*1.75,bob=moving?Math.abs(sn(lt*(run?14:9)))*u*.12:sn(lt*2.4)*u*.03;
+ const lie=p.lie||0,lift=(p.jump||0)*H*.75,bx=cx+(p.dx||0)*H*3,by=gy-lift-u*1.75+u*.95*lie,bob=moving?Math.abs(sn(lt*(run?14:9)))*u*.12:sn(lt*2.4)*u*.03;
  const body=[bx,by-bob],hc=[bx+f*u*1.35,by-bob-u*1.55+(p.nod||0)*u*.04],hr=u*1.42;
  const blob=(cxx,cyy,rx,ry,rot,fill)=>{x.fillStyle=fill;x.strokeStyle=ln(fill);x.lineWidth=lw;x.beginPath();x.ellipse(cxx,cyy,rx,ry,rot,0,7);x.fill();x.stroke()};
  x.save();x.lineCap='round';x.lineJoin='round';
  /* tail: wags faster when happy, curls up */
  const wag=sn(lt*(happy?16:8))*(happy?.55:.35);x.save();x.translate(body[0]-f*u*1.45,body[1]-u*.35);x.scale(f,1);x.rotate(-.5+wag);
  x.strokeStyle=ln(fur);x.lineWidth=u*.42;x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(-u*.55,-u*.25,-u*.55,-u*.85);x.stroke();x.strokeStyle=fur;x.lineWidth=u*.3;x.stroke();x.restore();
- /* legs: far pair darker and behind the body, near pair in front; trot swing, stretch out in the air */
+ /* legs: far pair darker and behind the body, near pair in front; trot swing, stretch out in the air, tucked under when lying */
  const leg=(lx,ph,near)=>{const sw=moving?sn(lt*(run?14:9)+ph)*(run?.45:.3):0,front=(lx-body[0])*f>0,st=air*(front?.55:-.55),a=(sw+st)*f,
-  top=[lx,body[1]+u*.35],len=u*1.15+lift*.0,foot=[lx+sn(a)*len,top[1]+cs(a)*len*(1-.15*air)],col=near?fur:stShade(fur,.86);
+  top=[lx,body[1]+u*.35],len=u*1.15*(1-.8*lie),foot=[lx+sn(a)*len,top[1]+cs(a)*len*(1-.15*air)],col=near?fur:stShade(fur,.86);
   x.strokeStyle=ln(col);x.lineWidth=u*.62;x.beginPath();x.moveTo(top[0],top[1]);x.lineTo(foot[0],foot[1]);x.stroke();x.strokeStyle=col;x.lineWidth=u*.46;x.stroke();
   blob(foot[0]+f*u*.08,foot[1]+u*.06,u*.3,u*.17,0,near?stShade(fur,1.04):stShade(fur,.86))};
  leg(body[0]+f*u*.95,0,false);leg(body[0]-f*u*.7,Math.PI,false);
@@ -6586,6 +6597,25 @@ function stCuteDog(x,o){const{cx,gy,ch,look,mk,blink}=o,p=o.pose||{},lt=o.t||0,a
  /* near ear over the head side */
  ear(-f*.62,true);
  x.restore();return{head:hc,r:hr}}
+/* ---------- things held in the hand: a toothbrush (act 'brush') and a spoon (act 'eat') ----------
+   Drawn by the cute look after the head, so the hand and what it holds sit in front of the face:
+   the brush points from the hand to the mouth, the spoon carries on along the forearm.
+   o: {p: pose, hand, elbow, hc: head centre, r: head radius, H, lw, skin, ol} */
+function stHeld(x,o){const{p,hand,elbow,hc,r,H,lw,skin,ol}=o;if(!p||!p.hold||!hand)return;x.save();x.lineCap='round';x.lineJoin='round';
+ if(p.hold==='brush'){const m=[hc[0],hc[1]+r*.5],dx=m[0]-hand[0],dy=m[1]-hand[1],d=Math.hypot(dx,dy)||1,L=Math.min(d*.95,H*.17),ux=dx/d,uy=dy/d,e=[hand[0]+ux*L,hand[1]+uy*L];
+  x.strokeStyle='#c2185b';x.lineWidth=H*.026;x.beginPath();x.moveTo(hand[0],hand[1]);x.lineTo(e[0],e[1]);x.stroke();x.strokeStyle='#ff6fa8';x.lineWidth=H*.018;x.stroke();
+  /* bristles across the tip, a blob of toothpaste on them */
+  x.save();x.translate(e[0],e[1]);x.rotate(Math.atan2(uy,ux));x.fillStyle='#ffffff';x.strokeStyle='#9fb6c8';x.lineWidth=Math.max(1.5,H*.004);x.beginPath();x.roundRect(-H*.035,-H*.026,H*.04,H*.022,H*.006);x.fill();x.stroke();
+  x.fillStyle='#7cc4ef';x.beginPath();x.arc(-H*.016,-H*.032,H*.009,0,7);x.fill();x.restore()}
+ if(p.hold==='spoon'){const dx=hand[0]-elbow[0],dy=hand[1]-elbow[1],d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,e=[hand[0]+ux*H*.07,hand[1]+uy*H*.07];
+  x.strokeStyle='#90a4ae';x.lineWidth=H*.016;x.beginPath();x.moveTo(hand[0]-ux*H*.02,hand[1]-uy*H*.02);x.lineTo(e[0],e[1]);x.stroke();x.strokeStyle='#e3eaee';x.lineWidth=H*.009;x.stroke();
+  x.save();x.translate(e[0]+ux*H*.022,e[1]+uy*H*.022);x.rotate(Math.atan2(uy,ux));x.fillStyle='#e3eaee';x.strokeStyle='#90a4ae';x.lineWidth=Math.max(1.5,H*.005);x.beginPath();x.ellipse(0,0,H*.028,H*.018,0,0,7);x.fill();x.stroke();
+  x.fillStyle='#fff3c4';x.beginPath();x.ellipse(H*.003,0,H*.016,H*.01,0,0,7);x.fill();x.restore()}
+ /* the hand again, over the handle */
+ x.fillStyle=skin;x.strokeStyle=ol;x.lineWidth=Math.max(1.5,lw*.2);x.beginPath();x.ellipse(hand[0],hand[1],lw*.55,lw*.47,0,0,7);x.fill();x.stroke();x.restore()}
+/* act 'hug': where a hugger stands — next to the nearest other cast member (both meet halfway when both hug) */
+function stHugAt(cast,xs,i,x0,lt,FH){let j=-1,bd=1e9;cast.forEach((o,k)=>{const dd=Math.abs(xs[k]-xs[i]);if(k!==i&&dd<bd){bd=dd;j=k}});if(j<0)return{x0,d:0};
+ const d=Math.sign(xs[j]-xs[i])||1,both=cast[j].act==='hug',meet=both?(xs[i]+xs[j])/2-d*FH*.1:xs[j]-d*FH*.26,q=Math.min(1,lt/.6),e=q*q*(3-2*q);return{x0:x0+(meet-x0)*e,d}}
 
 /* ---------- kids animation: image assets, sprites, particles, fun SFX, generated music, templates ---------- */
 const KDEF={music:false,mvol:.35,style:'happy',bpm:112,duck:true,sfx:true,svol:.7,cute:0,rmWhite:true};

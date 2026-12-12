@@ -1,0 +1,19 @@
+/* ---------- things held in the hand: a toothbrush (act 'brush') and a spoon (act 'eat') ----------
+   Drawn by the cute look after the head, so the hand and what it holds sit in front of the face:
+   the brush points from the hand to the mouth, the spoon carries on along the forearm.
+   o: {p: pose, hand, elbow, hc: head centre, r: head radius, H, lw, skin, ol} */
+function stHeld(x,o){const{p,hand,elbow,hc,r,H,lw,skin,ol}=o;if(!p||!p.hold||!hand)return;x.save();x.lineCap='round';x.lineJoin='round';
+ if(p.hold==='brush'){const m=[hc[0],hc[1]+r*.5],dx=m[0]-hand[0],dy=m[1]-hand[1],d=Math.hypot(dx,dy)||1,L=Math.min(d*.95,H*.17),ux=dx/d,uy=dy/d,e=[hand[0]+ux*L,hand[1]+uy*L];
+  x.strokeStyle='#c2185b';x.lineWidth=H*.026;x.beginPath();x.moveTo(hand[0],hand[1]);x.lineTo(e[0],e[1]);x.stroke();x.strokeStyle='#ff6fa8';x.lineWidth=H*.018;x.stroke();
+  /* bristles across the tip, a blob of toothpaste on them */
+  x.save();x.translate(e[0],e[1]);x.rotate(Math.atan2(uy,ux));x.fillStyle='#ffffff';x.strokeStyle='#9fb6c8';x.lineWidth=Math.max(1.5,H*.004);x.beginPath();x.roundRect(-H*.035,-H*.026,H*.04,H*.022,H*.006);x.fill();x.stroke();
+  x.fillStyle='#7cc4ef';x.beginPath();x.arc(-H*.016,-H*.032,H*.009,0,7);x.fill();x.restore()}
+ if(p.hold==='spoon'){const dx=hand[0]-elbow[0],dy=hand[1]-elbow[1],d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,e=[hand[0]+ux*H*.07,hand[1]+uy*H*.07];
+  x.strokeStyle='#90a4ae';x.lineWidth=H*.016;x.beginPath();x.moveTo(hand[0]-ux*H*.02,hand[1]-uy*H*.02);x.lineTo(e[0],e[1]);x.stroke();x.strokeStyle='#e3eaee';x.lineWidth=H*.009;x.stroke();
+  x.save();x.translate(e[0]+ux*H*.022,e[1]+uy*H*.022);x.rotate(Math.atan2(uy,ux));x.fillStyle='#e3eaee';x.strokeStyle='#90a4ae';x.lineWidth=Math.max(1.5,H*.005);x.beginPath();x.ellipse(0,0,H*.028,H*.018,0,0,7);x.fill();x.stroke();
+  x.fillStyle='#fff3c4';x.beginPath();x.ellipse(H*.003,0,H*.016,H*.01,0,0,7);x.fill();x.restore()}
+ /* the hand again, over the handle */
+ x.fillStyle=skin;x.strokeStyle=ol;x.lineWidth=Math.max(1.5,lw*.2);x.beginPath();x.ellipse(hand[0],hand[1],lw*.55,lw*.47,0,0,7);x.fill();x.stroke();x.restore()}
+/* act 'hug': where a hugger stands — next to the nearest other cast member (both meet halfway when both hug) */
+function stHugAt(cast,xs,i,x0,lt,FH){let j=-1,bd=1e9;cast.forEach((o,k)=>{const dd=Math.abs(xs[k]-xs[i]);if(k!==i&&dd<bd){bd=dd;j=k}});if(j<0)return{x0,d:0};
+ const d=Math.sign(xs[j]-xs[i])||1,both=cast[j].act==='hug',meet=both?(xs[i]+xs[j])/2-d*FH*.1:xs[j]-d*FH*.26,q=Math.min(1,lt/.6),e=q*q*(3-2*q);return{x0:x0+(meet-x0)*e,d}}

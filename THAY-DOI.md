@@ -379,3 +379,10 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 - **Ảnh nền có tiền cảnh** (`bgFront`): phần ảnh dưới mức đặt (ví dụ bàn ăn) được vẽ đè lên nhân vật, nên cả nhà ngồi sau bàn thay vì đứng trên bàn.
 - **Chỉ tay vào một điểm trên khung** (`aim` của nhân vật trong cảnh): tay và mặt hướng về mặt trời, cái cây, con chim… thay vì luôn chỉ ngang vào người hoặc con vật đứng cạnh. Góc giơ tay tối đa 120° để đầu chibi không che mất tay.
 - Sửa: đuôi bong bóng thoại cong ngược lên chui vào chữ khi có thẻ chữ to phía trên đẩy bong bóng xuống. Giờ đuôi luôn chĩa xuống, chỉ là mẩu ngắn khi bong bóng nằm thấp hơn đầu người nói. Chấm của bong bóng mây cũng vậy.
+
+## Đợt 50 — động tác mới: đánh răng, ăn, nằm, ôm
+- **Đánh răng** (`[brush]`, "đánh răng", "brush my teeth"): tay phải đưa bàn chải hồng lên miệng chải nhanh.
+- **Ăn** (`[eat]`, "măm măm", "yummy"): tay cầm thìa đưa từ bát lên miệng rồi xuống, miệng há ra khi thìa tới rồi nhai.
+- **Nằm** (`[lie]`, "nằm xuống"): cả người nằm ngang, đầu quay theo hướng nhìn. Chó con thì nằm phục, co chân.
+- **Ôm** (`[hug]`, "ôm", "welcome home"): bước tới người đứng gần nhất và vòng hai tay ôm. Nếu cả hai cùng ôm thì gặp nhau ở giữa.
+- Bàn chải và thìa vẽ cho kiểu nhân vật dễ thương; ở các kiểu khác chỉ có động tác tay.
