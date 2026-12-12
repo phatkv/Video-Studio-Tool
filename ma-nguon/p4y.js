@@ -5,16 +5,16 @@
 function stCuteDog(x,o){const{cx,gy,ch,look,mk,blink}=o,p=o.pose||{},lt=o.t||0,act=o.act||'idle',H=o.H,u=H*.1,
  f=(look||0)<-.05?-1:1,fur=ch.skin||'#f2d3a8',patch=ch.hairCol||'#b07a48',collar=ch.color||'#7ec8ff',ln=c=>stShade(c,.72),lw=Math.max(2,u*.09),
  moving=['walk','run','stroll','dance'].includes(act),run=act==='run',air=Math.min(1,(p.jump||0)/.12),happy=p.eyes==='happy'||['cheer','jump','laugh','dance','clap'].includes(act);
- const lift=(p.jump||0)*H*.75,bx=cx+(p.dx||0)*H*3,by=gy-lift-u*1.75,bob=moving?Math.abs(sn(lt*(run?14:9)))*u*.12:sn(lt*2.4)*u*.03;
+ const lie=p.lie||0,lift=(p.jump||0)*H*.75,bx=cx+(p.dx||0)*H*3,by=gy-lift-u*1.75+u*.95*lie,bob=moving?Math.abs(sn(lt*(run?14:9)))*u*.12:sn(lt*2.4)*u*.03;
  const body=[bx,by-bob],hc=[bx+f*u*1.35,by-bob-u*1.55+(p.nod||0)*u*.04],hr=u*1.42;
  const blob=(cxx,cyy,rx,ry,rot,fill)=>{x.fillStyle=fill;x.strokeStyle=ln(fill);x.lineWidth=lw;x.beginPath();x.ellipse(cxx,cyy,rx,ry,rot,0,7);x.fill();x.stroke()};
  x.save();x.lineCap='round';x.lineJoin='round';
  /* tail: wags faster when happy, curls up */
  const wag=sn(lt*(happy?16:8))*(happy?.55:.35);x.save();x.translate(body[0]-f*u*1.45,body[1]-u*.35);x.scale(f,1);x.rotate(-.5+wag);
  x.strokeStyle=ln(fur);x.lineWidth=u*.42;x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(-u*.55,-u*.25,-u*.55,-u*.85);x.stroke();x.strokeStyle=fur;x.lineWidth=u*.3;x.stroke();x.restore();
- /* legs: far pair darker and behind the body, near pair in front; trot swing, stretch out in the air */
+ /* legs: far pair darker and behind the body, near pair in front; trot swing, stretch out in the air, tucked under when lying */
  const leg=(lx,ph,near)=>{const sw=moving?sn(lt*(run?14:9)+ph)*(run?.45:.3):0,front=(lx-body[0])*f>0,st=air*(front?.55:-.55),a=(sw+st)*f,
-  top=[lx,body[1]+u*.35],len=u*1.15+lift*.0,foot=[lx+sn(a)*len,top[1]+cs(a)*len*(1-.15*air)],col=near?fur:stShade(fur,.86);
+  top=[lx,body[1]+u*.35],len=u*1.15*(1-.8*lie),foot=[lx+sn(a)*len,top[1]+cs(a)*len*(1-.15*air)],col=near?fur:stShade(fur,.86);
   x.strokeStyle=ln(col);x.lineWidth=u*.62;x.beginPath();x.moveTo(top[0],top[1]);x.lineTo(foot[0],foot[1]);x.stroke();x.strokeStyle=col;x.lineWidth=u*.46;x.stroke();
   blob(foot[0]+f*u*.08,foot[1]+u*.06,u*.3,u*.17,0,near?stShade(fur,1.04):stShade(fur,.86))};
  leg(body[0]+f*u*.95,0,false);leg(body[0]-f*u*.7,Math.PI,false);
