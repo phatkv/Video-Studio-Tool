@@ -5210,9 +5210,10 @@ function stickDraw(ctx,R,sc,lt){if(sc.bg.legacy)return stickDrawLg(ctx,R,sc,lt);
   if(!stick&&place!=='none'){ctx.fillStyle='rgba(0,0,0,.16)';ctx.beginPath();ctx.ellipse(x0,gyc+FHc*.01,FHc*.2*(1-pose.jump*1.5),FHc*.03,0,0,7);ctx.fill()}
   const r=stCharacter(ctx,{cx:x0,gy:gyc,H:FHc,pose,lag:stLag(a==='stroll'?'loop':'',lt,mdur,a==='stroll'?gw.dir:mvd,a==='run',(pose.jump-stPose(a,Math.max(0,lt-.08),fdir,{toward:1}).jump)/.08),ch,boil,look,mk,blink,seed:i*101+7,t:lt+i*.7,act:a,prev3:(lt<.4&&stPrevAct(sc,c.id))||'idle',k3:kk,want:moving?fdir:sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):stTowardOthers(xs,i)});if(lieA){/* the head turned with the lying body, so bubbles and effects find it */const dx=r.head[0]-x0,dy=r.head[1]-gyc;r.head=[x0+dx*Math.cos(lieA)-dy*Math.sin(lieA),gyc-lieUp+dx*Math.sin(lieA)+dy*Math.cos(lieA)]}r.x0=x0;r.gy=gyc;r.fh=FHc;heads[i]=r;ctx.restore();
   const fxk=b.ending?'confetti':b.title?(i%2?'wave':'jump'):isSp&&b.mood==='love'?'love':['cheer','clap','laugh','surprise','sad','angry','scared','facepalm','dance','sleep','jump','shrug'].includes(a)?a:isSp&&a==='think'?'think':'';if(fxk)fxList.push([fxk,r,i])});
- /* a painted background can have a foreground: everything below bgFront (0..1 of the height, e.g. a dining table)
-    is drawn again over the cast, so people stand behind the table instead of on it */
- if(place==='media'&&b.bgFront>0&&MEDIA[b.bgMedia]){const m=MEDIA[b.bgMedia],el=m.el,mw=m.w||el.videoWidth,mh=m.h||el.videoHeight,s=Math.max(W/mw,H/mh);ctx.save();ctx.beginPath();ctx.rect(-W,H*b.bgFront,W*3,H*2);ctx.clip();if(z>1.2)ctx.filter=`blur(${3*(R.scale||1)}px)`;ctx.drawImage(m.exFrame||el,(W-mw*s)/2,(H-mh*s)/2,mw*s,mh*s);ctx.filter='none';ctx.restore()}
+ /* a painted background can have a foreground layer (bgFg: the same picture cut out to the table and what stands on it,
+    transparent elsewhere), drawn over the cast so people sit behind the table along its real outline
+    (user: a straight cut left bodies "bị cắt… lơ lửng") */
+ if(place==='media'&&MEDIA[b.bgMedia]&&MEDIA[b.bgFg]){const m=MEDIA[b.bgFg],el=m.el,mw=m.w||el.naturalWidth,mh=m.h||el.naturalHeight,s=Math.max(W/mw,H/mh);if(z>1.2)ctx.filter=`blur(${3*(R.scale||1)}px)`;ctx.drawImage(el,(W-mw*s)/2,(H-mh*s)/2,mw*s,mh*s);ctx.filter='none'}
  for(const[kd,r,i]of fxList)stFx(ctx,kd,r.head,r.r,lt,FH,i*31+7);
  ctx.restore();
  /* soft vignette */
