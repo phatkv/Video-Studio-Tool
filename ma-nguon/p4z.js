@@ -28,3 +28,26 @@ function stBlanket(x,cx,gy,H,r,k,dn){if(!r||!r.head||k<.05)return;const top=r.he
  x.save();path();x.clip();x.fillStyle='rgba(255,255,255,.8)';for(let yy=top+fold*1.8,j=0;yy<bot-w*.2;yy+=w*.62,j++)for(const i of[-.5,.15,.75]){x.beginPath();x.arc(cx+(i+(j%2)*.3-.15)*w,yy,w*.09,0,7);x.fill()}
  x.fillStyle='rgba(120,30,70,.14)';x.fillRect(dn>0?cx+w*.35:cx-w*1.1,top,w*.75,bot-top);x.strokeStyle='rgba(120,30,70,.18)';x.lineWidth=Math.max(1.5,w*.05);x.beginPath();x.moveTo(cx-dn*w*.1,top+fold*2);x.quadraticCurveTo(cx+dn*w*.15,(top+bot)/2,cx-dn*w*.05,bot-w*.5);x.stroke();x.restore();
  x.fillStyle='#fff';x.strokeStyle='#e7b9c9';x.beginPath();x.roundRect(cx-w*1.06,top-fold*.35,w*2.12,fold,fold*.45);x.fill();x.stroke();x.restore()}
+/* ---------- crawling and carrying a baby ---------- */
+function stAgeOf(ch){return ST_AGE[ch.age||(ch.adult?'adult':'kid')]||ST_AGE.kid}
+/* crawling: turn the figure forward by p.crawl degrees about its hip and drop it so hands, knees and feet rest on the floor */
+function stCrawlFit(ctx,x0,gy,FH,ch,p){const AG=stAgeOf(ch),H=FH*AG.k,J=stJoints(x0,gy,H,p,H*AG.r*1.02,AG.L),R=p.crawl*DEG,c=Math.cos(R),s=Math.sin(R),hx=J.hip[0],hy=J.hip[1];
+ const yOf=q=>hy+(q[0]-hx)*s+(q[1]-hy)*c;let low=-1e9;for(const q of[J.hL,J.hR,J.kL,J.kR,J.fL,J.fR])low=Math.max(low,yOf(q));
+ low=Math.max(low,yOf(J.head)+H*AG.r*.98);/* a chibi head is as big as the body: it must not sink into the floor */
+ ctx.translate(0,gy-low-H*.035);ctx.translate(hx,hy);ctx.rotate(R);ctx.translate(-hx,-hy)}
+/* map what stCharacter returned (drawn under the extra turn M1 on top of the cast's frame M0) back into the cast's frame */
+function stUnturn(r,M0,M1){if(!r)return;const T=M0.inverse().multiply(M1);if(T.isIdentity)return;const mp=q=>{const o=T.transformPoint({x:q[0],y:q[1]});return[o.x,o.y]};
+ if(r.head)r.head=mp(r.head);if(r.hold)for(const k of['shL','shR','eL','hL','eR','hR'])r.hold[k]=mp(r.hold[k])}
+/* who carries whom: everyone whose act is 'carry' picks up a baby or toddler, the one named in the line first, else the nearest.
+   Map childIndex -> {by: carrier index, d: the side of the carrier the child sits on}. */
+function stCarryPlan(cast,xs,txt){const out=new Map(),chOf=c=>P.chars.find(z=>z.id===c.id)||{},small=c=>{const ch=chOf(c);return !ch.species&&['baby','toddler'].includes(ch.age)};
+ cast.forEach((c,i)=>{if(c.act!=='carry')return;let j=-1,bd=1e9;cast.forEach((o,k)=>{if(k===i||!small(o)||out.has(k))return;const nm=(chOf(o).name||'').trim(),
+   named=nm&&new RegExp('(?<!\\p{L})'+nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?!\\p{L})','iu').test(txt||''),dd=Math.abs(xs[k]-xs[i])-(named?1e6:0);if(dd<bd){bd=dd;j=k}});
+  if(j>=0){const d=Math.sign(xs[j]-xs[i])||1;out.set(j,{by:i,d});xs[j]=xs[i]+d}});return out}
+/* the carrier faces us: the arm on the child's side d holds it up (its hips sit on that hand), the other arm crosses in front */
+const stNearArm=d=>d>0?'L':'R',stHoldArm=d=>d>0?'R':'L';
+function stCarrySeat(hold,d,FH,ch,p){const h=hold['h'+stHoldArm(d)],m=[h[0]-d*hold.lw*.2,h[1]-hold.lw*.2],
+ AG=stAgeOf(ch),H=FH*AG.k,J=stJoints(0,0,H,p,H*AG.r*1.02,AG.L);return{x0:m[0]-J.hip[0],gy:m[1]-J.hip[1]}}
+/* the crossing forearm and hand drawn again over the child, so they read as holding it */
+function stCarryArm(x,hold,d){const s=stNearArm(d),lw=hold.lw,ol=stShade(hold.skin,.72);x.save();x.lineCap='round';x.lineJoin='round';
+ const end=stSoftLimb(x,hold['sh'+s],hold['e'+s],hold['h'+s],lw*.86,lw*.64,hold.skin,ol,.5,1);stMitten(x,end.end,end.ang,lw*.8,hold.skin,ol,1,false);x.restore()}

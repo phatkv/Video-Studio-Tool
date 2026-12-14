@@ -401,3 +401,8 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 - Sửa lỗi: lớp cận cảnh (`bgFg`, bàn ăn che người) bị mất khi lưu dự án hoặc xuất trọn gói. Giờ lớp này được giữ cùng tranh nền.
 - **Nhảy múa mượt hơn**: hông lắc qua lại, ngực giữ yên hơn (trước đây cả người nghiêng theo một khối). Váy bé gái có thân cong và gấu váy tròn, gấu lắc chậm hơn hông một nhịp, không còn trông như hình tam giác lắc lư.
 - **Ngồi ở bàn ăn** (cảnh có lớp cận cảnh): không ai nhảy khỏi mặt đất nữa, nên không còn cảnh cả nhà như nhảy lên bàn.
+
+## Đợt 53 — động tác bò và bế em bé
+- **Bò** (`crawl`, tag `[bò]`/`[crawl]`, lời thoại có "tập bò", "bò tới", "crawl"): cả người nghiêng về trước, chống tay và đầu gối xuống sàn, đầu ngẩng lên nhìn tới trước, bò chậm tới trước rồi dừng ở tư thế bò. Studio tự hạ người cho tay, gối chạm sàn. Với em bé đầu to, studio giữ đầu không chìm xuống sàn.
+- **Bế em bé** (`carry`, tag `[bế]`/`[carry]`, lời thoại có "bế", "carry", "pick you up", "up you go"): người lớn bế lên hông một em bé (`baby` hoặc `toddler`) trong cảnh. Ưu tiên bé được gọi tên trong câu, không thì bế bé đứng gần nhất. Tay bên em bé đỡ mông, tay kia vòng trước người, vẽ đè lên em bé nên nhìn rõ là đang ôm. Bé được bế vẫn nói và nhép môi, bong bóng thoại theo đầu bé.
+- Bong bóng thoại và hiệu ứng tìm đúng đầu nhân vật dù đang nằm, đang bò hay đang được bế (một cách tính chung thay cho cách tính riêng của động tác nằm).
