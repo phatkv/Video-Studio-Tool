@@ -3014,6 +3014,11 @@ function cleanProject(d){const id=v=>typeof v==='string'&&SAFE_ID.test(v)?v:'',c
  for(const s of d.scenes||[]){s.id=id(s.id)||uid();if(s.speaker)s.speaker=id(s.speaker);if(s.voice)s.voice.media=id(s.voice.media);
   if(s.bg){for(const k of['media','bgMedia'])if(s.bg[k])s.bg[k]=id(s.bg[k])}if(s.trans&&!SAFE_ID.test(s.trans.type||''))s.trans.type='fade'}
  return d}
+/* open a saved project file: a plain .json, or the full .zip package with its pictures and sounds (menu Mở, or ?mau= on the page) */
+async function openProjectFile(f){const isZip=new TextDecoder().decode(await f.slice(0,2).arrayBuffer())==='PK';let Z=null,d;
+  if(isZip){Z=await readZip(f);const pj=Z.get('project.json');if(!pj)throw new Error('Tệp .zip không phải dự án trọn gói');d=JSON.parse(await pj.text())}else d=JSON.parse(await f.text());
+  if(d&&d.format===FULL_FMT){modal(`<h2>Đang mở dự án trọn gói…</h2><p class="note" id="ex-full"></p>`);try{await saveProjectNow();d=await importFull(d,t=>{const e=$('#ex-full');if(e)e.textContent=t},Z)}finally{hideModal()}}
+  if(!d||!Array.isArray(d.scenes))throw new Error('Tệp không hợp lệ');cleanProject(d);await saveProjectNow();P={...sample(),...d,id:uid(),name:d.name||f.name.replace(/(-tron-goi)?\.(json|zip)$/i,'')};HS=[];HI=-1;pruneMedia();selS=0;selT=0;setupPreview();commit();renderAll();dirty=true}
 async function openProject(id){const rec=await pdb.get('projects',id);if(!rec)throw new Error('Không tìm thấy dự án');
  modal(`<h2>Đang mở dự án</h2><p class="note">${esc(rec.name)}</p><div class="prog"><i style="width:50%"></i></div>`);
  try{for(const m of rec.media||[]){try{await loadMediaFromDb(m)}catch(e){console.warn('media',m,e)}}
@@ -3546,10 +3551,7 @@ $('#pp').addEventListener('click',async e=>{const s=cur();if(tab==='kids'&&s&&e.
  case'subs-copy':{const t=buildSubs('srt');if(!t){toast('Chưa có lời đọc để làm phụ đề');return}navigator.clipboard?.writeText(t).then(()=>toast('Đã sao chép phụ đề .SRT'),()=>toast('Không sao chép được'));return}
  case'p-save':{const data=JSON.stringify(P,null,1);const ok=await saveFile(baseName()+'.json',new Blob([data],{type:'application/json'}));if(!ok){navigator.clipboard?.writeText(data).then(()=>toast('Đã chép dự án vào bộ nhớ tạm'),()=>{})}return}
  case'p-save-full':{modal(`<h2>Đang xuất trọn gói…</h2><p class="note" id="ex-full"></p>`);try{await saveProjectNow();const zip=await exportFull(t=>{const e=$('#ex-full');if(e)e.textContent=t});hideModal();await saveFile(baseName()+'-tron-goi.zip',zip);toast('Đã xuất trọn gói · '+(zip.size/1048576).toFixed(1)+' MB')}catch(err){hideModal();throw err}return}
- case'p-open':{const[f]=await pick($('#fProj'));if(!f)return;const isZip=new TextDecoder().decode(await f.slice(0,2).arrayBuffer())==='PK';let Z=null,d;
-  if(isZip){Z=await readZip(f);const pj=Z.get('project.json');if(!pj)throw new Error('Tệp .zip không phải dự án trọn gói');d=JSON.parse(await pj.text())}else d=JSON.parse(await f.text());
-  if(d&&d.format===FULL_FMT){modal(`<h2>Đang mở dự án trọn gói…</h2><p class="note" id="ex-full"></p>`);try{await saveProjectNow();d=await importFull(d,t=>{const e=$('#ex-full');if(e)e.textContent=t},Z)}finally{hideModal()}}
-  if(!d||!Array.isArray(d.scenes))throw new Error('Tệp không hợp lệ');cleanProject(d);await saveProjectNow();P={...sample(),...d,id:uid(),name:d.name||f.name.replace(/(-tron-goi)?\.(json|zip)$/i,'')};HS=[];HI=-1;pruneMedia();selS=0;selT=0;setupPreview();break}
+ case'p-open':{const[f]=await pick($('#fProj'));if(!f)return;await openProjectFile(f);return}
  case'p-new':await saveProjectNow();P={...sample(),id:uid(),name:'',scenes:[newScene({texts:[newText({text:'Tiêu đề video'})]})]};HS=[];HI=-1;pruneMedia();selS=0;selT=0;setupPreview();break;
  case'p-dup':await saveProjectNow();P={...JSON.parse(JSON.stringify(P)),id:uid(),name:(P.name||'Dự án')+' (bản sao)'};HS=[];HI=-1;break;
  case'p-load':await saveProjectNow();await openProject(e.target.closest('[data-id]').dataset.id);return;
@@ -6873,7 +6875,11 @@ $('#modal').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if
 function upgrade(){for(const s of P.scenes){s.bg={vin:0,keepAudio:false,vvol:1,...CINE_DEF,...s.bg};for(const L of s.texts)if(L.chunk==null)L.chunk=3}}
 document.body.classList.toggle('simple',UIM==='simple');$('#modeBtn').setAttribute('aria-pressed',UIM==='pro');
 setupPreview();commit(true);renderAll();
-(async()=>{let opened=false;try{const last=localStorage.getItem(LASTKEY);if(last&&await pdb.get('projects',last)){await openProject(last);opened=true}}catch(e){}
+/* ?mau=<name> opens a sample film shipped with the site (mau/<name>.zip, a full package): a link to watch and edit it */
+async function openSample(name){if(!/^[\w-]+$/.test(name))return false;modal(`<h2>Đang tải phim mẫu…</h2><p class="note">${esc(name)}</p><div class="prog"><i style="width:30%"></i></div>`);
+ try{const r=await fetch(`mau/${name}.zip`);if(!r.ok)throw new Error('Không tìm thấy phim mẫu '+name);const f=new File([await r.blob()],name+'.zip',{type:'application/zip'});hideModal();
+  try{localStorage.setItem('xuong-video-welcomed','1')}catch(e){}await openProjectFile(f);try{history.replaceState(null,'',location.pathname)}catch(e){}return true}catch(e){hideModal();showErr('Không mở được phim mẫu',e);return false}}
+(async()=>{let opened=false;const mau=new URLSearchParams(location.search).get('mau');if(mau)opened=await openSample(mau);if(!opened)try{const last=localStorage.getItem(LASTKEY);if(last&&await pdb.get('projects',last)){await openProject(last);opened=true}}catch(e){}
  if(!opened){try{const s=localStorage.getItem(KEY);if(s){const d=JSON.parse(s);if(Array.isArray(d.scenes)&&d.scenes.length){P={...sample(),...d};HS=[];HI=-1;setupPreview();commit(true);renderAll();toast('Đã khôi phục bản lưu dự phòng (không kèm ảnh/video)')}}}catch(e){}}
  if(!opened){saveSt('','Chưa lưu');let seen=false;try{seen=!!localStorage.getItem('xuong-video-welcomed')}catch(e){}if(!seen&&!$('#modal').classList.contains('on'))welcome()}})();
 document.fonts.ready.then(()=>{dirty=true;drawThumbs()});

@@ -252,7 +252,11 @@ $('#modal').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if
 function upgrade(){for(const s of P.scenes){s.bg={vin:0,keepAudio:false,vvol:1,...CINE_DEF,...s.bg};for(const L of s.texts)if(L.chunk==null)L.chunk=3}}
 document.body.classList.toggle('simple',UIM==='simple');$('#modeBtn').setAttribute('aria-pressed',UIM==='pro');
 setupPreview();commit(true);renderAll();
-(async()=>{let opened=false;try{const last=localStorage.getItem(LASTKEY);if(last&&await pdb.get('projects',last)){await openProject(last);opened=true}}catch(e){}
+/* ?mau=<name> opens a sample film shipped with the site (mau/<name>.zip, a full package): a link to watch and edit it */
+async function openSample(name){if(!/^[\w-]+$/.test(name))return false;modal(`<h2>Đang tải phim mẫu…</h2><p class="note">${esc(name)}</p><div class="prog"><i style="width:30%"></i></div>`);
+ try{const r=await fetch(`mau/${name}.zip`);if(!r.ok)throw new Error('Không tìm thấy phim mẫu '+name);const f=new File([await r.blob()],name+'.zip',{type:'application/zip'});hideModal();
+  try{localStorage.setItem('xuong-video-welcomed','1')}catch(e){}await openProjectFile(f);try{history.replaceState(null,'',location.pathname)}catch(e){}return true}catch(e){hideModal();showErr('Không mở được phim mẫu',e);return false}}
+(async()=>{let opened=false;const mau=new URLSearchParams(location.search).get('mau');if(mau)opened=await openSample(mau);if(!opened)try{const last=localStorage.getItem(LASTKEY);if(last&&await pdb.get('projects',last)){await openProject(last);opened=true}}catch(e){}
  if(!opened){try{const s=localStorage.getItem(KEY);if(s){const d=JSON.parse(s);if(Array.isArray(d.scenes)&&d.scenes.length){P={...sample(),...d};HS=[];HI=-1;setupPreview();commit(true);renderAll();toast('Đã khôi phục bản lưu dự phòng (không kèm ảnh/video)')}}}catch(e){}}
  if(!opened){saveSt('','Chưa lưu');let seen=false;try{seen=!!localStorage.getItem('xuong-video-welcomed')}catch(e){}if(!seen&&!$('#modal').classList.contains('on'))welcome()}})();
 document.fonts.ready.then(()=>{dirty=true;drawThumbs()});

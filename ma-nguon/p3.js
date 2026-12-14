@@ -235,10 +235,7 @@ $('#pp').addEventListener('click',async e=>{const s=cur();if(tab==='kids'&&s&&e.
  case'subs-copy':{const t=buildSubs('srt');if(!t){toast('Chưa có lời đọc để làm phụ đề');return}navigator.clipboard?.writeText(t).then(()=>toast('Đã sao chép phụ đề .SRT'),()=>toast('Không sao chép được'));return}
  case'p-save':{const data=JSON.stringify(P,null,1);const ok=await saveFile(baseName()+'.json',new Blob([data],{type:'application/json'}));if(!ok){navigator.clipboard?.writeText(data).then(()=>toast('Đã chép dự án vào bộ nhớ tạm'),()=>{})}return}
  case'p-save-full':{modal(`<h2>Đang xuất trọn gói…</h2><p class="note" id="ex-full"></p>`);try{await saveProjectNow();const zip=await exportFull(t=>{const e=$('#ex-full');if(e)e.textContent=t});hideModal();await saveFile(baseName()+'-tron-goi.zip',zip);toast('Đã xuất trọn gói · '+(zip.size/1048576).toFixed(1)+' MB')}catch(err){hideModal();throw err}return}
- case'p-open':{const[f]=await pick($('#fProj'));if(!f)return;const isZip=new TextDecoder().decode(await f.slice(0,2).arrayBuffer())==='PK';let Z=null,d;
-  if(isZip){Z=await readZip(f);const pj=Z.get('project.json');if(!pj)throw new Error('Tệp .zip không phải dự án trọn gói');d=JSON.parse(await pj.text())}else d=JSON.parse(await f.text());
-  if(d&&d.format===FULL_FMT){modal(`<h2>Đang mở dự án trọn gói…</h2><p class="note" id="ex-full"></p>`);try{await saveProjectNow();d=await importFull(d,t=>{const e=$('#ex-full');if(e)e.textContent=t},Z)}finally{hideModal()}}
-  if(!d||!Array.isArray(d.scenes))throw new Error('Tệp không hợp lệ');cleanProject(d);await saveProjectNow();P={...sample(),...d,id:uid(),name:d.name||f.name.replace(/(-tron-goi)?\.(json|zip)$/i,'')};HS=[];HI=-1;pruneMedia();selS=0;selT=0;setupPreview();break}
+ case'p-open':{const[f]=await pick($('#fProj'));if(!f)return;await openProjectFile(f);return}
  case'p-new':await saveProjectNow();P={...sample(),id:uid(),name:'',scenes:[newScene({texts:[newText({text:'Tiêu đề video'})]})]};HS=[];HI=-1;pruneMedia();selS=0;selT=0;setupPreview();break;
  case'p-dup':await saveProjectNow();P={...JSON.parse(JSON.stringify(P)),id:uid(),name:(P.name||'Dự án')+' (bản sao)'};HS=[];HI=-1;break;
  case'p-load':await saveProjectNow();await openProject(e.target.closest('[data-id]').dataset.id);return;
