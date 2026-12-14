@@ -143,7 +143,7 @@ function drawScene(ctx,R,idx,lt,rec){const sc=P.scenes[idx];if(!sc)return;
  /* text behind the subject: background, then those texts, then the subject layer again on top */
  const beh=cineBehind(sc)&&layersReady(sc.bg,DEPTH[sc.bg.media]);CINE_DEFER=beh;try{drawBg(ctx,R,sc,lt)}finally{CINE_DEFER=false}const sw=speechWin(idx,TL());
  if(beh){for(const L of sc.texts)if(L.behind)drawText(ctx,R,L,lt,sc.dur,rec,sc,sw);cineOverlay(ctx,R,sc,lt);cineParticlesFor(ctx,R,sc,lt)}
- drawSprites(ctx,R,sc,lt,sw,rec);for(const L of sc.texts)if(!(beh&&L.behind))drawText(ctx,R,L,lt,sc.dur,rec,sc,sw);drawParticles(ctx,R,sc,lt)}
+ drawSprites(ctx,R,sc,lt,sw,rec);for(const L of sc.texts)if(!(beh&&L.behind)&&!subOff(L))drawText(ctx,R,L,lt,sc.dur,rec,sc,sw);drawParticles(ctx,R,sc,lt)}
 const DIR={left:[1,0],right:[-1,0],up:[0,1],down:[0,-1]};
 function comp(ctx,R,A,B,p,type){const W=R.W,H=R.H,e=ease(p),d=(c,x=0,y=0)=>ctx.drawImage(c,x,y,W,H);
  const dz=(c,k,al,rot=0)=>{ctx.save();ctx.globalAlpha=al;ctx.translate(W/2,H/2);ctx.rotate(rot);ctx.scale(k,k);ctx.drawImage(c,-W/2,-H/2,W,H);ctx.restore()};

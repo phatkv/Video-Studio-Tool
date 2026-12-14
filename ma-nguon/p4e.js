@@ -75,7 +75,8 @@ const sn=Math.sin,cs=Math.cos;
 /* ---------- poses: limb angles in degrees from straight down, positive turns toward +x on screen ---------- */
 function stPose(act,t,f,ctx){const p={lean:0,tilt:0,armL:[-12,12],armR:[12,-12],legL:[-7,0],legR:[7,0],jump:0,dx:.004*sn(t*.9),eyes:'open',mouth:'smile',brow:0,sh:0,seat:0,nod:0,hands:''};const br=sn(t*2.2)*1.5;p.armL[0]+=br;p.armR[0]-=br;
  switch(act){
-  case'talk':{p.armR=[30+14*sn(t*2.6),55+25*sn(t*3.3)];p.armL=[-18-8*sn(t*1.9+1),-20-15*sn(t*2.4)];p.tilt=3*sn(t*1.7);p.nod=.5*sn(t*3.1);break}
+  case'talk':{/* calm talking: one hand makes a slow, small gesture, the other hangs, the head nods a little
+   (user: "nói chuyện không cần rung cả người" — the old quick arm swings and head wobble read as shaking) */p.armR=[20+5*sn(t*1.1),28+9*sn(t*1.4)];p.armL=[-12-2*sn(t*.8+1),10];p.tilt=1.2*sn(t*.7);p.nod=.2*sn(t*1.5);break}
   case'wave':{p.armR=[100,68+22*sn(t*10)];p.tilt=-4;p.mouth='open';break}
   case'walk':case'run':case'stroll':{const run=act==='run',sp=run?11:7,ph=t*sp,s2=sn(ph),LA=run?.95:.6,lL=LA*Math.max(0,s2)**1.4,lR=LA*Math.max(0,-s2)**1.4;
    const SA=run?38:22,KB=run?62:26;p.legL=[SA*s2*f,-KB*Math.max(0,-cs(ph))*f,.25*lL];p.legR=[-SA*s2*f,-KB*Math.max(0,cs(ph))*f,.25*lR];
@@ -597,7 +598,7 @@ function stickBuild(raw,o={}){const d=stParse(raw);if(!d.lines.some(l=>l.kind!==
   const text=ln.kind==='dir'?'':ln.text,s=newScene({dur:ln.kind==='dir'?2.2:estDur(text)+.4,trans:{type:'none',d:0},bg:{...newScene().bg,type:'stick',place:curPlace,cast,who,bubble:o.bubble!==false,bstyle:o.bstyle||'auto',bhl:o.bhl||'auto',bfont:o.bfont||'',shot:'auto',motion:'none',bgMedia:o.bgMedia||'',...(o.legacy?{legacy:1}:{stroll:strolling?1:0,...(strolling?{strollDir:sdir}:{}),card:ln.card||'',mood:ST_LOVE.test(ln.raw||ln.text||'')?'love':'',enter:i===0?1:0})},texts:[]});s.script=text;s.speaker=who;
   const fx=ST_SFX[main];if(fx)s.ksfx=[{t:main==='run'?.05:.25,type:fx}];
   if(ln.card&&!text)s.dur=Math.max(s.dur,2.6);
-  if(o.captions&&text)s.texts.push(newText({text,font:'Be Vietnam Pro',weight:800,size:56,color:'#ffffff',y:90,maxW:88,box:'box',boxColor:'#000000',boxOp:.6,shadow:'none',anIn:'fade',start:.1,inD:.25}));
+  if(o.captions&&text)s.texts.push(newText({role:'sub',text,font:'Be Vietnam Pro',weight:800,size:56,color:'#ffffff',y:90,maxW:88,box:'box',boxColor:'#000000',boxOp:.6,shadow:'none',anIn:'fade',start:.1,inD:.25}));
   /* a new place (a new scene of the story): dissolve into it instead of cutting */
   {const pv=scenes[scenes.length-1];if(pv&&pv.bg.place!==s.bg.place&&pv.trans.type==='none')pv.trans={type:'fade',d:.6}}
   scenes.push(s)});

@@ -417,3 +417,17 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 - **Cảnh có lớp bàn ăn** (nền vẽ có `bgFg`): studio tìm mép sau của mặt bàn trong lớp bàn. Mỗi người được đặt sao cho mép bàn ngang khuỷu tay, tức là ngồi sau bàn như ngồi ăn thật, không bị cắt ngang hông với hai cánh tay cụt lòi ra ở mép bàn (người dùng: "vẫn bị cắt người nhìn thấy").
 - Tay buông được gập ra trước, đặt lên mặt bàn và vẽ đè lên lớp bàn. Chỗ đặt tay có ly, nồi hay bình hoa thì tay khuất sau món đó. Người đang vẫy, chỉ, ăn hay reo vẫn giữ động tác tay của mình. Chiều cao mỗi người tính từ tư thế ngồi yên, nên không nhảy lên xuống khi đổi câu thoại.
 - Script dựng phim mở Chrome trên một cổng gỡ lỗi trống do Chrome tự chọn, nên hai lần dựng chạy cùng lúc không còn điều khiển nhầm trình duyệt của nhau.
+
+## Đợt 56 — phụ đề trong Cài đặt chung
+- Thẻ **Chung** có thêm nhóm **Phụ đề**, cùng kiểu với nhóm bong bóng thoại:
+  - Hiện / Ẩn ở mọi cảnh.
+  - Kiểu phụ đề: chữ trắng viền đen kiểu Shorts, chữ trắng trên dải đen, hộp vàng, tô sáng từng từ.
+  - Font, cỡ chữ (nhỏ / vừa / lớn / rất lớn), vị trí (trên cùng / giữa / dưới / sát đáy).
+  - Áp cho cả phụ đề tự động (AI nghe giọng) và lời thoại hiện dưới cảnh hoạt hình ("Phụ đề dưới").
+- Mặc định mọi mục là "Giữ như đang có", nên dự án cũ không tự đổi gì.
+- Chỉnh tay lớp phụ đề của một cảnh thì cảnh đó giữ cách chỉnh riêng, có nút "↺ Về cài đặt chung" như các mục khác.
+- Phụ đề làm sau (bấm phụ đề tự động, hay dựng hoạt hình mới) tự theo cài đặt chung.
+
+## Đợt 57 — nói chuyện nhẹ nhàng, không rung cả người
+- Động tác **nói** (`talk`) bình tĩnh hơn: một tay khẽ ra hiệu chậm, tay kia buông tự nhiên, đầu chỉ gật và nghiêng rất nhẹ. Trước đây hai tay vung nhanh (2–3 nhịp mỗi giây), đầu vừa gật vừa nghiêng liên tục, nhìn như cả người đang rung (người dùng: "nói chuyện không cần rung cả người").
+- Các động tác khác (vẫy, chỉ, reo, cười…) giữ nguyên.
