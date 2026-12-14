@@ -393,3 +393,11 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 ## Đợt 51 — mở phim mẫu bằng đường dẫn
 - **`?mau=<tên>`** trên địa chỉ trang mở thẳng dự án trọn gói `mau/<tên>.zip` đi kèm trang web (vd. `?mau=mia-busy-day` mở phim hoạt hình "Mia's Busy Day": 131 cảnh, 8:42, đủ tranh nền, giọng đọc, nhạc). Mở xong địa chỉ trở về bình thường, tải lại trang sẽ mở tiếp dự án vừa mở, không tạo bản sao mới. Tên sai hoặc không có tệp thì báo lỗi và giữ dự án cũ.
 - Mở tệp dự án (menu **Mở**) và mở phim mẫu dùng chung một đường mở (`openProjectFile`).
+
+## Đợt 52 — vẽ lại tay chân, đầu chó con, cảnh nằm ngủ
+- **Tay chân người** (kiểu dễ thương): tay chân dài và thon hơn, gần dáng thật hơn (em bé vẫn giữ dáng mũm mĩm). Tay buông vẽ phía trước thân nên thấy rõ tay áo, cẳng tay và bàn tay (trước đây tay nấp sau thân, chỉ lòi ra một cục tròn ở hông). Bàn tay nhỏ lại. Người lớn mặc quần dài, trẻ em quần soóc.
+- **Đầu chó con**: có mõm nhô ra hẳn phía trước, mũi to bóng ở đầu mõm, miệng chạy dọc theo mõm, hai tai dài cụp xuống từ đỉnh đầu, có lông mày. Trước đây mõm chỉ là một đĩa trắng dán lên mặt, trông như gấu bông.
+- **Nằm ngủ trên giường**: người nằm thì đầu xoay lại gần thẳng, mặt nhìn ra như đang gối đầu lên gối. Có chăn đắp từ cằm tới chân, viền gấp màu trắng. Ai không nói thì nhắm mắt. Thêm `rot` cho người đặt tay: góc nằm (90 là nằm phẳng, nhỏ hơn để theo chiếc giường vẽ chéo).
+- Sửa lỗi: lớp cận cảnh (`bgFg`, bàn ăn che người) bị mất khi lưu dự án hoặc xuất trọn gói. Giờ lớp này được giữ cùng tranh nền.
+- **Nhảy múa mượt hơn**: hông lắc qua lại, ngực giữ yên hơn (trước đây cả người nghiêng theo một khối). Váy bé gái có thân cong và gấu váy tròn, gấu lắc chậm hơn hông một nhịp, không còn trông như hình tam giác lắc lư.
+- **Ngồi ở bàn ăn** (cảnh có lớp cận cảnh): không ai nhảy khỏi mặt đất nữa, nên không còn cảnh cả nhà như nhảy lên bàn.

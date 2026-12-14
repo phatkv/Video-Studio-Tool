@@ -19,3 +19,12 @@ function stHeld(x,o){const{p,hand,elbow,hc,r,H,lw,skin,ol}=o;if(!p||!p.hold||!ha
 function stHugAt(cast,xs,i,x0,lt,FH,txt){let j=-1,bd=1e9;cast.forEach((o,k)=>{const dd=Math.abs(xs[k]-xs[i]);if(k!==i&&dd<bd){bd=dd;j=k}});if(j<0)return{x0,d:0};
  const said=String(txt||'');cast.forEach((o,k)=>{const nm=((P.chars||[]).find(z=>z.id===o.id)||{}).name;if(k!==i&&nm&&new RegExp('(^|[^\\p{L}])'+nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'iu').test(said))j=k});
  const d=Math.sign(xs[j]-xs[i])||1,both=cast[j].act==='hug',meet=both?(xs[i]+xs[j])/2-d*FH*.1:xs[j]-d*FH*.26,q=Math.min(1,lt/.6),e=q*q*(3-2*q);return{x0:x0+(meet-x0)*e,d}}
+/* a quilt over a child lying down (drawn in the lying figure's turned frame: feet at gy, head up), from just under the chin past
+   the toes, about as thick as the head, rounded over the feet, with a white folded edge; dn: which side ends up underneath
+   (shaded). It fades in with the lie so the switch from standing is soft. */
+function stBlanket(x,cx,gy,H,r,k,dn){if(!r||!r.head||k<.05)return;const top=r.head[1]+r.r*.92,bot=Math.max(gy+H*.05,top+r.r*4.2)/* a chibi body is shorter than its head: the quilt still reads as a whole child in bed */,w=r.r*.64,fold=r.r*.3;x.save();x.globalAlpha=Math.min(1,k*1.4);x.lineJoin='round';
+ const path=()=>{x.beginPath();x.moveTo(cx-w,top);x.lineTo(cx+w,top);x.lineTo(cx+w*1.02,bot-w*.9);x.quadraticCurveTo(cx+w,bot,cx,bot);x.quadraticCurveTo(cx-w,bot,cx-w*1.02,bot-w*.9);x.closePath()};
+ x.fillStyle='#f6a6c1';x.strokeStyle='#d9739a';x.lineWidth=Math.max(2,H*.008);path();x.fill();x.stroke();
+ x.save();path();x.clip();x.fillStyle='rgba(255,255,255,.8)';for(let yy=top+fold*1.8,j=0;yy<bot-w*.2;yy+=w*.62,j++)for(const i of[-.5,.15,.75]){x.beginPath();x.arc(cx+(i+(j%2)*.3-.15)*w,yy,w*.09,0,7);x.fill()}
+ x.fillStyle='rgba(120,30,70,.14)';x.fillRect(dn>0?cx+w*.35:cx-w*1.1,top,w*.75,bot-top);x.strokeStyle='rgba(120,30,70,.18)';x.lineWidth=Math.max(1.5,w*.05);x.beginPath();x.moveTo(cx-dn*w*.1,top+fold*2);x.quadraticCurveTo(cx+dn*w*.15,(top+bot)/2,cx-dn*w*.05,bot-w*.5);x.stroke();x.restore();
+ x.fillStyle='#fff';x.strokeStyle='#e7b9c9';x.beginPath();x.roundRect(cx-w*1.06,top-fold*.35,w*2.12,fold,fold*.45);x.fill();x.stroke();x.restore()}

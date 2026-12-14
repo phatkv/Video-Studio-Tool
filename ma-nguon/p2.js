@@ -75,7 +75,7 @@ const pdb=(()=>{let dbp=null;const open=()=>dbp||(dbp=new Promise((res,rej)=>{co
 function wavBlob(buf){const ch=buf.getChannelData(0),n=ch.length,sr=buf.sampleRate,ab=new ArrayBuffer(44+n*2),v=new DataView(ab),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
  for(let i=0;i<n;i++){const x=Math.max(-1,Math.min(1,ch[i]));v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}return new Blob([ab],{type:'audio/wav'})}
-const refMedia=()=>[...new Set([...P.scenes.flatMap(s=>[s.bg.type==='media'||s.bg.type==='sketch'?s.bg.media:'',s.bg.type==='stick'?s.bg.bgMedia:'',s.voice.media]),...(P.chars||[]).flatMap(c=>[c.face,c.sprite,c.model3d,...clFrameIds(c)]),P.music.media,...(P.assets||[]).map(a=>a.id)].filter(Boolean))];
+const refMedia=()=>[...new Set([...P.scenes.flatMap(s=>[s.bg.type==='media'||s.bg.type==='sketch'?s.bg.media:'',s.bg.type==='stick'?s.bg.bgMedia:'',s.bg.type==='stick'?s.bg.bgFg:'',/* the foreground layer over the cast */s.voice.media]),...(P.chars||[]).flatMap(c=>[c.face,c.sprite,c.model3d,...clFrameIds(c)]),P.music.media,...(P.assets||[]).map(a=>a.id)].filter(Boolean))];
 /* refMedia: every media id the project points at, loaded or not (a clip this browser cannot decode must not be dropped from storage) */
 const usedMedia=()=>refMedia().filter(id=>MEDIA[id]);
 function makeThumb(){try{const R=mkR(200/Math.max(P.w,P.h)),c=document.createElement('canvas');c.width=R.a.width;c.height=R.a.height;renderFrame(c.getContext('2d'),R,Math.min(1.2,total()*.3),null,false);return c.toDataURL('image/jpeg',.7)}catch(e){return''}}
@@ -107,7 +107,7 @@ function cleanProject(d){const id=v=>typeof v==='string'&&SAFE_ID.test(v)?v:'',c
  for(const a of d.assets||[]){a.id=id(a.id);if(a.key!=null)a.key=id(a.key)}
  if(d.music)d.music.media=id(d.music.media);
  for(const s of d.scenes||[]){s.id=id(s.id)||uid();if(s.speaker)s.speaker=id(s.speaker);if(s.voice)s.voice.media=id(s.voice.media);
-  if(s.bg){for(const k of['media','bgMedia'])if(s.bg[k])s.bg[k]=id(s.bg[k])}if(s.trans&&!SAFE_ID.test(s.trans.type||''))s.trans.type='fade'}
+  if(s.bg){for(const k of['media','bgMedia','bgFg'])if(s.bg[k])s.bg[k]=id(s.bg[k])}if(s.trans&&!SAFE_ID.test(s.trans.type||''))s.trans.type='fade'}
  return d}
 /* open a saved project file: a plain .json, or the full .zip package with its pictures and sounds (menu Mở, or ?mau= on the page) */
 async function openProjectFile(f){const isZip=new TextDecoder().decode(await f.slice(0,2).arrayBuffer())==='PK';let Z=null,d;
