@@ -2980,7 +2980,7 @@ const pdb=(()=>{let dbp=null;const open=()=>dbp||(dbp=new Promise((res,rej)=>{co
 function wavBlob(buf){const ch=buf.getChannelData(0),n=ch.length,sr=buf.sampleRate,ab=new ArrayBuffer(44+n*2),v=new DataView(ab),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
  for(let i=0;i<n;i++){const x=Math.max(-1,Math.min(1,ch[i]));v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}return new Blob([ab],{type:'audio/wav'})}
-const refMedia=()=>[...new Set([...P.scenes.flatMap(s=>[s.bg.type==='media'||s.bg.type==='sketch'?s.bg.media:'',s.bg.type==='stick'?s.bg.bgMedia:'',s.voice.media]),...(P.chars||[]).flatMap(c=>[c.face,c.sprite,c.model3d,...clFrameIds(c)]),P.music.media,...(P.assets||[]).map(a=>a.id)].filter(Boolean))];
+const refMedia=()=>[...new Set([...P.scenes.flatMap(s=>[s.bg.type==='media'||s.bg.type==='sketch'?s.bg.media:'',s.bg.type==='stick'?s.bg.bgMedia:'',s.bg.type==='stick'?s.bg.bgFg:'',/* the foreground layer over the cast */s.voice.media]),...(P.chars||[]).flatMap(c=>[c.face,c.sprite,c.model3d,...clFrameIds(c)]),P.music.media,...(P.assets||[]).map(a=>a.id)].filter(Boolean))];
 /* refMedia: every media id the project points at, loaded or not (a clip this browser cannot decode must not be dropped from storage) */
 const usedMedia=()=>refMedia().filter(id=>MEDIA[id]);
 function makeThumb(){try{const R=mkR(200/Math.max(P.w,P.h)),c=document.createElement('canvas');c.width=R.a.width;c.height=R.a.height;renderFrame(c.getContext('2d'),R,Math.min(1.2,total()*.3),null,false);return c.toDataURL('image/jpeg',.7)}catch(e){return''}}
@@ -3012,7 +3012,7 @@ function cleanProject(d){const id=v=>typeof v==='string'&&SAFE_ID.test(v)?v:'',c
  for(const a of d.assets||[]){a.id=id(a.id);if(a.key!=null)a.key=id(a.key)}
  if(d.music)d.music.media=id(d.music.media);
  for(const s of d.scenes||[]){s.id=id(s.id)||uid();if(s.speaker)s.speaker=id(s.speaker);if(s.voice)s.voice.media=id(s.voice.media);
-  if(s.bg){for(const k of['media','bgMedia'])if(s.bg[k])s.bg[k]=id(s.bg[k])}if(s.trans&&!SAFE_ID.test(s.trans.type||''))s.trans.type='fade'}
+  if(s.bg){for(const k of['media','bgMedia','bgFg'])if(s.bg[k])s.bg[k]=id(s.bg[k])}if(s.trans&&!SAFE_ID.test(s.trans.type||''))s.trans.type='fade'}
  return d}
 /* open a saved project file: a plain .json, or the full .zip package with its pictures and sounds (menu Mở, or ?mau= on the page) */
 async function openProjectFile(f){const isZip=new TextDecoder().decode(await f.slice(0,2).arrayBuffer())==='PK';let Z=null,d;
@@ -4694,7 +4694,7 @@ const ST_PANTS=['#3b4a6b','#2d2d35','#5b6b3a','#6b4a3b','#1f3a5f'];
 const ST_HAIRCOL=['#2b1d16','#4a2f20','#1a1a1a','#7a4a24','#b8862e'];
 /* ready-made characters: kids, grown-ups and animals (all drawn in the cute style) */
 /* body proportions per age: height factor, head radius, limb lengths */
-const ST_AGE={baby:{k:.64,r:.33,L:{tor:.12,ua:.065,fa:.055,th:.05,sh:.045}},toddler:{k:.8,r:.3,L:{tor:.13,ua:.075,fa:.065,th:.06,sh:.055}},kid:{k:1,r:.27,L:{tor:.15,ua:.085,fa:.075,th:.075,sh:.065}},teen:{k:1.06,r:.24,L:{tor:.17,ua:.095,fa:.08,th:.09,sh:.08}},adult:{k:1.3,r:.2,L:{tor:.2,ua:.105,fa:.09,th:.1,sh:.09}},elder:{k:1.2,r:.2,L:{tor:.18,ua:.1,fa:.085,th:.095,sh:.085}}};
+const ST_AGE={baby:{k:.64,r:.33,L:{tor:.12,ua:.065,fa:.055,th:.05,sh:.045}},toddler:{k:.8,r:.3,L:{tor:.13,ua:.075,fa:.065,th:.06,sh:.055}},kid:{k:1,r:.27,L:{tor:.16,ua:.1,fa:.085,th:.1,sh:.09}},teen:{k:1.06,r:.24,L:{tor:.18,ua:.11,fa:.095,th:.12,sh:.11}},adult:{k:1.2,r:.21,L:{tor:.21,ua:.12,fa:.105,th:.14,sh:.13}},elder:{k:1.2,r:.2,L:{tor:.19,ua:.115,fa:.1,th:.13,sh:.12}}};
 const ST_PRESETS=[['boy','Bé trai',{gender:'m',adult:0,hair:'tuft',hairCol:'#2b1d16',acc:'cap',color:'#7ec8ff',pants:'#5b7fd6',skin:'#f6d2b4'}],['girl','Bé gái',{gender:'f',adult:0,hair:'pigtails',hairCol:'#5a3a2a',acc:'bow',color:'#ff8fab',pants:'#7a6bd1',skin:'#f6d2b4'}],
  ['boy2','Bé trai đeo kính',{gender:'m',adult:0,hair:'curly',hairCol:'#4a2f20',acc:'glasses',color:'#ffd166',pants:'#4fb3a5',skin:'#eebf98'}],['girl2','Bé gái tai thỏ',{gender:'f',adult:0,hair:'bangs',hairCol:'#2b1d16',acc:'bunny',color:'#c3a6ff',pants:'#e08aa8',skin:'#f6d2b4'}],
  ['mom','Mẹ',{gender:'f',adult:1,hair:'bun',hairCol:'#3b2418',acc:'none',color:'#ff9fb8',pants:'#6b5bd1',skin:'#f6d2b4'}],['dad','Bố',{gender:'m',adult:1,hair:'short',hairCol:'#2b1d16',acc:'tie',color:'#8fd3ff',pants:'#3b4a6b',skin:'#eebf98'}],
@@ -4752,7 +4752,7 @@ function stPose(act,t,f,ctx){const p={lean:0,tilt:0,armL:[-12,12],armR:[12,-12],
    p.armL=[-6-(run?36:18)*s2*f,(run?80:18)*f];p.armR=[6+(run?36:18)*s2*f,(run?80:18)*f];p.jump=(run?.03:.012)*Math.abs(s2);p.lean=-(run?7:2)*f;p.tilt=(run?3:2.5)*sn(ph);p.dx+=(run?.004:.003)*sn(ph);if(run)p.mouth='open';break}
   case'jump':{const c=(t*1.4)%1,air=c<.55?sn(c/.55*Math.PI):0,g=(c-.55)/.45,cr=c<.55?0:g<.3?1-g/.3:g>.7?(g-.7)/.3:0;p.jump=air*.2;p.armL=[-14-118*air-16*cr,-18*air+24*cr];p.armR=[14+118*air+16*cr,18*air-24*cr];p.legL=[-6*air-12*cr,12*air+22*cr,.5*air+.45*cr];p.legR=[6*air+12*cr,-12*air-22*cr,.5*air+.45*cr];p.lean=0;p.eyes=air>.2?'happy':'open';p.mouth='open';break}
   case'cheer':{const k=sn(t*8);p.armL=[-150+8*k,22];p.armR=[150-8*k,-22];p.jump=.035*Math.abs(sn(t*6));p.eyes='happy';p.mouth='open';break}
-  case'dance':{const k=sn(t*5);p.armL=[-120+50*k,-40];p.armR=[120+50*k,40];p.dx=.025*k;p.lean=8*k;p.legL=[-12+10*k,0];p.legR=[12+10*k,0];p.jump=.015*Math.abs(cs(t*5));p.eyes='happy';p.mouth='open';break}
+  case'dance':{const k=sn(t*5);p.armL=[-120+50*k,-40];p.armR=[120+50*k,40];p.dx=.018*k;p.lean=-5*k;p.sway=sn(t*5-.8);p.legL=[-12+10*k,0];p.legR=[12+10*k,0];p.jump=.015*Math.abs(cs(t*5));p.eyes='happy';p.mouth='open';break}
   case'clap':{const k=Math.abs(sn(t*9));p.armL=[-4,112-34*k];p.armR=[4,-112+34*k];p.eyes='happy';p.mouth='open';p.jump=.006*k;break}
   case'nod':{p.nod=6*sn(t*7);p.eyes='happy';p.mouth='smile';break}
   case'bow':{const k=Math.min(1,t*2.2)*(t<1.6?1:Math.max(0,1-(t-1.6)*2));p.lean=-0;p.bow=k;p.armL=[-6,0];p.armR=[6,0];p.eyes='closed';break}
@@ -4894,7 +4894,7 @@ function stCharacter(x,o){const{cx,gy,H,pose:p,ch,boil,look,mk,blink,seed}=o,loo
 /* ---------- cute chibi characters for kids: big round head, sparkly eyes, short soft limbs, soft outlines ---------- */
 function stShade(hex,k){const c=hex.startsWith('rgb')?hex.match(/\d+/g).map(Number):[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));return`rgb(${c.map(v=>Math.round(Math.max(0,Math.min(255,v*k)))).join(',')})`}
 function stCute(x,o){const{cx,gy,ch,look,mk,blink,photo}=o,ad=ch.adult?1:0,age=ch.age||(ad?'adult':'kid'),AG=ST_AGE[age]||ST_AGE.kid,H=o.H*AG.k,lt=o.t||0,LG=o.lag||{x:0,y:0},bob=1+.015*sn(lt*4+cx),p={...o.pose},r=H*AG.r,LL=AG.L,J0=stJoints(cx,gy,H,p,r*1.02,LL),
- skin=photo?photo.skin:ch.skin||ST_SKIN[0],shirt=ch.species&&!ch.outfit?(ch.skin||ST_SKIN[0]):ch.color||'#ff8fab',pants=ch.species&&!ch.outfit?(ch.skin||ST_SKIN[0]):ch.pants||'#5b7fd6',bowCol=ch.color||'#ff5c8a',girl=(ch.gender||'')==='f',ln=c=>stShade(c,.72),lw=H*(ad?.075:.085);
+ skin=photo?photo.skin:ch.skin||ST_SKIN[0],shirt=ch.species&&!ch.outfit?(ch.skin||ST_SKIN[0]):ch.color||'#ff8fab',pants=ch.species&&!ch.outfit?(ch.skin||ST_SKIN[0]):ch.pants||'#5b7fd6',bowCol=ch.color||'#ff5c8a',girl=(ch.gender||'')==='f',ln=c=>stShade(c,.72),lw=H*(ad?.064:.074);
  const ang=Math.atan2(J0.chest[0]-J0.hip[0],-(J0.chest[1]-J0.hip[1])),px=cs(ang),py=sn(ang),mv=(P,k)=>[P[0]+px*k,P[1]+py*k],yw=p.yaw||0,ay=Math.abs(yw),th=yw*.5,so=H*.1*(1-.3*ay),ho=H*.045*(1-.3*ay);
  const J={...J0,eL:mv(J0.eL,-so),hL:mv(J0.hL,-so),eR:mv(J0.eR,so),hR:mv(J0.hR,so),shL:mv(J0.sh,-so),shR:mv(J0.sh,so),kL:mv(J0.kL,-ho),fL:mv(J0.fL,-ho),kR:mv(J0.kR,ho),fR:mv(J0.fR,ho),hipL:mv(J0.hip,-ho),hipR:mv(J0.hip,ho)};
  const spc=ch.species||'';x.save();x.lineCap='round';x.lineJoin='round';
@@ -4916,15 +4916,15 @@ function stCute(x,o){const{cx,gy,ch,look,mk,blink,photo}=o,ad=ch.adult?1:0,age=c
  /* legs + round shoes */
  /* legs: one soft tapered leg bending at the knee, shorts over the thigh, shoe following the shin */
  for(const[hp,k,f]of yw>0?[[J.hipR,J.kR,J.fR],[J.hipL,J.kL,J.fL]]:[[J.hipL,J.kL,J.fL],[J.hipR,J.kR,J.fR]]){const leg=spc==='panda'?'#2b2b33':skin,shoe=spc?(spc==='panda'?'#2b2b33':spc==='chick'?'#ff9f1c':stShade(skin,.92)):ch.shoes||(ad&&!girl?'#4a3428':'#ff6b8b');
-  stSoftLimb(x,hp,k,f,lw*1.02,lw*.84,leg,ln(leg));if(pants!==leg)stSoftLimb(x,hp,k,f,lw*1.14,lw*1.02,pants,ln(pants),0,.56);stShoe(x,f,k,lw,shoe,ln(shoe),ay>.3?Math.sign(yw):f[0]>J.hip[0]?1:-1)}
+  stSoftLimb(x,hp,k,f,lw*1.02,lw*.84,leg,ln(leg));if(pants!==leg)stSoftLimb(x,hp,k,f,lw*1.14,lw*(ad?.98:1.02),pants,ln(pants),0,ad?.9:.56);stShoe(x,f,k,lw,shoe,ln(shoe),ay>.3?Math.sign(yw):f[0]>J.hip[0]?1:-1)}
  const paw=spc==='panda'?'#2b2b33':skin,arm=({sh,e,h,sd})=>{const end=stSoftLimb(x,sh,e,h,lw*.86,lw*.64,paw,ln(paw));if(shirt!==paw)stSoftLimb(x,sh,e,h,lw*1.02,lw*.9,shirt,ln(shirt),0,.47);
-  stMitten(x,end.end,end.ang,lw,paw,ln(paw),(h[0]-J.hip[0])*sd>0?-1:1,p.hands==='point'+(sd<0?'L':'R'))},
-  arms=[{sh:J.shL,e:J.eL,h:J.hL,sd:-1},{sh:J.shR,e:J.eR,h:J.hR,sd:1}].map(A=>({...A,front:(A.h[0]-J.chest[0])*A.sd<H*.085&&A.h[1]>J.chest[1]-H*.02||(A.e[0]-J.chest[0])*A.sd<H*.06})).map(A=>ay>.3?{...A,front:A.sd!==Math.sign(yw)}:A);
+  stMitten(x,end.end,end.ang,lw*.8,paw,ln(paw),(h[0]-J.hip[0])*sd>0?-1:1,p.hands==='point'+(sd<0?'L':'R'))},
+  arms=[{sh:J.shL,e:J.eL,h:J.hL,sd:-1},{sh:J.shR,e:J.eR,h:J.hR,sd:1}].map(A=>({...A,front:ay>.3?A.sd!==Math.sign(yw):true}));
  for(const A of arms)if(!A.front)arm(A);
  /* body: a soft bean (girls get a little skirt) */
  x.save();x.translate(J.hip[0],J.hip[1]);x.rotate(ang);x.scale(1-.12*ay,1);const bh=Math.hypot(J.chest[0]-J.hip[0],J.chest[1]-J.hip[1])+H*.05,bw=H*.135;
  x.fillStyle=shirt;x.strokeStyle=ln(shirt);x.lineWidth=Math.max(2,lw*.22);x.beginPath();
- if(girl){x.moveTo(-bw*.62,-bh);x.quadraticCurveTo(0,-bh-H*.03,bw*.62,-bh);const sk=LG.x*bw*.22,fl=Math.max(0,-LG.y)*bw*.3;x.lineTo(bw*1.18+sk+fl,H*.035-fl*.3);x.quadraticCurveTo(sk,H*.065,-bw*1.18+sk-fl,H*.035-fl*.3);x.closePath()}
+ if(girl){const sk=LG.x*bw*.22+(p.sway||0)*bw*.2,fl=Math.max(0,-LG.y)*bw*.3;x.moveTo(-bw*.62,-bh);x.quadraticCurveTo(0,-bh-H*.03,bw*.62,-bh);x.quadraticCurveTo(bw*.8+sk*.25,-bh*.45,bw*1.1+sk+fl,H*.02-fl*.3);x.quadraticCurveTo(bw*1.2+sk+fl,H*.048,bw*.98+sk,H*.056);x.quadraticCurveTo(sk,H*.076,-bw*.98+sk,H*.056);x.quadraticCurveTo(-bw*1.2+sk-fl,H*.048,-bw*1.1+sk-fl,H*.02-fl*.3);x.quadraticCurveTo(-bw*.8+sk*.25,-bh*.45,-bw*.62,-bh);x.closePath()}
  else{x.moveTo(-bw*.7,-bh);x.quadraticCurveTo(0,-bh-H*.03,bw*.7,-bh);x.quadraticCurveTo(bw*1.08,-bh*.4,bw*.92,H*.02);x.quadraticCurveTo(0,H*.05,-bw*.92,H*.02);x.quadraticCurveTo(-bw*1.08,-bh*.4,-bw*.7,-bh);x.closePath()}
  x.fill();x.stroke();x.save();x.clip();x.fillStyle='rgba(60,30,60,.1)';x.fillRect(bw*.25,-bh*1.2,bw*1.2,bh*1.4);x.fillStyle='rgba(60,30,60,.12)';x.beginPath();x.ellipse(0,-bh,bw*.75,H*.035,0,0,7);x.fill();x.restore();x.fillStyle='rgba(255,255,255,.28)';x.beginPath();x.ellipse(-bw*.35,-bh*.55,bw*.18,bh*.28,-.3,0,7);x.fill();x.translate(yw*bw*.2,0);x.scale(1-.16*ay,1);
  if(spc&&!outfit){x.fillStyle=spc==='panda'?'#fff':'rgba(255,250,240,.85)';x.beginPath();x.ellipse(0,-bh*.4,bw*.55,bh*.48,0,0,7);x.fill();x.fillStyle=bowCol;x.strokeStyle=ln(bowCol);x.lineWidth=Math.max(2,lw*.15);x.beginPath();x.ellipse(-bw*.32,-bh+H*.01,bw*.3,H*.03,-.25,0,7);x.ellipse(bw*.32,-bh+H*.01,bw*.3,H*.03,.25,0,7);x.fill();x.stroke();x.beginPath();x.arc(0,-bh+H*.012,H*.02,0,7);x.fill();x.stroke()}
@@ -4953,7 +4953,7 @@ function stCute(x,o){const{cx,gy,ch,look,mk,blink,photo}=o,ad=ch.adult?1:0,age=c
  /* arms: one soft tapered arm bending at the elbow, a sleeve over the upper arm (none on bare fur), a mitten hand with a thumb */
  for(const A of arms)if(A.front)arm(A);
  /* head */
- const hc=J.head,bw2=p.bow||0,tilt=(p.tilt*.8+(p.nod||0))*DEG*.6;x.save();x.translate(hc[0],hc[1]+(p.nod||0)*H*.002);x.rotate(tilt);x.scale(1/bob,bob*(1-.1*bw2));x.translate(-hc[0],-hc[1]);
+ const hc=J.head,bw2=p.bow||0,tilt=(p.tilt*.8+(p.nod||0))*DEG*.6;x.save();x.translate(hc[0],hc[1]+(p.nod||0)*H*.002);x.rotate(tilt+(p.headRot||0));x.scale(1/bob,bob*(1-.1*bw2));x.translate(-hc[0],-hc[1]);
  if(photo){stFacePhoto(x,{hc,r:r*.92,p,mk,tilt:0,ol:ln(skin),photo});x.restore();x.restore();return{head:hc,r}}
  const hair=spc?'none':ch.hair||'bangs',hcol=ch.hairCol||'#5a3a2a',acc=ch.acc||'none',hl=ln(hcol);
  /* things behind the head: pigtails, bun, animal ears */
@@ -5203,14 +5203,14 @@ function stickDraw(ctx,R,sc,lt){if(sc.bg.legacy)return stickDrawLg(ctx,R,sc,lt);
   let hugD=0;if(a==='hug'){const hg=stHugAt(cast,xs,i,x0,lt,FHc,sc.script);x0=hg.x0;hugD=hg.d;if(hugD)fdir=hugD}
   const aimA=c.aim&&a==='point'?Math.atan2(c.aim.x*W-x0,c.aim.y*H-(gyc-FHc*.55))*180/Math.PI:null;if(aimA!=null)fdir=aimA>=0?1:-1;
   const pose=stMixPose((lt<.4&&stPrevPose(sc,c.id,fdir))||stPose('idle',lt+i,fdir),stPose(a,lt,fdir,{toward:hugD||(sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):f),aim:aimA}),kk);
-  pose.yaw=aimA!=null?fdir*.45:a==='stroll'?gw.dir*.75:stTurn(moving,lt,mdur,fdir,isSp?stTowardOthers(xs,i):sp>=0?Math.sign(xs[sp]-xs[i]):0);
+  if(place==='media'&&MEDIA[b.bgFg])pose.jump=0;pose.yaw=aimA!=null?fdir*.45:a==='stroll'?gw.dir*.75:stTurn(moving,lt,mdur,fdir,isSp?stTowardOthers(xs,i):sp>=0?Math.sign(xs[sp]-xs[i]):0);
   let mk=0;if(isSp&&vm&&vm.buf){const tt=lt-voStart(sc);if(tt>=0&&tt<vm.dur){const e=stEnv(vm);mk=e[Math.min(e.length-1,Math.floor(tt*30))]||0}}else if(isSp&&!vm){const tt=lt-.2,ed=Math.max(.5,estDur(sc.script||'')-.6);if(tt>0&&tt<ed)mk=Math.max(0,sn(tt*13))*.8}
   const look=aimA!=null?fdir:sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):a==='think'?.3:0,blink=((lt+i*1.7)%3.4)<.12,pop=b.enter?stEase((lt-i*.18)/.5):1;if(pop<=0)return;
   ctx.save();if(pop<1){ctx.translate(x0,gyc);ctx.scale(pop,pop);ctx.translate(-x0,-gyc)}
   /* lying down: turn the whole figure flat about the feet, head toward where it faces, resting on its back */
-  let lieA=0,lieUp=0;if(pose.lie&&!(ch.species==='dog'&&(ch.look||'cute')==='cute')){/* the cute puppy lies down on its own (stCuteDog) */const k=pose.lie;lieA=fdir*k*Math.PI/2;lieUp=FHc*.17*k;ctx.translate(x0,gyc-lieUp);ctx.rotate(lieA);ctx.translate(-x0,-gyc)}
+  let lieA=0,lieUp=0;if(pose.lie&&!(ch.species==='dog'&&(ch.look||'cute')==='cute')){/* the cute puppy lies down on its own (stCuteDog) */const k=pose.lie;lieA=fdir*k*(c.rot!=null?c.rot:90)*DEG;/* c.rot: lying angle set by hand, e.g. 78 to follow a bed seen at a slant */lieUp=FHc*.17*k;ctx.translate(x0,gyc-lieUp);ctx.rotate(lieA);ctx.translate(-x0,-gyc);pose.headRot=-lieA*.85;if(!isSp)pose.eyes='closed'}
   if(!stick&&place!=='none'){ctx.fillStyle='rgba(0,0,0,.16)';ctx.beginPath();ctx.ellipse(x0,gyc+FHc*.01,FHc*.2*(1-pose.jump*1.5),FHc*.03,0,0,7);ctx.fill()}
-  const r=stCharacter(ctx,{cx:x0,gy:gyc,H:FHc,pose,lag:stLag(a==='stroll'?'loop':'',lt,mdur,a==='stroll'?gw.dir:mvd,a==='run',(pose.jump-stPose(a,Math.max(0,lt-.08),fdir,{toward:1}).jump)/.08),ch,boil,look,mk,blink,seed:i*101+7,t:lt+i*.7,act:a,prev3:(lt<.4&&stPrevAct(sc,c.id))||'idle',k3:kk,want:moving?fdir:sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):stTowardOthers(xs,i)});if(lieA){/* the head turned with the lying body, so bubbles and effects find it */const dx=r.head[0]-x0,dy=r.head[1]-gyc;r.head=[x0+dx*Math.cos(lieA)-dy*Math.sin(lieA),gyc-lieUp+dx*Math.sin(lieA)+dy*Math.cos(lieA)]}r.x0=x0;r.gy=gyc;r.fh=FHc;heads[i]=r;ctx.restore();
+  const r=stCharacter(ctx,{cx:x0,gy:gyc,H:FHc,pose,lag:stLag(a==='stroll'?'loop':'',lt,mdur,a==='stroll'?gw.dir:mvd,a==='run',(pose.jump-stPose(a,Math.max(0,lt-.08),fdir,{toward:1}).jump)/.08),ch,boil,look,mk,blink,seed:i*101+7,t:lt+i*.7,act:a,prev3:(lt<.4&&stPrevAct(sc,c.id))||'idle',k3:kk,want:moving?fdir:sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):stTowardOthers(xs,i)});if(lieA)stBlanket(ctx,x0,gyc,FHc,r,pose.lie,Math.sign(lieA));if(lieA){/* the head turned with the lying body, so bubbles and effects find it */const dx=r.head[0]-x0,dy=r.head[1]-gyc;r.head=[x0+dx*Math.cos(lieA)-dy*Math.sin(lieA),gyc-lieUp+dx*Math.sin(lieA)+dy*Math.cos(lieA)]}r.x0=x0;r.gy=gyc;r.fh=FHc;heads[i]=r;ctx.restore();
   const fxk=b.ending?'confetti':b.title?(i%2?'wave':'jump'):isSp&&b.mood==='love'?'love':['cheer','clap','laugh','surprise','sad','angry','scared','facepalm','dance','sleep','jump','shrug'].includes(a)?a:isSp&&a==='think'?'think':'';if(fxk)fxList.push([fxk,r,i])});
  /* a painted background can have a foreground layer (bgFg: the same picture cut out to the table and what stands on it,
     transparent elsewhere), drawn over the cast so people sit behind the table along its real outline
@@ -6573,32 +6573,40 @@ function stCuteDog(x,o){const{cx,gy,ch,look,mk,blink}=o,p=o.pose||{},lt=o.t||0,a
  x.fillStyle=patch;x.beginPath();x.ellipse(body[0]-f*u*.45,body[1]-u*.75,u*.7,u*.45,f*.2,0,7);x.fill();
  x.fillStyle='rgba(255,255,255,.28)';x.beginPath();x.ellipse(body[0]-f*u*.2,body[1]-u*.45,u*.55,u*.18,0,0,7);x.fill();x.restore();
  leg(body[0]+f*u*.6,Math.PI,true);leg(body[0]-f*u*1.0,0,true);
- /* far ear behind the head */
+ /* long floppy ears hanging from the top of the head: the far one peeks out behind it, the near one falls over the back of the head */
  const flop=sn(lt*5)*.08-air*.5;
- const ear=(sx,near)=>{x.save();x.translate(hc[0]+sx*hr,hc[1]-hr*.5);x.scale(f,1);x.rotate((near?.35:-.35)+(near?flop:-flop));blob(0,hr*.42,hr*.26,hr*.52,0,near?patch:stShade(patch,.85));x.restore()};
- ear(f*.55,false);
+ const ear=(sx,near)=>{const col=near?patch:stShade(patch,.85);x.save();x.translate(hc[0]+sx*hr,hc[1]-hr*.62);x.scale(f,1);x.rotate((near?.28:-.42)+(near?flop:-flop));
+  x.fillStyle=col;x.strokeStyle=ln(col);x.lineWidth=lw;x.beginPath();x.moveTo(-hr*.2,0);x.bezierCurveTo(-hr*.46,hr*.32,-hr*.36,hr*1.0,-hr*.02,hr*1.02);x.bezierCurveTo(hr*.3,hr*1.02,hr*.34,hr*.3,hr*.2,0);x.closePath();x.fill();x.stroke();
+  if(near){x.strokeStyle=stShade(col,.82);x.lineWidth=lw*.8;x.beginPath();x.moveTo(-hr*.05,hr*.2);x.quadraticCurveTo(-hr*.14,hr*.6,-hr*.04,hr*.86);x.stroke()}x.restore()};
+ ear(f*.38,false);
  /* collar with a gold tag */
  x.strokeStyle=ln(collar);x.lineWidth=u*.32;x.beginPath();x.arc(hc[0]-f*u*.25,hc[1]+hr*.55,hr*.62,Math.PI*.2,Math.PI*.8);x.stroke();x.strokeStyle=collar;x.lineWidth=u*.22;x.stroke();
  blob(hc[0]-f*u*.25,hc[1]+hr*1.25,u*.13,u*.13,0,'#ffd166');
- /* head: a big round puppy head, muzzle toward the facing side */
+ /* head in 3/4 view: a round skull and a real snout sticking out toward the facing side (a flat disc read as a teddy bear) */
  const g=x.createRadialGradient(hc[0]-hr*.3,hc[1]-hr*.35,hr*.1,hc[0],hc[1],hr*1.05);g.addColorStop(0,stShade(fur,1.08));g.addColorStop(1,fur);
- x.fillStyle=g;x.strokeStyle=ln(fur);x.lineWidth=lw;x.beginPath();x.ellipse(hc[0],hc[1],hr*1.02,hr*.92,0,0,7);x.fill();x.stroke();
- x.fillStyle=patch;x.globalAlpha=.85;x.beginPath();x.ellipse(hc[0]-f*hr*.45,hc[1]-hr*.4,hr*.35,hr*.3,f*.4,0,7);x.fill();x.globalAlpha=1;
- const mz=[hc[0]+f*hr*.38,hc[1]+hr*.32];blob(mz[0],mz[1],hr*.46,hr*.33,0,'#fff6ea');
- /* eyes: big and glossy, the far one a little smaller and closer to the muzzle */
- for(const[ex,k]of[[-.08,1],[.46,.82]]){const ecx=hc[0]+f*hr*ex,ecy=hc[1]-hr*.12,ew=hr*.15*k,eh=hr*.2*k;x.strokeStyle='#2a1c24';x.lineWidth=Math.max(2.5,hr*.06);
+ x.fillStyle=g;x.strokeStyle=ln(fur);x.lineWidth=lw;x.beginPath();x.ellipse(hc[0],hc[1],hr*.94,hr*.86,0,0,7);x.fill();x.stroke();
+ x.save();x.beginPath();x.ellipse(hc[0],hc[1],hr*.94,hr*.86,0,0,7);x.clip();x.fillStyle=patch;x.globalAlpha=.85;x.beginPath();x.ellipse(hc[0]-f*hr*.42,hc[1]-hr*.42,hr*.42,hr*.34,f*.4,0,7);x.fill();x.restore();x.globalAlpha=1;
+ const cream='#fff6ea',mz=[hc[0]+f*hr*.66,hc[1]+hr*.3],srx=hr*.5,sry=hr*.33,a0=f>0?-Math.PI*.62:Math.PI*.38,a1=a0+Math.PI*1.24;
+ x.fillStyle=stShade(cream,.93);x.beginPath();x.ellipse(mz[0]-f*hr*.1,mz[1]+hr*.26,hr*.3,hr*.13,0,0,7);x.fill();x.strokeStyle=ln(fur);x.lineWidth=lw;x.beginPath();x.ellipse(mz[0]-f*hr*.1,mz[1]+hr*.26,hr*.3,hr*.13,0,f>0?-.4:Math.PI*.2,f>0?Math.PI*.8:Math.PI*1.4);x.stroke();
+ x.fillStyle=cream;x.beginPath();x.ellipse(mz[0],mz[1],srx,sry,0,0,7);x.fill();x.beginPath();x.ellipse(mz[0],mz[1],srx,sry,0,a0,a1);x.stroke();
+ x.fillStyle=cream;x.beginPath();x.ellipse(hc[0]+f*hr*.3,hc[1]+hr*.06,hr*.12,hr*.2,f*.5,0,7);x.fill();/* white stripe up between the eyes */
+ /* eyes above the snout, the far one smaller; soft brows */
+ for(const[ex,k]of[[.05,1],[.56,.8]]){const ecx=hc[0]+f*hr*ex,ecy=hc[1]-hr*.16,ew=hr*.14*k,eh=hr*.18*k;x.strokeStyle='#2a1c24';x.lineWidth=Math.max(2.5,hr*.06);
+  x.save();x.strokeStyle=stShade(patch,.8);x.lineWidth=Math.max(2,hr*.05);x.beginPath();x.arc(ecx,ecy-eh*1.55,ew*1.05,Math.PI*1.2,Math.PI*1.8);x.stroke();x.restore();
   if(blink||p.eyes==='closed'){x.beginPath();x.arc(ecx,ecy-eh*.2,ew*.9,.3,Math.PI-.3);x.stroke();continue}
   if(happy){x.beginPath();x.arc(ecx,ecy+eh*.25,ew*.95,Math.PI+.35,-.35);x.stroke();continue}
   x.fillStyle='#2a1c24';x.beginPath();x.ellipse(ecx,ecy,ew,eh,0,0,7);x.fill();x.fillStyle='#6b4226';x.beginPath();x.ellipse(ecx,ecy+eh*.3,ew*.7,eh*.5,0,0,7);x.fill();
   x.fillStyle='#fff';x.beginPath();x.arc(ecx-ew*.3+f*ew*.1,ecy-eh*.38,ew*.38,0,7);x.fill();x.beginPath();x.arc(ecx+ew*.3,ecy+eh*.3,ew*.16,0,7);x.fill()}
- /* cheeks, nose, mouth: a little "w", wide open with a tongue when it barks */
- x.fillStyle='rgba(255,120,140,.35)';x.beginPath();x.ellipse(hc[0]-f*hr*.45,hc[1]+hr*.22,hr*.14,hr*.08,0,0,7);x.fill();
- const nose=[mz[0]+f*hr*.22,mz[1]-hr*.14];x.fillStyle='#2a1c24';x.beginPath();x.ellipse(nose[0],nose[1],hr*.13,hr*.09,0,0,7);x.fill();x.fillStyle='rgba(255,255,255,.6)';x.beginPath();x.ellipse(nose[0]-hr*.04,nose[1]-hr*.03,hr*.04,hr*.02,0,0,7);x.fill();
- const open=Math.max(mk||0,p.mouth==='open'?.6:p.mouth==='o'?.5:0),my=nose[1]+hr*.14;x.strokeStyle='#2a1c24';x.lineWidth=Math.max(2,hr*.045);
- if(open>.08){const oh=hr*(.06+.18*open),ow=hr*.15;x.fillStyle='#b03a4e';x.beginPath();x.ellipse(nose[0]-f*hr*.02,my+oh*.55,ow,oh,0,0,7);x.fill();x.stroke();x.fillStyle='#ff8fa3';x.beginPath();x.ellipse(nose[0]-f*hr*.02,my+oh*1.05,ow*.62,oh*.45,0,0,7);x.fill()}
- else{x.beginPath();x.moveTo(nose[0],nose[1]+hr*.06);x.lineTo(nose[0],my);x.moveTo(nose[0]-hr*.13,my-hr*.02);x.quadraticCurveTo(nose[0]-hr*.07,my+hr*.07,nose[0],my);x.quadraticCurveTo(nose[0]+hr*.07,my+hr*.07,nose[0]+hr*.13,my-hr*.02);x.stroke()}
- /* near ear over the head side */
- ear(-f*.62,true);
+ x.fillStyle='rgba(255,120,140,.3)';x.beginPath();x.ellipse(hc[0]-f*hr*.22,hc[1]+hr*.3,hr*.14,hr*.08,0,0,7);x.fill();
+ /* a big shiny nose on the tip of the snout, a line down from it and the mouth curving back along the snout; wide open with a tongue when it barks */
+ const nose=[mz[0]+f*hr*.36,mz[1]-hr*.12],nw=hr*.16,nh=hr*.12;x.fillStyle='#2a1c24';x.beginPath();x.moveTo(nose[0]-nw,nose[1]-nh*.5);x.quadraticCurveTo(nose[0],nose[1]-nh*1.2,nose[0]+nw,nose[1]-nh*.5);x.quadraticCurveTo(nose[0]+nw*.9,nose[1]+nh*.9,nose[0],nose[1]+nh);x.quadraticCurveTo(nose[0]-nw*.9,nose[1]+nh*.9,nose[0]-nw,nose[1]-nh*.5);x.fill();
+ x.fillStyle='rgba(255,255,255,.65)';x.beginPath();x.ellipse(nose[0]-f*nw*.25,nose[1]-nh*.4,nw*.3,nh*.22,0,0,7);x.fill();
+ const open=Math.max(mk||0,p.mouth==='open'?.6:p.mouth==='o'?.5:0),my=nose[1]+hr*.2,back=mz[0]-f*hr*.3;x.strokeStyle='#2a1c24';x.lineWidth=Math.max(2,hr*.045);
+ if(open>.08){const oh=hr*(.05+.2*open);x.fillStyle='#8f2d3f';x.beginPath();x.moveTo(nose[0],my-hr*.03);x.quadraticCurveTo(nose[0]+f*hr*.02,my+oh*1.6,back,my+oh*.4);x.quadraticCurveTo((back+nose[0])/2,my-hr*.02,nose[0],my-hr*.03);x.fill();x.stroke();
+  x.fillStyle='#ff8fa3';x.beginPath();x.ellipse((back+nose[0])/2+f*hr*.03,my+oh*.95,hr*.12,oh*.42,0,0,7);x.fill()}
+ else{x.beginPath();x.moveTo(nose[0],nose[1]+nh);x.lineTo(nose[0],my);x.quadraticCurveTo((back+nose[0])/2,my+hr*.08,back,my-hr*.03);x.stroke()}
+ /* near ear over the back of the head */
+ ear(-f*.42,true);
  x.restore();return{head:hc,r:hr}}
 /* ---------- things held in the hand: a toothbrush (act 'brush') and a spoon (act 'eat') ----------
    Drawn by the cute look after the head, so the hand and what it holds sit in front of the face:
@@ -6621,6 +6629,15 @@ function stHeld(x,o){const{p,hand,elbow,hc,r,H,lw,skin,ol}=o;if(!p||!p.hold||!ha
 function stHugAt(cast,xs,i,x0,lt,FH,txt){let j=-1,bd=1e9;cast.forEach((o,k)=>{const dd=Math.abs(xs[k]-xs[i]);if(k!==i&&dd<bd){bd=dd;j=k}});if(j<0)return{x0,d:0};
  const said=String(txt||'');cast.forEach((o,k)=>{const nm=((P.chars||[]).find(z=>z.id===o.id)||{}).name;if(k!==i&&nm&&new RegExp('(^|[^\\p{L}])'+nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'iu').test(said))j=k});
  const d=Math.sign(xs[j]-xs[i])||1,both=cast[j].act==='hug',meet=both?(xs[i]+xs[j])/2-d*FH*.1:xs[j]-d*FH*.26,q=Math.min(1,lt/.6),e=q*q*(3-2*q);return{x0:x0+(meet-x0)*e,d}}
+/* a quilt over a child lying down (drawn in the lying figure's turned frame: feet at gy, head up), from just under the chin past
+   the toes, about as thick as the head, rounded over the feet, with a white folded edge; dn: which side ends up underneath
+   (shaded). It fades in with the lie so the switch from standing is soft. */
+function stBlanket(x,cx,gy,H,r,k,dn){if(!r||!r.head||k<.05)return;const top=r.head[1]+r.r*.92,bot=Math.max(gy+H*.05,top+r.r*4.2)/* a chibi body is shorter than its head: the quilt still reads as a whole child in bed */,w=r.r*.64,fold=r.r*.3;x.save();x.globalAlpha=Math.min(1,k*1.4);x.lineJoin='round';
+ const path=()=>{x.beginPath();x.moveTo(cx-w,top);x.lineTo(cx+w,top);x.lineTo(cx+w*1.02,bot-w*.9);x.quadraticCurveTo(cx+w,bot,cx,bot);x.quadraticCurveTo(cx-w,bot,cx-w*1.02,bot-w*.9);x.closePath()};
+ x.fillStyle='#f6a6c1';x.strokeStyle='#d9739a';x.lineWidth=Math.max(2,H*.008);path();x.fill();x.stroke();
+ x.save();path();x.clip();x.fillStyle='rgba(255,255,255,.8)';for(let yy=top+fold*1.8,j=0;yy<bot-w*.2;yy+=w*.62,j++)for(const i of[-.5,.15,.75]){x.beginPath();x.arc(cx+(i+(j%2)*.3-.15)*w,yy,w*.09,0,7);x.fill()}
+ x.fillStyle='rgba(120,30,70,.14)';x.fillRect(dn>0?cx+w*.35:cx-w*1.1,top,w*.75,bot-top);x.strokeStyle='rgba(120,30,70,.18)';x.lineWidth=Math.max(1.5,w*.05);x.beginPath();x.moveTo(cx-dn*w*.1,top+fold*2);x.quadraticCurveTo(cx+dn*w*.15,(top+bot)/2,cx-dn*w*.05,bot-w*.5);x.stroke();x.restore();
+ x.fillStyle='#fff';x.strokeStyle='#e7b9c9';x.beginPath();x.roundRect(cx-w*1.06,top-fold*.35,w*2.12,fold,fold*.45);x.fill();x.stroke();x.restore()}
 
 /* ---------- kids animation: image assets, sprites, particles, fun SFX, generated music, templates ---------- */
 const KDEF={music:false,mvol:.35,style:'happy',bpm:112,duck:true,sfx:true,svol:.7,cute:0,rmWhite:true};
