@@ -11,10 +11,23 @@ function stSoftLimb(x,a,b,c,w0,w1,fill,ol,t0=0,t1=1){
  x.beginPath();x.moveTo(Lf[0][0],Lf[0][1]);for(const q of Lf)x.lineTo(q[0],q[1]);x.arc(e1[0],e1[1],r1,a1+Math.PI/2,a1-Math.PI/2,true);
  for(let i=Rt.length-1;i>=0;i--)x.lineTo(Rt[i][0],Rt[i][1]);x.arc(e0[0],e0[1],r0,a0-Math.PI/2,a0-Math.PI*1.5,true);x.closePath();
  x.fillStyle=fill;x.fill();x.save();x.clip();x.strokeStyle='rgba(40,20,40,.13)';x.lineWidth=w0*.42;x.beginPath();Rt.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();x.restore();x.strokeStyle=ol;x.lineWidth=Math.max(1.5,w0*.2);x.lineJoin='round';x.stroke();return{end:e1,ang:a1}}
-/* a mitten hand at the end of the forearm, pointing along it, with a thumb on the side toward the body */
-function stMitten(x,at,ang,s,col,ol,inward,point){const cx=at[0]+cs(ang)*s*.35,cy=at[1]+sn(ang)*s*.35;x.save();x.translate(cx,cy);x.rotate(ang);
- x.fillStyle=col;x.strokeStyle=ol;x.lineWidth=Math.max(1.5,s*.2);x.beginPath();x.ellipse(s*.1,inward*s*.42,s*.3,s*.2,inward*.7,0,7);x.fill();x.stroke();
- if(point){x.beginPath();x.ellipse(s*.62,0,s*.4,s*.15,0,0,7);x.fill();x.stroke()}x.beginPath();x.ellipse(0,0,s*.55,s*.45,0,0,7);x.fill();x.stroke();x.restore()}
+/* a cartoon hand at the end of the forearm, pointing along it: a rounded palm, four short fingers fanned a little
+   (the middle ones longest) and a thumb on the side toward the body (inward); point = the index finger stretched out.
+   The fingers are drawn first, so the palm covers their roots and only soft finger tips show (user: the old round
+   mitten looked like a ring, "bàn tay … xấu, chưa chân thực") */
+function stMitten(x,at,ang,s,col,ol,inward,point){const w=s*.5,L=s*.62,fl=s*.42,fr=w*.29,lw=Math.max(1,s*.075);
+ x.save();x.translate(at[0],at[1]);x.rotate(ang);x.lineCap='round';x.lineJoin='round';
+ /* index next to the thumb, then middle, ring, little: each fans out a little from the palm */
+ const F=[[.72,.92],[.24,1],[-.24,.94],[-.7,.74]].map(([yy,k],j)=>{const y0=inward*w*yy*.82,len=point?(j?.3:1.75)*fl:fl*k,fan=inward*yy*.14;return[L*.5,y0,L+len*cs(fan),y0+len*sn(fan),fr]}),
+  T=[L*.2,inward*w*.5,L*.2+fl*.8*cs(.8),inward*(w*.5+fl*.8*sn(.8)),fr*1.1];
+ const palm=()=>{x.beginPath();x.moveTo(-s*.04,-w*.62);x.bezierCurveTo(L*.45,-w*1.1,L*1.05,-w,L*1.02,0);x.bezierCurveTo(L*1.05,w,L*.45,w*1.1,-s*.04,w*.62);x.closePath()};
+ const caps=(extra,c)=>{x.strokeStyle=c;for(const[x0,y0,x1,y1,r]of[...F,T]){x.lineWidth=r*2+extra;x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke()}};
+ /* one outline around the whole hand (drawn wide underneath), then the skin over it, so no lines cross inside */
+ caps(lw*2,ol);palm();x.lineWidth=lw*2;x.strokeStyle=ol;x.stroke();caps(0,col);palm();x.fillStyle=col;x.fill();
+ /* thin creases between the fingers and at the thumb's root */
+ x.strokeStyle=stShade(col,.78);x.lineWidth=lw*.9;for(let j=0;j<3;j++){if(point&&j===0)continue;const a0=F[j],a1=F[j+1],my=(a0[1]+a1[1])/2,ex=Math.min(a0[2],a1[2])-fr*.35,ey=(a0[3]+a1[3])/2;
+  x.beginPath();x.moveTo(L*.98,my);x.lineTo(ex,ey);x.stroke()}
+ x.beginPath();x.moveTo(T[0]+fr*.4,T[1]-inward*fr*.2);x.quadraticCurveTo(L*.55,inward*w*.35,L*.7,inward*w*.55);x.stroke();x.restore()}
 /* a rounded shoe under the ankle, tilted a little with the shin and pointing outward */
 function stShoe(x,ankle,knee,s,col,ol,out){const tilt=Math.atan2(ankle[0]-knee[0],ankle[1]-knee[1]);x.save();x.translate(ankle[0]+out*s*.25,ankle[1]+s*.12);x.rotate(-tilt*.35);
  x.fillStyle=col;x.strokeStyle=ol;x.lineWidth=Math.max(2,s*.2);x.beginPath();x.ellipse(0,0,s*.64,s*.4,0,0,7);x.fill();x.stroke();

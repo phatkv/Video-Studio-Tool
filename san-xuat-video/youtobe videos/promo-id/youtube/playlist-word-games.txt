@@ -1,0 +1,14 @@
+PLAYLIST TITLE (40 chars)
+Permainan kata bahasa Inggris untuk anak
+
+DESCRIPTION
+Game seru agar anak belajar kosakata bahasa Inggris sambil bermain. Setiap short menampilkan satu game di aplikasi Baby Says:
+• Kuis Gambar & Kata – dengar katanya, ketuk gambar yang benar (ada Kereta Huruf untuk anak yang belum bisa membaca)
+• Tebak Kata – baca petunjuknya, lalu eja kata rahasia huruf demi huruf
+• Hujan Kata – tangkap ejaan yang benar, tebas gambar yang tepat
+• Jalan-jalan Kata – dengar nama benda, lalu cari di peta
+
+📲 Unduh Baby Says gratis:
+• iPhone/iPad: https://apps.apple.com/app/id6802580282
+• Android: https://play.google.com/store/apps/details?id=com.phatkv.babyssay
+• Situs web: https://baby-says.web.app

@@ -1,0 +1,38 @@
+# Cảnh 1 — Mia is four (Phòng khách trang trí sinh nhật) | Sinh nhật 4 tuổi, cùng phòng khách tiệc như tập 3 nhưng có bánh 4 nến. Bà và Emma tới dự.
+Characters: Mia (girl), Mom (female), Dad (male), Grandma (female), Emma (girl), John (dog)
+Title: When I Was a Baby
+Setting: living room
+@age Mia kid
+@bg bg-living-party
+Mom: Happy birthday, Mia!
+Mia: Thank you! I am four years old today! [cheer]
+Emma: Here is a present for you.
+Mia: Wow, a teddy bear! Thank you, Emma. I love it! [hug]
+Grandma: Look at the cake. Four candles!
+Mia: One, two, three, four. Whoo! [laugh]
+
+# Cảnh 2 — When I was a baby (Phòng khách, buổi tối) | Cả nhà ngồi xem album ảnh. Mia kể lại chuyện ngày bé: những tập trước.
+Setting: living room
+@bg bg-living-evening
+Mom: Look, Mia. Here is a photo of you as a baby.
+Mia: That's me? I was so small!
+Dad: You said ba-ba-ba all the time.
+Mia: Ba-ba-ba! That's funny! [laugh]
+Mia: And my first word was Mama. Right, Mommy?
+Mom: Yes! On your first birthday.
+Mia: Then I said more, up, and bye-bye.
+Grandma: And at the farm, you asked why, why, why!
+Mia: Now I can talk a lot! I can tell a story.
+Dad: Then tell us a story, Mia.
+
+# Cảnh 3 — Mia's story (Phòng ngủ của Mia, ban đêm) | Mia nằm trên giường kể chuyện cho bố mẹ và gấu bông nghe.
+Setting: bedtime
+@bg bg-bedroom-night
+@pose Mia lie at=.99 dy=-.24 sc=.62 face=-1 rot=78
+@pose John lie at=.67 dy=-.17 sc=.62
+Mia: Once upon a time, there was a little baby.
+Mia: She could not talk. She said ba-ba and ma-ma.
+Mia: Then she grew up, and she learned many words.
+Mia: Now she is four, and she can talk to everyone. The end!
+Mom: What a beautiful story. Who is the baby?
+Mia: It's me! Goodnight, Mommy. Goodnight, Daddy. [sleep]

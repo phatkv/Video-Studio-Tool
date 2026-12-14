@@ -1,0 +1,39 @@
+# Cảnh 1 — Big tree, red bird (Công viên, hồ nước) | Mia gần 2 tuổi nói hai từ ghép. Bố dắt Mia và John đi dạo công viên.
+Characters: Mia (girl), Mom (female), Dad (male), John (dog)
+Title: Big Tree, Red Bird
+Setting: park
+@age Mia toddler
+@bg bg-park-pond
+@aim .12,.25
+Mia: Big tree! [point]
+Dad: Yes, a big tree.
+@aim .2,.27
+Mia: Red bird! [point]
+Dad: A red bird. Tweet, tweet!
+@aim .9,.47
+Mia: Duck swim! [point]
+Dad: The ducks swim in the pond. Quack, quack!
+Mia: John run! [laugh]
+Dad: John runs fast!
+
+# Cảnh 2 — More swing! (Công viên, xích đu) | Mẹ đẩy xích đu cho Mia.
+Setting: park
+@bg bg-park-swing
+Mom: Do you want the swing?
+Mia: Swing, Mama!
+Mom: Up and down. Up and down.
+Mia: More swing! [cheer]
+Mom: One more time. Whee!
+Mia: Mia tired.
+Mom: Okay. Let's go home.
+
+# Cảnh 3 — Bye-bye, ducks (Công viên, hồ nước) | Cả nhà ra về, Mia vẫy tay chào đàn vịt.
+Setting: park
+@bg bg-park-pond
+Dad: Say bye-bye to the ducks.
+Mia: Bye-bye, duck! [wave]
+Mia: Bye-bye, tree! [wave]
+Mom: Mia, where is John?
+Mia: John, come! [wave]
+(John runs to Mia)
+Dad: Good boy, John. Let's go home.

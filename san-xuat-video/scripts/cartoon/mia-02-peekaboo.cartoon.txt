@@ -1,0 +1,45 @@
+# Cảnh 1 — Peekaboo! (Phòng khách, thảm chơi) | Mia 6 tháng, ngồi trên thảm chơi giữa phòng khách. Bố chơi ú òa, John nằm cạnh.
+Characters: Mia (girl), Mom (female), Dad (male), John (dog)
+Title: Peekaboo!
+Setting: living room
+@age Mia baby
+@bg bg-living-playmat
+@pose Mia sit at=.5
+@pose John lie at=.78
+Dad: Where is Mia? Where is she?
+Dad: Peekaboo! [surprise]
+Mia: Ba-ba-ba! [laugh]
+Mom: Ba-ba? She is talking!
+Dad: Again! Peekaboo!
+Mia: Ba! Ba! [laugh]
+
+# Cảnh 2 — A red ball (Phòng khách, thảm chơi) | Mẹ lăn quả bóng đỏ trên thảm, Mia bò theo quả bóng, John muốn chơi cùng.
+Setting: living room
+@bg bg-living-playmat
+Mom: Look, Mia. This is a ball. A red ball.
+Mom: Roll, roll, roll!
+Mia: Ah! Ba! [crawl]
+Dad: John wants the ball too.
+(John runs to the ball)
+Mia: Ga-ga! [crawl]
+
+# Cảnh 3 — Splash, splash! (Phòng tắm, chậu tắm em bé) | Mia ngồi trong chậu tắm em bé đầy bọt, có con vịt cao su vàng.
+Setting: bathroom
+@bg bg-bathroom-babybath
+@pose Mia sit at=.55 dy=-.12 sc=.85
+Mom: Bath time! Warm water.
+Mom: Look, a duck. Quack, quack!
+Mia: Ga! Ga!
+Dad: Splash, splash! [laugh]
+Mia: Aah! [cheer]
+
+# Cảnh 4 — Ma-ma-ma (Phòng em bé, ban đêm) | Mia nằm trong cũi, mẹ hát ru. Mia bập bẹ "ma-ma", mẹ mừng rỡ.
+Setting: bedtime
+@bg bg-nursery-night
+@pose Mia lie at=.9 dy=-.25 sc=.7 face=-1 rot=90
+@pose Mom . at=.55
+Mom: Sleepy time, little Mia.
+Mia: Ma-ma-ma.
+Mom: Ma-ma? Did you say Mama? [surprise]
+Mia: Ma-ma-ma-ma.
+Mom: Almost! Goodnight, sweetie.

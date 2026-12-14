@@ -1,0 +1,39 @@
+# Cảnh 1 — At Grandma's farm (Trang trại của bà) | Mia 3 tuổi bắt đầu hỏi "cái gì, tại sao". Cả nhà về quê thăm bà: có bò, gà, vịt, hàng rào gỗ.
+Characters: Mia (girl), Mom (female), Dad (male), Grandma (female), John (dog)
+Title: What's That, Grandma?
+Setting: farm
+@age Mia kid
+@bg bg-farm-yard
+Grandma: Welcome to the farm, Mia!
+Mia: Hello, Grandma! [hug]
+@aim .2,.5
+Mia: Grandma, what's that? [point]
+Grandma: That's a cow.
+Mia: What does the cow say?
+Grandma: The cow says moo!
+Mia: Why does the cow say moo?
+Grandma: Because she is talking to her baby. [laugh]
+@aim .8,.6
+Mia: And what's that? [point]
+Grandma: That's a pig. Oink, oink!
+
+# Cảnh 2 — Where are the eggs? (Chuồng gà) | Mia cùng bà đi nhặt trứng, có gà mẹ và đàn gà con.
+Setting: farm
+@bg bg-farm-henhouse
+Grandma: Let's find the eggs.
+Mia: Where are the eggs?
+Grandma: Look in the nest.
+Mia: I see one! I see two eggs!
+Mia: Grandma, how many chicks are there?
+Grandma: Let's count. One, two, three, four, five!
+Mia: Five little chicks! Why are they yellow?
+Grandma: Because they are babies. Like you were.
+
+# Cảnh 3 — Goodbye, farm (Trang trại, chiều tà) | Hoàng hôn, Mia chào bà và các con vật.
+Setting: farm
+@bg bg-farm-yard
+Dad: It's time to go home, Mia.
+Mia: Can we come back?
+Grandma: Of course. Come back soon!
+Mia: Bye-bye, cow! Bye-bye, chicks! [wave]
+Mia: I love you, Grandma. [hug]
