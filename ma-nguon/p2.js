@@ -109,6 +109,11 @@ function cleanProject(d){const id=v=>typeof v==='string'&&SAFE_ID.test(v)?v:'',c
  for(const s of d.scenes||[]){s.id=id(s.id)||uid();if(s.speaker)s.speaker=id(s.speaker);if(s.voice)s.voice.media=id(s.voice.media);
   if(s.bg){for(const k of['media','bgMedia'])if(s.bg[k])s.bg[k]=id(s.bg[k])}if(s.trans&&!SAFE_ID.test(s.trans.type||''))s.trans.type='fade'}
  return d}
+/* open a saved project file: a plain .json, or the full .zip package with its pictures and sounds (menu Mở, or ?mau= on the page) */
+async function openProjectFile(f){const isZip=new TextDecoder().decode(await f.slice(0,2).arrayBuffer())==='PK';let Z=null,d;
+  if(isZip){Z=await readZip(f);const pj=Z.get('project.json');if(!pj)throw new Error('Tệp .zip không phải dự án trọn gói');d=JSON.parse(await pj.text())}else d=JSON.parse(await f.text());
+  if(d&&d.format===FULL_FMT){modal(`<h2>Đang mở dự án trọn gói…</h2><p class="note" id="ex-full"></p>`);try{await saveProjectNow();d=await importFull(d,t=>{const e=$('#ex-full');if(e)e.textContent=t},Z)}finally{hideModal()}}
+  if(!d||!Array.isArray(d.scenes))throw new Error('Tệp không hợp lệ');cleanProject(d);await saveProjectNow();P={...sample(),...d,id:uid(),name:d.name||f.name.replace(/(-tron-goi)?\.(json|zip)$/i,'')};HS=[];HI=-1;pruneMedia();selS=0;selT=0;setupPreview();commit();renderAll();dirty=true}
 async function openProject(id){const rec=await pdb.get('projects',id);if(!rec)throw new Error('Không tìm thấy dự án');
  modal(`<h2>Đang mở dự án</h2><p class="note">${esc(rec.name)}</p><div class="prog"><i style="width:50%"></i></div>`);
  try{for(const m of rec.media||[]){try{await loadMediaFromDb(m)}catch(e){console.warn('media',m,e)}}

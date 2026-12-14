@@ -389,3 +389,7 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 - **Ôm đúng người:** nếu câu thoại gọi tên ai ("Daddy! Welcome home!") thì ôm người đó, không thì ôm người đứng gần nhất.
 - **Đặt chỗ bằng tay** (`at` của nhân vật trong cảnh, 0..1 bề ngang): nhân vật đứng yên ở đó, không bị xếp lại theo các cảnh trước. Dùng để đặt nhân vật nằm đúng trên cái giường của ảnh nền.
 - Khi nằm, bong bóng thoại và hiệu ứng chỉ đúng vào cái đầu đã nằm ngang.
+
+## Đợt 51 — mở phim mẫu bằng đường dẫn
+- **`?mau=<tên>`** trên địa chỉ trang mở thẳng dự án trọn gói `mau/<tên>.zip` đi kèm trang web (vd. `?mau=mia-busy-day` mở phim hoạt hình "Mia's Busy Day": 131 cảnh, 8:42, đủ tranh nền, giọng đọc, nhạc). Mở xong địa chỉ trở về bình thường, tải lại trang sẽ mở tiếp dự án vừa mở, không tạo bản sao mới. Tên sai hoặc không có tệp thì báo lỗi và giữ dự án cũ.
+- Mở tệp dự án (menu **Mở**) và mở phim mẫu dùng chung một đường mở (`openProjectFile`).
