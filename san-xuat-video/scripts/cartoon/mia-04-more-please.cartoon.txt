@@ -1,0 +1,40 @@
+# Cảnh 1 — More! (Nhà bếp, ghế ăn em bé) | Mia 15 tháng đã biết nói từng từ. Bữa sáng với chuối và bánh quy.
+Characters: Mia (girl), Mom (female), Dad (male), John (dog)
+Title: More, Please!
+Setting: kitchen
+@age Mia toddler
+@bg bg-kitchen-highchair
+@pose Mia sit at=.5 dy=-.1
+Mom: Here is your banana.
+Mia: Nana!
+Mom: Yes, banana. Yummy.
+Mia: More!
+Dad: More, please.
+Mia: More! Peese!
+Mom: Good job! Here you go.
+Mia: All done! [cheer]
+
+# Cảnh 2 — Up! Up! (Phòng khách, thảm chơi) | Mia đứng chập chững, xếp khối gỗ cao. Tháp đổ, John chạy tới.
+Setting: living room
+@bg bg-living-playmat
+Dad: Let's build a tower. One block, two blocks.
+Mia: Up! Up!
+Dad: Up, up, up! So tall!
+(The tower falls down)
+Mia: Uh-oh! [surprise]
+Dad: Uh-oh! It fell down. [laugh]
+@aim .78,.7
+Mia: Dog! [point]
+Dad: Yes, that's John. John is a dog.
+Mia: Ball!
+Dad: Here is the ball. Throw!
+
+# Cảnh 3 — Bye-bye! (Phòng khách, cửa ra vào, buổi sáng) | Bố đi làm. Mia vẫy tay ở cửa.
+Setting: living room
+@bg bg-living-morning
+Dad: Daddy goes to work now.
+Mia: No! No!
+Dad: I will come back tonight. I promise.
+Mom: Say bye-bye, Mia.
+Mia: Bye-bye! [wave]
+Dad: Bye-bye, Mia! I love you. [wave]

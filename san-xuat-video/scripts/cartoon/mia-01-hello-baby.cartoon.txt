@@ -1,0 +1,55 @@
+# Cảnh 1 — Hello, baby Mia! (Phòng bệnh viện, buổi sáng) | Mia vừa chào đời, nằm trong nôi sơ sinh cạnh giường. Bố mẹ cúi xuống nhìn con lần đầu.
+Characters: Mia (girl), Mom (female), Dad (male), John (dog)
+Title: Hello, Baby Mia!
+Setting: bedroom
+@age Mia baby
+@bg bg-hospital-room
+@pose Mia lie at=.86 dy=-.27 sc=.7 face=-1 rot=90
+@pose Mom . at=.3
+@pose Dad . at=.52
+Dad: Look! She is here. Our baby girl!
+Mom: Hello, baby. I am Mommy.
+Mia: Waaah! Waaah!
+Dad: Shh, shh. It's okay. I am Daddy.
+Mom: Her name is Mia. Hello, Mia!
+Mia: Ooh.
+Dad: She is so small. Hello, little Mia. [wave]
+
+# Cảnh 2 — Welcome home (Phòng em bé, ban ngày) | Cả nhà về tới phòng em bé, mẹ bế Mia. Cún John lần đầu gặp Mia, vẫy đuôi.
+Setting: bedroom
+@bg bg-nursery-day
+@pose Mom carry at=.3
+@pose Mia .
+@pose Dad . at=.5
+@pose John . at=.68
+Dad: Welcome home, Mia! This is your room.
+Mom: And this is John. John is a dog.
+(John wags his tail)
+Dad: John says hello. Woof, woof! [laugh]
+Mia: Aah! Ooh!
+Mom: She likes John!
+
+# Cảnh 3 — Milk time (Phòng em bé, ban ngày) | Mia khóc vì đói. Mẹ bế Mia cho bú bình sữa, bố đứng cạnh.
+Setting: bedroom
+@bg bg-nursery-day
+@pose Mom carry at=.62
+@pose Mia .
+@pose Dad . at=.4
+Mia: Waaah!
+Mom: Are you hungry? Here is your milk.
+Mia: Mmm.
+Dad: Milk, milk. Yummy milk.
+Mom: Good girl. Now you are happy.
+
+# Cảnh 4 — Goodnight, baby (Phòng em bé, ban đêm) | Đèn ngủ mặt trăng sáng dịu, ngoài cửa sổ có trăng. Bố mẹ chúc Mia ngủ ngon, John nằm trong ổ.
+Setting: bedtime
+@bg bg-nursery-night
+@pose Mia lie at=.9 dy=-.25 sc=.7 face=-1 rot=90
+@pose Mom . at=.4
+@pose Dad . at=.6
+@pose John lie at=.2 dy=-.1 sc=.62
+Mom: It's night. Time to sleep.
+Dad: Look, the moon. Goodnight, moon.
+Mom: Goodnight, John.
+Mom: Goodnight, Mia. We love you.
+Mia: Ooh. [sleep]

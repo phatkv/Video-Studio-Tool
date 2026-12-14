@@ -406,3 +406,8 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 - **Bò** (`crawl`, tag `[bò]`/`[crawl]`, lời thoại có "tập bò", "bò tới", "crawl"): cả người nghiêng về trước, chống tay và đầu gối xuống sàn, đầu ngẩng lên nhìn tới trước, bò chậm tới trước rồi dừng ở tư thế bò. Studio tự hạ người cho tay, gối chạm sàn. Với em bé đầu to, studio giữ đầu không chìm xuống sàn.
 - **Bế em bé** (`carry`, tag `[bế]`/`[carry]`, lời thoại có "bế", "carry", "pick you up", "up you go"): người lớn bế lên hông một em bé (`baby` hoặc `toddler`) trong cảnh. Ưu tiên bé được gọi tên trong câu, không thì bế bé đứng gần nhất. Tay bên em bé đỡ mông, tay kia vòng trước người, vẽ đè lên em bé nên nhìn rõ là đang ôm. Bé được bế vẫn nói và nhép môi, bong bóng thoại theo đầu bé.
 - Bong bóng thoại và hiệu ứng tìm đúng đầu nhân vật dù đang nằm, đang bò hay đang được bế (một cách tính chung thay cho cách tính riêng của động tác nằm).
+
+## Đợt 54 — gom việc làm video về một chỗ
+- Mọi script và kịch bản làm video chuyển từ `babys_say` sang thư mục `san-xuat-video/` trong studio, giữ nguyên bố cục: `scripts/cartoon` (kịch bản Mia, ảnh nền dùng chung `art/shared`), `scripts/promo_video` cùng `make-promo-videos.py`, `make-youtube-meta.py`, `record-app-preview.py`, `edit-app-preview.py`, `record-game-shorts.py`; thành phẩm ở `youtobe videos/`, file dựng tạm ở `build/`.
+- Ảnh chụp màn hình, âm thanh, font, truyện và bài test Flutter vẫn là của app nên script đọc thẳng từ `~/Desktop/babys_say` (đổi bằng biến `BABYS_SAY_APP`). Lệnh chạy giữ như cũ, chỉ chạy từ `san-xuat-video`.
+- Video mp4/mov và thư mục `build/` không đưa lên git (nặng vài GB).

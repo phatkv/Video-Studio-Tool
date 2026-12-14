@@ -1,0 +1,14 @@
+PLAYLIST TITLE (33 chars)
+Trò chơi từ vựng tiếng Anh cho bé
+
+DESCRIPTION
+Trò chơi giúp bé học từ vựng tiếng Anh mà như đang chơi. Mỗi video ngắn giới thiệu một trò chơi trong app Baby Says:
+• Đố hình – nghe từ, chạm đúng hình (bé chưa biết chữ có Tàu chữ cái)
+• Đoán từ – đọc gợi ý rồi chọn từng chữ cái để đánh vần từ bí ẩn
+• Mưa từ vựng – bắt đúng cách viết, chém đúng hình
+• Dạo chơi tìm từ – nghe tên đồ vật rồi đi tìm trên bản đồ
+
+📲 Tải Baby Says miễn phí:
+• iPhone/iPad: https://apps.apple.com/app/id6802580282
+• Android: https://play.google.com/store/apps/details?id=com.phatkv.babyssay
+• Website: https://baby-says.web.app

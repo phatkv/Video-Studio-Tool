@@ -1,0 +1,41 @@
+# Cảnh 1 — Ready for school (Phòng ngủ của Mia, buổi sáng) | Mia 3 tuổi rưỡi chuẩn bị đi mẫu giáo ngày đầu, đeo cặp nhỏ.
+Characters: Mia (girl), Mom (female), Dad (male), Teacher (female), Emma (girl), John (dog)
+Title: Mia's First Day at School
+Setting: bedroom
+@age Mia kid
+@bg bg-bedroom-morning
+Mom: Today is a big day. Your first day at school!
+Mia: I'm a little scared, Mommy. [scared]
+Mom: It's okay. You will make new friends.
+Mia: Can John come too?
+Dad: No, sweetie. John stays home. [laugh]
+
+# Cảnh 2 — Hello, teacher (Lớp mẫu giáo) | Lớp học tươi sáng có bàn ghế nhỏ, bảng chữ cái, góc đồ chơi. Cô giáo đón Mia.
+Setting: school
+@bg bg-preschool-classroom
+Teacher: Good morning! What's your name?
+Mia: My name is Mia. I am three.
+Teacher: Welcome, Mia! This is Emma.
+Emma: Hi, Mia! Do you want to play with me?
+Mia: Yes, please! [nod]
+Mom: Bye-bye, Mia. I will come back after lunch.
+Mia: Bye, Mommy. I miss you already. [sad]
+
+# Cảnh 3 — Let's share (Sân chơi trường) | Giờ ra chơi ở sân trường có cầu trượt, hộp cát. Mia và Emma chia nhau đồ chơi.
+Setting: school
+@bg bg-preschool-playground
+Emma: I have a red bucket.
+Mia: I have a blue shovel. Let's share!
+Emma: Let's make a sandcastle!
+Mia: Look! A big castle! [cheer]
+Teacher: Good job, girls. You are good friends.
+
+# Cảnh 4 — Mommy is back (Lớp mẫu giáo, buổi trưa) | Mẹ đến đón, Mia chạy ra ôm mẹ và kể chuyện.
+Setting: school
+@bg bg-preschool-classroom
+Mom: Hello, Mia! How was school?
+Mia: Mommy! I made a friend. Her name is Emma! [hug]
+Mia: We made a big sandcastle.
+Mom: Wow! Do you like school?
+Mia: I love school! Bye, Emma! See you tomorrow! [wave]
+Emma: Bye, Mia! [wave]

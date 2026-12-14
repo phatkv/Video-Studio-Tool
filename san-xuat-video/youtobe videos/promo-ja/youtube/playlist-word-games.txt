@@ -1,0 +1,14 @@
+PLAYLIST TITLE (10 chars)
+こどもの英単語ゲーム
+
+DESCRIPTION
+あそびながら英単語をおぼえるゲームを集めました。どのショートも Baby Says アプリのゲームを1つずつ紹介します。
+• 絵と単語のクイズ – 単語を聞いて正しい絵をタップ（まだ字が読めない子には「もじのでんしゃ」）
+• ことばあて – ヒントを読んで、1文字ずつナゾの単語をつづろう
+• ワードレイン – 正しいつづりをキャッチ、正しい絵をスラッシュ
+• ことばおさんぽ – ものの名前を聞いて、地図の中からさがそう
+
+📲 Baby Says を無料でダウンロード：
+• iPhone/iPad: https://apps.apple.com/app/id6802580282
+• Android: https://play.google.com/store/apps/details?id=com.phatkv.babyssay
+• ウェブサイト: https://baby-says.web.app

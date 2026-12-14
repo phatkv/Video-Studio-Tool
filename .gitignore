@@ -5,3 +5,8 @@ voices/*.onnx.json
 ma-nguon/kiem-thu/__pycache__/
 ma-nguon/kiem-thu/ket-qua/
 .DS_Store
+# san-xuat-video: rendered and recorded media stay local (GB-sized); scripts, art and notes are kept
+san-xuat-video/build/
+san-xuat-video/youtobe videos/**/*.mp4
+san-xuat-video/youtobe videos/**/*.mov
+__pycache__/

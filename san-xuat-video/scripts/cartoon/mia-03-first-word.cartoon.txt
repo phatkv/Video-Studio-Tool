@@ -1,0 +1,42 @@
+# Cảnh 1 — Say Mama (Nhà bếp, ghế ăn em bé) | Buổi sáng sinh nhật 1 tuổi. Mia ngồi ghế ăn cao, mẹ tập cho Mia nói.
+Characters: Mia (girl), Mom (female), Dad (male), Grandma (female), John (dog)
+Title: Mia's First Word
+Setting: kitchen
+@age Mia baby
+@bg bg-kitchen-highchair
+@pose Mia sit at=.5 dy=-.1
+Mom: Good morning, birthday girl! You are one today.
+Mom: Can you say Mama? Ma-ma.
+Mia: Ba-ba.
+Dad: Ba-ba! [laugh]
+Mom: Ma-ma. Try again.
+Mia: Ba!
+
+# Cảnh 2 — Happy birthday! (Phòng khách trang trí sinh nhật) | Bóng bay, dây cờ, bánh kem có một ngọn nến trên bàn. Bà nội tới chơi, bố bế Mia.
+Setting: living room
+@bg bg-living-party
+@pose Dad carry at=.45
+@pose Mom . at=.2
+@pose Mia .
+Grandma: Happy birthday, little Mia!
+Dad: Look, Grandma is here.
+Grandma: Look at the balloons. Red, blue, yellow!
+Mia: Ooh! [point]
+Mom: And here is your cake. One candle. One!
+Mia: Ma-ma!
+Mom: She said Mama! She said Mama! [cheer]
+Dad: Mia, say Dada. Da-da.
+Mia: Da-da! [laugh]
+Grandma: Her first words! [clap]
+Dad: Now blow, Mia. Whoo!
+
+# Cảnh 3 — Jo-Jo! (Phòng em bé, ban đêm) | Cuối ngày, Mia nằm trong cũi, John nằm ổ dưới sàn. Mia gọi tên John.
+Setting: bedtime
+@bg bg-nursery-night
+@pose Mia lie at=.9 dy=-.25 sc=.7 face=-1 rot=90
+@pose John lie at=.2 dy=-.1 sc=.62
+Mom: What a big day, Mia.
+Mia: Jo-Jo!
+Dad: Jo-Jo? Is that John?
+Mia: Jo! [laugh]
+Mom: Mama, Dada and John. Good night, my big girl.

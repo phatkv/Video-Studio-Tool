@@ -1,0 +1,37 @@
+# Cảnh 1 — At the fruit market (Chợ trái cây) | Mia 2 tuổi rưỡi nói câu ngắn. Mẹ đưa Mia đi chợ trái cây, các sạp đầy táo, chuối, cam, nho.
+Characters: Mia (girl), Mom (female), Dad (male), John (dog)
+Title: I Want an Apple!
+Setting: street
+@age Mia toddler
+@bg bg-market-fruit
+Mom: Look at all the fruit, Mia.
+@aim .25,.55
+Mia: I want an apple! [point]
+Mom: Which apple? Red or green?
+Mia: Red apple, please.
+@aim .5,.55
+Mia: Mommy, that is yellow! [point]
+Mom: Yes, those are bananas. Bananas are yellow.
+Mia: I like bananas!
+@aim .75,.55
+Mom: And these are oranges. They are orange.
+Mia: Orange is orange! [laugh]
+
+# Cảnh 2 — I can help (Nhà bếp, buổi trưa) | Về nhà, Mia giúp mẹ rửa trái cây.
+Setting: kitchen
+@bg bg-kitchen-cooking
+Mia: Mommy, I help!
+Mom: Thank you. Wash the apple, please.
+Mia: I wash the apple. Splash!
+Mom: Now we cut it. One, two, three pieces.
+Mia: I eat one! Yummy! [eat]
+Mom: Good girl. Can you give one to Daddy?
+
+# Cảnh 3 — For you, Daddy (Phòng khách, buổi tối) | Bố đi làm về, Mia đưa táo cho bố.
+Setting: living room
+@bg bg-living-evening
+Dad: I'm home!
+Mia: Daddy! This is for you. [hug]
+Dad: An apple! Thank you, Mia.
+Mia: I wash it. I help Mommy.
+Dad: What a big girl!

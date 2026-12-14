@@ -1,0 +1,198 @@
+# Cảnh 1 — Good morning! (Phòng ngủ, sáng sớm) | Nắng chiếu qua rèm cửa, chim hót. Mẹ vào đánh thức Mia, cún John nằm cạnh giường.
+Characters: Mia (girl), Mom (female), Dad (male), John (dog)
+Title: Mia's Busy Day
+Setting: bedroom
+@bg bg-bedroom-morning
+Mom: Good morning, Mia! Time to wake up. [wave]
+Mia: Good morning, Mommy. I am still sleepy. [sleep]
+@aim .58,.16
+Mom: Look! The sun is up. It is a sunny day. [point]
+Mia: A sunny day? Yay! I want to play outside! [jump]
+Mom: First, let's get ready. Can you open the curtains?
+Mia: Yes! I open the curtains. Hello, sun! [wave]
+(John runs to Mia)
+Mia: Good morning, John! You are awake too! [laugh]
+Mom: Now, let's make your bed together.
+@bg bg-bedroom-morning-made
+Mia: Pillow here, blanket here. All done! [clap]
+Mom: Good job, sweetie!
+
+# Cảnh 2 — In the bathroom (Phòng tắm) | Mia đứng trên ghế nhỏ trước bồn rửa, cầm bàn chải màu hồng. Mẹ đứng cạnh hướng dẫn.
+Setting: bathroom
+@bg bg-bathroom-sink
+Mom: Now, let's go to the bathroom.
+Mia: I brush my teeth. Brush, brush, brush! [brush]
+Mom: Up and down. Up and down. Good job! [nod]
+Mia: Now I wash my face with water. Splash! It's cold! [surprise]
+Mom: Here is your towel.
+Mia: Thank you, Mommy. My face is clean.
+Mom: And now, let's comb your hair.
+Mia: Ouch! Gently, please. [sad]
+Mom: Sorry, sweetie. There. You look beautiful. [cheer]
+
+# Cảnh 3 — Getting dressed (Phòng ngủ, tủ quần áo) | Mia chỉ vào tủ quần áo khi chọn đồ.
+Setting: bedroom
+@bg bg-bedroom-wardrobe
+Mom: What do you want to wear today? [think]
+@aim .09,.33
+Mia: My yellow T-shirt! Yellow like the sun. [point]
+Mom: Good choice. Pants or a skirt?
+Mia: Blue pants, please. I want to run in the park.
+Mom: Don't forget your socks.
+Mia: One sock, two socks! And my shoes. Left foot, right foot.
+Mom: Wow, you can do it all by yourself! [clap]
+Mia: I am a big girl! [cheer]
+
+# Cảnh 4 — Breakfast time (Nhà bếp) | Bố đeo tạp dề làm bánh pancake. Cả nhà ngồi ăn sáng, cả nhà ngồi quanh bàn.
+Setting: kitchen
+@bg bg-kitchen-breakfast
+@pose Mia . at=.3
+@pose Mom . at=.5
+@pose Dad . at=.7
+@pose John lie at=.9
+Dad: Good morning, my little sunshine! [wave]
+Mia: Good morning, Daddy!
+Dad: Breakfast is ready. I made pancakes.
+Mia: Pancakes! I love pancakes! [jump]
+Dad: How many pancakes do you want?
+Mia: Three, please! One, two, three.
+Mom: Would you like milk or orange juice?
+Mia: Milk, please.
+Dad: Here you are.
+Mia: Thank you, Daddy. Yummy! [eat]
+Mom: Dad, do you want some coffee?
+Dad: Yes, please. Thank you, honey.
+Mom: Mia, what do we say after we eat?
+Mia: Thank you for breakfast! Can we go to the park now?
+Dad: Yes! Let's put on our hats. [nod]
+
+# Cảnh 5 — At the park (Công viên) | Công viên xanh có hồ nước và đàn vịt. Bố và Mia vừa đi vừa nói, John chạy theo.
+Setting: park
+@bg bg-park-pond
+(Dad and Mia walk and talk)
+@aim .12,.25
+Dad: Look, Mia. What can you see? [point]
+Mia: I see a big tree. And a red bird!
+Dad: Where is the bird?
+@aim .2,.27
+Mia: It's on the tree! Tweet, tweet! [point]
+@aim .9,.47
+Dad: And what's that in the pond? [point]
+Mia: Ducks! One, two, three, four ducks. Quack, quack!
+(John runs to the pond)
+Mia: John wants to say hello to the ducks. [laugh]
+@bg bg-park-swing
+Dad: Slow down, John! Mia, do you want to go on the swing?
+Mia: Yes, please! Push me, Daddy! Higher! [jump]
+Dad: Hold on tight!
+Mia: Wheee! I'm flying like a bird! [cheer]
+Dad: It's getting hot. Let's go home for lunch.
+Mia: OK. Bye-bye, ducks! Bye-bye, tree! [wave]
+
+# Cảnh 6 — Cooking with Mom (Nhà bếp, buổi trưa) | Mẹ và Mia rửa rau. Rau củ bày trên thớt cạnh bồn rửa.
+Setting: kitchen
+@bg bg-kitchen-cooking
+Mom: Mia, can you help me make lunch?
+Mia: Yes! What are we making? [think]
+Mom: Vegetable soup. Let's wash the vegetables.
+Mia: This is a carrot. It's orange.
+Mom: Right! And this?
+Mia: A tomato! It's red and round.
+Mom: Very good. And this green one is broccoli.
+Mia: Broccoli looks like a little tree! [laugh]
+Mom: Ha ha, yes, it does. Now, put them in the pot.
+Mia: Carrot in, tomato in, broccoli in!
+Mom: Thank you, my little chef. Be careful, the pot is hot.
+Mia: I will not touch it. Mmm, it smells good!
+
+# Cảnh 7 — Clean up and feed John (Phòng của Mia, buổi chiều) | Đồ chơi bừa bộn khắp sàn. Mẹ và Mia cùng dọn, rồi cho John ăn.
+Setting: bedroom
+@bg bg-bedroom-messy
+Mom: Oh no, Mia. Look at your room! [surprise]
+Mia: Oops. My toys are everywhere. [facepalm]
+Mom: Let's clean up together. The teddy bear goes on the bed.
+Mia: The blocks go in the box. The ball goes in the basket!
+@bg bg-bedroom-tidy
+Mom: Great! Your room is clean now. [clap]
+Mia: Mommy, I think John is hungry.
+Mom: You're right. Can you give him his food?
+Mia: Here you go, John. Eat your food. Good boy!
+(John jumps)
+Mia: And here is some water. John is happy now. [laugh]
+
+# Cảnh 8 — Daddy is home (Phòng khách, chiều muộn) | Bố đi làm về, Mia chạy ra đón. Cả nhà ngồi sofa nói chuyện.
+Setting: living room
+@bg bg-living-evening
+Dad: I'm home! [wave]
+(Mia runs to Dad)
+Mia: Daddy! Welcome home! [hug]
+Dad: Thank you, sweetie. How are you?
+Mia: I'm great! I helped Mommy today.
+Dad: Really? What did you do? [think]
+Mia: I washed the carrots and I cleaned my room.
+Dad: Wow! You are a good helper. [clap]
+Mom: How was work today, Dad?
+Dad: It was busy, but I'm happy to see my family. [laugh]
+
+# Cảnh 9 — Bath time (Phòng tắm, chiều tối) | Bồn tắm đầy bọt xà phòng, con vịt cao su màu vàng nổi trên mặt nước.
+Setting: bathroom
+@bg bg-bathroom-bath
+Mom: Mia, it's bath time.
+Mia: Can I bring my rubber duck?
+Mom: Of course. Is the water too hot?
+Mia: No, it's just right. Look at the bubbles! So many bubbles! [cheer]
+Mom: Let's wash your hair. Close your eyes.
+Mia: My eyes are closed. Rub-a-dub-dub!
+Mom: All clean! Now let's put on your pajamas.
+Mia: My pajamas have stars on them. Twinkle, twinkle! [dance]
+
+# Cảnh 10 — Family dinner (Nhà bếp, buổi tối) | Cả nhà quây quần bên bàn ăn ấm cúng, John nằm dưới gầm bàn.
+Setting: kitchen
+@bg bg-kitchen-dinner
+@pose Mia . at=.3
+@pose Mom . at=.5
+@pose Dad . at=.7
+@pose John lie at=.9
+Dad: Dinner time! Everybody, come to the table.
+Mia: What's for dinner, Daddy?
+Dad: Rice, chicken, and Mommy's vegetable soup.
+Mia: I helped Mommy make the soup! [cheer]
+Dad: Mmm, it's delicious! [eat]
+Mom: Mia, tell Daddy about your day.
+Mia: In the morning, I brushed my teeth and I got dressed. Then we went to the park.
+Dad: That's right. What did you see?
+Mia: I saw four ducks! And I had a bubble bath! [laugh]
+Dad: What a busy day! I'm proud of you.
+Mom: Who wants to help me wash the dishes?
+Mia: Me! Me! I can help! [jump]
+Dad: Let's do it together. Teamwork! [cheer]
+
+# Cảnh 11 — Bedtime (Phòng ngủ, ban đêm) | Đèn ngủ hình mặt trăng, ngoài cửa sổ có trăng sao. Bố ngồi cạnh giường cầm cuốn sách.
+Setting: bedtime
+@bg bg-bedroom-night
+Mom: It's eight o'clock. Time for bed.
+@pose Mia lie at=.99 dy=-.24 sc=.62 face=-1 rot=78
+@pose Mom . at=.18
+@pose Dad . at=.4
+@pose John lie at=.67 dy=-.17 sc=.62
+Mia: Can Daddy read me a story?
+Dad: Sure. Which story do you want?
+@aim .5,.15
+Mia: The story about the little star! [point]
+Dad: Once upon a time, a little star lived in the sky.
+Dad: Every night, she said hello to the moon, and goodnight to the children.
+Mia: Goodnight, little star. [sleep]
+Dad: Goodnight, Mia. Sweet dreams.
+Mom: We love you, Mia.
+Mia: I love you too, Mommy. I love you, Daddy. Goodnight, John.
+
+# Cảnh 12 — Learn English with Baby Says (Phòng khách, sáng hôm sau, khoảng 30 giây) | Mia ngồi trên sofa cầm máy tính bảng mở Baby Says, quay ra vẫy tay với khán giả. Bố mẹ ngồi hai bên.
+Setting: living room
+@bg bg-living-morning
+Mia: Hi, friends! Did you like my day? [wave]
+Mia: Do you want to learn English with me?
+Mom: With the Baby Says app, kids learn English every day.
+Mom: Learn new words with pictures, play fun games, and listen to a story every night.
+Dad: Baby Says has four levels for every age, and no account is needed.
+Dad: It's free on the App Store and Google Play! [nod]
+Mia: Download Baby Says, and let's learn English together! Bye-bye! [cheer]
