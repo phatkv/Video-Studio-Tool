@@ -5196,7 +5196,7 @@ function stickDraw(ctx,R,sc,lt){if(sc.bg.legacy)return stickDrawLg(ctx,R,sc,lt);
  else{const kw=Math.max(8,Math.round(W*Math.min(k,.75))),kh=Math.max(8,Math.round(H*Math.min(k,.75))),blur=z>1.2&&place!=='none',far=bkCacheSt(`far|${place}|${kw}|${kh}|${blur}`,()=>{const c=stSetFar(place,kw,kh,gy*kh/H);if(!blur)return c;const o=drC(kw,kh),ox=o.getContext('2d');ox.filter=`blur(${Math.max(2,kw*.006)}px)`;ox.drawImage(c,0,0);return o}),near=bkCacheSt(`near|${place}|${kw}|${kh}`,()=>stSetNear(place,kw,kh,gy*kh/H)),par=(fx-W/2)*.35;
   const scr=stScrollAt(sc,lt)*W*.07;stTile(ctx,far,par+scr*.45,W,H);stSetLive(ctx,place,W,H,gy,tl);stTile(ctx,near,scr,W,H)}
  /* the cast: pop in on the first scene, soft ground shadows, effects above heads */
- const heads=[],fxList=[],RE=stReactOf(sc);const carry=stCarryPlan(cast,xs,sc.script),carryD=new Map([...carry.values()].map(v=>[v.by,v.d]));
+ const heads=[],fxList=[],tableArms=[];let edgeAt=null;const RE=stReactOf(sc);const carry=stCarryPlan(cast,xs,sc.script),carryD=new Map([...carry.values()].map(v=>[v.by,v.d]));
  const drawOne=(c,i)=>{const ch=P.chars.find(z=>z.id===c.id)||{color:'#888',acc:'none'},isSp=i===sp,act=c.act&&c.act!=='auto'?c.act:isSp?'talk':'idle',f=c.face||(sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i])||1:stTowardOthers(xs,i)||1);
   const FHc=FH*(c.sc||1);let gyc=gy+(c.dy||0)*H; // size and place set by hand
   let x0=xs[i],moving=false,mdur=act==='run'?1.1:act==='crawl'?3:2.2,fdir=f,mvd=0;
@@ -5209,20 +5209,20 @@ function stickDraw(ctx,R,sc,lt){if(sc.bg.legacy)return stickDrawLg(ctx,R,sc,lt);
   let hugD=0;if(a==='hug'){const hg=stHugAt(cast,xs,i,x0,lt,FHc,sc.script);x0=hg.x0;hugD=hg.d;if(hugD)fdir=hugD}
   const aimA=c.aim&&a==='point'?Math.atan2(c.aim.x*W-x0,c.aim.y*H-(gyc-FHc*.55))*180/Math.PI:null;if(aimA!=null)fdir=aimA>=0?1:-1;
   const pose=stMixPose((lt<.4&&stPrevPose(sc,c.id,fdir))||stPose('idle',lt+i,fdir),stPose(a,lt,fdir,{moving,toward:carryD.get(i)||hugD||(sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):f),aim:aimA}),kk);
-  if(place==='media'&&MEDIA[b.bgFg])pose.jump=0;pose.yaw=aimA!=null?fdir*.45:a==='stroll'?gw.dir*.75:stTurn(moving,lt,mdur,fdir,isSp?stTowardOthers(xs,i):sp>=0?Math.sign(xs[sp]-xs[i]):0);if(pose.crawl)pose.yaw=fdir*.5;if(a==='carry'&&carryD.has(i))pose.yaw=0;if(a==='carried')pose.yaw=fdir*.4;const hold=cr&&heads[cr.by]&&heads[cr.by].hold;if(hold){const q=stCarrySeat(hold,cr.d,FHc,ch,pose);x0=q.x0;gyc=q.gy}
+  let rest=null;if(place==='media'&&MEDIA[b.bgMedia]&&MEDIA[b.bgFg]&&!cr&&!pose.lie&&!pose.crawl&&a!=='carry'&&ch.species!=='dog'&&(ch.look||'cute')==='cute'){pose.jump=0;if(!edgeAt)edgeAt=stTableEdge(MEDIA[b.bgFg],W,H);rest=stTableRest(pose,x0,gyc,FHc,ch,edgeAt(x0),a);gyc=rest.gy}else if(place==='media'&&MEDIA[b.bgFg])pose.jump=0;pose.yaw=aimA!=null?fdir*.45:a==='stroll'?gw.dir*.75:stTurn(moving,lt,mdur,fdir,isSp?stTowardOthers(xs,i):sp>=0?Math.sign(xs[sp]-xs[i]):0);if(pose.crawl)pose.yaw=fdir*.5;if(a==='carry'&&carryD.has(i))pose.yaw=0;if(a==='carried')pose.yaw=fdir*.4;const hold=cr&&heads[cr.by]&&heads[cr.by].hold;if(hold){const q=stCarrySeat(hold,cr.d,FHc,ch,pose);x0=q.x0;gyc=q.gy}
   let mk=0;if(isSp&&vm&&vm.buf){const tt=lt-voStart(sc);if(tt>=0&&tt<vm.dur){const e=stEnv(vm);mk=e[Math.min(e.length-1,Math.floor(tt*30))]||0}}else if(isSp&&!vm){const tt=lt-.2,ed=Math.max(.5,estDur(sc.script||'')-.6);if(tt>0&&tt<ed)mk=Math.max(0,sn(tt*13))*.8}
   const look=aimA!=null?fdir:sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):a==='think'?.3:0,blink=((lt+i*1.7)%3.4)<.12,pop=b.enter?stEase((lt-i*.18)/.5):1;if(pop<=0)return;
   ctx.save();const M0=ctx.getTransform();if(pop<1){ctx.translate(x0,gyc);ctx.scale(pop,pop);ctx.translate(-x0,-gyc)}
   /* lying down: turn the whole figure flat about the feet, head toward where it faces, resting on its back */
   let lieA=0,lieUp=0;if(pose.lie&&!(ch.species==='dog'&&(ch.look||'cute')==='cute')){/* the cute puppy lies down on its own (stCuteDog) */const k=pose.lie;lieA=fdir*k*(c.rot!=null?c.rot:90)*DEG;/* c.rot: lying angle set by hand, e.g. 78 to follow a bed seen at a slant */lieUp=FHc*.17*k;ctx.translate(x0,gyc-lieUp);ctx.rotate(lieA);ctx.translate(-x0,-gyc);pose.headRot=-lieA*.85;if(!isSp)pose.eyes='closed'}
   if(!stick&&place!=='none'&&!hold){ctx.fillStyle='rgba(0,0,0,.16)';ctx.beginPath();ctx.ellipse(x0,gyc+FHc*.01,FHc*.2*(1-pose.jump*1.5),FHc*.03,0,0,7);ctx.fill()}
-  if(pose.crawl&&ch.species!=='dog')stCrawlFit(ctx,x0,gyc,FHc,ch,pose);const M1=ctx.getTransform();const r=stCharacter(ctx,{cx:x0,gy:gyc,H:FHc,pose,lag:stLag(a==='stroll'?'loop':'',lt,mdur,a==='stroll'?gw.dir:mvd,a==='run',(pose.jump-stPose(a,Math.max(0,lt-.08),fdir,{toward:1}).jump)/.08),ch,boil,look,mk,blink,seed:i*101+7,t:lt+i*.7,act:a,prev3:(lt<.4&&stPrevAct(sc,c.id))||'idle',k3:kk,want:moving?fdir:sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):stTowardOthers(xs,i)});if(lieA)stBlanket(ctx,x0,gyc,FHc,r,pose.lie,Math.sign(lieA));stUnturn(r,M0,M1);/* a lying, crawling or popping figure: its head (and hands) back in scene space, so bubbles, effects and a carried child find them */r.x0=x0;r.gy=gyc;r.fh=FHc;heads[i]=r;ctx.restore();if(hold)stCarryArm(ctx,hold,cr.d);
+  if(pose.crawl&&ch.species!=='dog')stCrawlFit(ctx,x0,gyc,FHc,ch,pose);const M1=ctx.getTransform();const r=stCharacter(ctx,{cx:x0,gy:gyc,H:FHc,pose,lag:stLag(a==='stroll'?'loop':'',lt,mdur,a==='stroll'?gw.dir:mvd,a==='run',(pose.jump-stPose(a,Math.max(0,lt-.08),fdir,{toward:1}).jump)/.08),ch,boil,look,mk,blink,seed:i*101+7,t:lt+i*.7,act:a,prev3:(lt<.4&&stPrevAct(sc,c.id))||'idle',k3:kk,want:moving?fdir:sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):stTowardOthers(xs,i)});if(lieA)stBlanket(ctx,x0,gyc,FHc,r,pose.lie,Math.sign(lieA));stUnturn(r,M0,M1);/* a lying, crawling or popping figure: its head (and hands) back in scene space, so bubbles, effects and a carried child find them */r.x0=x0;r.gy=gyc;r.fh=FHc;heads[i]=r;if(rest&&rest.sides.length&&r.hold)tableArms.push([r.hold,rest.sides]);ctx.restore();if(hold)stCarryArm(ctx,hold,cr.d);
   const fxk=b.ending?'confetti':b.title?(i%2?'wave':'jump'):isSp&&b.mood==='love'?'love':['cheer','clap','laugh','surprise','sad','angry','scared','facepalm','dance','sleep','jump','shrug'].includes(a)?a:isSp&&a==='think'?'think':'';if(fxk)fxList.push([fxk,r,i])};
  cast.map((_,i)=>i).sort((m,n)=>(carry.has(m)?1:0)-(carry.has(n)?1:0)).forEach(i=>drawOne(cast[i],i));
  /* a painted background can have a foreground layer (bgFg: the same picture cut out to the table and what stands on it,
     transparent elsewhere), drawn over the cast so people sit behind the table along its real outline
     (user: a straight cut left bodies "bị cắt… lơ lửng") */
- if(place==='media'&&MEDIA[b.bgMedia]&&MEDIA[b.bgFg]){const m=MEDIA[b.bgFg],el=m.el,mw=m.w||el.naturalWidth,mh=m.h||el.naturalHeight,s=Math.max(W/mw,H/mh);if(z>1.2)ctx.filter=`blur(${3*(R.scale||1)}px)`;ctx.drawImage(el,(W-mw*s)/2,(H-mh*s)/2,mw*s,mh*s);ctx.filter='none'}
+ if(place==='media'&&MEDIA[b.bgMedia]&&MEDIA[b.bgFg]){const m=MEDIA[b.bgFg],el=m.el,mw=m.w||el.naturalWidth,mh=m.h||el.naturalHeight,s=Math.max(W/mw,H/mh);if(z>1.2)ctx.filter=`blur(${3*(R.scale||1)}px)`;ctx.drawImage(el,(W-mw*s)/2,(H-mh*s)/2,mw*s,mh*s);ctx.filter='none';for(const[h,sd]of tableArms)stTableArms(ctx,h,sd,edgeAt)}
  for(const[kd,r,i]of fxList)stFx(ctx,kd,r.head,r.r,lt,FH,i*31+7);
  ctx.restore();
  /* soft vignette */
@@ -5622,10 +5622,23 @@ function stSoftLimb(x,a,b,c,w0,w1,fill,ol,t0=0,t1=1){
  x.beginPath();x.moveTo(Lf[0][0],Lf[0][1]);for(const q of Lf)x.lineTo(q[0],q[1]);x.arc(e1[0],e1[1],r1,a1+Math.PI/2,a1-Math.PI/2,true);
  for(let i=Rt.length-1;i>=0;i--)x.lineTo(Rt[i][0],Rt[i][1]);x.arc(e0[0],e0[1],r0,a0-Math.PI/2,a0-Math.PI*1.5,true);x.closePath();
  x.fillStyle=fill;x.fill();x.save();x.clip();x.strokeStyle='rgba(40,20,40,.13)';x.lineWidth=w0*.42;x.beginPath();Rt.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();x.restore();x.strokeStyle=ol;x.lineWidth=Math.max(1.5,w0*.2);x.lineJoin='round';x.stroke();return{end:e1,ang:a1}}
-/* a mitten hand at the end of the forearm, pointing along it, with a thumb on the side toward the body */
-function stMitten(x,at,ang,s,col,ol,inward,point){const cx=at[0]+cs(ang)*s*.35,cy=at[1]+sn(ang)*s*.35;x.save();x.translate(cx,cy);x.rotate(ang);
- x.fillStyle=col;x.strokeStyle=ol;x.lineWidth=Math.max(1.5,s*.2);x.beginPath();x.ellipse(s*.1,inward*s*.42,s*.3,s*.2,inward*.7,0,7);x.fill();x.stroke();
- if(point){x.beginPath();x.ellipse(s*.62,0,s*.4,s*.15,0,0,7);x.fill();x.stroke()}x.beginPath();x.ellipse(0,0,s*.55,s*.45,0,0,7);x.fill();x.stroke();x.restore()}
+/* a cartoon hand at the end of the forearm, pointing along it: a rounded palm, four short fingers fanned a little
+   (the middle ones longest) and a thumb on the side toward the body (inward); point = the index finger stretched out.
+   The fingers are drawn first, so the palm covers their roots and only soft finger tips show (user: the old round
+   mitten looked like a ring, "bàn tay … xấu, chưa chân thực") */
+function stMitten(x,at,ang,s,col,ol,inward,point){const w=s*.5,L=s*.62,fl=s*.42,fr=w*.29,lw=Math.max(1,s*.075);
+ x.save();x.translate(at[0],at[1]);x.rotate(ang);x.lineCap='round';x.lineJoin='round';
+ /* index next to the thumb, then middle, ring, little: each fans out a little from the palm */
+ const F=[[.72,.92],[.24,1],[-.24,.94],[-.7,.74]].map(([yy,k],j)=>{const y0=inward*w*yy*.82,len=point?(j?.3:1.75)*fl:fl*k,fan=inward*yy*.14;return[L*.5,y0,L+len*cs(fan),y0+len*sn(fan),fr]}),
+  T=[L*.2,inward*w*.5,L*.2+fl*.8*cs(.8),inward*(w*.5+fl*.8*sn(.8)),fr*1.1];
+ const palm=()=>{x.beginPath();x.moveTo(-s*.04,-w*.62);x.bezierCurveTo(L*.45,-w*1.1,L*1.05,-w,L*1.02,0);x.bezierCurveTo(L*1.05,w,L*.45,w*1.1,-s*.04,w*.62);x.closePath()};
+ const caps=(extra,c)=>{x.strokeStyle=c;for(const[x0,y0,x1,y1,r]of[...F,T]){x.lineWidth=r*2+extra;x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke()}};
+ /* one outline around the whole hand (drawn wide underneath), then the skin over it, so no lines cross inside */
+ caps(lw*2,ol);palm();x.lineWidth=lw*2;x.strokeStyle=ol;x.stroke();caps(0,col);palm();x.fillStyle=col;x.fill();
+ /* thin creases between the fingers and at the thumb's root */
+ x.strokeStyle=stShade(col,.78);x.lineWidth=lw*.9;for(let j=0;j<3;j++){if(point&&j===0)continue;const a0=F[j],a1=F[j+1],my=(a0[1]+a1[1])/2,ex=Math.min(a0[2],a1[2])-fr*.35,ey=(a0[3]+a1[3])/2;
+  x.beginPath();x.moveTo(L*.98,my);x.lineTo(ex,ey);x.stroke()}
+ x.beginPath();x.moveTo(T[0]+fr*.4,T[1]-inward*fr*.2);x.quadraticCurveTo(L*.55,inward*w*.35,L*.7,inward*w*.55);x.stroke();x.restore()}
 /* a rounded shoe under the ankle, tilted a little with the shin and pointing outward */
 function stShoe(x,ankle,knee,s,col,ol,out){const tilt=Math.atan2(ankle[0]-knee[0],ankle[1]-knee[1]);x.save();x.translate(ankle[0]+out*s*.25,ankle[1]+s*.12);x.rotate(-tilt*.35);
  x.fillStyle=col;x.strokeStyle=ol;x.lineWidth=Math.max(2,s*.2);x.beginPath();x.ellipse(0,0,s*.64,s*.4,0,0,7);x.fill();x.stroke();
@@ -6668,6 +6681,27 @@ function stCarrySeat(hold,d,FH,ch,p){const h=hold['h'+stHoldArm(d)],m=[h[0]-d*ho
 /* the crossing forearm and hand drawn again over the child, so they read as holding it */
 function stCarryArm(x,hold,d){const s=stNearArm(d),lw=hold.lw,ol=stShade(hold.skin,.72);x.save();x.lineCap='round';x.lineJoin='round';
  const end=stSoftLimb(x,hold['sh'+s],hold['e'+s],hold['h'+s],lw*.86,lw*.64,hold.skin,ol,.5,1);stMitten(x,end.end,end.ang,lw*.8,hold.skin,ol,1,false);x.restore()}
+/* ---------- at the table (a scene whose painted background has a foreground layer bgFg) ----------
+   People stand behind the table: arms that would hang down behind it (and show as cut-off stumps at its edge,
+   user: "vẫn bị cắt người nhìn thấy") rest their forearms on the tabletop instead, drawn over the table layer. */
+/* where the table's back edge is: per column of the layer, the first opaque row; the edge near x is the lowest of those
+   within a few percent around it (a glass or a plate stands above the edge, the cloth starts at it). Cached on the media. */
+function stTableEdge(m,W,H){if(!m._edge){const el=m.el,mw=m.w||el.naturalWidth,mh=m.h||el.naturalHeight,S=160,T=Math.round(S*mh/mw),c=drC(S,T),x=c.getContext('2d',{willReadFrequently:true});
+  x.drawImage(el,0,0,S,T);const d=x.getImageData(0,0,S,T).data,top=new Float32Array(S);for(let i=0;i<S;i++){let y=0;while(y<T&&d[(y*S+i)*4+3]<128)y++;top[i]=y/T}
+  const r=Math.round(S*.04),edge=top.map((_,c)=>{let v=0;for(let i=Math.max(0,c-r);i<=Math.min(S-1,c+r);i++)v=Math.max(v,top[i]);return Math.min(v,1)});m._edge={top,edge,mw,mh}}
+ const{top,edge,mw,mh}=m._edge,s=Math.max(W/mw,H/mh),ox=(W-mw*s)/2,oy=(H-mh*s)/2,S=top.length,cw=mw*s/S;
+ const at=X=>oy+edge[Math.max(0,Math.min(S-1,Math.round((X-ox)/cw)))]*mh*s;
+ /* is the stretch x0..x1 free of things standing up from the table (a glass, a pot, a vase)? If not, the hand goes behind them */
+ at.clear=(x0,x1)=>{const c0=Math.max(0,Math.floor((Math.min(x0,x1)-ox)/cw)),c1=Math.min(S-1,Math.ceil((Math.max(x0,x1)-ox)/cw));let n=0,k=0;for(let c=c0;c<=c1;c++){n++;if(top[c]>=edge[c]-.012)k++}return!n||k/n>.9};return at}
+/* arms at rest fold forward onto the table (both, unless the act moves them: waving, pointing, eating …), and the figure's
+   height is set from that resting pose every time, so it does not bob up and down when an arm moves */
+const ST_TABLE_GESTURE=['wave','point','cheer','clap','eat','think','shrug','facepalm','hug','surprise','scared','dance','jump','angry','laugh'];
+function stTableRest(p,x0,gy,FH,ch,edgeY,act){const rest={...p,armL:[-10,42],armR:[10,-42]},sides=ST_TABLE_GESTURE.includes(act)?[]:['L','R'];
+ for(const s of sides)p['arm'+s]=rest['arm'+s];const AG=stAgeOf(ch),H=FH*AG.k,J=stJoints(x0,gy,H,rest,H*AG.r*1.02,AG.L);
+ return{sides,gy:gy+(edgeY-AG.L.fa*H*.08-J.eL[1])}}
+/* the resting forearms and hands again, over the table layer */
+function stTableArms(x,hold,sides,edgeAt){const lw=hold.lw,ol=stShade(hold.skin,.72);x.save();x.lineCap='round';x.lineJoin='round';
+ for(const s of sides){const e=hold['e'+s],h=hold['h'+s];if(!edgeAt.clear(Math.min(e[0],h[0])-lw,Math.max(e[0],h[0])+lw))continue;const end=stSoftLimb(x,hold['sh'+s],hold['e'+s],hold['h'+s],lw*.86,lw*.64,hold.skin,ol,.5,1);stMitten(x,end.end,end.ang,lw*.8,hold.skin,ol,s==='L'?-1:1,false)}x.restore()}
 
 /* ---------- kids animation: image assets, sprites, particles, fun SFX, generated music, templates ---------- */
 const KDEF={music:false,mvol:.35,style:'happy',bpm:112,duck:true,sfx:true,svol:.7,cute:0,rmWhite:true};

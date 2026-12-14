@@ -411,3 +411,9 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 - Mọi script và kịch bản làm video chuyển từ `babys_say` sang thư mục `san-xuat-video/` trong studio, giữ nguyên bố cục: `scripts/cartoon` (kịch bản Mia, ảnh nền dùng chung `art/shared`), `scripts/promo_video` cùng `make-promo-videos.py`, `make-youtube-meta.py`, `record-app-preview.py`, `edit-app-preview.py`, `record-game-shorts.py`; thành phẩm ở `youtobe videos/`, file dựng tạm ở `build/`.
 - Ảnh chụp màn hình, âm thanh, font, truyện và bài test Flutter vẫn là của app nên script đọc thẳng từ `~/Desktop/babys_say` (đổi bằng biến `BABYS_SAY_APP`). Lệnh chạy giữ như cũ, chỉ chạy từ `san-xuat-video`.
 - Video mp4/mov và thư mục `build/` không đưa lên git (nặng vài GB).
+
+## Đợt 55 — người ngồi bàn ăn không còn bị cắt, bàn tay vẽ lại
+- **Bàn tay mới** (`stMitten`, p4i.js): lòng bàn tay tròn, bốn ngón ngắn hơi xòe (ngón giữa dài nhất), ngón cái bên phía thân người, một đường viền mảnh bao quanh cả bàn tay và nét kẻ nhẹ giữa các ngón. Thay cho bàn tay hình elip có viền dày trước đây, nhìn như cái vòng (người dùng: "bàn tay … xấu, chưa chân thực").
+- **Cảnh có lớp bàn ăn** (nền vẽ có `bgFg`): studio tìm mép sau của mặt bàn trong lớp bàn. Mỗi người được đặt sao cho mép bàn ngang khuỷu tay, tức là ngồi sau bàn như ngồi ăn thật, không bị cắt ngang hông với hai cánh tay cụt lòi ra ở mép bàn (người dùng: "vẫn bị cắt người nhìn thấy").
+- Tay buông được gập ra trước, đặt lên mặt bàn và vẽ đè lên lớp bàn. Chỗ đặt tay có ly, nồi hay bình hoa thì tay khuất sau món đó. Người đang vẫy, chỉ, ăn hay reo vẫn giữ động tác tay của mình. Chiều cao mỗi người tính từ tư thế ngồi yên, nên không nhảy lên xuống khi đổi câu thoại.
+- Script dựng phim mở Chrome trên một cổng gỡ lỗi trống do Chrome tự chọn, nên hai lần dựng chạy cùng lúc không còn điều khiển nhầm trình duyệt của nhau.

@@ -1,7 +1,7 @@
 // Drives the "Xưởng Video Shorts" studio (a single index.html) in a real Chrome over the DevTools protocol, with
 // Node's built-in WebSocket: no Playwright or other package needed. Used by build-cartoon-video.mjs.
 import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -12,7 +12,9 @@ const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/M
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /** Opens the studio in a fresh Chrome profile; returns { ev(expr), close() }. ev awaits promises and returns JSON values. */
-export async function openStudio({ port = 9333, log = () => {} } = {}) {
+/** port 0 (default): Chrome picks a free port and writes it to DevToolsActivePort, so two builds can run side by side
+    without one driving the other's browser. */
+export async function openStudio({ port = 0, log = () => {} } = {}) {
   const profile = mkdtempSync(join(tmpdir(), 'studio-cdp-'));
   // A visible window keeps WebGPU/WebCodecs hardware paths on (the studio's own demo script says the same on a Mac).
   const chrome = spawn(CHROME, [`--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run',
@@ -21,6 +23,8 @@ export async function openStudio({ port = 9333, log = () => {} } = {}) {
   let target;
   for (let i = 0; i < 60 && !target; i++) {
     await sleep(500);
+    if (!port) try { port = Number(readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]) || 0; } catch { /* not written yet */ }
+    if (!port) continue;
     try { target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.type === 'page'); } catch { /* not up yet */ }
   }
   if (!target) { chrome.kill(); throw new Error('Chrome did not open its debugging port'); }

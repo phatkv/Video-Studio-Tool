@@ -51,3 +51,24 @@ function stCarrySeat(hold,d,FH,ch,p){const h=hold['h'+stHoldArm(d)],m=[h[0]-d*ho
 /* the crossing forearm and hand drawn again over the child, so they read as holding it */
 function stCarryArm(x,hold,d){const s=stNearArm(d),lw=hold.lw,ol=stShade(hold.skin,.72);x.save();x.lineCap='round';x.lineJoin='round';
  const end=stSoftLimb(x,hold['sh'+s],hold['e'+s],hold['h'+s],lw*.86,lw*.64,hold.skin,ol,.5,1);stMitten(x,end.end,end.ang,lw*.8,hold.skin,ol,1,false);x.restore()}
+/* ---------- at the table (a scene whose painted background has a foreground layer bgFg) ----------
+   People stand behind the table: arms that would hang down behind it (and show as cut-off stumps at its edge,
+   user: "vẫn bị cắt người nhìn thấy") rest their forearms on the tabletop instead, drawn over the table layer. */
+/* where the table's back edge is: per column of the layer, the first opaque row; the edge near x is the lowest of those
+   within a few percent around it (a glass or a plate stands above the edge, the cloth starts at it). Cached on the media. */
+function stTableEdge(m,W,H){if(!m._edge){const el=m.el,mw=m.w||el.naturalWidth,mh=m.h||el.naturalHeight,S=160,T=Math.round(S*mh/mw),c=drC(S,T),x=c.getContext('2d',{willReadFrequently:true});
+  x.drawImage(el,0,0,S,T);const d=x.getImageData(0,0,S,T).data,top=new Float32Array(S);for(let i=0;i<S;i++){let y=0;while(y<T&&d[(y*S+i)*4+3]<128)y++;top[i]=y/T}
+  const r=Math.round(S*.04),edge=top.map((_,c)=>{let v=0;for(let i=Math.max(0,c-r);i<=Math.min(S-1,c+r);i++)v=Math.max(v,top[i]);return Math.min(v,1)});m._edge={top,edge,mw,mh}}
+ const{top,edge,mw,mh}=m._edge,s=Math.max(W/mw,H/mh),ox=(W-mw*s)/2,oy=(H-mh*s)/2,S=top.length,cw=mw*s/S;
+ const at=X=>oy+edge[Math.max(0,Math.min(S-1,Math.round((X-ox)/cw)))]*mh*s;
+ /* is the stretch x0..x1 free of things standing up from the table (a glass, a pot, a vase)? If not, the hand goes behind them */
+ at.clear=(x0,x1)=>{const c0=Math.max(0,Math.floor((Math.min(x0,x1)-ox)/cw)),c1=Math.min(S-1,Math.ceil((Math.max(x0,x1)-ox)/cw));let n=0,k=0;for(let c=c0;c<=c1;c++){n++;if(top[c]>=edge[c]-.012)k++}return!n||k/n>.9};return at}
+/* arms at rest fold forward onto the table (both, unless the act moves them: waving, pointing, eating …), and the figure's
+   height is set from that resting pose every time, so it does not bob up and down when an arm moves */
+const ST_TABLE_GESTURE=['wave','point','cheer','clap','eat','think','shrug','facepalm','hug','surprise','scared','dance','jump','angry','laugh'];
+function stTableRest(p,x0,gy,FH,ch,edgeY,act){const rest={...p,armL:[-10,42],armR:[10,-42]},sides=ST_TABLE_GESTURE.includes(act)?[]:['L','R'];
+ for(const s of sides)p['arm'+s]=rest['arm'+s];const AG=stAgeOf(ch),H=FH*AG.k,J=stJoints(x0,gy,H,rest,H*AG.r*1.02,AG.L);
+ return{sides,gy:gy+(edgeY-AG.L.fa*H*.08-J.eL[1])}}
+/* the resting forearms and hands again, over the table layer */
+function stTableArms(x,hold,sides,edgeAt){const lw=hold.lw,ol=stShade(hold.skin,.72);x.save();x.lineCap='round';x.lineJoin='round';
+ for(const s of sides){const e=hold['e'+s],h=hold['h'+s];if(!edgeAt.clear(Math.min(e[0],h[0])-lw,Math.max(e[0],h[0])+lw))continue;const end=stSoftLimb(x,hold['sh'+s],hold['e'+s],hold['h'+s],lw*.86,lw*.64,hold.skin,ol,.5,1);stMitten(x,end.end,end.ang,lw*.8,hold.skin,ol,s==='L'?-1:1,false)}x.restore()}
