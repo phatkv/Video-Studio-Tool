@@ -51,7 +51,8 @@ for (const l of src) {
   const b = l.match(/^\s*@bg\s+(\S+)/);
   if (b) { bg = b[1]; continue; }
   // "@aim .58,.16": the next line's speaker points at that spot of the picture (0..1 of width, height), e.g. the sun
-  // an optional third number is the radius (share of the width) of the dashed ring drawn round that spot
+  // an optional third number is the radius (share of the width) of the dashed ring drawn round that spot (with a "ting
+  // ting"); without it the speaker only points there
   const m = l.match(/^\s*@aim\s+([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?/);
   if (m) { aim = { x: +m[1], y: +m[2], ...(m[3] ? { r: +m[3] } : {}) }; continue; }
   // "@look .58,.5" (optional ",1.8" zoom, then ",.04" ring radius): the camera frames that spot for the next line, what the

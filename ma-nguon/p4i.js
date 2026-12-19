@@ -18,13 +18,23 @@ function stLimbAt(L,t){const{P,S}=L;let i=1;while(i<S.length-1&&S[i]<t)i++;const
    calf, a slight pinch at the elbow / knee, back to exactly 1 at both ends (so the hand, shoe and caps still fit) */
 function stLimbBulge(t,j){if(t<=j){const s=t/(j||1);return 1+.08*sn(Math.PI*s)*(1-s*.4)-.05*Math.exp(-(((t-j)/.06)**2))}
  const s=(t-j)/((1-j)||1);return 1+.07*sn(Math.PI*Math.pow(s,.7))-.05*Math.exp(-(((t-j)/.06)**2))}
+/* remove a self-crossing loop from a polyline in place (the inside edge of a tightly folded limb): the first two
+   segments that cross are joined at their crossing point and everything between is dropped; the count stays the same
+   (the dropped points sit on the crossing) so callers can keep pairing the two edges point by point */
+function stUnloop(A){for(let i=0;i<A.length-3;i++)for(let j=A.length-2;j>i+1;j--){const p=A[i],q=A[i+1],r=A[j],t=A[j+1],d=(q[0]-p[0])*(t[1]-r[1])-(q[1]-p[1])*(t[0]-r[0]);if(Math.abs(d)<1e-9)continue;
+  const u=((r[0]-p[0])*(t[1]-r[1])-(r[1]-p[1])*(t[0]-r[0]))/d,v=((r[0]-p[0])*(q[1]-p[1])-(r[1]-p[1])*(q[0]-p[0]))/d;
+  if(u>=0&&u<=1&&v>=0&&v<=1){const X=[p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u];for(let k=i+1;k<=j;k++)A[k]=X;return}}}
 /* a limb from a (shoulder/hip) through b (elbow/knee) to c (wrist/ankle): a soft shaped tube, width w0 at the root
    narrowing to w1, rounded ends, outlined. t0..t1 draws only part of it, for a sleeve or shorts over the skin.
    (user: "hình dáng tay chân" was the weakest score: straight-taper bananas with no elbow, knee, calf or wrist) */
 function stSoftLimb(x,a,b,c,w0,w1,fill,ol,t0=0,t1=1){
  const LN=stLimbLine(a,b,c),N=18,Lf=[],Rt=[];let a0=0,a1=0,e0=null,e1=null,r0=0,r1=0;
- for(let i=0;i<=N;i++){const t=t0+(t1-t0)*i/N,[px,py,dx,dy]=stLimbAt(LN,t),l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,w=(w0+(w1-w0)*t)*stLimbBulge(t,LN.joint)/2;
-  Lf.push([px+nx*w,py+ny*w]);Rt.push([px-nx*w,py-ny*w]);if(i===0){a0=Math.atan2(dy,dx);e0=[px,py];r0=w}if(i===N){a1=Math.atan2(dy,dx);e1=[px,py];r1=w}}
+ /* on the inside of a tight bend the edge may not sit further out than the bend's own radius, else it folds over itself
+    (a sharp elbow drew a crossed edge) */
+ const crv=t=>{const e=.02,a=stLimbAt(LN,Math.max(0,t-e)),b=stLimbAt(LN,Math.min(1,t+e)),d=Math.atan2(b[3],b[2])-Math.atan2(a[3],a[2]),ds=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return Math.atan2(Math.sin(d),Math.cos(d))/ds};
+ for(let i=0;i<=N;i++){const t=t0+(t1-t0)*i/N,[px,py,dx,dy]=stLimbAt(LN,t),l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,w=(w0+(w1-w0)*t)*stLimbBulge(t,LN.joint)/2,kc=crv(t),wi=Math.abs(kc)>1e-6?Math.min(w,.9/Math.abs(kc)):w;
+  const wl=kc>0?wi:w,wr=kc<0?wi:w;Lf.push([px+nx*wl,py+ny*wl]);Rt.push([px-nx*wr,py-ny*wr]);if(i===0){a0=Math.atan2(dy,dx);e0=[px,py];r0=w}if(i===N){a1=Math.atan2(dy,dx);e1=[px,py];r1=w}}
+ stUnloop(Lf);stUnloop(Rt);/* a limb folded back on itself: its inner edge would cross over, cut the loop at the crossing */
  x.beginPath();x.moveTo(Lf[0][0],Lf[0][1]);for(const q of Lf)x.lineTo(q[0],q[1]);x.arc(e1[0],e1[1],r1,a1+Math.PI/2,a1-Math.PI/2,true);
  for(let i=Rt.length-1;i>=0;i--)x.lineTo(Rt[i][0],Rt[i][1]);x.arc(e0[0],e0[1],r0,a0-Math.PI/2,a0-Math.PI*1.5,true);x.closePath();
  x.fillStyle=fill;x.fill();x.save();x.clip();x.strokeStyle='rgba(40,20,40,.13)';x.lineWidth=w0*.42;x.beginPath();Rt.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();

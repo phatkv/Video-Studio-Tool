@@ -54,7 +54,8 @@ const ST_GLIDE=.9;
    "@look x,y,zoom,r" or the pointing target "@aim x,y,r"; r is its radius as a share of the picture's width. */
 const ST_MARK_T=.3;
 function stMark(sc){const b=sc.bg;if(!b||b.type!=='stick')return null;if(b.camAt)return{x:b.camAt.x,y:b.camAt.y,r:b.camAt.r||.045};
- const c=(b.cast||[]).find(c=>c.id===b.who);return c&&c.aim?{x:c.aim.x,y:c.aim.y,r:c.aim.r||.045}:null}
+ /* a pointing line is ringed only when its script gives the thing's size ("@aim x,y,r"): an old @aim may be just a
+    direction to point in, and a ring on empty sky would teach the wrong word */const c=(b.cast||[]).find(c=>c.id===b.who);return c&&c.aim&&c.aim.r?{x:c.aim.x,y:c.aim.y,r:c.aim.r}:null}
 /* drawn over the scene in picture space (camera z, fx, fy): pops in with a little overshoot, the dashes march round,
    a soft glow under a white dashed line with a warm edge, so it reads on any background */
 function stMarkDraw(ctx,sc,lt,W,H,z,fx,fy){const m=stMark(sc);if(!m)return;const u=lt-ST_MARK_T;if(u<0)return;

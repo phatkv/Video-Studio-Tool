@@ -80,6 +80,20 @@ const stNz=(t,s)=>(sn(t+s)+.6*sn(t*1.618+s*2.3)+.3*sn(t*2.718+s*.7))/1.9;
 /* ph: the character's clock; each elbow then softens and straightens on its own slow drift, so the two arms never hang
    as mirror images of each other */
 const stRelaxArm=(s,br=0,sw=0,ph=0)=>[s*(15+br)+sw*.4,-s*(22+7*stNz(ph*.23,s>0?11:17))+sw*.6];
+/* gestures on particular words, timed to the voice's word marks (sc.voice.words: t0, t1 s from the voice's start):
+   "I / me / my" a hand to the chest, "you / your" an open hand out toward the listener, "big / so many" arms wide.
+   Returns the strongest at tt: {kind, k}, k rising .18 s before the word (a gesture leads the word it goes with),
+   held through it and let go over .35 s (user: "cử chỉ dễ hiểu"). */
+const ST_WG=[['self',/^(i|i'm|im|i'll|me|my|mine|myself)$/],['you',/^(you|your|you're|youre|yours)$/],['big',/^(big|huge|giant|so|many|all|everything|lots)$/]];
+function stWordGest(sc,tt){const W=sc.voice&&sc.voice.words;if(!W||!W.length||!(tt>-.2))return null;let best=null;
+ for(const w of W){if(tt<w.t0-.2||tt>w.t1+.4)continue;const word=String(w.w||'').toLowerCase().replace(/[^a-z']/g,'');const g=ST_WG.find(([,re])=>re.test(word));if(!g)continue;
+  const up=Math.min(1,Math.max(0,(tt-w.t0+.18)/.18)),down=Math.min(1,Math.max(0,1-(tt-w.t1-.05)/.35)),k0=Math.min(up,down),k=k0*k0*(3-2*k0);if(!best||k>best.k)best={kind:g[0],k}}
+ return best}
+/* lay a word gesture over the talking arms: d = the side toward the listener */
+function stWordArms(p,d,g){if(!g||g.k<=0)return;const k=g.k,m=(A,B)=>[A[0]+(B[0]-A[0])*k,A[1]+(B[1]-A[1])*k],nr=d>0?'armR':'armL',fr=d>0?'armL':'armR';
+ if(g.kind==='self'){p[nr]=m(p[nr],[d*14,-d*150]);p.nod+=.4*k}
+ else if(g.kind==='you'){p[nr]=m(p[nr],[d*62,-d*28]);p.lean+=-1.5*d*k}
+ else{p.armL=m(p.armL,[-78,-20]);p.armR=m(p.armR,[78,20]);p.brow=k>.5?1:p.brow;p.sh-=.008*k}}
 /* acts where someone stands still on both feet: only these shift the weight onto one hip (p.cp, see stCute) */
 const ST_STAND=new Set(['idle','talk','wave','point','think','shrug','nod','sad','angry','surprise','scared','laugh','facepalm','clap','hug','wash','brush','eat']);
 function stPose(act,t,f,ctx){/* ph: this character's own clock (ctx.seed), so the cast does not breathe and sway in step */const ph=t+(ctx&&ctx.seed||0),br=sn(ph*2.2)*1.5,sw=3*stNz(ph*.5,1),w=stNz(ph*.32,5);
@@ -93,9 +107,9 @@ function stPose(act,t,f,ctx){/* ph: this character's own clock (ctx.seed), so th
    relaxed, the body leans a touch toward the listener */const g=Math.max(0,Math.min(1,(stNz(ph*.55,2)+.6)/1.2)),gg=g*g*(3-2*g);
    const bt=ctx&&ctx.beat||0,ln=ctx&&ctx.line||'',ask=/\?\s*$/.test(ln),ex=!ask&&/!\s*$/.test(ln);
    /* a question (user: "cử chỉ dễ hiểu"): both palms turn up and out as it is asked, shoulders lift, brows go up */
-   if(ask){const q=Math.min(1,t/.6),qq=q*q*(3-2*q);p.armL=[-24-5*bt,-(30+40*qq)];p.armR=[24+5*bt,30+40*qq];p.sh=-.012*qq;p.brow=qq>.5?1:0;p.tilt=5*d*qq+1.2*stNz(ph*.45,4);p.nod=.5*bt;p.lean=-1.2*d;break}
+   if(ask){const q=Math.min(1,t/.6),qq=q*q*(3-2*q);p.armL=[-24-5*bt,-(30+40*qq)];p.armR=[24+5*bt,30+40*qq];p.sh=-.012*qq;p.brow=qq>.5?1:0;p.tilt=5*d*qq+1.2*stNz(ph*.45,4);p.nod=.5*bt;p.lean=-1.2*d;stWordArms(p,d,ctx&&ctx.wg);break}
    /* a beat: the hand lifts and opens a little, the head dips with it, on each stressed word; an exclamation beats bigger */
-   const B=ex?1.7:1;side([d*(24+10*gg+5*bt*B+(ex?12:0)),d*(-108+150*gg+6*stNz(ph*2.1,7)-20*bt*B)],stRelaxArm(-d,br,sw,ph));p.tilt=1.5*stNz(ph*.45,4);p.nod=.25*sn(ph*1.5)+.7*bt*B;p.lean=-1.2*d-.8*d*bt;if(ex)p.brow=1/* raised for the whole cry: toggled per beat it flickered */;break}
+   const B=ex?1.7:1;side([d*(24+10*gg+5*bt*B+(ex?12:0)),d*(-108+150*gg+6*stNz(ph*2.1,7)-20*bt*B)],stRelaxArm(-d,br,sw,ph));p.tilt=1.5*stNz(ph*.45,4);p.nod=.25*sn(ph*1.5)+.7*bt*B;p.lean=-1.2*d-.8*d*bt;if(ex)p.brow=1/* raised for the whole cry: toggled per beat it flickered */;stWordArms(p,d,ctx&&ctx.wg);break}
   case'wave':{/* the arm toward the one greeted, elbow out at shoulder height and the forearm swinging from it, the hand beside
    the head (not behind the hair) */side([d*105,d*(25+22*sn(ph*7))],stRelaxArm(-d,br,sw,ph));p.tilt=-4*d;p.lean=-1.5*d;p.mouth='open';break}
   case'walk':case'run':case'stroll':{const run=act==='run',sp=run?11:7,ph=t*sp,s2=sn(ph),LA=run?.95:.6,lL=LA*Math.max(0,s2)**1.4,lR=LA*Math.max(0,-s2)**1.4;
@@ -596,7 +610,7 @@ function stickDraw(ctx,R,sc,lt){if(sc.bg.legacy)return stickDrawLg(ctx,R,sc,lt);
   /* the speaker's arm beats on the stressed words (stBeat); a big change of pose takes longer than a small one (stKSpan) */
   const vb=sp>=0&&vm&&vm.buf,PC={seed:i,listen:!isSp&&sp>=0&&!moving?Math.sign(xs[sp]-xs[i]):0,line:isSp?stClean(sc.script||''):'',moving,toward:carryD.get(i)||hugD||(sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):f),aim:aimA,cradle:cradleBy.has(i),feed:feedBy.has(i)},
    /* the pose at any moment tt of this line (the blend from the last line included): sampled back in time for the hair's swing */
-   pAt=tt=>{const A=(tt<.7&&stPrevPose(sc,c.id,fdir))||stPose('idle',tt+i,fdir),B=stPose(a,tt,fdir,{...PC,beat:isSp&&vb?stBeat(vm,tt-voStart(sc)):0,hear:!isSp&&vb?stBeat(vm,tt-voStart(sc)-.2):0});return stMixPose(A,B,stKSpan(A,B,kT+(tt-lt)*kSl))},
+   pAt=tt=>{const A=(tt<.7&&stPrevPose(sc,c.id,fdir))||stPose('idle',tt+i,fdir),B=stPose(a,tt,fdir,{...PC,wg:isSp?stWordGest(sc,tt-voStart(sc)):null,beat:isSp&&vb?stBeat(vm,tt-voStart(sc)):0,hear:!isSp&&vb?stBeat(vm,tt-voStart(sc)-.2):0});return stMixPose(A,B,stKSpan(A,B,kT+(tt-lt)*kSl))},
    pose=pAt(lt),swing=stSecSwing(pAt,lt);
   let doteDir=0;if(wrapI>=0&&wrapI!==i&&!cr&&!ch.species&&(ch.age||(ch.adult?'adult':'kid'))!=='baby'&&['idle','talk'].includes(a)&&!moving){const wx=carry.has(wrapI)?xs[carry.get(wrapI).by]:xs[wrapI];doteDir=Math.sign(wx-x0)||1;if(Math.abs(wx-x0)<W*.45)stDote(pose,doteDir,Math.abs(wx-x0)<W*.22)}
   if(cradleBy.has(i)){doteDir=carryD.get(i);pose.eyes='happy'}
