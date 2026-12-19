@@ -23,7 +23,7 @@ Setting: living room
 @pose Mom . at=.5
 @pose Dad . at=.78
 @pose John . at=.9 face=-1
-@aim .28,.75
+@aim .295,.764,.042
 Mom: Look, Mia. This is a ball. A red ball.
 Mom: Roll, roll, roll!
 @sfx baby-ah-ba
@@ -43,7 +43,7 @@ Setting: bathroom
 @pose Mom wash at=.33 dy=-.2 face=1
 @pose Dad . at=.85
 Mom: Bath time! Warm water.
-@look .58,.5,1.9
+@look .591,.506,1.9,.04
 Mom: Look, a duck. Quack, quack!
 @sfx baby-ga-ga-2
 Mia: Ga! Ga!
