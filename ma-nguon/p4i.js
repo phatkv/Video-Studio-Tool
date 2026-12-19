@@ -10,7 +10,7 @@ function stLimbLine(a,b,c){const u1=[b[0]-a[0],b[1]-a[1]],u2=[c[0]-b[0],c[1]-b[1
  const line=(p,q,n,skip)=>{for(let i=skip?1:0;i<=n;i++){const t=i/n;P.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t])}};
  line(a,b1,6);for(let i=1;i<=10;i++){const t=i/10,v=1-t;P.push([v*v*b1[0]+2*v*t*b[0]+t*t*b2[0],v*v*b1[1]+2*v*t*b[1]+t*t*b2[1]])}line(b2,c,6,1);
  const S=[0];for(let i=1;i<P.length;i++)S.push(S[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const tot=S[S.length-1]||1;
- return{P,S:S.map(s=>s/tot),joint:S[11]/tot/* the middle of the corner */}}
+ return{P,S:S.map(s=>s/tot),joint:S[11]/tot/* the middle of the corner */,bend,turn:Math.sign(u1[0]*u2[1]-u1[1]*u2[0])/* +1: it bends toward the + side */}}
 /* position and direction at arc fraction t along a stLimbLine */
 function stLimbAt(L,t){const{P,S}=L;let i=1;while(i<S.length-1&&S[i]<t)i++;const p=P[i-1],q=P[i],k=Math.max(0,Math.min(1,(t-S[i-1])/((S[i]-S[i-1])||1)));
  return[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k,q[0]-p[0],q[1]-p[1]]}
@@ -27,15 +27,21 @@ function stSoftLimb(x,a,b,c,w0,w1,fill,ol,t0=0,t1=1){
   Lf.push([px+nx*w,py+ny*w]);Rt.push([px-nx*w,py-ny*w]);if(i===0){a0=Math.atan2(dy,dx);e0=[px,py];r0=w}if(i===N){a1=Math.atan2(dy,dx);e1=[px,py];r1=w}}
  x.beginPath();x.moveTo(Lf[0][0],Lf[0][1]);for(const q of Lf)x.lineTo(q[0],q[1]);x.arc(e1[0],e1[1],r1,a1+Math.PI/2,a1-Math.PI/2,true);
  for(let i=Rt.length-1;i>=0;i--)x.lineTo(Rt[i][0],Rt[i][1]);x.arc(e0[0],e0[1],r0,a0-Math.PI/2,a0-Math.PI*1.5,true);x.closePath();
- x.fillStyle=fill;x.fill();x.save();x.clip();x.strokeStyle='rgba(40,20,40,.13)';x.lineWidth=w0*.42;x.beginPath();Rt.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();x.restore();x.strokeStyle=ol;x.lineWidth=Math.max(1.5,w0*.2);x.lineJoin='round';x.stroke();return{end:e1,ang:a1}}
+ x.fillStyle=fill;x.fill();x.save();x.clip();x.strokeStyle='rgba(40,20,40,.13)';x.lineWidth=w0*.42;x.beginPath();Rt.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();
+ /* a soft light down the other side, so the limb reads round instead of flat */x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=w0*.22;x.beginPath();Lf.forEach((q,i)=>{const r=Rt[i],k=.28;i?x.lineTo(q[0]+(r[0]-q[0])*k,q[1]+(r[1]-q[1])*k):x.moveTo(q[0]+(r[0]-q[0])*k,q[1]+(r[1]-q[1])*k)});x.stroke();
+ /* a fold inside a bent elbow or knee (skin or cloth): a short curved crease that deepens with the bend */
+ if(LN.bend>.45&&LN.joint>t0+.04&&LN.joint<t1-.04){const[jx,jy,dx,dy]=stLimbAt(LN,LN.joint),l=Math.hypot(dx,dy)||1,tx=dx/l,ty=dy/l,s=LN.turn,nx=-ty*s,ny=tx*s,wj=(w0+(w1-w0)*LN.joint)/2,c=Math.min(1,(LN.bend-.45)/1.2),L2=wj*(.45+.35*c),bx=jx+nx*wj*.55,by=jy+ny*wj*.55;
+  x.strokeStyle=ol;x.globalAlpha=.35+.35*c;x.lineWidth=Math.max(1,w0*.07);x.lineCap='round';x.beginPath();x.moveTo(bx-tx*L2,by-ty*L2);x.quadraticCurveTo(bx-nx*wj*.18*c,by-ny*wj*.18*c,bx+tx*L2,by+ty*L2);x.stroke();x.globalAlpha=1}
+ x.restore();/* the inked edge runs along the shaded side, as before the light and the fold were added */x.beginPath();Rt.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.strokeStyle=ol;x.lineWidth=Math.max(1.5,w0*.2);x.lineJoin='round';x.stroke();return{end:e1,ang:a1}}
 /* a cartoon hand at the end of the forearm, pointing along it: a rounded palm, four short fingers fanned a little
    (the middle ones longest) and a thumb on the side toward the body (inward); point = the index finger stretched out.
    The fingers are drawn first, so the palm covers their roots and only soft finger tips show (user: the old round
    mitten looked like a ring, "bàn tay … xấu, chưa chân thực") */
-function stMitten(x,at,ang,s,col,ol,inward,point){const w=s*.5,L=s*.62,fl=s*.42,fr=w*.29,lw=Math.max(1,s*.075);
+/* curl 0..1: a relaxed hand's fingers fold in (shorter, closer together), a gesturing hand's open out */
+function stMitten(x,at,ang,s,col,ol,inward,point,curl=0){const w=s*.5,L=s*.62,fl=s*.42*(1-.5*curl),fr=w*.29,lw=Math.max(1,s*.075);
  x.save();x.translate(at[0],at[1]);x.rotate(ang);x.lineCap='round';x.lineJoin='round';
  /* index next to the thumb, then middle, ring, little: each fans out a little from the palm */
- const F=[[.72,.92],[.24,1],[-.24,.94],[-.7,.74]].map(([yy,k],j)=>{const y0=inward*w*yy*.82,len=point?(j?.3:1.75)*fl:fl*k,fan=inward*yy*.14;return[L*.5,y0,L+len*cs(fan),y0+len*sn(fan),fr]}),
+ const F=[[.72,.92],[.24,1],[-.24,.94],[-.7,.74]].map(([yy,k],j)=>{const y0=inward*w*yy*.82,len=point?(j?.3:1.75)*fl:fl*k,fan=inward*yy*.14*(1-curl)+inward*.35*curl/* folded fingers bend toward the palm side */;return[L*.5,y0,L+len*cs(fan),y0+len*sn(fan),fr]}),
   T=[L*.2,inward*w*.5,L*.2+fl*.8*cs(.8),inward*(w*.5+fl*.8*sn(.8)),fr*1.1];
  const palm=()=>{x.beginPath();x.moveTo(-s*.04,-w*.62);x.bezierCurveTo(L*.45,-w*1.1,L*1.05,-w,L*1.02,0);x.bezierCurveTo(L*1.05,w,L*.45,w*1.1,-s*.04,w*.62);x.closePath()};
  const caps=(extra,c)=>{x.strokeStyle=c;for(const[x0,y0,x1,y1,r]of[...F,T]){x.lineWidth=r*2+extra;x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke()}};

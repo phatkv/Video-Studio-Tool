@@ -33,7 +33,7 @@ const stOff=x=>x<0||x>1;
 /* ---------- listeners react to the line being said ---------- */
 const ST_REACT={laugh:'laugh',cheer:'clap',clap:'clap',surprise:'surprise',sad:'sad',scared:'scared',angry:'surprise',facepalm:'shrug',wave:'wave',bow:'nod',nod:'nod',dance:'clap',jump:'surprise'};
 /* how the people listening react to a scene's line ('' = keep listening), and from when (seconds into the scene) */
-function stReactOf(sc){const txt=String(sc.script||'').trim();if(!txt||!sc.bg.who)return null;let a=ST_REACT[stAct(txt)]||'';if(!a&&/\?\s*$/.test(txt))a='think';if(!a)return null;
+function stReactOf(sc){const txt=String(sc.script||'').trim();if(!txt||!sc.bg.who)return null;let a=ST_REACT[stAct(txt)]||'';/* a question is asked with open palms ('talk'), no thinking pose halfway through */if(!a)return null;
  const i=P.scenes.indexOf(sc),sw=i>=0?speechWin(i,TL()):null,t0=sw?sw.t0+(sw.t1-sw.t0)*(a==='wave'?.15:.55):sc.dur*.45;return{act:a,t0}}
 /* characters whose first appearance is an entrance ("[vào]", "(Mai bước vào)") wait off stage, on the side they enter from,
    in every scene before it, as long as they do nothing earlier. Returns Map(scene → {id: off-stage x}). */
