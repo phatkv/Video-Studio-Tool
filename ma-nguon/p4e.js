@@ -84,15 +84,24 @@ const stRelaxArm=(s,br=0,sw=0,ph=0)=>[s*(15+br)+sw*.4,-s*(22+7*stNz(ph*.23,s>0?1
    "I / me / my" a hand to the chest, "you / your" an open hand out toward the listener, "big / so many" arms wide.
    Returns the strongest at tt: {kind, k}, k rising .18 s before the word (a gesture leads the word it goes with),
    held through it and let go over .35 s (user: "cử chỉ dễ hiểu"). */
-const ST_WG=[['self',/^(i|i'm|im|i'll|me|my|mine|myself)$/],['you',/^(you|your|you're|youre|yours)$/],['big',/^(big|huge|giant|so|many|all|everything|lots)$/]];
+const ST_WG=[['peek',/^(peekaboo|peek|boo)$/],['where',/^(where|wheres|where's)$/],['self',/^(i|i'm|im|i'll|me|my|mine|myself)$/],['you',/^(you|your|you're|youre|yours)$/],['big',/^(big|huge|giant|so|many|all|everything|lots)$/]];
 function stWordGest(sc,tt){const W=sc.voice&&sc.voice.words;if(!W||!W.length||!(tt>-.2))return null;let best=null;
- for(const w of W){if(tt<w.t0-.2||tt>w.t1+.4)continue;const word=String(w.w||'').toLowerCase().replace(/[^a-z']/g,'');const g=ST_WG.find(([,re])=>re.test(word));if(!g)continue;
-  const up=Math.min(1,Math.max(0,(tt-w.t0+.18)/.18)),down=Math.min(1,Math.max(0,1-(tt-w.t1-.05)/.35)),k0=Math.min(up,down),k=k0*k0*(3-2*k0);if(!best||k>best.k)best={kind:g[0],k}}
+ for(const w of W){if(tt<w.t0-.2||tt>w.t1+1.2)continue;const word=String(w.w||'').toLowerCase().replace(/[^a-z']/g,'');const g=ST_WG.find(([,re])=>re.test(word));if(!g)continue;
+  /* a search ("where") goes on looking a while after the word, a peekaboo lets go a little slower than a beat */
+  const rl=g[0]==='where'?1.1:g[0]==='peek'?.5:.35,up=Math.min(1,Math.max(0,(tt-w.t0+.18)/.18)),down=Math.min(1,Math.max(0,1-(tt-w.t1-.05)/rl)),k0=Math.min(up,down),k=k0*k0*(3-2*k0);
+  if(!best||k>best.k)best={kind:g[0],k,u:(tt-w.t0)/Math.max(.2,w.t1-w.t0),s:tt-w.t0}}
  return best}
 /* lay a word gesture over the talking arms: d = the side toward the listener */
 function stWordArms(p,d,g){if(!g||g.k<=0)return;const k=g.k,m=(A,B)=>[A[0]+(B[0]-A[0])*k,A[1]+(B[1]-A[1])*k],nr=d>0?'armR':'armL',fr=d>0?'armL':'armR';
  if(g.kind==='self'){p[nr]=m(p[nr],[d*14,-d*150]);p.nod+=.4*k}
  else if(g.kind==='you'){p[nr]=m(p[nr],[d*62,-d*28]);p.lean+=-1.5*d*k}
+ /* peekaboo: both hands come up over the eyes (drawn over the face, p.peek), then on "boo" they spring open wide with
+    wide eyes, an open mouth and a little hop (user: "nâng cấp chuyển động": the cry was a plain surprise pose) */
+ else if(g.kind==='peek'){const o=Math.max(0,Math.min(1,(g.u-.5)/.2)),oo=o*o*(3-2*o),T=(A,B)=>[A[0]+(B[0]-A[0])*oo,A[1]+(B[1]-A[1])*oo];
+  p.armL=m(p.armL,T([-125,-120],[-150,20]));p.armR=m(p.armR,T([125,120],[150,-20]));p.peek=k*(1-oo);
+  if(oo<.5){if(k>.6)p.eyes='closed'}else{p.eyes='wide';p.mouth='open';p.brow=1;p.jump=(p.jump||0)+.03*k*Math.sin(Math.PI*Math.min(1,(g.u-.5)/.5))}}
+ /* where: the far hand goes up to the brow to shade the eyes and the head turns side to side, looking (p.shade) */
+ else if(g.kind==='where'){p[fr]=m(p[fr],[-d*125,-d*120]);p.shade=-d*k;p.yaw=(p.yaw||0)+.38*k*Math.sin(g.s*4.2);p.brow=k>.5?1:p.brow}
  else{p.armL=m(p.armL,[-78,-20]);p.armR=m(p.armR,[78,20]);p.brow=k>.5?1:p.brow;p.sh-=.008*k}}
 /* acts where someone stands still on both feet: only these shift the weight onto one hip (p.cp, see stCute) */
 const ST_STAND=new Set(['idle','talk','wave','point','think','shrug','nod','sad','angry','surprise','scared','laugh','facepalm','clap','hug','wash','brush','eat']);
@@ -152,6 +161,7 @@ function stPose(act,t,f,ctx){/* ph: this character's own clock (ctx.seed), so th
   case'wash':{const k=sn(ph*5);side([d*60,d*(32+12*k)],[d*14,d*(76-12*k)]);p.lean=-7*d;p.tilt=5*d;p.nod=.6*sn(ph*2.5);p.eyes='happy';break}
   case'hug':{const d=ctx&&ctx.toward||f;p.armL=d>0?[35,70]:[-80,-20];p.armR=d>0?[80,20]:[-35,-70];p.lean=4*d;p.tilt=-6*d;p.eyes='happy';p.mouth='smile';break}}
  /* a listener leans a touch toward whoever speaks and nods on their stressed words, a beat after them */
+ if(act!=='talk'&&ST_STAND.has(act)&&ctx&&ctx.wg&&(ctx.wg.kind==='peek'||ctx.wg.kind==='where'))stWordArms(p,f>=0?1:-1,ctx.wg);
  if(act==='idle'&&ctx&&ctx.listen){p.lean+=-1.1*ctx.listen;p.nod+=.55*(ctx.hear||0);
   /* listeners take the line in: a cry lifts their brows with a little start, a question tilts the head as they think of the answer */
   const sd=ctx.said||'',u=Math.max(0,Math.min(1,(t-.35)/.5)),uu=u*u*(3-2*u);
@@ -321,7 +331,12 @@ function stCute(x,o){const{cx,gy,ch,look,mk,blink,photo}=o,gzY=o.gazeY||0,ad=ch.
  if((!spc||outfit)&&!ch.wrap&&!p.lie&&!p.crawl){const a=J.hipL,b=J.hipR,cxh=(a[0]+b[0])/2,cyh=(a[1]+b[1])/2,ww=Math.abs(b[0]-a[0])/2+lw*.55;x.fillStyle=pants;x.strokeStyle=ln(pants);x.lineWidth=Math.max(2,lw*.2);
   x.beginPath();x.moveTo(cxh-ww,cyh-lw*.6);x.lineTo(cxh+ww,cyh-lw*.6);x.quadraticCurveTo(cxh+ww,cyh+lw*.7,cxh+ww*.4,cyh+lw*.95);x.quadraticCurveTo(cxh,cyh+lw*1.05,cxh-ww*.4,cyh+lw*.95);x.quadraticCurveTo(cxh-ww,cyh+lw*.7,cxh-ww,cyh-lw*.6);x.fill();x.stroke();
   x.fillStyle='rgba(40,20,50,.16)';x.beginPath();x.ellipse(cxh,cyh-lw*.2,ww*.95,lw*.38,0,0,7);x.fill()}
- const paw=spc==='panda'?'#2b2b33':skin,arm=({sh,e,h,sd})=>{const end=stSoftLimb(x,sh,e,h,lw*.86,lw*.64,paw,ln(paw)),
+ /* an arm whose forearm is drawn over the face (peekaboo, a hand at the brow) gets only its upper arm here: one forearm,
+    joined at the elbow, never two hands on one arm nor a gap (user: "tránh đứt tay, hay tay bị thành nhiều tay") */
+ const ovA=sd=>!spc&&(p.peek>.02||p.shade&&Math.sign(p.shade)===sd&&Math.abs(p.shade)>.02);
+ const paw=spc==='panda'?'#2b2b33':skin,arm=({sh,e,h,sd})=>{if(ovA(sd)){const mid=[(sh[0]+e[0])/2,(sh[1]+e[1])/2];stSoftLimb(x,sh,mid,e,lw*.86,lw*.7,paw,ln(paw));
+   if(shirt!==paw)stSoftLimb(x,sh,mid,e,lw*1.02,lw*.9,shirt,ln(shirt),0,.94);return}
+  const end=stSoftLimb(x,sh,e,h,lw*.86,lw*.64,paw,ln(paw)),
   /* the wrist carries on a third of the elbow's bend, so a hand curls in toward the thigh at rest and turns with a gesture
    instead of sticking straight out of the forearm; a pointing hand stays straight */
   aU=Math.atan2(e[1]-sh[1],e[0]-sh[0]),aF=Math.atan2(h[1]-e[1],h[0]-e[0]),bd=Math.atan2(Math.sin(aF-aU),Math.cos(aF-aU)),wr=p.hands==='point'+(sd<0?'L':'R')?0:Math.max(-.45,Math.min(.45,bd*.33));end.ang+=wr;if(shirt!==paw)stSoftLimb(x,sh,e,h,lw*1.02,lw*.9,shirt,ln(shirt),0,.47);
@@ -433,6 +448,13 @@ function stCute(x,o){const{cx,gy,ch,look,mk,blink,photo}=o,gzY=o.gazeY||0,ad=ch.
  else if(p.mouth==='flat'){x.beginPath();x.moveTo(mx-r*.08,my+r*.02);x.lineTo(mx+r*.08,my+r*.02);x.stroke()}
  else{if(spc==='bunny'){x.fillStyle='#fff';x.strokeStyle='#c9a';x.lineWidth=Math.max(1.5,r*.02);x.fillRect(mx-r*.07,my,r*.14,r*.1);x.strokeRect(mx-r*.07,my,r*.14,r*.1)}x.strokeStyle='#7a3b45';x.lineWidth=Math.max(2,r*.05);x.beginPath();if(grown){if(girl)x.strokeStyle='#b4485e';x.moveTo(mx-r*.15,my);x.quadraticCurveTo(mx,my+r*.11,mx+r*.15,my)}else{x.moveTo(mx-r*.13,my-r*.01);x.quadraticCurveTo(mx-r*.065,my+r*.08,mx,my);x.quadraticCurveTo(mx+r*.065,my+r*.08,mx+r*.13,my-r*.01)}x.stroke();if(grown&&girl){x.fillStyle='rgba(214,90,120,.35)';x.beginPath();x.ellipse(mx,my+r*.075,r*.07,r*.025,0,0,7);x.fill()}}
  x.restore();
+ /* hands in front of the face (an arm is otherwise drawn behind the big head): both over the eyes for peekaboo
+    (p.peek), one flat at the brow to look for someone (p.shade, its sign the side); the forearm rises from below the chin */
+ {const fh=(sg,tx,ty,amt)=>{const s2=sg<0?'L':'R',e0=J['e'+s2],h0=J['h'+s2],hx=h0[0]+(tx-h0[0])*amt,hy=h0[1]+(ty-h0[1])*amt;
+   /* the forearm drawn again, over the face, from the arm's own elbow to the hand */
+   const e=stSoftLimb(x,e0,[(e0[0]+hx)/2,(e0[1]+hy)/2],[hx,hy],lw*.64,lw*.62,skin,ln(skin));stMitten(x,e.end,e.ang,lw*.8,skin,ln(skin),sg,false,.15)};
+  if(!spc&&p.peek>.02)for(const sg of[-1,1])fh(sg,hc[0]+sg*r*FS.sp*.95+ex,hc[1]+ey+r*.04,p.peek);
+  if(!spc&&p.shade&&Math.abs(p.shade)>.02){const sg=Math.sign(p.shade);fh(sg,hc[0]+sg*r*.62+ex,hc[1]-r*.02,Math.abs(p.shade))}}
  /* accessories on top */
  if(acc==='bow'){const bx=hc[0]+r*.62,by=hc[1]-r*.72;x.save();x.translate(bx,by);x.rotate(LG.x*.3);x.scale(1,1-.15*Math.abs(LG.y));x.translate(-bx,-by);x.fillStyle='#ff5c8a';x.strokeStyle=ln('#ff5c8a');x.lineWidth=Math.max(2,r*.04);x.beginPath();x.ellipse(bx-r*.2,by,r*.22,r*.15,-.3,0,7);x.ellipse(bx+r*.2,by,r*.22,r*.15,.3,0,7);x.fill();x.stroke();x.beginPath();x.arc(bx,by,r*.08,0,7);x.fill();x.stroke();x.restore()}
  if(hair==='pigtails')for(const sg of[-1,1]){x.fillStyle='#ffd166';x.beginPath();x.arc(hc[0]+sg*r*.86,hc[1]-r*.2,r*.08,0,7);x.fill()}
