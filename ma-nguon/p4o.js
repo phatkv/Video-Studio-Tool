@@ -12,10 +12,14 @@ function stPrevLink(sc){const i=P.scenes.indexOf(sc),pv=P.scenes[i-1];if(!pv||sc
    drawing uses (a baby sitting in a tub sits low, a grown-up's head is high, the puppy's is near the floor) */
 function stFaces(sc,W,H){const b=sc.bg,port=H>W*1.2,gy=H*(port?.84:.88),cast=b.cast||[],n=cast.length,stick=(P.chars||[]).every(c=>(c.look||'cute')==='stick'),
  FH=stick?Math.min(H*(port?.44:.6),W*.5):Math.min(H*(port?.5:.62),W*(n>=4?.47:n===3?.56:.66)),BL=stBlocking().get(sc)||null;
- return cast.map((c,i)=>{const ch=(P.chars||[]).find(z=>z.id===c.id)||{},x=W*(c.at!=null?c.at:BL&&BL[c.id]?BL[c.id][1]:stSpot(n,i)),FHc=FH*(c.sc||1)*(ch.wrap?ST_NEWBORN_K:1),g=gy+(c.dy||0)*H,a=c.act||'';
+ const xs0=cast.map((c,i)=>W*(c.at!=null?c.at:BL&&BL[c.id]?BL[c.id][1]:stSpot(n,i))),carry=stCarryPlan(cast,xs0.slice(),sc.script||'');
+ const F=cast.map((c,i)=>{const ch=(P.chars||[]).find(z=>z.id===c.id)||{},x=xs0[i],FHc=FH*(c.sc||1)*(ch.wrap?ST_NEWBORN_K:1),g=gy+(c.dy||0)*H,a=c.act||'';
   if(ch.species==='dog')return{id:c.id,x,y:g-FHc*.3,r:FHc*.15};
   const AG=ST_AGE[ch.age||(ch.adult?'adult':'kid')]||ST_AGE.kid,Hk=FHc*AG.k,L=AG.L,up=a==='lie'||a==='crawl'?AG.r*1.3:(L.th+L.sh)*(a==='sit'?.3:1)+L.tor+AG.r+.025;
-  return{id:c.id,x,y:g-Hk*up,r:Hk*AG.r}})}
+  return{id:c.id,x,y:g-Hk*up,r:Hk*AG.r}});
+ /* a child in someone's arms is drawn there, not at its own spot: a close shot on the baby's cry framed the empty floor
+    beside Mom (user: "focus vào em bé bị chạy khung hình sang phải quá đà"); its face sits at the carrier's chest */
+ carry.forEach((cr,j)=>{const by=F[cr.by],me=F[j];if(by&&me)F[j]={...me,x:by.x+cr.d*by.r*(cr.cradle?.75:.9),y:by.y+by.r*(cr.cradle?.8:.9)}});return F}
 /* how many lines back this continuous shot on one set started (0 = the first line there) */
 function stRunIdx(sc){let k=0,s=sc;while(k<99&&(s=stPrevLink(s)))k++;return k}
 /* the shot for a line:

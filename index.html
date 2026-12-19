@@ -4843,7 +4843,7 @@ function stPose(act,t,f,ctx){/* ph: this character's own clock (ctx.seed), so th
   /* lying down: the whole figure is turned flat (render), arms and legs straight along the body */
   case'crawl':{/* on hands and knees: the figure turns forward by p.crawl degrees about the hip (stCrawlFit); arms and thighs point
    straight down in the turned frame, shins lie back along the floor, the head turns back up to look ahead */const R=f*50,k=ctx&&ctx.moving?sn(t*7):0;p.crawl=R;p.headRot=-R*DEG*.85;p.armL=[R-6+16*k,0];p.armR=[R+6-16*k,0];p.legL=[R+12*k,-f*95];p.legR=[R-12*k,-f*95];p.dx=0;break}
-  case'carry':{/* a newborn is cradled: both forearms across the tummy, a slow rock, head bent toward it */if(ctx&&ctx.cradle){const d=ctx.toward||f;p.armL=[-14,d>0?96:84];p.armR=[14,d>0?-84:-96];if(ctx.feed)p['arm'+(d>0?'L':'R')]=[-d*10,d*125];p.tilt=d*8;p.lean=-d*2;p.dx+=.005*sn(t*1.6);p.nod=.3*sn(t*1.6);break}
+  case'carry':{/* a newborn is cradled: both forearms across the tummy, head bent toward it */if(ctx&&ctx.cradle){const d=ctx.toward||f;p.armL=[-14,d>0?96:84];p.armR=[14,d>0?-84:-96];if(ctx.feed)p['arm'+(d>0?'L':'R')]=[-d*10,d*125];p.tilt=d*8;p.lean=-d*2;p.nod=.1*sn(t*1.2)/* standing still like Dad (user: "mẹ cứ bị lắc lư trái phải"): no side-to-side rock, only a soft nod to the baby */;break}
    /* a child on the hip: the arm on its side d holds it up under its bottom, the other arm crosses in front around it */const d=(ctx&&ctx.toward)||f,hold=[d*6,d*58],cross=[d*30,d*70];if(d>0){p.armR=hold;p.armL=cross}else{p.armL=hold;p.armR=cross}p.lean=-d*3;p.tilt=d*4;break}
   case'carried':{/* a child sitting on a grown-up's forearm, facing out, legs dangling forward */p.legL=[f*80,-f*75];p.legR=[f*92,-f*88];p.armL=[-25,15];p.armR=[25,-15];p.jump=0;break}
   case'lie':{p.lie=1;p.armL=[-8,0];p.armR=[8,0];p.legL=[-3,0];p.legR=[3,0];p.dx=0;break}
@@ -6206,10 +6206,14 @@ function stPrevLink(sc){const i=P.scenes.indexOf(sc),pv=P.scenes[i-1];if(!pv||sc
    drawing uses (a baby sitting in a tub sits low, a grown-up's head is high, the puppy's is near the floor) */
 function stFaces(sc,W,H){const b=sc.bg,port=H>W*1.2,gy=H*(port?.84:.88),cast=b.cast||[],n=cast.length,stick=(P.chars||[]).every(c=>(c.look||'cute')==='stick'),
  FH=stick?Math.min(H*(port?.44:.6),W*.5):Math.min(H*(port?.5:.62),W*(n>=4?.47:n===3?.56:.66)),BL=stBlocking().get(sc)||null;
- return cast.map((c,i)=>{const ch=(P.chars||[]).find(z=>z.id===c.id)||{},x=W*(c.at!=null?c.at:BL&&BL[c.id]?BL[c.id][1]:stSpot(n,i)),FHc=FH*(c.sc||1)*(ch.wrap?ST_NEWBORN_K:1),g=gy+(c.dy||0)*H,a=c.act||'';
+ const xs0=cast.map((c,i)=>W*(c.at!=null?c.at:BL&&BL[c.id]?BL[c.id][1]:stSpot(n,i))),carry=stCarryPlan(cast,xs0.slice(),sc.script||'');
+ const F=cast.map((c,i)=>{const ch=(P.chars||[]).find(z=>z.id===c.id)||{},x=xs0[i],FHc=FH*(c.sc||1)*(ch.wrap?ST_NEWBORN_K:1),g=gy+(c.dy||0)*H,a=c.act||'';
   if(ch.species==='dog')return{id:c.id,x,y:g-FHc*.3,r:FHc*.15};
   const AG=ST_AGE[ch.age||(ch.adult?'adult':'kid')]||ST_AGE.kid,Hk=FHc*AG.k,L=AG.L,up=a==='lie'||a==='crawl'?AG.r*1.3:(L.th+L.sh)*(a==='sit'?.3:1)+L.tor+AG.r+.025;
-  return{id:c.id,x,y:g-Hk*up,r:Hk*AG.r}})}
+  return{id:c.id,x,y:g-Hk*up,r:Hk*AG.r}});
+ /* a child in someone's arms is drawn there, not at its own spot: a close shot on the baby's cry framed the empty floor
+    beside Mom (user: "focus vào em bé bị chạy khung hình sang phải quá đà"); its face sits at the carrier's chest */
+ carry.forEach((cr,j)=>{const by=F[cr.by],me=F[j];if(by&&me)F[j]={...me,x:by.x+cr.d*by.r*(cr.cradle?.75:.9),y:by.y+by.r*(cr.cradle?.8:.9)}});return F}
 /* how many lines back this continuous shot on one set started (0 = the first line there) */
 function stRunIdx(sc){let k=0,s=sc;while(k<99&&(s=stPrevLink(s)))k++;return k}
 /* the shot for a line:
