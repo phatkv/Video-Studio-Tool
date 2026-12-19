@@ -38,7 +38,7 @@ Tập 9 là tập "nhìn lại". Mia xem album ảnh và kể lại các tập t
 | **Mom** | Mẹ | Mọi tập | Tóc dài nâu, cài hoa, áo tím | en-US-JennyNeural |
 | **Dad** | Bố | Mọi tập | Tóc ngắn, đeo kính, áo xanh da trời | en-US-GuyNeural |
 | **John** | Cún con của nhà | Mọi tập | Cún kem đốm nâu, vòng cổ xanh, thẻ vàng. Không nói | — |
-| **Grandma** | Bà, sống ở quê có trang trại | Tập 3, 7, 9 | Tóc bạc búi, kính, áo cam | en-GB-SoniaNeural |
+| **Grandma** | Bà, sống ở quê có trang trại | Tập 3, 7, 9 | Tóc bạc búi, kính, áo cam | en-US-MichelleNeural, đọc chậm và trầm hơn (giọng Mỹ như cả nhà) |
 | **Emma** | Bạn thân của Mia ở trường | Tập 8, 9 | Tóc ngắn vàng nâu, áo vàng | en-GB-MaisieNeural (giọng bé gái Anh, khác Mia) |
 | **Teacher** | Cô giáo mẫu giáo | Tập 8 | Tóc dài, áo xanh lá | en-US-AriaNeural |
 
@@ -131,16 +131,16 @@ Không cần làm cho tập 1: bình sữa và khăn quấn trong video (studio 
 
 **🖼️ Dùng chung — cần tạo, 5 ảnh**, lưu vào `scripts/cartoon/art/shared/bg/`
 
-- [ ] <mark>bg-living-playmat.png</mark> (tập 2, 4)
-- [ ] <mark>bg-kitchen-highchair.png</mark> (tập 3, 4)
-- [ ] <mark>bg-living-party.png</mark> (tập 3, 9)
+- [x] bg-living-playmat.png (tập 2, 4)
+- [x] bg-kitchen-highchair.png (tập 3, 4)
+- [x] bg-living-party.png (tập 3, 9)
 - [ ] <mark>bg-preschool-classroom.png</mark> (tập 8, các tập sau ở trường)
 - [ ] <mark>bg-preschool-playground.png</mark> (tập 8, các tập sau ở trường)
 
 **🖼️ Riêng từng tập — cần tạo, 5 ảnh**
 
 - [x] bg-hospital-room.png → `art/mia-01-hello-baby/bg/`
-- [ ] <mark>bg-bathroom-babybath.png</mark> → `art/mia-02-peekaboo/bg/`
+- [x] bg-bathroom-babybath.png → `art/mia-02-peekaboo/bg/`
 - [ ] <mark>bg-market-fruit.png</mark> → `art/mia-06-i-want-apple/bg/`
 - [ ] <mark>bg-farm-yard.png</mark> → `art/mia-07-whats-that/bg/`
 - [ ] <mark>bg-farm-henhouse.png</mark> → `art/mia-07-whats-that/bg/`
