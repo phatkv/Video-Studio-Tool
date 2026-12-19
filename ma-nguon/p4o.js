@@ -123,4 +123,24 @@ function stGaze(sc,lt,base,x0,W,seed,isSp){const m=stMark(sc);
 /* the pose a character ended the previous line in (null when the shot is not continuous) */
 function stPrevAct(sc,id){const pv=stPrevLink(sc);if(!pv)return null;const c=(pv.bg.cast||[]).find(x=>x.id===id);if(!c)return null;let a=c.act&&c.act!=='auto'?c.act:pv.bg.who===id?'talk':'idle';
  return a==='walk'||a==='run'?(pv.bg.who===id?'talk':'idle'):a}
+/* the pose each character was really drawn in on the last frame of a line (reactions, word gestures, beats, held props and
+   all), so the next line in the same shot starts from exactly there: re-deriving it from the act alone missed all that, and
+   arms dropped and rose again in one frame at every line change (user: "cử động tay chân vẫn chưa mượt mà"). Filled as the
+   frames are drawn in order (export, playback); a jump straight into a line falls back to stPrevPose. */
+const ST_END=new WeakMap();
+function stEndKeep(sc,id,lt,pose){/* the latest frame drawn in the line's last second: a line can hand over before its nominal end (the title's opening circle shifts the clock) */if(lt>=sc.dur-1){let m=ST_END.get(sc);if(!m)ST_END.set(sc,m=new Map());m.set(id,pose)}return pose}
+function stLinkPrev(sc){/* the line this one carries straight on from; the title shot runs into the first line on the same set (the camera treats it apart) */
+ const i=P.scenes.indexOf(sc),q=P.scenes[i-1];return stPrevLink(sc)||(q&&q.bg.title&&!sc.bg.title&&q.bg.type==='stick'&&sc.bg.type==='stick'&&(q.bg.bgMedia||'')===(sc.bg.bgMedia||'')&&(q.bg.place||'park')===(sc.bg.place||'park')&&(!sc.trans||sc.trans.type==='none')/* its own trans is the circle that opens the video */?q:null)}
+function stEndPose(sc,id){const pv=stLinkPrev(sc),m=pv&&ST_END.get(pv);return m&&m.get(id)||null}
+/* a critically damped spring under the drawn arm angles: a motion that starts or stops at full speed (a word gesture setting
+   off, a beat, a new line's act) now picks up and settles over ~.1 s instead of in one frame (user: "cử động tay chân vẫn chưa
+   mượt mà"). Steady poses are untouched; carried on across lines of one shot, reset at a cut or a jump in time (scrubbing). */
+const ST_LIMB=new WeakMap(),ST_LIMB_W=30;/* per line: in a transition both lines are drawn each frame */
+function stSpring(sc,id,lt,pose,off){let M=ST_LIMB.get(sc);if(!M)ST_LIMB.set(sc,M=new Map());if(off||pose.crawl)return M.delete(id),pose;/* hands on the floor stay planted; claps must still meet */
+ const own=M.get(id),pm=!own&&ST_LIMB.get(stLinkPrev(sc)),s=own||pm&&pm.get(id),dt=!s?-1:own?lt-s.lt:lt+1/30,K=['armL','armR'];
+ if(dt===0){for(const k of K)if(pose[k]&&s.x[k])pose[k]=[s.x[k][0],s.x[k][1],...pose[k].slice(2)];return pose}
+ const ok=dt>0&&dt<=.1,x={},v={},e=Math.exp(-ST_LIMB_W*dt);
+ for(const k of K){const T=pose[k];if(!T)continue;x[k]=[];v[k]=[];for(const j of[0,1]){const tg=+T[j]||0,x0=ok&&s.x[k]?s.x[k][j]:tg,v0=ok&&s.v[k]?s.v[k][j]:0,d=x0-tg,c=v0+ST_LIMB_W*d;
+  x[k][j]=tg+(d+c*dt)*e;v[k][j]=(v0-ST_LIMB_W*c*dt)*e}pose[k]=[x[k][0],x[k][1],...T.slice(2)]}
+ M.set(id,{lt,x,v});return pose}
 function stPrevPose(sc,id,fdir){const a=stPrevAct(sc,id),pv=stPrevLink(sc);return a?stPose(a,pv.dur,fdir):null}
