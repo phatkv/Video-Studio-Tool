@@ -34,12 +34,14 @@ import edge_tts
 ROOT = Path(__file__).resolve().parents[2]
 VOICE_OF = {"girl": "en-US-AnaNeural", "female": "en-US-AvaNeural", "male": "en-US-AndrewNeural"}
 # Mia series: characters who would share a voice with Mom or Mia get their own (Grandma older, friend Emma British)
-VOICE_OF_NAME = {"Grandma": "en-GB-SoniaNeural", "Emma": "en-GB-MaisieNeural", "Teacher": "en-US-AriaNeural"}
+VOICE_OF_NAME = {"Grandma": "en-US-MichelleNeural", "Emma": "en-GB-MaisieNeural", "Teacher": "en-US-AriaNeural"}
 RATE = "+0%"  # kStoryEdgeRate
 TAIL = 0.3  # Edge pads ~0.9 s of silence after the last word; keep this much of it
 BREATH = 0.22  # pause between two sentences of one line
 # speaker baselines (rate %, pitch Hz, volume %): parents talk to a baby a touch slower and warmer
-BASE = {"female": (-6, 2, 0), "male": (-4, 1, 0), "girl": (-3, 0, 0)}
+BASE = {"female": (-6, 2, 0), "male": (-4, 1, 0), "girl": (-3, 0, 0),
+        "elder": (-12, -9, -2)}  # Grandma: slower, lower, softer (user: the young British voice "chưa chuẩn")
+ROLE_OF_NAME = {"Grandma": "elder"}
 # line tags -> extra (rate %, pitch Hz, volume %)
 EMO = {"surprise": (4, 16, 10), "laugh": (6, 10, 8), "cheer": (8, 14, 14), "jump": (6, 8, 8), "clap": (4, 6, 6),
        "dance": (4, 6, 6), "hug": (-6, 2, -4), "sad": (-14, -10, -12), "scared": (8, 10, -4), "think": (-8, -2, -6),
@@ -189,8 +191,8 @@ async def main(script: Path):
         voice = VOICE_OF_NAME.get(ln["name"]) or VOICE_OF.get(cast.get(ln["name"], ""), "")
         if not voice:
             raise SystemExit(f"{ln['name']} has no voice: declare them as (girl), (female) or (male) in Characters:")
-        role = cast.get(ln["name"], "")
-        key = hashlib.sha1(f"{voice}|{RATE}|v2|{','.join(ln['tags'])}|{ln['text']}".encode()).hexdigest()[:12]
+        role = ROLE_OF_NAME.get(ln["name"]) or cast.get(ln["name"], "")
+        key = hashlib.sha1(f"{voice}|{RATE}|v2|{role}|{','.join(ln['tags'])}|{ln['text']}".encode()).hexdigest()[:12]
         file = out_dir / f"{i:03d}-{key}.mp3"
         entry = old.get(key)
         if entry and (out_dir / entry["file"]).exists() and not entry.get("trimmed"):

@@ -45,15 +45,19 @@ FIXES = {
 # per background: (x0, y0, x1, y1) box around the object, then boxes cut out of it (the towel edge, the white skirting
 # board beside the tub, which would close a ring and fill the floor between its legs), fractions of the picture
 FRONT = {"bg-bathroom-babybath": ((0.28, 0.40, 0.73, 0.735),
-                                  [(0.70, 0.38, 0.74, 0.60), (0.27, 0.66, 0.335, 0.74), (0.685, 0.66, 0.74, 0.74)])}
+                                  [(0.70, 0.38, 0.74, 0.60), (0.27, 0.66, 0.335, 0.74), (0.685, 0.66, 0.74, 0.74)]),
+         # the high chair: tray (banana, sippy cup) down to the feet; its backrest stays behind the baby, so the white
+         # parts count only from the tray's top edge (0.475) down (user: "em bé chưa ngồi trong ghế ăn dặm giống thực tế")
+         "bg-kitchen-highchair": ((0.355, 0.37, 0.645, 0.705), [(0.355, 0.60, 0.397, 0.705), (0.606, 0.60, 0.645, 0.705), (0.355, 0.37, 0.45, 0.398)], 0.475)}  # down to the seat's bottom, the skirting board beside it and the worktop edge behind cut
 
 
-def front_object(img, box, cuts):
-    """Mask (0/255) of the light object (and its yellow duck) inside box."""
+def front_object(img, box, cuts, light_from=0.0):
+    """Mask (0/255) of the light object (and its yellow duck, banana or cup) inside box; light parts only below light_from."""
     h, w = img.shape[:2]
     x0, y0, x1, y1 = int(box[0] * w), int(box[1] * h), int(box[2] * w), int(box[3] * h)
     hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
     light = (hsv[..., 1] < 50) & (hsv[..., 2] > 185)
+    light[: int(light_from * h)] = False
     duck = (hsv[..., 0] > 15) & (hsv[..., 0] < 35) & (hsv[..., 1] > 120) & (hsv[..., 2] > 150)
     m = np.zeros((h, w), np.uint8)
     m[y0:y1, x0:x1] = ((light | duck)[y0:y1, x0:x1]).astype(np.uint8)
@@ -61,8 +65,10 @@ def front_object(img, box, cuts):
         m[int(cy0 * h):int(cy1 * h), int(cx0 * w):int(cx1 * w)] = 0
     m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
     n, lab, stats, _ = cv2.connectedComponentsWithStats(m)
-    if n > 1:
-        m = (lab == 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))).astype(np.uint8)
+    if n > 1:  # the object and what stands on it (a cup's lid sits apart from the tray): drop only specks
+        big = stats[1:, cv2.CC_STAT_AREA].max() if light_from else 0
+        m = (np.isin(lab, [k for k in range(1, n) if stats[k, cv2.CC_STAT_AREA] >= big * .02]) if light_from
+             else lab == 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))).astype(np.uint8)
     m = cv2.dilate(m, np.ones((9, 9), np.uint8))  # take the brown outline along
     return np.where(binary_fill_holes(m > 0), 255, 0).astype(np.uint8)
 

@@ -116,6 +116,8 @@ try {
       endText:'Learn with Baby Says!'});
     const L=${JSON.stringify(LOOKS)},AG=${JSON.stringify(ages)};for(const c of a.P.chars){if(L[c.name])Object.assign(c,L[c.name]);
       /* a baby has a soft tuft of hair, the bow stays so she is still Mia */if(AG[c.name]){c.age=AG[c.name];c.wrap=c.age==='newborn';if(c.wrap)c.age='baby';if(c.age==='baby')c.hair='tuft'}}
+    /* no confetti in any scene (user: "không cần bắn pháo hoa"), and the family waves goodbye on the closing card instead of jumping ("cả nhà không cần nhảy lên khi hết clip") */
+    for(const s of a.P.scenes){s.bg.calm=true/* no confetti bursts anywhere */;if(s.bg.ending)s.bg.cast=s.bg.cast.map(c=>({...c,act:'wave'}))}
     return a.P.scenes.map(s=>({who:!!s.bg.who,text:a.scriptOf(s).trim()}))})()`);
   const spoken = built.map((s, i) => ({ ...s, i })).filter(s => s.who && s.text);
   const fold = t => t.toLowerCase().replace(/[^a-z0-9]/g, '');
