@@ -152,7 +152,10 @@ function stPose(act,t,f,ctx){/* ph: this character's own clock (ctx.seed), so th
   case'wash':{const k=sn(ph*5);side([d*60,d*(32+12*k)],[d*14,d*(76-12*k)]);p.lean=-7*d;p.tilt=5*d;p.nod=.6*sn(ph*2.5);p.eyes='happy';break}
   case'hug':{const d=ctx&&ctx.toward||f;p.armL=d>0?[35,70]:[-80,-20];p.armR=d>0?[80,20]:[-35,-70];p.lean=4*d;p.tilt=-6*d;p.eyes='happy';p.mouth='smile';break}}
  /* a listener leans a touch toward whoever speaks and nods on their stressed words, a beat after them */
- if(act==='idle'&&ctx&&ctx.listen){p.lean+=-1.1*ctx.listen;p.nod+=.55*(ctx.hear||0)}
+ if(act==='idle'&&ctx&&ctx.listen){p.lean+=-1.1*ctx.listen;p.nod+=.55*(ctx.hear||0);
+  /* listeners take the line in: a cry lifts their brows with a little start, a question tilts the head as they think of the answer */
+  const sd=ctx.said||'',u=Math.max(0,Math.min(1,(t-.35)/.5)),uu=u*u*(3-2*u);
+  if(/!\s*$/.test(sd)){p.brow=1;p.sh-=.006*Math.max(0,Math.sin(Math.PI*Math.min(1,t/.5)))}else if(/\?\s*$/.test(sd)){p.tilt+=6*ctx.listen*uu;if(uu>.5)p.brow=1}}
  if(!ST_STAND.has(act))p.cp=0;
  return p}
 /* arms ease with a little overshoot; the forearm trails the upper arm a beat (follow-through), so a gesture flows from the
@@ -310,7 +313,14 @@ function stCute(x,o){const{cx,gy,ch,look,mk,blink,photo}=o,gzY=o.gazeY||0,ad=ch.
  /* legs + round shoes */
  /* legs: one soft tapered leg bending at the knee, shorts over the thigh, shoe following the shin */
  for(const[hp,k,f]of yw>0?[[J.hipR,J.kR,J.fR],[J.hipL,J.kL,J.fL]]:[[J.hipL,J.kL,J.fL],[J.hipR,J.kR,J.fR]]){const leg=spc==='panda'?'#2b2b33':skin,shoe=spc?(spc==='panda'?'#2b2b33':spc==='chick'?'#ff9f1c':stShade(skin,.92)):ch.shoes||(ad&&!girl?'#4a3428':'#ff6b8b');
-  stSoftLimb(x,hp,k,f,lw*1.02,lw*.84,leg,ln(leg));if(pants!==leg)stSoftLimb(x,hp,k,f,lw*1.14,lw*(ad?.98:1.02),pants,ln(pants),0,ad?.9:.56);stShoe(x,f,k,lw,shoe,ln(shoe),ay>.3?Math.sign(yw):f[0]>J.hip[0]?1:-1)}
+  stSoftLimb(x,hp,k,f,lw*1.02,lw*.84,leg,ln(leg));if(pants!==leg)stSoftLimb(x,hp,k,f,lw*1.14,lw*(ad?.98:1.02),pants,ln(pants),0,ad?.9:.56);stShoe(x,f,k,lw,shoe,ln(shoe),ay>.3?Math.sign(yw):f[0]>J.hip[0]?1:-1,spc?'':girl?'strap':'lace');
+  /* a turned-up hem where the trouser leg ends (shorts: above the knee), so the leg is clothes, not a coloured tube */
+  if(pants!==leg&&!p.lie&&!p.crawl){const fr=((ad?.9:.56)-.5)*2,cp=[k[0]+(f[0]-k[0])*fr,k[1]+(f[1]-k[1])*fr];x.save();x.translate(cp[0],cp[1]);x.rotate(Math.atan2(f[1]-k[1],f[0]-k[0])-Math.PI/2);
+   x.fillStyle=stShade(pants,.86);x.strokeStyle=ln(pants);x.lineWidth=Math.max(1.5,lw*.14);x.beginPath();x.roundRect(-lw*.56,-lw*.34,lw*1.12,lw*.34,lw*.12);x.fill();x.stroke();x.restore()}}
+ /* the trousers' seat: one piece joining both legs under the shirt (they read as two posts stuck on), with the shirt's shadow along its top */
+ if((!spc||outfit)&&!ch.wrap&&!p.lie&&!p.crawl){const a=J.hipL,b=J.hipR,cxh=(a[0]+b[0])/2,cyh=(a[1]+b[1])/2,ww=Math.abs(b[0]-a[0])/2+lw*.55;x.fillStyle=pants;x.strokeStyle=ln(pants);x.lineWidth=Math.max(2,lw*.2);
+  x.beginPath();x.moveTo(cxh-ww,cyh-lw*.6);x.lineTo(cxh+ww,cyh-lw*.6);x.quadraticCurveTo(cxh+ww,cyh+lw*.7,cxh+ww*.4,cyh+lw*.95);x.quadraticCurveTo(cxh,cyh+lw*1.05,cxh-ww*.4,cyh+lw*.95);x.quadraticCurveTo(cxh-ww,cyh+lw*.7,cxh-ww,cyh-lw*.6);x.fill();x.stroke();
+  x.fillStyle='rgba(40,20,50,.16)';x.beginPath();x.ellipse(cxh,cyh-lw*.2,ww*.95,lw*.38,0,0,7);x.fill()}
  const paw=spc==='panda'?'#2b2b33':skin,arm=({sh,e,h,sd})=>{const end=stSoftLimb(x,sh,e,h,lw*.86,lw*.64,paw,ln(paw)),
   /* the wrist carries on a third of the elbow's bend, so a hand curls in toward the thigh at rest and turns with a gesture
    instead of sticking straight out of the forearm; a pointing hand stays straight */
@@ -609,7 +619,7 @@ function stickDraw(ctx,R,sc,lt){if(sc.bg.legacy)return stickDrawLg(ctx,R,sc,lt);
   let hugD=0;if(a==='hug'){const hg=stHugAt(cast,xs,i,x0,lt,FHc,sc.script);x0=hg.x0;hugD=hg.d;if(hugD)fdir=hugD}
   const aimA=c.aim&&a==='point'?Math.atan2(c.aim.x*W-x0,c.aim.y*H-(gyc-FHc*.55))*180/Math.PI:null;if(aimA!=null)fdir=aimA>=0?1:-1;
   /* the speaker's arm beats on the stressed words (stBeat); a big change of pose takes longer than a small one (stKSpan) */
-  const vb=sp>=0&&vm&&vm.buf,PC={seed:i,listen:!isSp&&sp>=0&&!moving?Math.sign(xs[sp]-xs[i]):0,line:isSp?stClean(sc.script||''):'',moving,toward:carryD.get(i)||hugD||(sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):f),aim:aimA,cradle:cradleBy.has(i),feed:feedBy.has(i)},
+  const vb=sp>=0&&vm&&vm.buf,PC={seed:i,listen:!isSp&&sp>=0&&!moving?Math.sign(xs[sp]-xs[i]):0,line:isSp?stClean(sc.script||''):'',said:stClean(sc.script||''),moving,toward:carryD.get(i)||hugD||(sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):f),aim:aimA,cradle:cradleBy.has(i),feed:feedBy.has(i)},
    /* the pose at any moment tt of this line (the blend from the last line included): sampled back in time for the hair's swing */
    pAt=tt=>{const A=(tt<.7&&stPrevPose(sc,c.id,fdir))||stPose('idle',tt+i,fdir),B=stPose(a,tt,fdir,{...PC,wg:isSp?stWordGest(sc,tt-voStart(sc)):null,beat:isSp&&vb?stBeat(vm,tt-voStart(sc)):0,hear:!isSp&&vb?stBeat(vm,tt-voStart(sc)-.2):0});return stMixPose(A,B,stKSpan(A,B,kT+(tt-lt)*kSl))},
    pose=pAt(lt),swing=stSecSwing(pAt,lt);

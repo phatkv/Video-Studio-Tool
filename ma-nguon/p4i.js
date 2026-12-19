@@ -61,10 +61,22 @@ function stMitten(x,at,ang,s,col,ol,inward,point,curl=0){const w=s*.5,L=s*.62,fl
  x.strokeStyle=stShade(col,.78);x.lineWidth=lw*.9;for(let j=0;j<3;j++){if(point&&j===0)continue;const a0=F[j],a1=F[j+1],my=(a0[1]+a1[1])/2,ex=Math.min(a0[2],a1[2])-fr*.35,ey=(a0[3]+a1[3])/2;
   x.beginPath();x.moveTo(L*.98,my);x.lineTo(ex,ey);x.stroke()}
  x.beginPath();x.moveTo(T[0]+fr*.4,T[1]-inward*fr*.2);x.quadraticCurveTo(L*.55,inward*w*.35,L*.7,inward*w*.55);x.stroke();x.restore()}
-/* a rounded shoe under the ankle, tilted a little with the shin and pointing outward */
-function stShoe(x,ankle,knee,s,col,ol,out){const tilt=Math.atan2(ankle[0]-knee[0],ankle[1]-knee[1]);x.save();x.translate(ankle[0]+out*s*.25,ankle[1]+s*.12);x.rotate(-tilt*.35);
- x.fillStyle=col;x.strokeStyle=ol;x.lineWidth=Math.max(2,s*.2);x.beginPath();x.ellipse(0,0,s*.64,s*.4,0,0,7);x.fill();x.stroke();
- x.fillStyle='rgba(255,255,255,.55)';x.beginPath();x.ellipse(-s*.2*out,-s*.14,s*.18,s*.1,0,0,7);x.fill();x.restore()}
+/* a shoe under the ankle, tilted a little with the shin and pointing outward (user: "UI nhân vật từ phần thân xuống"):
+   a domed upper on a pale sole, a shine on the toe; kind 'strap' adds a Mary Jane strap and button, 'lace' two laces;
+   '' (an animal's paw) stays the plain rounded shoe */
+function stShoe(x,ankle,knee,s,col,ol,out,kind=''){const tilt=Math.atan2(ankle[0]-knee[0],ankle[1]-knee[1]);x.save();x.translate(ankle[0]+out*s*.25,ankle[1]+s*.12);x.rotate(-tilt*.35);
+ const lw=Math.max(2,s*.2);x.lineWidth=lw;x.strokeStyle=ol;
+ if(!kind){x.fillStyle=col;x.beginPath();x.ellipse(0,0,s*.64,s*.4,0,0,7);x.fill();x.stroke();
+  x.fillStyle='rgba(255,255,255,.55)';x.beginPath();x.ellipse(-s*.2*out,-s*.14,s*.18,s*.1,0,0,7);x.fill();x.restore();return}
+ /* sole */x.fillStyle='#fbf3ea';x.beginPath();x.roundRect(-s*.7,s*.1,s*1.4,s*.24,s*.12);x.fill();x.stroke();
+ /* upper: high at the toe on the outward side, lower at the heel */x.fillStyle=col;x.beginPath();x.moveTo(-s*.66,s*.16);
+ x.bezierCurveTo(-s*.7,-s*.3,-s*.25+out*s*.08,-s*.42,out*s*.05,-s*.42);x.bezierCurveTo(s*.25+out*s*.08,-s*.42,s*.7,-s*.3,s*.66,s*.16);x.closePath();x.fill();x.stroke();
+ x.save();x.clip();x.fillStyle='rgba(0,0,0,.1)';x.fillRect(-s*.8,s*.02,s*1.6,s*.2);x.restore();
+ x.fillStyle='rgba(255,255,255,.6)';x.beginPath();x.ellipse(out*s*.28,-s*.2,s*.16,s*.08,out*.3,0,7);x.fill();
+ if(kind==='strap'){x.strokeStyle=stShade(col,.72);x.lineWidth=s*.13;x.beginPath();x.moveTo(-s*.58,-s*.12);x.quadraticCurveTo(0,-s*.22,s*.58,-s*.12);x.stroke();
+  x.fillStyle='#fff7d6';x.strokeStyle=ol;x.lineWidth=Math.max(1,s*.06);x.beginPath();x.arc(-out*s*.36,-s*.14,s*.08,0,7);x.fill();x.stroke()}
+ else{x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=Math.max(1.5,s*.07);for(const dy of[-.24,-.08]){x.beginPath();x.moveTo(-s*.2,s*dy);x.lineTo(s*.2,s*(dy+.03));x.stroke()}}
+ x.restore()}
 /* 3/4 turn of a round head (radius r) by th radians: where a point dx from the middle lands, and how much it narrows there */
 function stYawX(dx,r,th){const f=Math.asin(Math.max(-1,Math.min(1,dx/r)));return{x:r*sn(f+th),k:Math.max(.05,cs(f+th)/Math.max(.2,cs(f)))}}
 /* set the canvas so the next feature, drawn as if facing front around px, lands at its turned place and narrows */
