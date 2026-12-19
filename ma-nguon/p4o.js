@@ -101,6 +101,21 @@ function stMarkDraw(ctx,sc,lt,W,H,z,fx,fy){const m=stMark(sc);if(!m)return;const
  /* three little sparkles around the ring as it lands */if(u<1.2){const s=1-u/1.2;ctx.fillStyle='#fff7c2';for(let i=0;i<3;i++){const a=-.9+i*.75+u*.4,px=scx+Math.cos(a)*rx*1.25,py=scy+Math.sin(a)*ry*1.25-rx*.08,rr=lw*2.2*s*(1+.3*Math.sin(u*12+i));
   ctx.beginPath();for(let j=0;j<8;j++){const aa=j*Math.PI/4,R=j%2?rr*.35:rr;ctx.lineTo(px+Math.cos(aa)*R,py+Math.sin(aa)*R)}ctx.fill()}}
  ctx.restore()}
+/* eyes that live (user: "nâng cấp chuyển động nhân vật"): a blink every 1.8..5.2 s on each character's own clock,
+   now and then a double one, instead of everyone blinking like a metronome every 3.4 s */
+function stHash(n){const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)}
+function stBlink(t,seed){let at=.3+stHash(seed)*2.4,k=0;for(;k<200;){const nx=at+1.8+3.4*stHash(seed+(++k)*7.3);if(nx>t)break;at=nx}
+ const u=t-at;return u>=0&&u<.13||stHash(seed+k*3.7+.5)<.15&&u>=.24&&u<.34}
+/* where the eyes look ({x: -1..1 across, y: -1 up..1 down}): first whoever the line gives (the listener, the speaker),
+   then quick saccades every .7..2.4 s: a speaker now and then looks out at the viewer (as a teacher does when naming
+   a word) or glances down to find it, a listener now and then at the viewer; when a line marks a thing (the ring),
+   everyone looks at it as it pops on, then back */
+function stGaze(sc,lt,base,x0,W,seed,isSp){const m=stMark(sc);
+ if(m&&lt>ST_MARK_T-.15&&lt<ST_MARK_T+1.8)return{x:Math.max(-1,Math.min(1,(m.x*W-x0)/W*6)),y:Math.max(-1,Math.min(1,(m.y-.42)*3))};
+ let at=0,k=0;for(;k<200;){const nx=at+.7+1.7*stHash(seed*3.1+k*5.7);if(nx>lt)break;at=nx;k++}
+ if(!k)return{x:base,y:0};const r=stHash(seed*1.7+k*9.1);
+ if(isSp){if(r<.22)return{x:0,y:0};if(r<.3)return{x:base*.5,y:.4}}else if(r<.12)return{x:0,y:0};
+ return{x:base,y:0}}
 /* the pose a character ended the previous line in (null when the shot is not continuous) */
 function stPrevAct(sc,id){const pv=stPrevLink(sc);if(!pv)return null;const c=(pv.bg.cast||[]).find(x=>x.id===id);if(!c)return null;let a=c.act&&c.act!=='auto'?c.act:pv.bg.who===id?'talk':'idle';
  return a==='walk'||a==='run'?(pv.bg.who===id?'talk':'idle'):a}
