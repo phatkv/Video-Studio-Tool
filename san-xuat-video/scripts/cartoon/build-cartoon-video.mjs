@@ -9,6 +9,9 @@
 // stretched to fit it (fitVoice). A Baby Says end card closes the video, under the studio's own "Kids" music.
 // Writes build/cartoon/<name>/<name>.mp4 (the studio's export, H.264 + AAC) and chapters.json (YouTube chapters).
 // --frames saves one frame per spoken line instead, to check the layout before the long export.
+// --no-subs leaves the subtitle out of the picture and writes <name>-no-subs.mp4: the app shows (and toggles) its own
+// subtitle under the YouTube player. Every build also writes the subtitle on its own, timed to the video:
+// subs.json (each line, its speaker and every word's time, for the app), <name>.en.vtt and <name>.en.srt (for YouTube).
 // --project writes the studio's full package (<name>.zip, pictures as JPEG and the music as AAC to keep it small) instead:
 // put it in the studio's mau/ folder and open it with ?mau=<name>.
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, mkdtempSync } from 'node:fs';
@@ -21,6 +24,7 @@ const ROOT = resolve(import.meta.dirname, '../..');
 const scriptPath = resolve(process.argv[2] || '');
 const framesOnly = process.argv.includes('--frames');
 const projectOnly = process.argv.includes('--project');
+const noSubs = process.argv.includes('--no-subs');
 const TMP = projectOnly ? mkdtempSync(join(tmpdir(), 'cartoon-')) : '';
 const FF = '/opt/homebrew/bin/ffmpeg';
 // A picture to load: the PNG as is, or a JPEG copy for the project package (the fg layers keep PNG for their see-through parts).
@@ -51,7 +55,8 @@ for (const l of src) {
   const b = l.match(/^\s*@bg\s+(\S+)/);
   if (b) { bg = b[1]; continue; }
   // "@aim .58,.16": the next line's speaker points at that spot of the picture (0..1 of width, height), e.g. the sun
-  // an optional third number is the radius (share of the width) of the dashed ring drawn round that spot
+  // an optional third number is the radius (share of the width) of the dashed ring drawn round that spot (with a "ting
+  // ting"); without it the speaker only points there
   const m = l.match(/^\s*@aim\s+([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?/);
   if (m) { aim = { x: +m[1], y: +m[2], ...(m[3] ? { r: +m[3] } : {}) }; continue; }
   // "@look .58,.5" (optional ",1.8" zoom, then ",.04" ring radius): the camera frames that spot for the next line, what the
@@ -83,6 +88,26 @@ const LOOKS = {
   Emma: { hair: 'bob', acc: 'none', color: '#ffd166', pants: '#4fb3a5', skin: '#eebf98', hairCol: '#e0a96d' },
   Teacher: { adult: 1, hair: 'long', acc: 'none', color: '#8bd3a8', pants: '#5c8d89', skin: '#f6cfae', hairCol: '#4e342e' },
 };
+
+// The subtitle on its own, on the video's clock: a word is said at scene start + the voice's lead-in + its time in the clip.
+// A line stays up until the next one starts, at most 1.2 s after its last word.
+async function subsOf(info, spoken) {
+  const lead = await st.ev(`(()=>{const tl=TL();return ${JSON.stringify(spoken.map(s => s.i))}.map(i=>voiceOffset(i,tl))})()`);
+  const lines = manifest.map((e, k) => {
+    const at = info.starts[spoken[k].i] + lead[k], words = e.words.map(w => ({ t0: +(at + w.t0).toFixed(3), t1: +(at + w.t1).toFixed(3), w: w.w }));
+    return { id: `${name}-${String(k + 1).padStart(3, '0')}`, speaker: e.name, ...(e.key.startsWith('sfx-') ? { sound: true } : {}), t0: words[0].t0, t1: words.at(-1).t1, en: e.text, words };
+  });
+  lines.forEach((l, k) => { const next = lines[k + 1]; l.t1 = +Math.min(l.t1 + 1.2, next ? next.t0 - .05 : info.dur).toFixed(3); });
+  return lines;
+}
+function writeSubs(info, spoken) { return subsOf(info, spoken).then(lines => {
+  writeFileSync(join(OUT, 'subs.json'), JSON.stringify({ video: name, lang: 'en', duration: +info.dur.toFixed(3), lines }, null, 1));
+  const stamp = (t, sep) => { const ms = Math.round(t * 1000), h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, s = Math.floor(ms / 1000) % 60;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}${sep}${String(ms % 1000).padStart(3, '0')}`; };
+  writeFileSync(join(OUT, `${name}.en.vtt`), 'WEBVTT\n\n' + lines.map(l => `${l.id}\n${stamp(l.t0, '.')} --> ${stamp(l.t1, '.')}\n${l.en}\n`).join('\n'));
+  writeFileSync(join(OUT, `${name}.en.srt`), lines.map((l, k) => `${k + 1}\n${stamp(l.t0, ',')} --> ${stamp(l.t1, ',')}\n${l.en}\n`).join('\n'));
+  console.log(`subtitles -> subs.json, ${name}.en.vtt, ${name}.en.srt (${lines.length} lines)`);
+}); }
 
 const st = await openStudio({ log: m => { if (m.startsWith('[build] ') || /ERROR|Lỗi/.test(m)) console.log('  ' + m); } });
 try {
@@ -151,6 +176,7 @@ try {
     for(const nm in ps){const ch=a.P.chars.find(z=>z.name===nm);if(ch&&!(s.bg.cast||[]).some(c=>c.id===ch.id))(s.bg.cast=s.bg.cast||[]).push({id:ch.id,act:'idle'})}
     for(const c of s.bg.cast||[]){const ch=a.P.chars.find(z=>z.id===c.id),q=ch&&ps[ch.name];if(PB[i]&&c.sc==null)c.sc=PSC;if(q){if(q.act!=='.')c.act=q.act;for(const k of['at','dy','sc','face','rot'])if(q[k]!=null&&(PB[i]||!['dy','sc','rot'].includes(k)))c[k]=q[k];if(!PB[i]&&q.act==='lie'&&ch.species!=='dog'){c.at=.875;c.dy=-.15;c.sc=ch.wrap?1:.75/* a newborn is already drawn small */;c.rot=90}n++}}});return n})()`);
   console.log(`${posed} held poses`);
+  if (noSubs) console.log(`${await st.ev(`(()=>{let n=0;for(const s of window.__app.P.scenes){const k=s.texts.length;s.texts=s.texts.filter(t=>t.role!=='sub');n+=k-s.texts.length}return n})()`)} burned-in subtitles left out`);
 
   const card = readFileSync(join(OUT, 'end-card.png')).toString('base64');
   const info = await st.ev(`(async()=>{const a=window.__app,P=a.P;
@@ -165,6 +191,7 @@ try {
   const marks = chapters.map((t, c) => ({ t: c === 0 ? 0 : Math.floor(info.starts[spoken[firstLine[c]].i]), title: t }));
   mkdirSync(OUT, { recursive: true });
   writeFileSync(join(OUT, 'chapters.json'), JSON.stringify({ duration: info.dur, chapters: marks }, null, 1));
+  await writeSubs(info, spoken);
 
   // Thumbnail source: the opening scene (whole family, waving and jumping) without its title text or any speech bubble.
   const th = await st.ev(`(()=>{const a=window.__app,s=a.P.scenes[0],keep=s.bg.title;s.bg.title='';const R=a.mkR(1),c=document.createElement('canvas');c.width=R.a.width;c.height=R.a.height;
@@ -213,7 +240,7 @@ try {
     const t0 = Date.now();
     const meta = await st.ev(`(async()=>{const a=window.__app;let n=0;const out=await a.encodeVideo(m=>{if(++n%600===0)console.log('[build] '+m)},()=>{});
       window.__blob=out.blob;return {size:out.blob.size,W:out.W,H:out.H,fps:out.fps,tot:out.tot,acodec:out.acodec}})()`);
-    const file = join(OUT, `${name}.mp4`);
+    const file = join(OUT, `${name}${noSubs ? '-no-subs' : ''}.mp4`);
     await pullBlob('__blob', file);
     console.log(`${file} · ${meta.W}x${meta.H} · ${meta.fps} fps · ${meta.tot.toFixed(1)} s · audio ${meta.acodec} · ${((Date.now() - t0) / 60000).toFixed(1)} min`);
   }

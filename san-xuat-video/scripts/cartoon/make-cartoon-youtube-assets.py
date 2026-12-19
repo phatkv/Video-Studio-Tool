@@ -12,6 +12,7 @@ youtube:   youtobe videos/cartoon-<name>/: the video (loudness -14 LUFS like the
 import importlib.util
 import json
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -194,8 +195,16 @@ def youtube(name):
     dest = out_dir(name)
     dest.mkdir(parents=True, exist_ok=True)
     video = dest / f"baby-says-cartoon-{name}-16x9.mp4"
+    # The clean cut (build-cartoon-video.mjs --no-subs) when there is one: the app shows its own subtitle under the
+    # player, and YouTube gets the subtitle as a caption track (.en.vtt / .en.srt), so both can switch it off.
+    clean = build / f"{name}-no-subs.mp4"
+    src = clean if clean.exists() else build / f"{name}.mp4"
+    if clean.exists():
+        for f, to in (("subs.json", f"baby-says-cartoon-{name}.subs.json"), (f"{name}.en.vtt", f"baby-says-cartoon-{name}.en.vtt"),
+                      (f"{name}.en.srt", f"baby-says-cartoon-{name}.en.srt")):
+            shutil.copyfile(build / f, dest / to)
     # Same loudness as every promo: -14 LUFS, video stream copied untouched.
-    subprocess.run([FFMPEG, "-v", "error", "-y", "-i", str(build / f"{name}.mp4"), "-c:v", "copy",
+    subprocess.run([FFMPEG, "-v", "error", "-y", "-i", str(src), "-c:v", "copy",
                     "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
                     "-movflags", "+faststart", str(video)], check=True)
     thumbnail(name, video, ch["duration"]).save(dest / f"baby-says-cartoon-{name}-16x9.jpg", quality=92)

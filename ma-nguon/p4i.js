@@ -18,13 +18,23 @@ function stLimbAt(L,t){const{P,S}=L;let i=1;while(i<S.length-1&&S[i]<t)i++;const
    calf, a slight pinch at the elbow / knee, back to exactly 1 at both ends (so the hand, shoe and caps still fit) */
 function stLimbBulge(t,j){if(t<=j){const s=t/(j||1);return 1+.08*sn(Math.PI*s)*(1-s*.4)-.05*Math.exp(-(((t-j)/.06)**2))}
  const s=(t-j)/((1-j)||1);return 1+.07*sn(Math.PI*Math.pow(s,.7))-.05*Math.exp(-(((t-j)/.06)**2))}
+/* remove a self-crossing loop from a polyline in place (the inside edge of a tightly folded limb): the first two
+   segments that cross are joined at their crossing point and everything between is dropped; the count stays the same
+   (the dropped points sit on the crossing) so callers can keep pairing the two edges point by point */
+function stUnloop(A){for(let i=0;i<A.length-3;i++)for(let j=A.length-2;j>i+1;j--){const p=A[i],q=A[i+1],r=A[j],t=A[j+1],d=(q[0]-p[0])*(t[1]-r[1])-(q[1]-p[1])*(t[0]-r[0]);if(Math.abs(d)<1e-9)continue;
+  const u=((r[0]-p[0])*(t[1]-r[1])-(r[1]-p[1])*(t[0]-r[0]))/d,v=((r[0]-p[0])*(q[1]-p[1])-(r[1]-p[1])*(q[0]-p[0]))/d;
+  if(u>=0&&u<=1&&v>=0&&v<=1){const X=[p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u];for(let k=i+1;k<=j;k++)A[k]=X;return}}}
 /* a limb from a (shoulder/hip) through b (elbow/knee) to c (wrist/ankle): a soft shaped tube, width w0 at the root
    narrowing to w1, rounded ends, outlined. t0..t1 draws only part of it, for a sleeve or shorts over the skin.
    (user: "hình dáng tay chân" was the weakest score: straight-taper bananas with no elbow, knee, calf or wrist) */
 function stSoftLimb(x,a,b,c,w0,w1,fill,ol,t0=0,t1=1){
  const LN=stLimbLine(a,b,c),N=18,Lf=[],Rt=[];let a0=0,a1=0,e0=null,e1=null,r0=0,r1=0;
- for(let i=0;i<=N;i++){const t=t0+(t1-t0)*i/N,[px,py,dx,dy]=stLimbAt(LN,t),l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,w=(w0+(w1-w0)*t)*stLimbBulge(t,LN.joint)/2;
-  Lf.push([px+nx*w,py+ny*w]);Rt.push([px-nx*w,py-ny*w]);if(i===0){a0=Math.atan2(dy,dx);e0=[px,py];r0=w}if(i===N){a1=Math.atan2(dy,dx);e1=[px,py];r1=w}}
+ /* on the inside of a tight bend the edge may not sit further out than the bend's own radius, else it folds over itself
+    (a sharp elbow drew a crossed edge) */
+ const crv=t=>{const e=.02,a=stLimbAt(LN,Math.max(0,t-e)),b=stLimbAt(LN,Math.min(1,t+e)),d=Math.atan2(b[3],b[2])-Math.atan2(a[3],a[2]),ds=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return Math.atan2(Math.sin(d),Math.cos(d))/ds};
+ for(let i=0;i<=N;i++){const t=t0+(t1-t0)*i/N,[px,py,dx,dy]=stLimbAt(LN,t),l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,w=(w0+(w1-w0)*t)*stLimbBulge(t,LN.joint)/2,kc=crv(t),wi=Math.abs(kc)>1e-6?Math.min(w,.9/Math.abs(kc)):w;
+  const wl=kc>0?wi:w,wr=kc<0?wi:w;Lf.push([px+nx*wl,py+ny*wl]);Rt.push([px-nx*wr,py-ny*wr]);if(i===0){a0=Math.atan2(dy,dx);e0=[px,py];r0=w}if(i===N){a1=Math.atan2(dy,dx);e1=[px,py];r1=w}}
+ stUnloop(Lf);stUnloop(Rt);/* a limb folded back on itself: its inner edge would cross over, cut the loop at the crossing */
  x.beginPath();x.moveTo(Lf[0][0],Lf[0][1]);for(const q of Lf)x.lineTo(q[0],q[1]);x.arc(e1[0],e1[1],r1,a1+Math.PI/2,a1-Math.PI/2,true);
  for(let i=Rt.length-1;i>=0;i--)x.lineTo(Rt[i][0],Rt[i][1]);x.arc(e0[0],e0[1],r0,a0-Math.PI/2,a0-Math.PI*1.5,true);x.closePath();
  x.fillStyle=fill;x.fill();x.save();x.clip();x.strokeStyle='rgba(40,20,40,.13)';x.lineWidth=w0*.42;x.beginPath();Rt.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();
@@ -51,10 +61,22 @@ function stMitten(x,at,ang,s,col,ol,inward,point,curl=0){const w=s*.5,L=s*.62,fl
  x.strokeStyle=stShade(col,.78);x.lineWidth=lw*.9;for(let j=0;j<3;j++){if(point&&j===0)continue;const a0=F[j],a1=F[j+1],my=(a0[1]+a1[1])/2,ex=Math.min(a0[2],a1[2])-fr*.35,ey=(a0[3]+a1[3])/2;
   x.beginPath();x.moveTo(L*.98,my);x.lineTo(ex,ey);x.stroke()}
  x.beginPath();x.moveTo(T[0]+fr*.4,T[1]-inward*fr*.2);x.quadraticCurveTo(L*.55,inward*w*.35,L*.7,inward*w*.55);x.stroke();x.restore()}
-/* a rounded shoe under the ankle, tilted a little with the shin and pointing outward */
-function stShoe(x,ankle,knee,s,col,ol,out){const tilt=Math.atan2(ankle[0]-knee[0],ankle[1]-knee[1]);x.save();x.translate(ankle[0]+out*s*.25,ankle[1]+s*.12);x.rotate(-tilt*.35);
- x.fillStyle=col;x.strokeStyle=ol;x.lineWidth=Math.max(2,s*.2);x.beginPath();x.ellipse(0,0,s*.64,s*.4,0,0,7);x.fill();x.stroke();
- x.fillStyle='rgba(255,255,255,.55)';x.beginPath();x.ellipse(-s*.2*out,-s*.14,s*.18,s*.1,0,0,7);x.fill();x.restore()}
+/* a shoe under the ankle, tilted a little with the shin and pointing outward (user: "UI nhân vật từ phần thân xuống"):
+   a domed upper on a pale sole, a shine on the toe; kind 'strap' adds a Mary Jane strap and button, 'lace' two laces;
+   '' (an animal's paw) stays the plain rounded shoe */
+function stShoe(x,ankle,knee,s,col,ol,out,kind=''){const tilt=Math.atan2(ankle[0]-knee[0],ankle[1]-knee[1]);x.save();x.translate(ankle[0]+out*s*.25,ankle[1]+s*.12);x.rotate(-tilt*.35);
+ const lw=Math.max(2,s*.2);x.lineWidth=lw;x.strokeStyle=ol;
+ if(!kind){x.fillStyle=col;x.beginPath();x.ellipse(0,0,s*.64,s*.4,0,0,7);x.fill();x.stroke();
+  x.fillStyle='rgba(255,255,255,.55)';x.beginPath();x.ellipse(-s*.2*out,-s*.14,s*.18,s*.1,0,0,7);x.fill();x.restore();return}
+ /* sole */x.fillStyle='#fbf3ea';x.beginPath();x.roundRect(-s*.7,s*.1,s*1.4,s*.24,s*.12);x.fill();x.stroke();
+ /* upper: high at the toe on the outward side, lower at the heel */x.fillStyle=col;x.beginPath();x.moveTo(-s*.66,s*.16);
+ x.bezierCurveTo(-s*.7,-s*.3,-s*.25+out*s*.08,-s*.42,out*s*.05,-s*.42);x.bezierCurveTo(s*.25+out*s*.08,-s*.42,s*.7,-s*.3,s*.66,s*.16);x.closePath();x.fill();x.stroke();
+ x.save();x.clip();x.fillStyle='rgba(0,0,0,.1)';x.fillRect(-s*.8,s*.02,s*1.6,s*.2);x.restore();
+ x.fillStyle='rgba(255,255,255,.6)';x.beginPath();x.ellipse(out*s*.28,-s*.2,s*.16,s*.08,out*.3,0,7);x.fill();
+ if(kind==='strap'){x.strokeStyle=stShade(col,.72);x.lineWidth=s*.13;x.beginPath();x.moveTo(-s*.58,-s*.12);x.quadraticCurveTo(0,-s*.22,s*.58,-s*.12);x.stroke();
+  x.fillStyle='#fff7d6';x.strokeStyle=ol;x.lineWidth=Math.max(1,s*.06);x.beginPath();x.arc(-out*s*.36,-s*.14,s*.08,0,7);x.fill();x.stroke()}
+ else{x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=Math.max(1.5,s*.07);for(const dy of[-.24,-.08]){x.beginPath();x.moveTo(-s*.2,s*dy);x.lineTo(s*.2,s*(dy+.03));x.stroke()}}
+ x.restore()}
 /* 3/4 turn of a round head (radius r) by th radians: where a point dx from the middle lands, and how much it narrows there */
 function stYawX(dx,r,th){const f=Math.asin(Math.max(-1,Math.min(1,dx/r)));return{x:r*sn(f+th),k:Math.max(.05,cs(f+th)/Math.max(.2,cs(f)))}}
 /* set the canvas so the next feature, drawn as if facing front around px, lands at its turned place and narrows */

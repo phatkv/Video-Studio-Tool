@@ -3,9 +3,10 @@
 
     python3 scripts/cartoon/synth-cartoon-voices.py scripts/cartoon/mia-busy-day.cartoon.txt
 
-Voices are the app's (lib/data/tts/tts_voices.dart): a girl speaks with the app's girl voice
-en-US-AnaNeural, a woman with en-US-JennyNeural, a man with en-US-GuyNeural, all at the app's
-Story Time rate (+0%). Writes build/cartoon/<script>/voices/NNN.mp3 plus manifest.json with each
+A girl speaks with the app's girl voice en-US-AnaNeural (lib/data/tts/tts_voices.dart); a woman with
+en-US-AvaNeural and a man with en-US-AndrewNeural, Edge's newer, more natural voices ("Expressive, Caring" and
+"Warm, Authentic"; user: "giọng tự nhiên hơn nữa", they replaced the app's Jenny and Guy), at the app's Story Time
+rate (+0%). Writes build/cartoon/<script>/voices/NNN.mp3 plus manifest.json with each
 line's speaker, text, file and word timings (Edge WordBoundary events), which the studio uses to
 light up the speech bubble word by word. Lines already read are kept (cache key: voice + text).
 
@@ -13,6 +14,11 @@ light up the speech bubble word by word. Lines already read are kept (cache key:
 (a baby's cry or coo, a dog's bark: user wanted the video "chân thực" and Edge's "Waaah!" sounds fake):
 scripts/cartoon/art/<script>/sfx/<name>.mp3, else art/shared/sfx/<name>.mp3 (sources and licences in SOURCES.txt there).
 Its words light up evenly over the sound.
+
+Delivery (user: "giọng nhân vật chưa truyền cảm lắm"): a line is read sentence by sentence, each with its own
+prosody (rate, pitch, volume) from its end mark, the line's [tags] and a few words, then joined with short breaths:
+a question lifts, an exclamation is quicker, brighter and louder, [surprise]/[laugh]/[cheer] lift the pitch, [sad]
+and bedtime words slow and soften. Each speaker has a gentle baseline (a parent reads a little slower, as to a baby).
 """
 import asyncio
 import hashlib
@@ -26,11 +32,19 @@ import subprocess
 import edge_tts
 
 ROOT = Path(__file__).resolve().parents[2]
-VOICE_OF = {"girl": "en-US-AnaNeural", "female": "en-US-JennyNeural", "male": "en-US-GuyNeural"}
+VOICE_OF = {"girl": "en-US-AnaNeural", "female": "en-US-AvaNeural", "male": "en-US-AndrewNeural"}
 # Mia series: characters who would share a voice with Mom or Mia get their own (Grandma older, friend Emma British)
 VOICE_OF_NAME = {"Grandma": "en-GB-SoniaNeural", "Emma": "en-GB-MaisieNeural", "Teacher": "en-US-AriaNeural"}
 RATE = "+0%"  # kStoryEdgeRate
 TAIL = 0.3  # Edge pads ~0.9 s of silence after the last word; keep this much of it
+BREATH = 0.22  # pause between two sentences of one line
+# speaker baselines (rate %, pitch Hz, volume %): parents talk to a baby a touch slower and warmer
+BASE = {"female": (-6, 2, 0), "male": (-4, 1, 0), "girl": (-3, 0, 0)}
+# line tags -> extra (rate %, pitch Hz, volume %)
+EMO = {"surprise": (4, 16, 10), "laugh": (6, 10, 8), "cheer": (8, 14, 14), "jump": (6, 8, 8), "clap": (4, 6, 6),
+       "dance": (4, 6, 6), "hug": (-6, 2, -4), "sad": (-14, -10, -12), "scared": (8, 10, -4), "think": (-8, -2, -6),
+       "sleep": (-16, -8, -18), "facepalm": (-6, -4, 0)}
+SOFT = re.compile(r"\b(sleep\w*|goodnight|night|hush|shh+|sweetie|quiet)\b", re.I)
 FFMPEG = "/opt/homebrew/bin/ffmpeg"
 FFPROBE = "/opt/homebrew/bin/ffprobe"
 ART = Path(__file__).resolve().parent / "art"
@@ -78,15 +92,42 @@ def parse(path: Path):
         m = re.match(r"^([A-Z][\w ]{0,23}?)\s*:\s*(.+)$", line)
         if m:
             spoken = re.sub(r"\s*\[[^\]]*\]", "", m.group(2)).strip()
-            lines.append({"name": m.group(1), "text": spoken, "sfx": sfx})
+            tags = [t.strip().lower() for t in re.findall(r"\[([^\]]*)\]", m.group(2))]
+            lines.append({"name": m.group(1), "text": spoken, "sfx": sfx, "tags": tags})
             sfx = None
     return cast, lines
 
 
-async def read_line(text: str, voice: str, out: Path):
-    """Synthesize one line; returns word timings in seconds."""
+def sentences(text: str):
+    """'Look, Mia. This is a ball.' -> ['Look, Mia.', 'This is a ball.']; a babble like 'Ba! Ba!' stays one piece."""
+    parts = [p.strip() for p in re.findall(r"[^.!?]+[.!?]*", text) if p.strip()]
+    if len(parts) > 1 and all(len(p.split()) == 1 for p in parts):
+        return [text]
+    return parts or [text]
+
+
+def prosody(sentence: str, tags, role: str):
+    """Edge rate/pitch/volume strings for one sentence."""
+    r, p, v = BASE.get(role, (0, 0, 0))
+    end = sentence.rstrip()[-1:]
+    if end == "?":
+        r, p = r - 2, p + 9
+    elif end == "!":
+        r, p, v = r + 6, p + 6, v + 10
+    for t in tags:
+        dr, dp, dv = EMO.get(t, (0, 0, 0))
+        r, p, v = r + dr, p + dp, v + dv
+    if SOFT.search(sentence):
+        r, p, v = r - 10, p - 4, v - 12
+    clamp = lambda x, lo, hi: max(lo, min(hi, x))
+    r, p, v = clamp(r, -30, 25), clamp(p, -20, 25), clamp(v, -40, 30)
+    return f"{r:+d}%", f"{p:+d}Hz", f"{v:+d}%"
+
+
+async def read_piece(text: str, voice: str, rate: str, pitch: str, volume: str, out: Path):
+    """Synthesize one sentence; returns word timings in seconds."""
     words, audio = [], bytearray()
-    async for chunk in edge_tts.Communicate(text, voice, rate=RATE, boundary="WordBoundary").stream():
+    async for chunk in edge_tts.Communicate(text, voice, rate=rate, pitch=pitch, volume=volume, boundary="WordBoundary").stream():
         if chunk["type"] == "audio":
             audio += chunk["data"]
         elif chunk["type"] == "WordBoundary":
@@ -95,6 +136,38 @@ async def read_line(text: str, voice: str, out: Path):
     if not audio:
         raise RuntimeError(f"no audio for: {text}")
     out.write_bytes(bytes(audio))
+    return words
+
+
+async def read_line(text: str, voice: str, tags, role: str, out: Path):
+    """Read a line sentence by sentence with its own prosody, joined with short breaths; returns word timings."""
+    pieces = sentences(text)
+    if len(pieces) == 1:
+        return await read_piece(text, voice, *prosody(text, tags, role), out)
+    words, cuts, files, t = [], [], [], 0.0
+    for k, sent in enumerate(pieces):
+        f = out.with_name(f"{out.stem}.p{k}.mp3")
+        ws = await read_piece(sent, voice, *prosody(sent, tags, role), f)
+        if not ws:
+            raise RuntimeError(f"no words for: {sent}")
+        cut = ws[-1]["t1"] + (TAIL + .05 if k == len(pieces) - 1 else .06)
+        words += [{"t0": round(w["t0"] + t, 3), "t1": round(w["t1"] + t, 3), "w": w["w"]} for w in ws]
+        t += cut + BREATH
+        files.append(f)
+        cuts.append(cut)
+    ins, graph = [], []
+    for k, (f, c) in enumerate(zip(files, cuts)):
+        ins += ["-i", str(f)]
+        graph.append(f"[{k}:a]atrim=0:{c:.3f},asetpts=PTS-STARTPTS,aresample=24000[a{k}]")
+    n = len(files)
+    graph.append(f"aevalsrc=0:d={BREATH}:s=24000[g]")
+    graph.append(f"[g]asplit={max(1, n - 1)}" + "".join(f"[g{k}]" for k in range(max(1, n - 1))))
+    seq = "".join(f"[a{k}]" + (f"[g{k}]" if k < n - 1 else "") for k in range(n))
+    graph.append(f"{seq}concat=n={2 * n - 1}:v=0:a=1[o]")
+    subprocess.run([FFMPEG, "-v", "error", "-y", *ins, "-filter_complex", ";".join(graph), "-map", "[o]", "-ac", "1",
+                    "-c:a", "libmp3lame", "-b:a", "96k", str(out)], check=True)
+    for f in files:
+        f.unlink()
     return words
 
 
@@ -116,7 +189,8 @@ async def main(script: Path):
         voice = VOICE_OF_NAME.get(ln["name"]) or VOICE_OF.get(cast.get(ln["name"], ""), "")
         if not voice:
             raise SystemExit(f"{ln['name']} has no voice: declare them as (girl), (female) or (male) in Characters:")
-        key = hashlib.sha1(f"{voice}|{RATE}|{ln['text']}".encode()).hexdigest()[:12]
+        role = cast.get(ln["name"], "")
+        key = hashlib.sha1(f"{voice}|{RATE}|v2|{','.join(ln['tags'])}|{ln['text']}".encode()).hexdigest()[:12]
         file = out_dir / f"{i:03d}-{key}.mp3"
         entry = old.get(key)
         if entry and (out_dir / entry["file"]).exists() and not entry.get("trimmed"):
@@ -125,7 +199,7 @@ async def main(script: Path):
         if not (entry and (out_dir / entry["file"]).exists()):
             for attempt in range(4):  # Edge drops a request now and then
                 try:
-                    entry = {"words": await read_line(ln["text"], voice, file), "file": file.name}
+                    entry = {"words": await read_line(ln["text"], voice, ln["tags"], role, file), "file": file.name}
                     trim(file, entry["words"])
                     entry["trimmed"] = True
                     break

@@ -23,7 +23,7 @@ Setting: living room
 @pose Mom . at=.5
 @pose Dad . at=.78
 @pose John . at=.9 face=-1
-@aim .295,.764,.042
+@aim .289,.751,.042
 Mom: Look, Mia. This is a ball. A red ball.
 Mom: Roll, roll, roll!
 @sfx baby-ah-ba
