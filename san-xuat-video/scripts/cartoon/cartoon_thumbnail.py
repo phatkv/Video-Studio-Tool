@@ -87,11 +87,12 @@ def _sparkle(d, cx, cy, r, fill):
     d.polygon(pts, fill=fill)
 
 
-def make(shot, headline, sub, ribbon, accent, brand):
+def make(shot, headline, sub, ribbon, accent, brand, zoom=1.3):
     """shot: the video frame; headline "Hello,\\n[Baby Mia!]" ([] = the colourful part); brand: the Baby Says pill."""
     frame = ImageOps.fit(shot.convert("RGBA"), (W, H), Image.LANCZOS)
     # the family (about x 430..900 of the frame) is enlarged and moved to the right half; the room, blurred, fills the gap
-    z, dx, dy = 1.3, 0, -150
+    # zoom: how much the family is enlarged; less when they stand spread wide (Dad kept clear of a toy on the rug)
+    z, dx, dy = zoom, 0, round(-150 * (zoom - 1) / .3)
     pic = frame.resize((W, H)).filter(ImageFilter.GaussianBlur(14))
     pic.alpha_composite(frame.resize((round(W * z), round(H * z)), Image.LANCZOS).crop((-dx, -dy, W - dx, H - dy)))
     # a soft light veil on the left so the title reads over the room

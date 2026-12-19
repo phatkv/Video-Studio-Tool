@@ -14,6 +14,10 @@ undecided. FIXES then corrects it, in order: "cut" drops a box (the floor strip 
 side, which stands behind whoever sits there), "keep" puts GrabCut's own outline back inside a box (a glass or plate
 in the cut strip), "add" fills a box (a glass of milk, as white as the cabinets). Last, enclosed holes are filled
 (the inside of a pot, the middle of a plate).
+
+FRONT lists pictures whose layer is one object people are IN, not behind a table (a baby in a bathtub): inside its box,
+the light object (white tub, bubbles) and the yellow duck, its biggest connected piece with its outline, holes filled.
+That layer is written as <bg-file>-front.png; the build draws it over the cast without seating anyone at it.
 """
 import sys
 from pathlib import Path
@@ -37,6 +41,30 @@ FIXES = {
                           ("keep", 0.395, 0.64, 0.59, 0.8),       # the chicken in front of it
                           ("add", 0.41, 0.705, 0.58, 0.8)],       # gaps between the drumsticks: the plate is solid
 }
+
+# per background: (x0, y0, x1, y1) box around the object, then boxes cut out of it (the towel edge, the white skirting
+# board beside the tub, which would close a ring and fill the floor between its legs), fractions of the picture
+FRONT = {"bg-bathroom-babybath": ((0.28, 0.40, 0.73, 0.735),
+                                  [(0.70, 0.38, 0.74, 0.60), (0.27, 0.66, 0.335, 0.74), (0.685, 0.66, 0.74, 0.74)])}
+
+
+def front_object(img, box, cuts):
+    """Mask (0/255) of the light object (and its yellow duck) inside box."""
+    h, w = img.shape[:2]
+    x0, y0, x1, y1 = int(box[0] * w), int(box[1] * h), int(box[2] * w), int(box[3] * h)
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    light = (hsv[..., 1] < 50) & (hsv[..., 2] > 185)
+    duck = (hsv[..., 0] > 15) & (hsv[..., 0] < 35) & (hsv[..., 1] > 120) & (hsv[..., 2] > 150)
+    m = np.zeros((h, w), np.uint8)
+    m[y0:y1, x0:x1] = ((light | duck)[y0:y1, x0:x1]).astype(np.uint8)
+    for cx0, cy0, cx1, cy1 in cuts:
+        m[int(cy0 * h):int(cy1 * h), int(cx0 * w):int(cx1 * w)] = 0
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+    n, lab, stats, _ = cv2.connectedComponentsWithStats(m)
+    if n > 1:
+        m = (lab == 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))).astype(np.uint8)
+    m = cv2.dilate(m, np.ones((9, 9), np.uint8))  # take the brown outline along
+    return np.where(binary_fill_holes(m > 0), 255, 0).astype(np.uint8)
 
 
 def foreground(img):
@@ -64,6 +92,13 @@ def main():
         if img is None:
             sys.exit(f"cannot read {src}")
         h, w = img.shape[:2]
+        if f in FRONT:
+            a = cv2.GaussianBlur(front_object(img, *FRONT[f]), (3, 3), 0)
+            rgba = cv2.cvtColor(img, cv2.COLOR_BGR2BGRA)
+            rgba[..., 3] = a
+            cv2.imwrite(str(out / f"{f}-front.png"), rgba)
+            print(f"{f}: object in front -> {out / f'{f}-front.png'}")
+            continue
         grab = foreground(img)
         a = grab.copy()
         for kind, x0, y0, x1, y1 in FIXES.get(f, []):

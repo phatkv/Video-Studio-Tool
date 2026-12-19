@@ -5,7 +5,8 @@ newborn-cry-twice.mp3, newborn-cry-once.mp3
   from "Crying newborn baby.ogg" by the_yura, Wikimedia Commons, CC0 (no credit needed)
   https://commons.wikimedia.org/wiki/File:Crying_newborn_baby.ogg
 
-baby-ooh.mp3, baby-aah.mp3, baby-aah-ooh.mp3, baby-mmm.mp3
+baby-ooh.mp3, baby-aah.mp3, baby-aah-ooh.mp3, baby-mmm.mp3,
+baby-ba-ba-ba.mp3, baby-ba-ba.mp3, baby-ah-ba.mp3, baby-ga-ga.mp3, baby-ga-ga-2.mp3, baby-ma-ma-ma.mp3, baby-ma-ma-ma-ma.mp3
   from "Baby 5 months old gabbling laughing practising voice.ogg" by stephan, Wikimedia Commons, public domain (no credit needed)
   https://commons.wikimedia.org/wiki/File:Baby_5_months_old_gabbling_laughing_practising_voice.ogg
 

@@ -42,7 +42,7 @@ const studioText = src.filter(l => !/^\s*[#@]/.test(l)).join('\n').replace(/\n{3
 const ARTDIR = join(import.meta.dirname, 'art');
 const artFile = (kind, f) => [join(ARTDIR, name, kind, `${f}.png`), join(ARTDIR, 'shared', kind, `${f}.png`)].find(existsSync);
 const ages = {};
-const chapters = []; let section = -1; const sectionOfLine = []; const bgOfLine = []; const aimOfLine = []; const poseOfLine = []; let bg = ''; let aim = null; let poses = {};
+const chapters = []; let section = -1; const sectionOfLine = []; const bgOfLine = []; const aimOfLine = []; const lookOfLine = []; const poseOfLine = []; let bg = ''; let aim = null; let look = null; let poses = {};
 for (const l of src) {
   const h = l.match(/^#\s*[^—]*—\s*([^(|]+)/);
   if (h) { section++; chapters.push(h[1].trim()); poses = {}; continue; }
@@ -53,6 +53,10 @@ for (const l of src) {
   // "@aim .58,.16": the next line's speaker points at that spot of the picture (0..1 of width, height), e.g. the sun
   const m = l.match(/^\s*@aim\s+([\d.]+)\s*,\s*([\d.]+)/);
   if (m) { aim = { x: +m[1], y: +m[2] }; continue; }
+  // "@look .58,.5" (optional ",1.8" zoom): the camera frames that spot for the next line, what the line talks about
+  // (the duck in the tub), instead of the speaker.
+  const lk = l.match(/^\s*@look\s+([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?/);
+  if (lk) { look = { x: +lk[1], y: +lk[2], ...(lk[3] ? { z: +lk[3] } : {}) }; continue; }
   // rot=<degrees> sets how flat a lying figure lies (90 flat, less to follow a bed seen at a slant).
   // "@pose Mia lie at=.7 dy=-.24 sc=.8 face=1": Mia keeps that act (and place, size, facing) on every line until "@pose Mia -" or the
   // next section, also while others talk; e.g. lying in bed through the bedtime story. Act "." moves someone, keeping their acts.
@@ -63,7 +67,7 @@ for (const l of src) {
     else poses[ps[1]] = { act: ps[2], ...Object.fromEntries([...ps[3].matchAll(/(\w+)=(-?[\d.]+)/g)].map(q => [q[1], +q[2]])) };
     continue;
   }
-  if (/^[A-Z][\w ]{0,23}?\s*:/.test(l.trim()) && !/^(Characters?|Title|Setting)\s*:/i.test(l.trim())) { sectionOfLine.push(section); bgOfLine.push(bg); aimOfLine.push(aim); aim = null; poseOfLine.push(poses); }
+  if (/^[A-Z][\w ]{0,23}?\s*:/.test(l.trim()) && !/^(Characters?|Title|Setting)\s*:/i.test(l.trim())) { sectionOfLine.push(section); bgOfLine.push(bg); aimOfLine.push(aim); aim = null; lookOfLine.push(look); look = null; poseOfLine.push(poses); }
 }
 const manifest = JSON.parse(readFileSync(join(VOICES, 'manifest.json'), 'utf8'));
 if (manifest.length !== sectionOfLine.length) throw new Error(`voices are stale: ${manifest.length} read, ${sectionOfLine.length} in the script (run synth-cartoon-voices.py)`);
@@ -114,19 +118,23 @@ try {
   const sceneBg = built.map((_, i) => { const k = spoken.findIndex(s => s.i >= i); return bgIds[bgOfLine[k < 0 ? spoken.length - 1 : k]] || ''; });
   // Foreground layers (art/<name>/fg/<bg>.png, make-foreground-layer.py): the table and what stands on it, drawn over
   // the family so they sit behind it.
-  const fgIds = {};
+  // art/<name>/fg/<bg>-front.png: one object someone is IN (a bathtub), drawn over the cast without seating anyone at it.
+  const fgIds = {}, frontIds = [];
   for (const f of Object.keys(bgIds)) {
-    const fp = artFile('fg', f);
+    const front = artFile('fg', `${f}-front`), fp = front || artFile('fg', f);
     if (!fp) continue;
+    if (front) frontIds.push(bgIds[f]);
     const b64 = readFileSync(fp).toString('base64');
     fgIds[bgIds[f]] = await st.ev(`(async()=>{const a=window.__app,f=new File([Uint8Array.from(atob('${b64}'),c=>c.charCodeAt(0))],'fg-${f}.png',{type:'image/png'});return await a.loadVisual(f)})()`);
   }
-  const painted = await st.ev(`(()=>{const a=window.__app,ids=${JSON.stringify(sceneBg)},fg=${JSON.stringify(fgIds)};let n=0;
-    a.P.scenes.forEach((s,i)=>{if(s.bg.type==='stick'&&ids[i]){s.bg.place='media';s.bg.bgMedia=ids[i];if(fg[ids[i]])s.bg.bgFg=fg[ids[i]];n++}});return n})()`);
+  const painted = await st.ev(`(()=>{const a=window.__app,ids=${JSON.stringify(sceneBg)},fg=${JSON.stringify(fgIds)},fr=${JSON.stringify(frontIds)};let n=0;
+    a.P.scenes.forEach((s,i)=>{if(s.bg.type==='stick'&&ids[i]){s.bg.place='media';s.bg.bgMedia=ids[i];if(fg[ids[i]]){s.bg.bgFg=fg[ids[i]];if(fr.includes(ids[i]))s.bg.bgFgFront=1}n++}});return n})()`);
   console.log(`${Object.keys(bgIds).length} painted backgrounds (${Object.keys(fgIds).length} with a foreground) on ${painted} scenes`);
   const aims = spoken.map((s, k) => aimOfLine[k] && { i: s.i, ...aimOfLine[k] }).filter(Boolean);
-  const aimed = await st.ev(`(()=>{const a=window.__app;let n=0;for(const q of ${JSON.stringify(aims)}){const s=a.P.scenes[q.i],c=(s.bg.cast||[]).find(c=>c.id===s.bg.who);if(c){c.aim={x:q.x,y:q.y};c.act='point';s.bg.shot='wide'/* a close-up put the arm through whoever stood in the way */;n++}}return n})()`);
+  const aimed = await st.ev(`(()=>{const a=window.__app;let n=0;for(const q of ${JSON.stringify(aims)}){const s=a.P.scenes[q.i],c=(s.bg.cast||[]).find(c=>c.id===s.bg.who);if(c){c.aim={x:q.x,y:q.y};c.act='point';n++}}return n})()`);
   console.log(`${aimed}/${aims.length} pointing lines aimed`);
+  const looks = spoken.map((s, k) => lookOfLine[k] && { i: s.i, ...lookOfLine[k] }).filter(Boolean);
+  if (looks.length) await st.ev(`(()=>{const a=window.__app;for(const q of ${JSON.stringify(looks)})a.P.scenes[q.i].bg.camAt={x:q.x,y:q.y,...(q.z?{z:q.z}:{})};return 1})()`);
   const held = built.map((_, i) => { const k = spoken.findIndex(q => q.i >= i); return poseOfLine[k < 0 ? spoken.length - 1 : k]; });
   // dy, sc and rot are tuned to the painted picture (a crib, a bed at a slant); without it the studio draws its own room,
   // where they would leave a lying baby floating in mid-air, so only the act, place across and facing are kept, and someone lying down goes onto the studio's own bed

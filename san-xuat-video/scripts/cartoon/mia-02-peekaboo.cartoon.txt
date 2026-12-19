@@ -4,42 +4,62 @@ Title: Peekaboo!
 Setting: living room
 @age Mia baby
 @bg bg-living-playmat
-@pose Mia sit at=.5
-@pose John lie at=.78
+@pose Mia sit at=.53
+@pose Mom . at=.38
+@pose Dad . at=.77
+@pose John lie at=.89
 Dad: Where is Mia? Where is she?
 Dad: Peekaboo! [surprise]
+@sfx baby-ba-ba-ba
 Mia: Ba-ba-ba! [laugh]
 Mom: Ba-ba? She is talking!
 Dad: Again! Peekaboo!
+@sfx baby-ba-ba
 Mia: Ba! Ba! [laugh]
 
 # Cảnh 2 — A red ball (Phòng khách, thảm chơi) | Mẹ lăn quả bóng đỏ trên thảm, Mia bò theo quả bóng, John muốn chơi cùng.
 Setting: living room
 @bg bg-living-playmat
+@pose Mom . at=.5
+@pose Dad . at=.78
+@pose John . at=.9 face=-1
+@aim .28,.75
 Mom: Look, Mia. This is a ball. A red ball.
 Mom: Roll, roll, roll!
+@sfx baby-ah-ba
 Mia: Ah! Ba! [crawl]
+@pose John run at=.37 face=-1
 Dad: John wants the ball too.
-(John runs to the ball)
+@pose John auto at=.37 face=-1
+@sfx dog-woof-twice
+John: Woof!
+@sfx baby-ga-ga
 Mia: Ga-ga! [crawl]
 
-# Cảnh 3 — Splash, splash! (Phòng tắm, chậu tắm em bé) | Mia ngồi trong chậu tắm em bé đầy bọt, có con vịt cao su vàng.
+# Cảnh 3 — Splash, splash! (Phòng tắm, chậu tắm em bé) | Mia ngồi trong chậu tắm em bé đầy bọt, có con vịt cao su vàng. Mẹ đứng sát chậu, cúi xuống tắm cho Mia.
 Setting: bathroom
 @bg bg-bathroom-babybath
-@pose Mia sit at=.55 dy=-.12 sc=.85
+@pose Mia sit at=.5 dy=-.33 sc=.8
+@pose Mom wash at=.33 dy=-.2 face=1
+@pose Dad . at=.85
 Mom: Bath time! Warm water.
+@look .58,.5,1.9
 Mom: Look, a duck. Quack, quack!
+@sfx baby-ga-ga-2
 Mia: Ga! Ga!
 Dad: Splash, splash! [laugh]
+@sfx baby-aah
 Mia: Aah! [cheer]
 
 # Cảnh 4 — Ma-ma-ma (Phòng em bé, ban đêm) | Mia nằm trong cũi, mẹ hát ru. Mia bập bẹ "ma-ma", mẹ mừng rỡ.
 Setting: bedtime
 @bg bg-nursery-night
-@pose Mia lie at=.9 dy=-.25 sc=.7 face=-1 rot=90
-@pose Mom . at=.55
+@pose Mia lie at=.76 dy=-.3 sc=.55 face=-1 rot=90
+@pose Mom . at=.5
 Mom: Sleepy time, little Mia.
+@sfx baby-ma-ma-ma
 Mia: Ma-ma-ma.
 Mom: Ma-ma? Did you say Mama? [surprise]
+@sfx baby-ma-ma-ma-ma
 Mia: Ma-ma-ma-ma.
 Mom: Almost! Goodnight, sweetie.
