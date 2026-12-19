@@ -30,11 +30,11 @@ Tập 9 là tập "nhìn lại". Mia xem album ảnh và kể lại các tập t
 
 ## 2. Nhân vật
 
-**Không cần tạo ảnh nhân vật.** Studio tự vẽ nhân vật từ cài đặt trong `build-cartoon-video.mjs` (`LOOKS`). Nhờ vậy nhân vật giống hệt nhau ở mọi tập, và cử động, nói, nhép môi được. Tuổi của Mia đổi theo tập bằng dòng `@age Mia baby | toddler | kid` trong kịch bản.
+**Không cần tạo ảnh nhân vật.** Studio tự vẽ nhân vật từ cài đặt trong `build-cartoon-video.mjs` (`LOOKS`). Nhờ vậy nhân vật giống hệt nhau ở mọi tập, và cử động, nói, nhép môi được. Tuổi của Mia đổi theo tập bằng dòng `@age Mia newborn | baby | toddler | kid` trong kịch bản (`newborn`: em bé sơ sinh quấn khăn, dùng ở tập 1).
 
 | Nhân vật | Vai | Xuất hiện | Dáng cố định (studio) | Giọng đọc |
 |---|---|---|---|---|
-| **Mia** | Nhân vật chính | Mọi tập | Nơ hồng, áo hồng, quần xanh. Khi `baby`: tóc một nhúm, người mũm mĩm. Khi `toddler`/`kid`: tóc hai bím | en-US-AnaNeural (giọng bé gái) |
+| **Mia** | Nhân vật chính | Mọi tập | Nơ hồng, áo hồng, quần xanh. Khi `newborn`: quấn khăn sơ sinh trắng sọc hồng xanh, không thấy tay chân. Khi `baby`: tóc một nhúm, người mũm mĩm. Khi `toddler`/`kid`: tóc hai bím | en-US-AnaNeural (giọng bé gái) |
 | **Mom** | Mẹ | Mọi tập | Tóc dài nâu, cài hoa, áo tím | en-US-JennyNeural |
 | **Dad** | Bố | Mọi tập | Tóc ngắn, đeo kính, áo xanh da trời | en-US-GuyNeural |
 | **John** | Cún con của nhà | Mọi tập | Cún kem đốm nâu, vòng cổ xanh, thẻ vàng. Không nói | — |
@@ -84,7 +84,11 @@ Trong kịch bản chỉ cần ghi `@bg <tên>`. Khi dựng, script tìm ảnh t
 
 ## 5. Câu style chung (dán vào đầu mọi prompt ảnh nền)
 
-> Cute kawaii 2D cartoon background for a preschool animation, soft pastel colors, clean rounded vector shapes with soft warm-brown outlines, gentle flat shading with light gradients, bright and cozy, straight-on eye-level view like a theatre stage, 16:9. No people, no characters, no text, no letters, no logos, no watermark. Keep the lower middle of the picture as open, empty floor where characters will stand; put furniture and details at the sides and in the back.
+> Cute kawaii 2D cartoon background for a preschool animation, soft pastel colors, clean rounded vector shapes with soft warm-brown outlines, gentle flat shading with light gradients, bright and cozy, straight-on eye-level view like a theatre stage, 16:9. No people, no characters, no babies, no animals, no text, no letters, no logos, no watermark. Keep the lower middle of the picture as open, empty floor where characters will stand; put furniture and details at the sides and in the back.
+
+Rồi dán tiếp câu giữ nét (công cụ tạo ảnh hay tự vẽ thành kiểu 3D bóng bẩy, khác hẳn nhân vật phẳng của studio):
+
+> Match the drawing style of the reference image exactly: hand-drawn 2D storybook illustration with visible warm-brown outlines around every object, flat color fills, simple soft shading. NOT 3D, NOT a render, no realistic lighting, no glossy reflections, no depth of field.
 
 Mẹo để các ảnh đồng bộ:
 - Gắn `shared/bg/bg-bedroom-morning.png` làm **ảnh tham chiếu style** khi tạo mọi ảnh mới. Cả series cùng một nét vẽ với Mia's Busy Day.
@@ -95,18 +99,38 @@ Mẹo để các ảnh đồng bộ:
 
 ## 6. ✅ Danh sách ảnh cần tạo (tick khi xong)
 
-**🖼️ Dùng chung — đã có, 15 ảnh** (trong `scripts/cartoon/art/shared/bg/`)
+### 🎬 Làm trước cho tập 1 "Hello, Baby Mia!": 3 ảnh nền bắt buộc, 2 ảnh đồ vật nên có
+
+Cả 3 ảnh đã có và đã dùng trong video tập 1.
+
+| # | Ảnh | Lưu vào | Cảnh trong tập 1 | Prompt |
+|---|---|---|---|---|
+| 1 | ✅ bg-hospital-room.png (đã tạo lại đúng nét) | `scripts/cartoon/art/mia-01-hello-baby/bg/` | Cảnh 1: Mia chào đời, mẹ bế | Ngay dưới bảng này |
+| 2 | ✅ bg-nursery-day.png | `scripts/cartoon/art/shared/bg/` | Cảnh 2–3: về nhà, gặp John, bú bình | — (đã có) |
+| 3 | ✅ bg-nursery-night.png | `scripts/cartoon/art/shared/bg/` | Cảnh 4: chúc ngủ ngon | — (đã có) |
+
+Nên có (cho thumbnail, thẻ cuối phim, bài đăng; video không cần):
+
+| # | Ảnh | Lưu vào | Prompt |
+|---|---|---|---|
+| 4 | 🟡 <mark>prop-baby-bottle.png</mark> | `scripts/cartoon/art/shared/props/` | Mục 7, "Đồ vật của tập 1" |
+| 5 | 🟡 <mark>prop-welcome-balloons.png</mark> | `scripts/cartoon/art/mia-01-hello-baby/props/` | Mục 7, "Đồ vật của tập 1" |
+
+**Ảnh nền luôn là căn phòng trống.** Mia, bố mẹ, John và em bé do studio vẽ đè lên ảnh nền. Nếu ảnh tạo ra lỡ có người, em bé hay con vật (kể cả nằm trong nôi, trên giường), hãy tạo lại. Không vẽ Mia bằng công cụ tạo ảnh: thumbnail lấy khung hình từ video nên Mia luôn giống nhân vật trong phim.
+
+Không cần làm cho tập 1: bình sữa và khăn quấn trong video (studio tự vẽ), ổ của John (đã có trong ảnh `bg-nursery-day`), các ảnh nền `bg-bedroom-*`, `bg-kitchen-*` (tập 1 không dùng).
+
+**🖼️ Dùng chung — đã có, 17 ảnh** (trong `scripts/cartoon/art/shared/bg/`)
 
 - [x] bg-bedroom-morning · bg-bedroom-morning-made · bg-bedroom-wardrobe · bg-bedroom-messy · bg-bedroom-tidy · bg-bedroom-night
 - [x] bg-bathroom-sink · bg-bathroom-bath
 - [x] bg-kitchen-breakfast · bg-kitchen-cooking · bg-kitchen-dinner
 - [x] bg-living-morning · bg-living-evening
 - [x] bg-park-pond · bg-park-swing
+- [x] bg-nursery-day · bg-nursery-night
 
-**🖼️ Dùng chung — cần tạo, 7 ảnh**, lưu vào `scripts/cartoon/art/shared/bg/`
+**🖼️ Dùng chung — cần tạo, 5 ảnh**, lưu vào `scripts/cartoon/art/shared/bg/`
 
-- [ ] <mark>bg-nursery-day.png</mark> (tập 1, 2, 3, 9)
-- [ ] <mark>bg-nursery-night.png</mark> (tập 1, 2, 3)
 - [ ] <mark>bg-living-playmat.png</mark> (tập 2, 4)
 - [ ] <mark>bg-kitchen-highchair.png</mark> (tập 3, 4)
 - [ ] <mark>bg-living-party.png</mark> (tập 3, 9)
@@ -115,7 +139,7 @@ Mẹo để các ảnh đồng bộ:
 
 **🖼️ Riêng từng tập — cần tạo, 5 ảnh**
 
-- [ ] <mark>bg-hospital-room.png</mark> → `art/mia-01-hello-baby/bg/`
+- [x] bg-hospital-room.png → `art/mia-01-hello-baby/bg/`
 - [ ] <mark>bg-bathroom-babybath.png</mark> → `art/mia-02-peekaboo/bg/`
 - [ ] <mark>bg-market-fruit.png</mark> → `art/mia-06-i-want-apple/bg/`
 - [ ] <mark>bg-farm-yard.png</mark> → `art/mia-07-whats-that/bg/`
@@ -133,11 +157,9 @@ Một số ảnh có ghi vị trí đồ vật theo phần trăm khung hình (v�
 
 | Tên file | Prompt | Dùng ở |
 |---|---|---|
-| 🖼️ <mark>**bg-nursery-day**</mark> | A baby's nursery in soft daylight, mint and cream walls with tiny stars. **A white baby crib on the right third of the picture (from about 62% to 98% of the width), seen from the long side, with a LOW front rail that only reaches the mattress, so a baby lying on the mattress is fully visible; mattress top at about 60% of the picture height, a small white pillow at the LEFT end of the crib and a mint blanket.** A colorful hanging mobile with stars and moons above the crib. A rocking chair and a changing table on the left, a shelf with soft toys. A big white-framed window with pink curtains in the back. **John's dog bed** (a round blue dog bed with a white paw print) on the floor in the lower left. Open wooden floor in the middle. | 1, 2, 3, 9 |
-| 🖼️ <mark>**bg-nursery-night**</mark> | **The exact same nursery and the same layout** at night: dark blue window with a crescent moon and stars, the **yellow crescent-moon night lamp** glowing on a nightstand, soft warm light, the mobile above the crib, everything calm and sleepy. | 1, 2, 3 |
-| 🖼️ <mark>**bg-living-playmat**</mark> | The family living room in the morning (same blue sofa, same wooden floor and window as the rest of the house). **A big soft round play mat with colorful puzzle tiles in the middle of the floor**, a **red ball**, **wooden toy blocks** and a stacking-ring toy on the mat. The sofa at the back, a low toy basket on the right, **John's dog bed** on the right side. | 2, 4 |
-| 🖼️ <mark>**bg-kitchen-highchair**</mark> | The same sunny family kitchen as the breakfast scene (stove, window, fridge with drawings). **A white baby high chair in the exact center of the picture, seat at about 55% of the picture height, with a small tray in front holding a peeled banana and a sippy cup.** The dining table pushed to the left side. | 3, 4 |
-| 🖼️ <mark>**bg-living-party**</mark> | The family living room decorated for a child's birthday party: **red, blue and yellow balloons**, colorful paper bunting across the wall, a "happy" garland made only of shapes (no letters), confetti. **A small low round table on the front RIGHT (from about 65% to 92% of the width) with a pink birthday cake and wrapped presents.** Open floor in the middle and on the left for the family to stand. | 3, 9 |
+| 🖼️ <mark>**bg-living-playmat**</mark> | The family living room in the morning (same blue sofa, same wooden floor and window as the rest of the house). **A big soft round play mat with colorful puzzle tiles in the middle of the floor**, a **red ball**, **wooden toy blocks** and a stacking-ring toy on the mat. The sofa at the back, a low toy basket on the right, an empty round blue dog bed on the right side. **The room is completely empty: no people, no babies, no animals, nobody in the bed or crib.** | 2, 4 |
+| 🖼️ <mark>**bg-kitchen-highchair**</mark> | The same sunny family kitchen as the breakfast scene (stove, window, fridge with drawings). **An empty white high chair in the exact center of the picture, seat at about 55% of the picture height, with a small tray in front holding a peeled banana and a sippy cup.** The dining table pushed to the left side. **The room is completely empty: no people, no babies, no animals, nobody in the bed or crib.** | 3, 4 |
+| 🖼️ <mark>**bg-living-party**</mark> | The family living room decorated for a child's birthday party: **red, blue and yellow balloons**, colorful paper bunting across the wall, a "happy" garland made only of shapes (no letters), confetti. **A small low round table on the front RIGHT (from about 65% to 92% of the width) with a pink birthday cake and wrapped presents.** Open floor in the middle and on the left. **The room is completely empty: no people, no babies, no animals, nobody in the bed or crib.** | 3, 9 |
 | 🖼️ <mark>**bg-preschool-classroom**</mark> | A bright, friendly preschool classroom: small colorful tables and chairs at the sides, a big board with simple drawings of shapes and a sun (no letters), cubbies with tiny backpacks, a reading corner with cushions and books, a big window with green trees outside. Open floor in the middle. | 8 + tập ở trường |
 | 🖼️ <mark>**bg-preschool-playground**</mark> | The preschool playground on a sunny day: a small slide on the left, a **sandbox with a red bucket and a blue shovel** in the front right, a little climbing frame, a low colorful fence, trees, white clouds. Open ground in the middle. | 8 + tập ở trường |
 
@@ -145,19 +167,36 @@ Một số ảnh có ghi vị trí đồ vật theo phần trăm khung hình (v�
 
 | Tên file | Prompt | Tập |
 |---|---|---|
-| 🖼️ <mark>**bg-hospital-room**</mark> | A calm, cheerful maternity room in a hospital, soft pastel blue and white, morning sun through a window with light curtains, a vase of flowers and a "welcome baby" balloon (shapes only, no letters) on a side table. **A clear baby bassinet on a stand on the right third (about 70% to 98% of the width), low sides so the baby lying inside is fully visible, mattress top at about 60% of the picture height, a tiny pink blanket, the head end on the LEFT.** Open floor in the middle and left. | 1 |
-| 🖼️ <mark>**bg-bathroom-babybath**</mark> | The family's bright aqua bathroom (same tiles and round mirror as the other bathroom pictures). **A small white baby bathtub on a low stand in the center, full of soft white bubbles, with a yellow rubber duck floating**; a fluffy towel with little bear ears on a hook, a bottle of baby shampoo. | 2 |
+| 🖼️ <mark>**bg-bathroom-babybath**</mark> | The family's bright aqua bathroom (same tiles and round mirror as the other bathroom pictures). **A small white bathtub on a low stand in the center, full of soft white bubbles, with a yellow rubber duck floating, nobody in it**; a fluffy towel with little bear ears on a hook, a bottle of shampoo. **The room is completely empty: no people, no babies, no animals, nobody in the bed or crib.** | 2 |
 | 🖼️ <mark>**bg-market-fruit**</mark> | A cheerful outdoor fruit market in the morning, wooden stalls with striped awnings. **Front left stall: red and green apples (around 25% of the width). Middle stall: a pile of yellow bananas (around 50%). Right stall: oranges and purple grapes (around 75%).** Fruit at about 55% of the picture height, baskets, a little paper bag, open street in the middle. | 6 |
 | 🖼️ <mark>**bg-farm-yard**</mark> | Grandma's small countryside farm on a sunny day: **a friendly black-and-white cow behind a wooden fence on the left (around 20% of the width)**, **a pink pig in a little pen on the right (around 80%)**, a red barn in the back, green hills, a farmhouse porch, sunflowers, a dirt path across the middle. | 7 |
 | 🖼️ <mark>**bg-farm-henhouse**</mark> | Inside the farm yard next to a cute wooden henhouse: a **straw nest with brown eggs**, a **mother hen**, **five fluffy yellow chicks** on the ground, a small water dish, scattered grain, the red barn in the background. | 7 |
 
 ---
 
+### Đồ vật của tập 1 (ảnh PNG nền trong suốt)
+
+Studio đã tự vẽ **bình sữa** (khi `@pose Mom feed`) và **khăn quấn sơ sinh** (khi `@age Mia newborn`), cùng nét vẽ với nhân vật, nên video không cần ảnh đồ vật. Các ảnh dưới đây dùng cho thumbnail, thẻ cuối phim, bài đăng cộng đồng hay sticker, hoặc khi bạn muốn bản vẽ tay đẹp hơn để thay vào sau.
+
+**Câu style cho đồ vật** (dán vào đầu mỗi prompt bên dưới):
+> Cute 2D cartoon object in the same style as a children's picture book: soft pastel colours, clean dark-brown outline, gentle soft shading, a single object centred, isolated on a fully transparent background, no people, no babies, no hands, no animals, no text, no letters, no ground shadow, square 1024x1024.
+
+| Ảnh | Prompt (ghép sau câu style đồ vật) | Dùng ở |
+|---|---|---|
+| 🟡 🍼 <mark>**prop-baby-bottle**</mark> (nên có cho tập 1) | A feeding bottle on its own, lying at a slight angle: clear plastic body two-thirds full of white milk, a pink screw collar, a soft beige silicone teat, three small measuring lines on the side. | Cảnh bú sữa, thumbnail |
+| 🛏️ <mark>**prop-bassinet**</mark> | A clear newborn bassinet on a white rolling stand, seen from the long side, low sides, a small pink blanket folded inside. | Trang trí, thumbnail |
+| 🎀 <mark>**prop-pacifier**</mark> | A pacifier on its own, with a pink heart-shaped shield and a white ring handle. | Sticker, bài đăng |
+| 🧸 <mark>**prop-rattle**</mark> | A rattle on its own: a round yellow head with small stars and a mint handle. | Sticker, tập 2 |
+| 🟡 🎈 <mark>**prop-welcome-balloons**</mark> (nên có cho tập 1) | A bunch of three balloons, pink, mint and pale yellow, one of them heart-shaped, curly white ribbons, no letters. | Thumbnail tập 1 |
+| 🐶 <mark>**prop-john-dog-bed**</mark> | A round blue dog bed with a soft white rim and a white paw print on the front. | Sticker, trang trí |
+
+Lưu ảnh vào `scripts/cartoon/art/shared/props/` (đồ dùng lại nhiều tập) hoặc `scripts/cartoon/art/mia-01-hello-baby/props/` (chỉ tập 1). Ảnh tạo ra thường có nền trắng: xoá nền bằng công cụ xoá nền bạn quen dùng trước khi dùng.
+
 ## 8. Từng tập: cảnh nào dùng ảnh nào
 
 | Tập | Cảnh → ảnh nền | Dùng lại | Mới |
 |---|---|---|---|
-| 1 Hello, Baby Mia! | Bệnh viện → hospital-room · Về nhà, bú sữa → nursery-day · Ngủ → nursery-night | — | 3 |
+| 1 Hello, Baby Mia! | Bệnh viện (mẹ bế bé) → hospital-room · Về nhà, bú bình (`@pose Mom feed`) → nursery-day · Ngủ → nursery-night | — | 3 |
 | 2 Peekaboo! | Ú òa, bóng đỏ → living-playmat · Tắm → bathroom-babybath · Ru ngủ → nursery-night | nursery-night | 2 |
 | 3 Mia's First Word | Sáng sinh nhật → kitchen-highchair · Tiệc → living-party · Tối → nursery-night | nursery-night | 2 |
 | 4 More, Please! | Ăn sáng → kitchen-highchair · Xếp khối → living-playmat · Bố đi làm → living-morning | cả 3 | 0 |
@@ -188,6 +227,10 @@ node scripts/cartoon/build-cartoon-video.mjs scripts/cartoon/mia-01-hello-baby.c
 ```
 
 Cảnh nào có bàn che người ngồi sau, ví dụ cảnh ăn tối: tạo lớp cận cảnh bằng `python3 scripts/cartoon/make-foreground-layer.py shared <tên-ảnh>`.
+
+**Tiếng thật thay giọng máy:** đặt `@sfx <tên>` ngay trước một câu thoại, câu đó sẽ là tiếng thật thay vì giọng đọc (khóc, ê a, chó sủa). Phụ đề vẫn hiện chữ của câu. File ở `scripts/cartoon/art/shared/sfx/` (hoặc `art/<tập>/sfx/`): `newborn-cry-twice`, `newborn-cry-once`, `baby-ooh`, `baby-aah`, `baby-aah-ooh`, `baby-mmm`, `dog-woof-twice`. Nguồn và giấy phép ở `SOURCES.txt`. Riêng tiếng chó sủa cần ghi nguồn, và mô tả YouTube tự thêm dòng đó.
+
+**Người trên ảnh nền:** mọi nhân vật được vẽ bằng 80% cỡ mặc định của studio để cân với nôi, giường, cửa. Muốn khác thì ghi `sc=` trong `@pose`.
 
 ---
 

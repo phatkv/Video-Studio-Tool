@@ -10,3 +10,6 @@ san-xuat-video/build/
 san-xuat-video/youtobe videos/**/*.mp4
 san-xuat-video/youtobe videos/**/*.mov
 __pycache__/
+
+# downloaded originals of the cut sound clips (re-downloadable, links in SOURCES.txt)
+san-xuat-video/scripts/cartoon/art/shared/sfx/source/

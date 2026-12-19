@@ -37,13 +37,15 @@ function stCrawlFit(ctx,x0,gy,FH,ch,p){const AG=stAgeOf(ch),H=FH*AG.k,J=stJoints
  ctx.translate(0,gy-low-H*.035);ctx.translate(hx,hy);ctx.rotate(R);ctx.translate(-hx,-hy)}
 /* map what stCharacter returned (drawn under the extra turn M1 on top of the cast's frame M0) back into the cast's frame */
 function stUnturn(r,M0,M1){if(!r)return;const T=M0.inverse().multiply(M1);if(T.isIdentity)return;const mp=q=>{const o=T.transformPoint({x:q[0],y:q[1]});return[o.x,o.y]};
- if(r.head)r.head=mp(r.head);if(r.hold)for(const k of['shL','shR','eL','hL','eR','hR'])r.hold[k]=mp(r.hold[k])}
+ /* sizes shrink with the figure too: a popping-in carrier's hands were drawn full size at its feet before it appeared (user: "chưa start video đã thấy có 2 bàn tay") */
+ const k=Math.sqrt(Math.abs(T.a*T.d-T.b*T.c));if(r.r)r.r*=k;
+ if(r.head)r.head=mp(r.head);if(r.hold){for(const q of['shL','shR','eL','hL','eR','hR'])r.hold[q]=mp(r.hold[q]);r.hold.lw*=k}}
 /* who carries whom: everyone whose act is 'carry' picks up a baby or toddler, the one named in the line first, else the nearest.
    Map childIndex -> {by: carrier index, d: the side of the carrier the child sits on}. */
 function stCarryPlan(cast,xs,txt){const out=new Map(),chOf=c=>P.chars.find(z=>z.id===c.id)||{},small=c=>{const ch=chOf(c);return !ch.species&&['baby','toddler'].includes(ch.age)};
- cast.forEach((c,i)=>{if(c.act!=='carry')return;let j=-1,bd=1e9;cast.forEach((o,k)=>{if(k===i||!small(o)||out.has(k))return;const nm=(chOf(o).name||'').trim(),
+ cast.forEach((c,i)=>{if(c.act!=='carry'&&c.act!=='feed')return;/* 'feed': carrying a newborn and giving it the bottle */let j=-1,bd=1e9;cast.forEach((o,k)=>{if(k===i||!small(o)||out.has(k))return;const nm=(chOf(o).name||'').trim(),
    named=nm&&new RegExp('(?<!\\p{L})'+nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?!\\p{L})','iu').test(txt||''),dd=Math.abs(xs[k]-xs[i])-(named?1e6:0);if(dd<bd){bd=dd;j=k}});
-  if(j>=0){const d=Math.sign(xs[j]-xs[i])||1;out.set(j,{by:i,d});xs[j]=xs[i]+d}});return out}
+  if(j>=0){const d=Math.sign(xs[j]-xs[i])||1;out.set(j,{by:i,d,cradle:!!chOf(cast[j]).wrap,feed:!!chOf(cast[j]).wrap&&(c.act==='feed'||ST_FEED_RX.test(txt||''))});xs[j]=xs[i]+d}});return out}
 /* the carrier faces us: the arm on the child's side d holds it up (its hips sit on that hand), the other arm crosses in front */
 const stNearArm=d=>d>0?'L':'R',stHoldArm=d=>d>0?'R':'L';
 function stCarrySeat(hold,d,FH,ch,p){const h=hold['h'+stHoldArm(d)],m=[h[0]-d*hold.lw*.2,h[1]-hold.lw*.2],
@@ -72,3 +74,52 @@ function stTableRest(p,x0,gy,FH,ch,edgeY,act){const rest={...p,armL:[-10,42],arm
 /* the resting forearms and hands again, over the table layer */
 function stTableArms(x,hold,sides,edgeAt){const lw=hold.lw,ol=stShade(hold.skin,.72);x.save();x.lineCap='round';x.lineJoin='round';
  for(const s of sides){const e=hold['e'+s],h=hold['h'+s];if(!edgeAt.clear(Math.min(e[0],h[0])-lw,Math.max(e[0],h[0])+lw))continue;const end=stSoftLimb(x,hold['sh'+s],hold['e'+s],hold['h'+s],lw*.86,lw*.64,hold.skin,ol,.5,1);stMitten(x,end.end,end.ang,lw*.8,hold.skin,ol,s==='L'?-1:1,false)}x.restore()}
+/* ---------- a newborn wrapped in a swaddle (ch.wrap, "@age Mia newborn") ----------
+   A soft bundle from the chin down, wide at the tummy and rounded at the feet, in the white hospital blanket with a
+   pink and a blue stripe, its wrap folding across; it covers the little arms and legs, lying in bed or held in arms
+   (user: "em bé lúc bé không có khăn quấn hoặc chân đâu?"). Drawn in the figure's own frame, like the quilt; held in arms it is shorter (len), a bundle the arm wraps round. */
+function stSwaddle(x,cx,r,dn,len=2.25){if(!r||!r.head)return;const R=r.r,top=r.head[1]+R*.62,bot=top+R*len,w=R*.8,ol='#d9c6b3',lw=Math.max(1.5,R*.05);
+ const path=()=>{x.beginPath();x.moveTo(cx-w*.8,top);x.bezierCurveTo(cx-w*1.12,top+R*.6,cx-w*1.02,bot-R*.55,cx-w*.55,bot-R*.08);x.quadraticCurveTo(cx,bot+R*.12,cx+w*.55,bot-R*.08);
+  x.bezierCurveTo(cx+w*1.02,bot-R*.55,cx+w*1.12,top+R*.6,cx+w*.8,top);x.quadraticCurveTo(cx,top+R*.28,cx-w*.8,top);x.closePath()};
+ x.save();x.lineJoin='round';x.lineCap='round';x.fillStyle='#fffaf2';x.strokeStyle=ol;x.lineWidth=lw;path();x.fill();x.stroke();
+ x.save();path();x.clip();for(const[yy,c]of[[.62,'#f6a3b8'],[.72,'#9ccbf2']]){x.fillStyle=c;x.fillRect(cx-w*1.2,top+(bot-top)*yy,w*2.4,R*.13)}
+ /* the wrap: one flap folded across the tummy, with a soft shadow under its edge */
+ x.strokeStyle='rgba(150,120,95,.35)';x.lineWidth=lw*1.2;x.beginPath();x.moveTo(cx+dn*w*.85,top+R*.25);x.quadraticCurveTo(cx-dn*w*.1,top+R*.9,cx-dn*w*.95,top+R*1.55);x.stroke();
+ x.fillStyle='rgba(150,120,95,.08)';x.beginPath();x.moveTo(cx+dn*w*.85,top+R*.25);x.quadraticCurveTo(cx-dn*w*.1,top+R*.9,cx-dn*w*.95,top+R*1.55);x.lineTo(cx-dn*w*1.2,bot);x.lineTo(cx-dn*w*1.2,top);x.closePath();x.fill();x.restore();
+ /* the soft edge tucked up under the chin */
+ x.fillStyle='#fffaf2';x.strokeStyle=ol;x.beginPath();x.ellipse(cx,top+R*.04,w*.86,R*.2,0,0,Math.PI);x.fill();x.stroke();x.restore()}
+/* ---------- cradling a newborn, and grown-ups doting on a baby ----------
+   A swaddled newborn (ch.wrap) is not sat on a hip like a bigger child: the grown-up holds it lying across the
+   forearms, its head in the crook of the elbow on side d, both forearms under it, rocking a little and looking down
+   at it; the others near by lean in, look at the baby and reach out a hand (user: "cử chỉ của bố, mẹ âu yếm bé chưa có,
+   chỉ thấy đứng thôi … bế em bé cũng chưa hợp lý"). */
+const ST_NEWBORN_K=.62; // a newborn is far smaller than its parents: its whole figure, head included, is drawn at this size
+/* where the lying newborn's feet go (its x0 and ground line) so its head rests on the elbow on side d */
+function stCradleSeat(hold,d,FH,ch,p,lieUp){const e=hold['e'+stHoldArm(d)],th=d*74*DEG,AG=stAgeOf(ch),H=FH*AG.k,J=stJoints(0,0,H,p,H*AG.r*1.02,AG.L),L=-J.head[1]*.9,
+ R=H*AG.r,/* the bundle lies ON the forearms: its lower edge (about .8 head radius below its middle line) rests on them */hx=e[0]-d*hold.lw*.2,hy=e[1]-hold.lw*.45-R*.82;return{x0:hx-L*Math.sin(th),gy:hy+L*Math.cos(th)+lieUp,th}}
+/* the forearms stay under the bundle (drawn before it); only the hands come round over its lower edge, so it lies in the
+   arms instead of the arms going through it (user: "tay người mẹ đang đi xuyên qua con") */
+function stCradleHand(x,hold,s){const lw=hold.lw,e=hold['e'+s],h=hold['h'+s];stMitten(x,h,Math.atan2(h[1]-e[1],h[0]-e[0])-(s==='L'?.5:-.5),lw*.8,hold.skin,stShade(hold.skin,.72),s==='L'?-1:1,false)}
+function stCradleArms(x,hold){x.save();for(const s of['L','R'])stCradleHand(x,hold,s);x.restore()}
+/* someone standing near a baby (dir: the side it is on, near: close enough to touch) leans in, tilts the head toward it
+   and reaches out the hand on that side; a calm act only (idle, talk), so waving or pointing still reads */
+function stDote(p,dir,near){p.lean=-dir*5;p.tilt=dir*7;p.eyes=p.eyes==='closed'?'closed':'happy';if(!near)return;const s=dir>0?'R':'L';p['arm'+s]=[dir*42,dir*28]}
+/* feeding: the arm under the head (side d) cradles, the other hand brings a baby bottle to the newborn's mouth */
+const ST_FEED_RX=/\b(milk|bottle|feed|hungry)\b|bú|bình sữa|uống sữa/i;
+/* a baby bottle whose teat touches `to` (the mouth), lying along the line from `from`; returns where the hand goes */
+function stBottle(x,from,to,s){const a=Math.atan2(from[1]-to[1],from[0]-to[0]),L=s*3.4,w=s*1.25;x.save();x.translate(to[0],to[1]);x.rotate(a);x.lineJoin='round';
+ const ol='rgba(90,90,120,.55)',lw=Math.max(1.2,s*.12);x.lineWidth=lw;
+ x.fillStyle='#f3d2a8';x.strokeStyle=ol;x.beginPath();x.ellipse(s*.35,0,s*.42,s*.3,0,0,7);x.fill();x.stroke();           // the teat
+ x.fillStyle='#ff8fb1';x.beginPath();x.roundRect(s*.65,-w*.58,s*.55,w*1.16,s*.12);x.fill();x.stroke();                     // the collar
+ x.fillStyle='rgba(235,245,255,.92)';x.beginPath();x.roundRect(s*1.15,-w/2,L-s*1.15,w,w*.38);x.fill();x.stroke();            // the bottle
+ x.fillStyle='#fffbef';x.beginPath();x.roundRect(s*1.15+(L-s*1.15)*.35,-w/2+lw,(L-s*1.15)*.65-lw,w-lw*2,w*.32);x.fill();      // milk
+ x.strokeStyle='rgba(90,90,120,.35)';for(const k of[.45,.6,.75]){x.beginPath();x.moveTo(s*1.15+(L-s*1.15)*k,-w/2);x.lineTo(s*1.15+(L-s*1.15)*k,-w*.2);x.stroke()}
+ x.restore();return[to[0]+Math.cos(a)*L*.72,to[1]+Math.sin(a)*L*.72]}
+function stFeedArms(x,hold,d,kid){const lw=hold.lw,ol=stShade(hold.skin,.72),s=stHoldArm(d),f=stNearArm(d);if(!kid||!kid.head)return stCradleArms(x,hold);
+ x.save();x.lineCap='round';x.lineJoin='round';stCradleHand(x,hold,s);let end;
+ /* the bottle lies along the line to the free hand, as before; only its teat moved from the cheek onto the mouth,
+    which sits a little toward the face side (away from the body) and low on the head (user: bottle "chưa đặt chuẩn vị trí") */
+ const bs=Math.sign((kid.x0!=null?kid.x0:hold['h'+f][0])-kid.head[0])||1,mouth=[kid.head[0]-bs*kid.r*.16,kid.head[1]+kid.r*.64],
+  /* aimed from a point a little below the hand, so the bottle slopes down from the mouth and its collar stays under the eyes */
+  hand=stBottle(x,[hold['h'+f][0],Math.max(hold['h'+f][1],mouth[1])+kid.r*.5],mouth,lw*.8);
+ end=stSoftLimb(x,hold['sh'+f],hold['e'+f],hand,lw*.86,lw*.64,hold.skin,ol,.5,1);stMitten(x,end.end,end.ang,lw*.8,hold.skin,ol,f==='L'?-1:1,false);x.restore()}

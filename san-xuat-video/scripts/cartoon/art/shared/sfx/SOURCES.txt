@@ -1,0 +1,15 @@
+Real sounds for the cartoons (cut, cleaned and levelled from the originals in source/).
+Used in a script with "@sfx <name>" on the line before a spoken line: that line is heard as this sound instead of a read voice.
+
+newborn-cry-twice.mp3, newborn-cry-once.mp3
+  from "Crying newborn baby.ogg" by the_yura, Wikimedia Commons, CC0 (no credit needed)
+  https://commons.wikimedia.org/wiki/File:Crying_newborn_baby.ogg
+
+baby-ooh.mp3, baby-aah.mp3, baby-aah-ooh.mp3, baby-mmm.mp3
+  from "Baby 5 months old gabbling laughing practising voice.ogg" by stephan, Wikimedia Commons, public domain (no credit needed)
+  https://commons.wikimedia.org/wiki/File:Baby_5_months_old_gabbling_laughing_practising_voice.ogg
+
+dog-woof-twice.mp3
+  from "Barking of a dog.ogg" by Amada44, Wikimedia Commons, CC BY-SA 3.0: CREDIT REQUIRED in the video description:
+  Dog bark: "Barking of a dog" by Amada44, CC BY-SA 3.0, via Wikimedia Commons
+  https://commons.wikimedia.org/wiki/File:Barking_of_a_dog.ogg

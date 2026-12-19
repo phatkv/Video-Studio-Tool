@@ -18,12 +18,13 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "promo_video"))
-from PIL import Image, ImageDraw, ImageFilter  # noqa: E402
+from PIL import Image, ImageDraw  # noqa: E402
 
 from promo_graphics import THEMES, background, font, set_lang  # noqa: E402
 from promo_media import FFMPEG, ROOT, shots  # noqa: E402
 from promo_text import pill, rich_text  # noqa: E402
 import promo_youtube_meta_en as EN  # noqa: E402
+import cartoon_thumbnail  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("youtube_meta", HERE.parent / "make-youtube-meta.py")
 YT = importlib.util.module_from_spec(_spec)
@@ -139,27 +140,11 @@ def _frame(video, t):
 
 
 def thumbnail(name, video, dur):
-    """The whole family from the opening scene (no title, no bubble) below a white title band, the brand pill in the band.
-    The characters stand across the full width, so the title sits above them instead of beside them."""
+    """The episode's own frame (the opening scene, no title, no bubble) under a sticker-style title: cartoon_thumbnail.py."""
     M = META[name]
-    accent = THEMES[M["theme"]][2]
     src = ROOT / "build/cartoon" / name / "thumb-source.png"
     shot = Image.open(src) if src.exists() else _frame(video, dur * M["thumb_at"])
-    shot = shot.convert("RGBA").resize((1280, 720), Image.LANCZOS)
-    pic = shot.resize((1280, 720)).filter(ImageFilter.GaussianBlur(18))  # wall colour behind the band
-    pic.alpha_composite(shot, (0, 120))  # family moved down: heads clear the band, feet run off the bottom
-    band = Image.new("RGBA", (1280, 720), (0, 0, 0, 0))
-    ImageDraw.Draw(band).rounded_rectangle((24, 18, 1256, 236), 44, fill=(255, 255, 255, 236))
-    pic.alpha_composite(band.filter(ImageFilter.GaussianBlur(1.5)))
-    tag = pill(M["pill"], 28, accent)
-    title = rich_text(M["headline"].replace("\n", " "), 104, accent, 1180, "left")
-    sub = rich_text(M["sub"], 36, accent, 520, "left", weight="SemiBold")
-    pic.alpha_composite(tag, (54, 36))
-    pic.alpha_composite(sub, (1280 - 54 - sub.width, 36 + (tag.height - sub.height) // 2))
-    pic.alpha_composite(title, (50, 36 + tag.height + 6))
-    brand = YT._brand(M["theme"]).resize((260, 52), Image.LANCZOS)
-    pic.alpha_composite(brand, (1280 - 260 - 54, 236 - 52 - 30))  # in the band, so the dog at bottom right stays visible
-    return pic.convert("RGB")
+    return cartoon_thumbnail.make(shot, M["headline"], M["sub"], M["pill"], THEMES[M["theme"]][2], YT._brand(M["theme"]))
 
 
 def screenplay(name):
@@ -172,7 +157,7 @@ def screenplay(name):
            "| **Mia** | Bé gái 6 tuổi, tóc hai chỏm, áo hồng | `en-US-AnaNeural` (giọng bé gái của Baby Says) |",
            "| **Mom** | Mẹ, tóc dài, áo tím | `en-US-JennyNeural` (giọng nữ của Baby Says) |",
            "| **Dad** | Bố, đeo kính, áo xanh | `en-US-GuyNeural` (giọng nam của Baby Says) |",
-           "| **John** | Chú cún nhỏ | Không thoại |", ""]
+           "| **John** | Chú cún nhỏ | Tiếng chó sủa thật khi có `@sfx` (không đọc bằng máy) |", ""]
     for raw in src:
         line = raw.strip()
         if line.startswith("#"):
@@ -203,13 +188,21 @@ def youtube(name):
                     "-movflags", "+faststart", str(video)], check=True)
     thumbnail(name, video, ch["duration"]).save(dest / f"baby-says-cartoon-{name}-16x9.jpg", quality=92)
     M = META[name]
+    # Real sounds ("@sfx <name>", art/shared/sfx/SOURCES.txt) whose licence asks for a credit in the description
+    used = set(re.findall(r"^\s*@sfx\s+(\S+)", (Path(__file__).parent / f"{name}.cartoon.txt").read_text(encoding="utf-8"), re.M))
+    credits = sorted({c for k, c in SFX_CREDIT.items() if k in used})
+    credit = ("🔊 Sound credits\n" + "\n".join(credits) + "\n\n") if credits else ""
     stamp = lambda s: f"{s // 60}:{s % 60:02d}"  # noqa: E731
     chapters = "\n".join(f"{stamp(c['t'])} {c['title']}" for c in ch["chapters"])
     text = (f"TITLE ({len(M['title'])} {EN.TITLE_LABEL})\n{M['title']}\n\nDESCRIPTION\n{M['lead']}\n\n"
-            f"⏱ Chapters\n{chapters}\n\n{EN.FOOTER}\n\n{' '.join(M['hashtags'])}\n\n"
+            f"⏱ Chapters\n{chapters}\n\n{credit}{EN.FOOTER}\n\n{' '.join(M['hashtags'])}\n\n"
             f"TAGS\n{', '.join(YT.tags_for(M['tags'], EN_TAGS))}\n")
     (dest / f"baby-says-cartoon-{name}-16x9.txt").write_text(text, encoding="utf-8")
     print("youtube ->", dest, "\nscreenplay ->", screenplay(name))
+
+
+SFX_CREDIT = {"dog-woof-twice": 'Dog bark: "Barking of a dog" by Amada44, CC BY-SA 3.0, via Wikimedia Commons '
+                                 "(https://commons.wikimedia.org/wiki/File:Barking_of_a_dog.ogg)"}
 
 
 if __name__ == "__main__":
