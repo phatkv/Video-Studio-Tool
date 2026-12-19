@@ -1,35 +1,33 @@
 """English promo copy: an English-speaking parent.
 
-The en site tour is a child of an English-speaking parent learning Japanese
-(Japanese lessons, English labels), so the cuts sell "learn languages", as
-slides-copy.json (en-US) does; the game shorts were recorded with English
-words. Its own in/out points below were picked from the en tour, which runs on
-a different clock than vi/ja. The en screenshots show a Chinese course, so no
-still is used. Game names are the app's own (app_en.arb).
+English on-screen copy over the vi site tour: the child learns English and the
+app's labels are Vietnamese (English lessons, Vietnamese labels), so the in/out
+points below are vi's. The game shorts were recorded with English words. The en
+screenshots show a Chinese course, so no still is used. Game names are the app's own (app_en.arb).
 """
 LANG = "en"
-TOUR_LANG = "en"  # build/site_tours_raw/en.mp4: Japanese lessons, English labels
+TOUR_LANG = "vi"  # build/site_tours_raw/vi.mp4: English lessons, Vietnamese labels
 FOLDER = "promo-en"
 CTA = "Free on the App Store & Google Play"
 CHIPS = ["No account needed", "4 levels by age", "5 languages"]
 END = "Learn to [speak] through play"
 
-TOUR = dict(home=(0.0, 4.8, 1.4), grid=(6.2, 8.6), cards=(10.0, 16.6, 1.6),
-            roleplay=(21.8, 26.8, 1.2), reflex=(30.0, 38.8, 2.0), reflex_hit=38.2,
-            games=(40.2, 41.8), story=(49.0, 50.8), story2=(51.0, 54.2))
-CARD_VOICES = False  # the cards are Japanese words; the English voice would not match
+TOUR = dict(home=(0.0, 4.8, 1.4), grid=(6.0, 7.5), cards=(10.1, 15.4, 1.6),
+            roleplay=(21.0, 26.6, 1.6), reflex=(30.4, 38.2, 2.0), reflex_hit=37.3,
+            games=(40.5, 41.5), story=(47.9, 50.6), story2=(50.9, 53.9))
+CARD_VOICES = True  # the flashcards are English words: play their voice
 ROLEPLAY_STILL, PARENTS_STILL = None, None
-STORY_CARDS = [("ja", "momotaro", 4), ("vn", "thanh_giong", 11)]
+STORY_CARDS = [("vn", "tam_and_cam", 1), ("vn", "thanh_giong", 11)]
 
 FULL = {
     "hook": ("Sound familiar?", "Just watching videos…\nor [playing to learn]?",
-             "Turn screen time into language time"),
-    "intro": ("Meet Baby Says", "Kids learn [languages]\nthe fun way", "Bright pictures, native voices, games kids love"),
-    "words": ("Words", "New words through\n[pictures]", "23 everyday topics, in 5 languages"),
+             "Turn screen time into English time"),
+    "intro": ("Meet Baby Says", "Kids learn [English]\nthe fun way", "Bright pictures, native voices, games kids love"),
+    "words": ("Words", "New words through\n[pictures]", "23 everyday topics – tap a picture, hear it read"),
     "roleplay": ("Conversations", "[Role-play]\nbuilds confidence", "39 scenes: greetings, school, visiting grandparents…"),
     "reflex": ("Speaking", "Quick-fire\n[speaking] practice", "See it, say it, remember it"),
     "games": ("Games", "Learn through [play]", "Painting, bubble pop, memory cards, word rain…"),
-    "stories": ("Story time", "[Story time]\nevery night", "Folk tales from Vietnam, Japan, Korea, China and beyond"),
+    "stories": ("Story time", "[Story time]\nevery night", "41 Vietnamese tales, plus stories from Japan, Korea, China…"),
 }
 HOOK = {
     "open": ("Parents!", "Hooked on [screens]?", "Turn playtime into learning time"),

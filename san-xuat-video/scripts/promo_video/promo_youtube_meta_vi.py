@@ -52,14 +52,18 @@ VIDEOS = {
         ("pink", "Mưa Từ Vựng", "[Chém hình]\ncực đã!",
          ("game", "rain2", None, 0, -1.2))),
     "walk": (
-        "Dạo chơi tìm từ tiếng Anh 🗺️ Bé khám phá 2 bản đồ #shorts",
-        "Dạo Chơi Tìm Từ trong Baby Says: chọn nhân vật, chọn nơi khám phá, nghe tên đồ vật "
-        "rồi đi tìm đúng chỗ. Từ ngôi nhà ra khu vườn, mỗi bản đồ một bộ từ vựng riêng – tìm đủ đồ vật là mở khoá nơi mới!",
-        ["#shorts", "#hoctienganh", "#timtu", "#tienganhchobe", "#babysays"],
-        ["dạo chơi tìm từ", "game tìm đồ vật", "từ vựng đồ vật tiếng anh", "game khám phá cho bé",
-         "tìm đồ vật tiếng anh", "word walk", "game phiêu lưu cho bé", "nghe và tìm"],
-        ("mint", "Dạo Chơi Tìm Từ", "Dạo chơi\n[2 bản đồ] tìm từ",
-         ("game", "walk2", None, 0, -0.6))),
+        "Nghe tiếng Anh, tìm đúng đồ vật! 🏡 Game Dạo Chơi Tìm Từ #shorts",
+        "Bé nghe một từ tiếng Anh rồi đi tìm đồ vật đó trong ngôi nhà và khu vườn! Dạo Chơi Tìm "
+        "Từ trong Baby Says: chọn nhân vật, chọn nơi khám phá, nghe tên đồ vật (Chimney, "
+        "Bathroom, Snail…) rồi chạm đúng chỗ. Tìm đúng, từ hiện lên kèm nghĩa tiếng Việt (Ống "
+        "khói, Phòng tắm, Con ốc sên…) để bé vừa chơi vừa nhớ. Mỗi bản đồ một bộ từ vựng riêng "
+        "– tìm đủ đồ vật là mở khoá nơi mới!",
+        ["#shorts", "#hoctienganh", "#tienganhchobe", "#tuvungtienganh", "#babysays"],
+        ["dạo chơi tìm từ", "game tìm đồ vật", "từ vựng tiếng anh về ngôi nhà",
+         "từ vựng tiếng anh con vật", "game nghe tiếng anh cho bé", "tìm đồ vật tiếng anh",
+         "game khám phá cho bé", "word walk"],
+        ("mint", "Dạo Chơi Tìm Từ", "Nghe tiếng Anh,\n[tìm] đúng đồ vật!",
+         ("game", "walk", None, 1, 0.35, (0.17, 0.0, 0.81, 1.0)))),
     "riddle": (
         "Đố bé đoán từ tiếng Anh này! 🤔 Game đánh vần cho bé #shorts",
         "Đoán từ trong Baby Says: có gợi ý tiếng Anh (chạm để dịch), bé chọn từng chữ cái "
@@ -90,14 +94,17 @@ VIDEOS = {
         ("night", "Truyện cổ tích", "[Thánh Gióng]\nbằng tiếng Anh",
          ("art", "thanh_giong_4"))),
     "hook": (
-        "Con mê điện thoại? Biến giờ chơi thành giờ học tiếng Anh 😍 #shorts",
-        "Ba mẹ ơi, con mê điện thoại? Với Baby Says bé vừa chơi vừa học: học từ mới qua tranh, "
-        "nghe từ chọc bóng, lật thẻ nhớ từ, nhập vai hội thoại và nghe truyện cổ tích mỗi tối.",
-        ["#shorts", "#hoctienganh", "#nuoidaycon", "#tienganhchobe", "#babysays"],
-        ["con mê điện thoại", "nuôi dạy con", "bé vừa chơi vừa học", "game giáo dục cho bé",
-         "học tiếng anh qua trò chơi", "app giáo dục trẻ em"],
-        ("pink", "Ba mẹ ơi!", "Con mê\n[điện thoại]?",
-         ("shot", "01-home.png"))),
+        "Con mê điện thoại? Biến thành giờ học tiếng Anh 😍 #shorts",
+        "Ba mẹ ơi, con mê điện thoại? Biến giờ xem điện thoại thành giờ học tiếng Anh cùng "
+        "Baby Says! Bé chạm hình là nghe từ tiếng Anh (Apple, Banana, Orange…), nghe từ chọc "
+        "bóng, lật thẻ nhớ từ, nhập vai hội thoại tiếng Anh đơn giản và nghe truyện cổ tích "
+        "mỗi tối – có nghĩa tiếng Việt kèm theo nên bé luôn hiểu mình đang học từ gì.",
+        ["#shorts", "#hoctienganh", "#tienganhchobe", "#nuoidaycon", "#babysays"],
+        ["con mê điện thoại", "nuôi dạy con", "bé vừa chơi vừa học", "học tiếng anh qua tranh",
+         "từ vựng tiếng anh trái cây", "học tiếng anh qua trò chơi", "app giáo dục trẻ em",
+         "learn english"],
+        ("pink", "Ba mẹ ơi! Con mê điện thoại?", "Biến thành giờ\n[học tiếng Anh]",
+         ("tour", 10.6))),
     "full": (
         "Baby Says – App học tiếng Anh cho bé qua tranh, trò chơi & truyện cổ tích",
         "Baby Says giúp bé học tiếng Anh vui mỗi ngày: tranh đẹp, giọng đọc chuẩn, trò chơi bé "

@@ -23,7 +23,7 @@ FOOTER = f"""📲 Get Baby Says free:
 
 BASE_TAGS = ["baby says", "language learning for kids", "kids learning app", "learn english for kids",
              "toddler learning", "preschool learning", "educational app for kids",
-             "vocabulary for kids", "learn japanese for kids", "shorts"]
+             "vocabulary for kids", "shorts"]
 
 VIDEOS = {
     "quiz": (
@@ -46,14 +46,18 @@ VIDEOS = {
          "vocabulary game", "sight words", "fast reading game"],
         ("pink", "Word Rain", "[Slice]\nthe pictures!", ("game", "rain2", None, 0, -1.2))),
     "walk": (
-        "Take a word walk! 🗺️ Find things on 2 maps #shorts",
-        "Word Walk in Baby Says: pick a buddy and a place, hear the name of a thing and go find "
-        "it. From the house to the garden, every map has its own words – find them all to "
-        "unlock a new place!",
-        ["#shorts", "#vocabulary", "#learnenglish", "#kidsgames", "#babysays"],
-        ["word walk", "find the object", "hidden objects for kids", "vocabulary game",
-         "house vocabulary", "garden words", "listening game for kids"],
-        ("mint", "Word Walk", "Explore\n[2 maps] of words", ("game", "walk2", None, 0, -0.6))),
+        "Hear the word, find the thing! 🏡 Word Walk game #shorts",
+        "Your kid hears an English word, then goes looking for it around the house and garden! "
+        "Word Walk in Baby Says: pick a buddy and a place, hear the name of a thing (Chimney, "
+        "Bathroom, Snail…) and tap where it is. Find it and the word pops up with its "
+        "Vietnamese meaning (Ống khói, Phòng tắm, Con ốc sên…), so kids play and remember. "
+        "Every map has its own words – find them all to unlock a new place!",
+        ["#shorts", "#learnenglish", "#vocabulary", "#kidsgames", "#babysays"],
+        ["word walk", "find the object", "listening game for kids", "english vocabulary for kids",
+         "house vocabulary", "animal words for kids", "hidden objects for kids",
+         "học tiếng anh cho bé"],
+        ("mint", "Word Walk", "Hear the word,\n[find] the thing!",
+         ("game", "walk", None, 1, 0.35, (0.17, 0.0, 0.81, 1.0)))),
     "riddle": (
         "Can your kid guess this word? 🤔 Spelling game #shorts",
         "Guess the Word in Baby Says: read the clue, then pick letter by letter to spell the "
@@ -81,21 +85,24 @@ VIDEOS = {
          "story time", "folk tales for kids", "read along"],
         ("night", "Story time", "[Momotaro]\nthe Peach Boy", ("art", "momotaro_1"))),
     "hook": (
-        "Hooked on screens? Turn playtime into learning time 😍 #shorts",
-        "Parents, is your little one hooked on screens? With Baby Says kids learn while they "
-        "play: new words through pictures, bubble pop, memory cards, role-play conversations "
-        "and a folk tale every night.",
-        ["#shorts", "#screentime", "#parenting", "#kidslearning", "#babysays"],
-        ["screen time", "parenting tips", "learning through play", "educational games for kids",
-         "toddler activities", "learning app for kids"],
-        ("pink", "Parents!", "Hooked on\n[screens]?", ("tour", 0.5))),
+        "Hooked on screens? Make it English time 😍 #shorts",
+        "Parents, is your little one hooked on screens? Turn that screen time into English "
+        "time with Baby Says! Tap a picture to hear the English word (Apple, Banana, Orange…), "
+        "pop word bubbles, flip memory cards, role-play simple English conversations and "
+        "listen to a story every night – all with Vietnamese labels, so your child always "
+        "knows what each word means.",
+        ["#shorts", "#learnenglish", "#screentime", "#parenting", "#babysays"],
+        ["screen time", "parenting tips", "learn english", "english for toddlers",
+         "english vocabulary for kids", "learning through play", "toddler activities",
+         "học tiếng anh cho bé"],
+        ("pink", "Parents! Hooked on screens?", "Make it\n[English] time", ("tour", 10.6))),
     "full": (
-        "Baby Says – Kids learn languages through pictures, games & stories",
-        "Baby Says helps kids learn languages the fun way: bright pictures, native voices and "
+        "Baby Says – Kids learn English through pictures, games & stories",
+        "Baby Says helps kids learn English the fun way: bright pictures, native voices and "
         "games kids love. New words through pictures, role-play conversations, quick-fire "
         "speaking practice and a folk tale every night.",
-        ["#languagelearning", "#kidslearning", "#babysays"],
-        ["baby says app", "language app for kids", "learn japanese for kids", "bilingual kids",
+        ["#learnenglish", "#kidslearning", "#babysays"],
+        ["baby says app", "english app for kids", "english for kids", "bilingual kids",
          "best learning app for kids", "app review"],
-        ("blue", "Meet Baby Says", "Kids learn\n[languages]\nthe fun way", ("tour", 0.5))),
+        ("blue", "Meet Baby Says", "Kids learn\n[English]\nthe fun way", ("tour", 0.5))),
 }
