@@ -49,6 +49,24 @@ function stCam(sc,lt,W,H){const cam=stCamBase(sc,lt,W,H),pv=stPrevLink(sc);if(!p
  const dz=Math.abs(Math.log(c1.z/c0.z)),dm=Math.hypot(c1.fx-c0.fx,c1.fy-c0.fy)/W;if(dz<.02&&dm<.01||dz>.2||dm>.08)return cam;
  const k=ease(clamp(lt/ST_GLIDE));return{z:c0.z+(cam.z-c0.z)*k,fx:c0.fx+(cam.fx-c0.fx)*k,fy:c0.fy+(cam.fy-c0.fy)*k}}
 const ST_GLIDE=.9;
+/* ---------- the thing a line talks about, marked: a dashed ring that pops on around it with a "ting ting" ----------
+   (user: "khi focus vào con vịt, quả bóng … cần ting ting và có wrap vẽ đường bao nét đứt"). The spot comes from
+   "@look x,y,zoom,r" or the pointing target "@aim x,y,r"; r is its radius as a share of the picture's width. */
+const ST_MARK_T=.3;
+function stMark(sc){const b=sc.bg;if(!b||b.type!=='stick')return null;if(b.camAt)return{x:b.camAt.x,y:b.camAt.y,r:b.camAt.r||.045};
+ const c=(b.cast||[]).find(c=>c.id===b.who);return c&&c.aim?{x:c.aim.x,y:c.aim.y,r:c.aim.r||.045}:null}
+/* drawn over the scene in picture space (camera z, fx, fy): pops in with a little overshoot, the dashes march round,
+   a soft glow under a white dashed line with a warm edge, so it reads on any background */
+function stMarkDraw(ctx,sc,lt,W,H,z,fx,fy){const m=stMark(sc);if(!m)return;const u=lt-ST_MARK_T;if(u<0)return;
+ const k=Math.min(1,u/.35),q=k-1,pop=1+2.4*q*q*q+1.4*q*q/* ease out with overshoot */,fade=Math.min(1,u/.15)*Math.min(1,Math.max(0,(sc.dur-lt)/.3)),
+  cx=(m.x*W-fx)*z+W/2,cy=(m.y*H-fy)*z+H/2,rx=m.r*W*z*1.18*(1.35-.35*pop)*(1+.025*Math.sin(u*5)),ry=rx*.88,lw=Math.max(3,W*.0042);
+ ctx.save();ctx.globalAlpha=fade;ctx.lineCap='round';
+ ctx.shadowColor='rgba(255,200,60,.85)';ctx.shadowBlur=lw*5;ctx.strokeStyle='rgba(255,160,40,.9)';ctx.lineWidth=lw*2.2;ctx.setLineDash([lw*3.2,lw*2.6]);ctx.lineDashOffset=-u*lw*14;
+ ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;
+ ctx.strokeStyle='#fff';ctx.lineWidth=lw;ctx.stroke();
+ /* three little sparkles around the ring as it lands */if(u<1.2){const s=1-u/1.2;ctx.fillStyle='#fff7c2';for(let i=0;i<3;i++){const a=-.9+i*.75+u*.4,px=cx+Math.cos(a)*rx*1.25,py=cy+Math.sin(a)*ry*1.25-rx*.08,rr=lw*2.2*s*(1+.3*Math.sin(u*12+i));
+  ctx.beginPath();for(let j=0;j<8;j++){const aa=j*Math.PI/4,R=j%2?rr*.35:rr;ctx.lineTo(px+Math.cos(aa)*R,py+Math.sin(aa)*R)}ctx.fill()}}
+ ctx.restore()}
 /* the pose a character ended the previous line in (null when the shot is not continuous) */
 function stPrevAct(sc,id){const pv=stPrevLink(sc);if(!pv)return null;const c=(pv.bg.cast||[]).find(x=>x.id===id);if(!c)return null;let a=c.act&&c.act!=='auto'?c.act:pv.bg.who===id?'talk':'idle';
  return a==='walk'||a==='run'?(pv.bg.who===id?'talk':'idle'):a}

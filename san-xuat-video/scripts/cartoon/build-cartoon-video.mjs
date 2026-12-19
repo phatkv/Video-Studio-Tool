@@ -51,12 +51,13 @@ for (const l of src) {
   const b = l.match(/^\s*@bg\s+(\S+)/);
   if (b) { bg = b[1]; continue; }
   // "@aim .58,.16": the next line's speaker points at that spot of the picture (0..1 of width, height), e.g. the sun
-  const m = l.match(/^\s*@aim\s+([\d.]+)\s*,\s*([\d.]+)/);
-  if (m) { aim = { x: +m[1], y: +m[2] }; continue; }
-  // "@look .58,.5" (optional ",1.8" zoom): the camera frames that spot for the next line, what the line talks about
-  // (the duck in the tub), instead of the speaker.
-  const lk = l.match(/^\s*@look\s+([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?/);
-  if (lk) { look = { x: +lk[1], y: +lk[2], ...(lk[3] ? { z: +lk[3] } : {}) }; continue; }
+  // an optional third number is the radius (share of the width) of the dashed ring drawn round that spot
+  const m = l.match(/^\s*@aim\s+([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?/);
+  if (m) { aim = { x: +m[1], y: +m[2], ...(m[3] ? { r: +m[3] } : {}) }; continue; }
+  // "@look .58,.5" (optional ",1.8" zoom, then ",.04" ring radius): the camera frames that spot for the next line, what the
+  // line talks about (the duck in the tub), instead of the speaker; a dashed ring pops on round it with a "ting ting".
+  const lk = l.match(/^\s*@look\s+([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?(?:\s*,\s*([\d.]+))?/);
+  if (lk) { look = { x: +lk[1], y: +lk[2], ...(lk[3] ? { z: +lk[3] } : {}), ...(lk[4] ? { r: +lk[4] } : {}) }; continue; }
   // rot=<degrees> sets how flat a lying figure lies (90 flat, less to follow a bed seen at a slant).
   // "@pose Mia lie at=.7 dy=-.24 sc=.8 face=1": Mia keeps that act (and place, size, facing) on every line until "@pose Mia -" or the
   // next section, also while others talk; e.g. lying in bed through the bedtime story. Act "." moves someone, keeping their acts.
@@ -131,10 +132,10 @@ try {
     a.P.scenes.forEach((s,i)=>{if(s.bg.type==='stick'&&ids[i]){s.bg.place='media';s.bg.bgMedia=ids[i];if(fg[ids[i]]){s.bg.bgFg=fg[ids[i]];if(fr.includes(ids[i]))s.bg.bgFgFront=1}n++}});return n})()`);
   console.log(`${Object.keys(bgIds).length} painted backgrounds (${Object.keys(fgIds).length} with a foreground) on ${painted} scenes`);
   const aims = spoken.map((s, k) => aimOfLine[k] && { i: s.i, ...aimOfLine[k] }).filter(Boolean);
-  const aimed = await st.ev(`(()=>{const a=window.__app;let n=0;for(const q of ${JSON.stringify(aims)}){const s=a.P.scenes[q.i],c=(s.bg.cast||[]).find(c=>c.id===s.bg.who);if(c){c.aim={x:q.x,y:q.y};c.act='point';n++}}return n})()`);
+  const aimed = await st.ev(`(()=>{const a=window.__app;let n=0;for(const q of ${JSON.stringify(aims)}){const s=a.P.scenes[q.i],c=(s.bg.cast||[]).find(c=>c.id===s.bg.who);if(c){c.aim={x:q.x,y:q.y,...(q.r?{r:q.r}:{})};c.act='point';n++}}return n})()`);
   console.log(`${aimed}/${aims.length} pointing lines aimed`);
   const looks = spoken.map((s, k) => lookOfLine[k] && { i: s.i, ...lookOfLine[k] }).filter(Boolean);
-  if (looks.length) await st.ev(`(()=>{const a=window.__app;for(const q of ${JSON.stringify(looks)})a.P.scenes[q.i].bg.camAt={x:q.x,y:q.y,...(q.z?{z:q.z}:{})};return 1})()`);
+  if (looks.length) await st.ev(`(()=>{const a=window.__app;for(const q of ${JSON.stringify(looks)})a.P.scenes[q.i].bg.camAt={x:q.x,y:q.y,...(q.z?{z:q.z}:{}),...(q.r?{r:q.r}:{})};return 1})()`);
   const held = built.map((_, i) => { const k = spoken.findIndex(q => q.i >= i); return poseOfLine[k < 0 ? spoken.length - 1 : k]; });
   // dy, sc and rot are tuned to the painted picture (a crib, a bed at a slant); without it the studio draws its own room,
   // where they would leave a lying baby floating in mid-air, so only the act, place across and facing are kept, and someone lying down goes onto the studio's own bed

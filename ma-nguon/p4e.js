@@ -605,6 +605,7 @@ function stickDraw(ctx,R,sc,lt){if(sc.bg.legacy)return stickDrawLg(ctx,R,sc,lt);
  if(place!=='none'){const g=ctx.createRadialGradient(W/2,H*.45,Math.min(W,H)*.45,W/2,H*.5,Math.hypot(W,H)*.62);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(40,20,60,.18)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
  /* teaching card, title, goodbye */
  let topY=0;if(b.card)topY=stCardDraw(ctx,b.card,W,H,lt);if(b.title)stBigTitle(ctx,b.title,W,H,lt);if(b.ending)stBigTitle(ctx,b.ending,W,H,lt);
+ stMarkDraw(ctx,sc,lt,W,H,z,fx,fy);/* p4o.js: the dashed ring round what the line talks about */
  /* speech bubble in screen space with read-along highlight (or a narration card) */
  const txt=stClean(sc.script||''),kk=Math.max(0,Math.min(1,(lt-.1)/.25)),scr=p=>[(p[0]-fx)*z+W/2,(p[1]-fy)*z+H/2];
  ST_HIT[sc.id]=heads.map((r,i)=>{if(!r||!r.head)return null;if(r.box){const a=scr([r.box.x0,r.box.y0]),b2=scr([r.box.x1,r.box.y1]);return{id:cast[i].id,i,z,x:a[0],y:a[1],w:b2[0]-a[0],h:b2[1]-a[1]}}const fh=r.fh||FH,g0=r.gy||gy,cx0=r.x0!=null?r.x0:r.head[0],hw=Math.max(r.r*1.08,fh*.3),a=scr([Math.min(cx0,r.head[0])-hw,Math.min(r.head[1]-r.r*1.3,g0-fh*1.04)]),b2=scr([Math.max(cx0,r.head[0])+hw,g0+fh*.04]);return{id:cast[i].id,i,z,x:a[0],y:a[1],w:b2[0]-a[0],h:b2[1]-a[1]}}).filter(Boolean);
