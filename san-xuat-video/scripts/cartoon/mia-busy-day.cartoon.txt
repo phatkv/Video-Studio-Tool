@@ -5,7 +5,7 @@ Setting: bedroom
 @bg bg-bedroom-morning
 Mom: Good morning, Mia! Time to wake up. [wave]
 Mia: Good morning, Mommy. I am still sleepy. [sleep]
-@aim .58,.16
+@aim .565,.155,.05
 Mom: Look! The sun is up. It is a sunny day. [point]
 Mia: A sunny day? Yay! I want to play outside! [jump]
 Mom: First, let's get ready. Can you open the curtains?
@@ -34,7 +34,7 @@ Mom: Sorry, sweetie. There. You look beautiful. [cheer]
 Setting: bedroom
 @bg bg-bedroom-wardrobe
 Mom: What do you want to wear today? [think]
-@aim .09,.33
+@aim .11,.35,.045
 Mia: My yellow T-shirt! Yellow like the sun. [point]
 Mom: Good choice. Pants or a skirt?
 Mia: Blue pants, please. I want to run in the park.
@@ -74,9 +74,9 @@ Setting: park
 Dad: Look, Mia. What can you see? [point]
 Mia: I see a big tree. And a red bird!
 Dad: Where is the bird?
-@aim .2,.27
+@aim .2,.235,.045
 Mia: It's on the tree! Tweet, tweet! [point]
-@aim .9,.47
+@aim .8,.55,.1
 Dad: And what's that in the pond? [point]
 Mia: Ducks! One, two, three, four ducks. Quack, quack!
 (John runs to the pond)
