@@ -3,9 +3,10 @@
 
     python3 scripts/cartoon/synth-cartoon-voices.py scripts/cartoon/mia-busy-day.cartoon.txt
 
-Voices are the app's (lib/data/tts/tts_voices.dart): a girl speaks with the app's girl voice
-en-US-AnaNeural, a woman with en-US-JennyNeural, a man with en-US-GuyNeural, all at the app's
-Story Time rate (+0%). Writes build/cartoon/<script>/voices/NNN.mp3 plus manifest.json with each
+A girl speaks with the app's girl voice en-US-AnaNeural (lib/data/tts/tts_voices.dart); a woman with
+en-US-AvaNeural and a man with en-US-AndrewNeural, Edge's newer, more natural voices ("Expressive, Caring" and
+"Warm, Authentic"; user: "giọng tự nhiên hơn nữa", they replaced the app's Jenny and Guy), at the app's Story Time
+rate (+0%). Writes build/cartoon/<script>/voices/NNN.mp3 plus manifest.json with each
 line's speaker, text, file and word timings (Edge WordBoundary events), which the studio uses to
 light up the speech bubble word by word. Lines already read are kept (cache key: voice + text).
 
@@ -31,7 +32,7 @@ import subprocess
 import edge_tts
 
 ROOT = Path(__file__).resolve().parents[2]
-VOICE_OF = {"girl": "en-US-AnaNeural", "female": "en-US-JennyNeural", "male": "en-US-GuyNeural"}
+VOICE_OF = {"girl": "en-US-AnaNeural", "female": "en-US-AvaNeural", "male": "en-US-AndrewNeural"}
 # Mia series: characters who would share a voice with Mom or Mia get their own (Grandma older, friend Emma British)
 VOICE_OF_NAME = {"Grandma": "en-GB-SoniaNeural", "Emma": "en-GB-MaisieNeural", "Teacher": "en-US-AriaNeural"}
 RATE = "+0%"  # kStoryEdgeRate
