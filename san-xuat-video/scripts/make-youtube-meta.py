@@ -38,13 +38,18 @@ def _frame(src, t, vf=()):
 
 
 def _picture(lang, spec):
-    if spec[0] == "game":
-        seg, kind, index, offset = spec[1:]
+    if spec[0] == "game":  # optional 6th item: (left, top, right, bottom) fractions to keep
+        seg, kind, index, offset, *crop = spec[1:]
         _, _, hits = _cues({"seg": seg, "kind": kind}, lang)
         vf = ["-vf", "transpose=2"] if seg.startswith("walk") else []
-        return _frame(game_shorts(lang) / "raw.mov", hits[min(index, len(hits) - 1)] + offset, vf)
-    if spec[0] == "tour":
-        return _frame(tour(lang), spec[1])
+        pic = _frame(game_shorts(lang) / "raw.mov", hits[min(index, len(hits) - 1)] + offset, vf)
+        if crop:
+            l, t, r, b = crop[0]
+            pic = pic.crop((round(l * pic.width), round(t * pic.height),
+                            round(r * pic.width), round(b * pic.height)))
+        return pic
+    if spec[0] == "tour":  # the tour the cuts use (en shows vi's: English lessons, Vietnamese labels)
+        return _frame(tour(importlib.import_module(f"promo_copy_{lang}").TOUR_LANG), spec[1])
     if spec[0] == "shot":
         return Image.open(shots(lang) / spec[1]).convert("RGB")
     return Image.open(ROOT / "build/promo-cache/sr" / f"{spec[1]}@2x.png").convert("RGB")
@@ -60,7 +65,7 @@ def _phone(screen, max_w, max_h):
 
 
 def _card(art, width, accent):
-    """Story art as a rounded card with an accent border and soft shadow."""
+    """Story art (or a cropped game frame) as a rounded card with an accent border and soft shadow."""
     h = round(art.height * width / art.width)
     card = Image.new("RGBA", (width + 24, h + 24), (0, 0, 0, 0))
     d = ImageDraw.Draw(card)
@@ -130,7 +135,7 @@ def thumbnail(lang, spec, wide):
         _put(canvas, title, 540, 150 + tag.height + 30)
         top = 150 + tag.height + 30 + title.height + 20
         room = 1920 - 170 - top
-        if spec[0] == "art":
+        if spec[0] == "art" or len(spec) > 5:  # story art, or a cropped game frame: no phone
             card = _card(pic, 940, accent)
             _put(canvas, card, 540, top + (room - card.height) / 2)
         else:

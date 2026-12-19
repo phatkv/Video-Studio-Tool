@@ -5,7 +5,7 @@
 //   node scripts/cartoon/build-cartoon-video.mjs scripts/cartoon/mia-busy-day.cartoon.txt [--frames]
 //
 // The studio's character-cartoon builder (stickGo) turns the script into scenes, one per spoken line; each scene
-// then gets its pre-read line (loadAudio) with Edge's word timings so the bubble lights up word by word, and is
+// then gets its pre-read line (loadAudio) with Edge's word timings so the subtitle lights up word by word, and is
 // stretched to fit it (fitVoice). A Baby Says end card closes the video, under the studio's own "Kids" music.
 // Writes build/cartoon/<name>/<name>.mp4 (the studio's export, H.264 + AAC) and chapters.json (YouTube chapters).
 // --frames saves one frame per spoken line instead, to check the layout before the long export.
@@ -36,23 +36,28 @@ const VOICES = join(OUT, 'voices');
 // "# Cảnh 1 — Good morning! (…) | …" headings are notes for people: chapters come from them, the studio never sees them.
 // "@bg bg-park-pond" picks a painted background from that point on: scripts/cartoon/art/<name>/bg/<file>.png for a picture only this
 // episode uses, else scripts/cartoon/art/shared/bg/<file>.png (Mia's home, the park… reused by every episode). Same for fg/.
-// "@age Mia baby" (baby, toddler, kid, teen, adult) sets how old a character is drawn in this episode: the series follows Mia growing up.
+// "@age Mia baby" (newborn = a baby wrapped in a swaddle, baby, toddler, kid, teen, adult) sets how old a character is drawn in this episode: the series follows Mia growing up.
 const src = readFileSync(scriptPath, 'utf8').split('\n');
 const studioText = src.filter(l => !/^\s*[#@]/.test(l)).join('\n').replace(/\n{3,}/g, '\n\n').trim();
 const ARTDIR = join(import.meta.dirname, 'art');
 const artFile = (kind, f) => [join(ARTDIR, name, kind, `${f}.png`), join(ARTDIR, 'shared', kind, `${f}.png`)].find(existsSync);
 const ages = {};
-const chapters = []; let section = -1; const sectionOfLine = []; const bgOfLine = []; const aimOfLine = []; const poseOfLine = []; let bg = ''; let aim = null; let poses = {};
+const chapters = []; let section = -1; const sectionOfLine = []; const bgOfLine = []; const aimOfLine = []; const lookOfLine = []; const poseOfLine = []; let bg = ''; let aim = null; let look = null; let poses = {};
 for (const l of src) {
   const h = l.match(/^#\s*[^—]*—\s*([^(|]+)/);
   if (h) { section++; chapters.push(h[1].trim()); poses = {}; continue; }
-  const ag = l.match(/^\s*@age\s+(\S+)\s+(baby|toddler|kid|teen|adult)\b/);
+  const ag = l.match(/^\s*@age\s+(\S+)\s+(newborn|baby|toddler|kid|teen|adult)\b/);
   if (ag) { ages[ag[1]] = ag[2]; continue; }
   const b = l.match(/^\s*@bg\s+(\S+)/);
   if (b) { bg = b[1]; continue; }
   // "@aim .58,.16": the next line's speaker points at that spot of the picture (0..1 of width, height), e.g. the sun
-  const m = l.match(/^\s*@aim\s+([\d.]+)\s*,\s*([\d.]+)/);
-  if (m) { aim = { x: +m[1], y: +m[2] }; continue; }
+  // an optional third number is the radius (share of the width) of the dashed ring drawn round that spot
+  const m = l.match(/^\s*@aim\s+([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?/);
+  if (m) { aim = { x: +m[1], y: +m[2], ...(m[3] ? { r: +m[3] } : {}) }; continue; }
+  // "@look .58,.5" (optional ",1.8" zoom, then ",.04" ring radius): the camera frames that spot for the next line, what the
+  // line talks about (the duck in the tub), instead of the speaker; a dashed ring pops on round it with a "ting ting".
+  const lk = l.match(/^\s*@look\s+([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?(?:\s*,\s*([\d.]+))?/);
+  if (lk) { look = { x: +lk[1], y: +lk[2], ...(lk[3] ? { z: +lk[3] } : {}), ...(lk[4] ? { r: +lk[4] } : {}) }; continue; }
   // rot=<degrees> sets how flat a lying figure lies (90 flat, less to follow a bed seen at a slant).
   // "@pose Mia lie at=.7 dy=-.24 sc=.8 face=1": Mia keeps that act (and place, size, facing) on every line until "@pose Mia -" or the
   // next section, also while others talk; e.g. lying in bed through the bedtime story. Act "." moves someone, keeping their acts.
@@ -63,7 +68,7 @@ for (const l of src) {
     else poses[ps[1]] = { act: ps[2], ...Object.fromEntries([...ps[3].matchAll(/(\w+)=(-?[\d.]+)/g)].map(q => [q[1], +q[2]])) };
     continue;
   }
-  if (/^[A-Z][\w ]{0,23}?\s*:/.test(l.trim()) && !/^(Characters?|Title|Setting)\s*:/i.test(l.trim())) { sectionOfLine.push(section); bgOfLine.push(bg); aimOfLine.push(aim); aim = null; poseOfLine.push(poses); }
+  if (/^[A-Z][\w ]{0,23}?\s*:/.test(l.trim()) && !/^(Characters?|Title|Setting)\s*:/i.test(l.trim())) { sectionOfLine.push(section); bgOfLine.push(bg); aimOfLine.push(aim); aim = null; lookOfLine.push(look); look = null; poseOfLine.push(poses); }
 }
 const manifest = JSON.parse(readFileSync(join(VOICES, 'manifest.json'), 'utf8'));
 if (manifest.length !== sectionOfLine.length) throw new Error(`voices are stale: ${manifest.length} read, ${sectionOfLine.length} in the script (run synth-cartoon-voices.py)`);
@@ -82,12 +87,10 @@ const LOOKS = {
 const st = await openStudio({ log: m => { if (m.startsWith('[build] ') || /ERROR|Lỗi/.test(m)) console.log('  ' + m); } });
 try {
   const built = await st.ev(`(async()=>{const a=window.__app;
-    await a.stickGo({text:${JSON.stringify(studioText)},voice:false,fresh:true,quiet:true,look:'cute',aspect:'16:9',show:'bubble',
+    await a.stickGo({text:${JSON.stringify(studioText)},voice:false,fresh:true,quiet:true,look:'cute',aspect:'16:9',show:'cap'/* subtitles under the picture, no speech bubbles */,
       endText:'Learn with Baby Says!'});
     const L=${JSON.stringify(LOOKS)},AG=${JSON.stringify(ages)};for(const c of a.P.chars){if(L[c.name])Object.assign(c,L[c.name]);
-      /* a baby has a soft tuft of hair, the bow stays so she is still Mia */if(AG[c.name]){c.age=AG[c.name];if(c.age==='baby')c.hair='tuft'}}
-    /* one bubble style for every line, so the whole film looks the same (user: bubbles "chưa đồng bộ") */
-    for(const s of a.P.scenes)if(s.bg.who)s.bg.bstyle='sparkle';
+      /* a baby has a soft tuft of hair, the bow stays so she is still Mia */if(AG[c.name]){c.age=AG[c.name];c.wrap=c.age==='newborn';if(c.wrap)c.age='baby';if(c.age==='baby')c.hair='tuft'}}
     return a.P.scenes.map(s=>({who:!!s.bg.who,text:a.scriptOf(s).trim()}))})()`);
   const spoken = built.map((s, i) => ({ ...s, i })).filter(s => s.who && s.text);
   const fold = t => t.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -95,7 +98,7 @@ try {
   spoken.forEach((s, k) => { if (fold(s.text) !== fold(manifest[k].text)) throw new Error(`line ${k + 1} differs: "${s.text}" vs "${manifest[k].text}"`); });
   console.log(`${built.length} scenes, ${spoken.length} spoken lines`);
 
-  // Each pre-read line into its scene: delay as the studio's own AI voices (stickGo), Edge word timings for the bubble.
+  // Each pre-read line into its scene: delay as the studio's own AI voices (stickGo), Edge word timings for the subtitle.
   for (let k = 0; k < manifest.length; k++) {
     const e = manifest[k], b64 = readFileSync(join(VOICES, e.file)).toString('base64');
     await st.ev(`(async()=>{const a=window.__app,s=a.P.scenes[${spoken[k].i}];
@@ -116,30 +119,43 @@ try {
   const sceneBg = built.map((_, i) => { const k = spoken.findIndex(s => s.i >= i); return bgIds[bgOfLine[k < 0 ? spoken.length - 1 : k]] || ''; });
   // Foreground layers (art/<name>/fg/<bg>.png, make-foreground-layer.py): the table and what stands on it, drawn over
   // the family so they sit behind it.
-  const fgIds = {};
+  // art/<name>/fg/<bg>-front.png: one object someone is IN (a bathtub), drawn over the cast without seating anyone at it.
+  const fgIds = {}, frontIds = [];
   for (const f of Object.keys(bgIds)) {
-    const fp = artFile('fg', f);
+    const front = artFile('fg', `${f}-front`), fp = front || artFile('fg', f);
     if (!fp) continue;
+    if (front) frontIds.push(bgIds[f]);
     const b64 = readFileSync(fp).toString('base64');
     fgIds[bgIds[f]] = await st.ev(`(async()=>{const a=window.__app,f=new File([Uint8Array.from(atob('${b64}'),c=>c.charCodeAt(0))],'fg-${f}.png',{type:'image/png'});return await a.loadVisual(f)})()`);
   }
-  const painted = await st.ev(`(()=>{const a=window.__app,ids=${JSON.stringify(sceneBg)},fg=${JSON.stringify(fgIds)};let n=0;
-    a.P.scenes.forEach((s,i)=>{if(s.bg.type==='stick'&&ids[i]){s.bg.place='media';s.bg.bgMedia=ids[i];if(fg[ids[i]])s.bg.bgFg=fg[ids[i]];n++}});return n})()`);
+  const painted = await st.ev(`(()=>{const a=window.__app,ids=${JSON.stringify(sceneBg)},fg=${JSON.stringify(fgIds)},fr=${JSON.stringify(frontIds)};let n=0;
+    a.P.scenes.forEach((s,i)=>{if(s.bg.type==='stick'&&ids[i]){s.bg.place='media';s.bg.bgMedia=ids[i];if(fg[ids[i]]){s.bg.bgFg=fg[ids[i]];if(fr.includes(ids[i]))s.bg.bgFgFront=1}n++}});return n})()`);
   console.log(`${Object.keys(bgIds).length} painted backgrounds (${Object.keys(fgIds).length} with a foreground) on ${painted} scenes`);
   const aims = spoken.map((s, k) => aimOfLine[k] && { i: s.i, ...aimOfLine[k] }).filter(Boolean);
-  const aimed = await st.ev(`(()=>{const a=window.__app;let n=0;for(const q of ${JSON.stringify(aims)}){const s=a.P.scenes[q.i],c=(s.bg.cast||[]).find(c=>c.id===s.bg.who);if(c){c.aim={x:q.x,y:q.y};c.act='point';n++}}return n})()`);
+  const aimed = await st.ev(`(()=>{const a=window.__app;let n=0;for(const q of ${JSON.stringify(aims)}){const s=a.P.scenes[q.i],c=(s.bg.cast||[]).find(c=>c.id===s.bg.who);if(c){c.aim={x:q.x,y:q.y,...(q.r?{r:q.r}:{})};c.act='point';n++}}return n})()`);
   console.log(`${aimed}/${aims.length} pointing lines aimed`);
+  const looks = spoken.map((s, k) => lookOfLine[k] && { i: s.i, ...lookOfLine[k] }).filter(Boolean);
+  if (looks.length) await st.ev(`(()=>{const a=window.__app;for(const q of ${JSON.stringify(looks)})a.P.scenes[q.i].bg.camAt={x:q.x,y:q.y,...(q.z?{z:q.z}:{}),...(q.r?{r:q.r}:{})};return 1})()`);
   const held = built.map((_, i) => { const k = spoken.findIndex(q => q.i >= i); return poseOfLine[k < 0 ? spoken.length - 1 : k]; });
-  const posed = await st.ev(`(()=>{const a=window.__app,H=${JSON.stringify(held)};let n=0;a.P.scenes.forEach((s,i)=>{const ps=H[i];if(!ps||s.bg.type!=='stick')return;
+  // dy, sc and rot are tuned to the painted picture (a crib, a bed at a slant); without it the studio draws its own room,
+  // where they would leave a lying baby floating in mid-air, so only the act, place across and facing are kept, and someone lying down goes onto the studio's own bed
+  // at the right edge of its drawn bedroom.
+  const painted0 = sceneBg.map(Boolean);
+  // On a painted room the studio's own size (people 62% of the picture high) makes them taller than the crib and the door
+  // (user: "chân thực và đẹp hơn"): everyone there is drawn at PSC of it, unless "@pose … sc=" says otherwise.
+  const PSC = .8;
+  const posed = await st.ev(`(()=>{const a=window.__app,H=${JSON.stringify(held)},PB=${JSON.stringify(painted0)},PSC=${PSC};let n=0;a.P.scenes.forEach((s,i)=>{const ps=H[i]||{};if(s.bg.type!=='stick')return;
+    /* the opening title shows only who is in the first section (no dog in the hospital room), when its "@pose" lines say who that is */
+    if(s.bg.title&&Object.keys(ps).length)s.bg.cast=(s.bg.cast||[]).filter(c=>{const ch=a.P.chars.find(z=>z.id===c.id);return ch&&ps[ch.name]});
     /* a held pose brings its character into the scene even when the line does not name them (John asleep in his basket) */
     for(const nm in ps){const ch=a.P.chars.find(z=>z.name===nm);if(ch&&!(s.bg.cast||[]).some(c=>c.id===ch.id))(s.bg.cast=s.bg.cast||[]).push({id:ch.id,act:'idle'})}
-    for(const c of s.bg.cast||[]){const ch=a.P.chars.find(z=>z.id===c.id),q=ch&&ps[ch.name];if(q){if(q.act!=='.')c.act=q.act;for(const k of['at','dy','sc','face','rot'])if(q[k]!=null)c[k]=q[k];n++}}});return n})()`);
+    for(const c of s.bg.cast||[]){const ch=a.P.chars.find(z=>z.id===c.id),q=ch&&ps[ch.name];if(PB[i]&&c.sc==null)c.sc=PSC;if(q){if(q.act!=='.')c.act=q.act;for(const k of['at','dy','sc','face','rot'])if(q[k]!=null&&(PB[i]||!['dy','sc','rot'].includes(k)))c[k]=q[k];if(!PB[i]&&q.act==='lie'&&ch.species!=='dog'){c.at=.875;c.dy=-.15;c.sc=ch.wrap?1:.75/* a newborn is already drawn small */;c.rot=90}n++}}});return n})()`);
   console.log(`${posed} held poses`);
 
   const card = readFileSync(join(OUT, 'end-card.png')).toString('base64');
   const info = await st.ev(`(async()=>{const a=window.__app,P=a.P;
     const f=new File([Uint8Array.from(atob('${card}'),c=>c.charCodeAt(0))],'end-card.png',{type:'image/png'});
-    const id=await a.loadVisual(f);P.scenes.push(a.newScene({dur:6,bg:{...a.newScene().bg,type:'media',media:id,fit:'cover',motion:'zoomIn'}}));
+    const id=await a.loadVisual(f);P.scenes.push(a.newScene({dur:6,bg:{...a.newScene().bg,type:'media',media:id,fit:'cover',motion:'none'/* still: a zoom pushed the text and phone off the edges */}}));
     a.commit();a.renderAll();await a.moodMusic('tre');P.music.vol=.12;a.renderAll();
     const tl=a.TL();return {dur:a.total(),w:P.w,h:P.h,starts:tl.map(x=>x.start),music:!!a.MEDIA[P.music.media]}})()`);
   console.log(`video ${info.dur.toFixed(1)} s at ${info.w}x${info.h}, music ${info.music ? 'on' : 'off'}`);
@@ -152,7 +168,7 @@ try {
 
   // Thumbnail source: the opening scene (whole family, waving and jumping) without its title text or any speech bubble.
   const th = await st.ev(`(()=>{const a=window.__app,s=a.P.scenes[0],keep=s.bg.title;s.bg.title='';const R=a.mkR(1),c=document.createElement('canvas');c.width=R.a.width;c.height=R.a.height;
-    a.renderFrame(c.getContext('2d'),R,${info.starts[0]}+1.3,null,false);s.bg.title=keep;return c.toDataURL('image/png')})()`);
+    a.renderFrame(c.getContext('2d'),R,${info.starts[0]}+2.4/* both parents beaming, Dad cheering: at 1.3 he looked startled */,null,false);s.bg.title=keep;return c.toDataURL('image/png')})()`);
   writeFileSync(join(OUT, 'thumb-source.png'), Buffer.from(th.split(',')[1], 'base64'));
 
   // Copies a blob held by the page (window[key]) to a file, in pieces small enough for one CDP message.
@@ -186,6 +202,11 @@ try {
       const t = info.starts[i] + (i === info.starts.length - 1 ? 3 : 1.2);
       const d = await st.ev(`(()=>{const a=window.__app,R=a.mkR(.5),c=document.createElement('canvas');c.width=R.a.width;c.height=R.a.height;a.renderFrame(c.getContext('2d'),R,${t},null,false);return c.toDataURL('image/jpeg',.8)})()`);
       writeFileSync(join(dir, `${String(i).padStart(3, '0')}.jpg`), Buffer.from(d.split(',')[1], 'base64'));
+    }
+    // and the very start, while the cast pops in: what shows there is the poster frame before the video plays
+    for (const t of [.05, .25]) {
+      const d = await st.ev(`(()=>{const a=window.__app,R=a.mkR(.5),c=document.createElement('canvas');c.width=R.a.width;c.height=R.a.height;a.renderFrame(c.getContext('2d'),R,${info.starts[0] + t},null,false);return c.toDataURL('image/jpeg',.8)})()`);
+      writeFileSync(join(dir, `start-${t}.jpg`), Buffer.from(d.split(',')[1], 'base64'));
     }
     console.log(`frames -> ${dir}`);
   } else {

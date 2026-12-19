@@ -431,3 +431,23 @@ Biến ảnh tĩnh thành cảnh quay có chiều sâu, chạy offline hoàn to�
 ## Đợt 57 — nói chuyện nhẹ nhàng, không rung cả người
 - Động tác **nói** (`talk`) bình tĩnh hơn: một tay khẽ ra hiệu chậm, tay kia buông tự nhiên, đầu chỉ gật và nghiêng rất nhẹ. Trước đây hai tay vung nhanh (2–3 nhịp mỗi giây), đầu vừa gật vừa nghiêng liên tục, nhìn như cả người đang rung (người dùng: "nói chuyện không cần rung cả người").
 - Các động tác khác (vẫy, chỉ, reo, cười…) giữ nguyên.
+
+## Đợt 58 — em bé sơ sinh quấn khăn
+- Nhân vật có thể là **em bé sơ sinh quấn khăn** (`ch.wrap`; trong kịch bản hoạt hình dùng `@age Mia newborn`). Em bé được quấn khăn sơ sinh trắng có sọc hồng và xanh như ở bệnh viện, mép khăn ôm dưới cằm, có vạt khăn gấp chéo trước bụng. Khăn che kín tay chân, khi nằm trên giường cũng như khi được bế; lúc được bế thì bọc ngắn lại, tay người bế vòng qua (người dùng: "em bé lúc bé không có khăn quấn hoặc chân đâu?").
+- Script dựng phim: khi cảnh chưa có ảnh nền vẽ sẵn, các chỉnh tay `dy`, `sc`, `rot` (canh theo nôi hay giường trong ảnh) được bỏ qua, và người đang nằm được đặt lên giường có sẵn của phòng do studio tự vẽ, thay vì lơ lửng giữa không trung.
+
+## Đợt 59 — bế ru em bé sơ sinh, bố mẹ âu yếm, bình sữa
+- **Tỉ lệ:** em bé sơ sinh quấn khăn được vẽ nhỏ hơn hẳn bố mẹ (khoảng 0,6 lần), không còn to gần bằng người lớn (người dùng: "so sánh kích thước với bố mẹ chưa phù hợp với bé mới sinh").
+- **Bế ru:** người bế em bé sơ sinh bế ngang ngực, đầu bé tựa khuỷu tay, bé nằm trên hai cẳng tay. Chỉ có hai bàn tay ôm vòng lên mép khăn, cẳng tay không vẽ đè ngang qua người bé (người dùng: "tay người mẹ đang đi xuyên qua con"). Người bế khẽ đung đưa, nghiêng đầu nhìn xuống bé, mắt cười. Trẻ lớn hơn vẫn được bế ngồi trên hông như cũ (người dùng: "bế em bé cũng chưa hợp lý").
+- **Âu yếm:** khi trong cảnh có em bé sơ sinh (đang được bế hay đang nằm), người lớn đứng gần mà không có động tác riêng sẽ nghiêng người về phía bé, nghiêng đầu nhìn bé, mắt cười. Ai đứng đủ gần thì đưa tay chạm bé (người dùng: "cử chỉ của bố, mẹ âu yếm bé chưa có, chỉ thấy đứng thôi").
+- **Cho bú bình:** động tác mới `feed` ("Bế cho bé bú bình"). Một tay đỡ bé, tay kia cầm bình sữa kề miệng bé; bình sữa do studio tự vẽ. Câu thoại nhắc tới "milk", "bottle", "bú"… khi đang bế em bé sơ sinh cũng tự cầm bình.
+
+## Đợt 60 — tập 1 "Hello, Baby Mia!": phụ đề, tiếng thật, ảnh nền, thumbnail mới
+- **Hai bàn tay trước khi phim chạy:** lúc cả nhà bật vào màn hình, đôi tay bế em bé vẽ đủ cỡ dưới sàn. Giờ tay thu nhỏ cùng người bế, và em bé được bế bật vào cùng lúc với người bế.
+- **Phụ đề thay bong bóng:** phim hoạt hình hiện lời thoại thành phụ đề dưới hình.
+- **Tiếng thật:** dòng `@sfx <tên>` trước một câu thoại thay giọng đọc bằng tiếng thật (khóc, ê a của em bé, chó sủa), file ở `scripts/cartoon/art/shared/sfx/` (nguồn và giấy phép trong `SOURCES.txt`). Mô tả YouTube tự ghi nguồn khi giấy phép yêu cầu.
+- **Người cân với phòng:** trên ảnh nền vẽ sẵn, nhân vật vẽ bằng 80% cỡ cũ. Cảnh mở đầu chỉ có những ai ở cảnh đầu (không còn chó trong bệnh viện).
+- **Bình sữa:** núm ti đặt đúng miệng bé, bình không che mắt.
+- **Chỉ tay:** câu có `@aim` luôn quay toàn cảnh, tay không đâm vào người đứng cạnh.
+- **Thẻ cuối:** đứng yên, không zoom làm chữ và điện thoại tràn khỏi màn hình.
+- **Thumbnail mới** (`scripts/cartoon/cartoon_thumbnail.py`): cả nhà phóng to bên phải, tiêu đề kiểu nhãn dán font Lilita One mỗi chữ một màu, logo Baby Says đúng tỉ lệ.

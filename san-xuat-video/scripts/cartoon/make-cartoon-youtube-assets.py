@@ -18,12 +18,13 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "promo_video"))
-from PIL import Image, ImageDraw, ImageFilter  # noqa: E402
+from PIL import Image, ImageDraw  # noqa: E402
 
 from promo_graphics import THEMES, background, font, set_lang  # noqa: E402
 from promo_media import FFMPEG, ROOT, shots  # noqa: E402
 from promo_text import pill, rich_text  # noqa: E402
 import promo_youtube_meta_en as EN  # noqa: E402
+import cartoon_thumbnail  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("youtube_meta", HERE.parent / "make-youtube-meta.py")
 YT = importlib.util.module_from_spec(_spec)
@@ -47,7 +48,7 @@ META = {
         sub="Daily routine in English", thumb_at=0.55,
     ),
 }
-def _series(ep, name, title, headline, sub, theme, story, words, phrases, tags):
+def _series(ep, name, title, headline, sub, theme, story, words, phrases, tags, thumb_zoom=1.3):
     """One episode of "Mia Grows Up" (youtobe videos/cartoon-mia-series/mia-series-bible.md): same layout, voice note and
     series tags for every episode, so the playlist looks like one show."""
     return name, dict(
@@ -59,7 +60,7 @@ def _series(ep, name, title, headline, sub, theme, story, words, phrases, tags):
         hashtags=["#LearnEnglish", "#EnglishForKids", "#KidsCartoon", "#MiaGrowsUp", "#babysays"],
         tags=tags + ["mia grows up", "english for kids", "kids cartoon in english", "family cartoon",
                      "learn english with cartoons", "first words", "baby talk", "esl kids", "english listening for kids"],
-        theme=theme, pill=f"Mia Grows Up · Ep {ep}", headline=headline, sub=sub, thumb_at=0.4)
+        theme=theme, pill=f"Mia Grows Up · Ep {ep}", headline=headline, sub=sub, thumb_at=0.4, thumb_zoom=thumb_zoom)
 
 
 META.update(dict([
@@ -70,7 +71,7 @@ META.update(dict([
     _series(2, "mia-02-peekaboo", "Peekaboo! 🙈 Baby Mia Babbles", "[Peekaboo!]", "Ba-ba-ba! Mia babbles", "peach",
             "Six-month-old Mia plays peekaboo, rolls a red ball, splashes in her bath and says ba-ba-ba and ma-ma-ma.",
             "peekaboo, ball, red, roll, duck, splash, bath", "Where is Mia? · Peekaboo! · Splash, splash!",
-            ["peekaboo song", "baby babbling", "bath time for babies"]),
+            ["peekaboo song", "baby babbling", "bath time for babies"], thumb_zoom=1.18),
     _series(3, "mia-03-first-word", "Mia's First Word 🎂 Mama! Dada!", "Mia's\n[First Word]", "Her first birthday", "pink",
             "It's Mia's first birthday! Balloons, a cake with one candle, Grandma visits, and Mia says her first words: Mama and Dada!",
             "birthday, one, cake, candle, balloon, Mama, Dada", "Happy birthday! · Say Mama. · Her first words!",
@@ -110,24 +111,35 @@ def out_dir(name):
 
 
 def end_card(name):
-    """Brand, headline, what the app has and where to get it; an English topic screen (Pets & farm) in the promo phone."""
+    """Promo card that closes the video: "Learn English with Mia!", the words this episode taught (so the card follows on from
+    the story) and three English app screens fanned out (topics, bedtime story, word games) to show what the app holds."""
     W, H = 1920, 1080
     canvas = background((W, H), "blue").convert("RGBA")
     accent = THEMES["blue"][2]
-    brand = YT._brand("blue").resize((390, 78), Image.LANCZOS)
-    canvas.alpha_composite(brand, (130, 150))
-    title = rich_text("Learn [English]\nevery day!", 120, accent, 980, "left")
-    canvas.alpha_composite(title, (122, 270))
-    y = 290 + title.height
-    for line in ["23 everyday topics with pictures", "39 role-play scenes · fun word games",
-                 "A story every night · 4 levels by age"]:
-        ImageDraw.Draw(canvas).text((134, y), "•  " + line, font=font(46, "SemiBold"),
-                                    fill=(43, 35, 64, 255))
-        y += 66
-    cta = pill("Free on the App Store · Google Play", 44, accent)
-    canvas.alpha_composite(cta, (130, y + 30))
-    phone = YT._phone(Image.open(shots("vi") / "02-topic.png").convert("RGB"), 520, 860).rotate(-5, Image.BICUBIC, expand=True)
-    canvas.alpha_composite(phone, (W - phone.width - 150, (H - phone.height) // 2))
+    canvas.alpha_composite(YT._brand("blue").resize((390, 78), Image.LANCZOS), (130, 110))
+    title = rich_text("Learn English\nwith [Mia]!", 112, accent, 1000, "left")
+    canvas.alpha_composite(title, (122, 215))
+    y = 250 + title.height
+    m = re.search(r"Words to learn: ([^\n]+?)\.(\n|$)", META[name]["lead"])
+    words = [w.strip() for w in m.group(1).split(",")][:10] if m else []
+    if words:
+        ImageDraw.Draw(canvas).text((134, y), "Words in this episode", font=font(44, "Bold"), fill=(43, 35, 64, 255))
+        x, y = 130, y + 72
+        for w in words:  # word chips, wrapping inside the left half
+            chip = pill(w, 38, (255, 255, 255), accent)
+            if x + chip.width > 1030:
+                x, y = 130, y + chip.height + 16
+            canvas.alpha_composite(chip, (x, y))
+            x += chip.width + 16
+        y += 90
+    ImageDraw.Draw(canvas).text((134, y + 10), "Topics · stories · games · role-play", font=font(44, "SemiBold"),
+                                fill=(43, 35, 64, 255))
+    canvas.alpha_composite(pill("Free on the App Store · Google Play", 46, accent), (130, y + 90))
+    # three phones (the vi screenshots: there the app teaches English; the en-US set teaches Chinese): story behind on the left, games behind on the right, the picture-word topic in front
+    for shot, ang, cx, sz in [("05-story.png", 9, 1300, .9), ("08-games.png", -9, 1690, .9), ("02-topic.png", 0, 1495, 1)]:
+        ph = YT._phone(Image.open(shots("vi") / shot).convert("RGB"), round(470 * sz), round(800 * sz))
+        ph = ph.rotate(ang, Image.BICUBIC, expand=True)
+        canvas.alpha_composite(ph, (cx - ph.width // 2, (H - ph.height) // 2 + (0 if sz == 1 else 30)))
     path = ROOT / "build/cartoon" / name / "end-card.png"
     path.parent.mkdir(parents=True, exist_ok=True)
     canvas.convert("RGB").save(path)
@@ -139,27 +151,12 @@ def _frame(video, t):
 
 
 def thumbnail(name, video, dur):
-    """The whole family from the opening scene (no title, no bubble) below a white title band, the brand pill in the band.
-    The characters stand across the full width, so the title sits above them instead of beside them."""
+    """The episode's own frame (the opening scene, no title, no bubble) under a sticker-style title: cartoon_thumbnail.py."""
     M = META[name]
-    accent = THEMES[M["theme"]][2]
     src = ROOT / "build/cartoon" / name / "thumb-source.png"
     shot = Image.open(src) if src.exists() else _frame(video, dur * M["thumb_at"])
-    shot = shot.convert("RGBA").resize((1280, 720), Image.LANCZOS)
-    pic = shot.resize((1280, 720)).filter(ImageFilter.GaussianBlur(18))  # wall colour behind the band
-    pic.alpha_composite(shot, (0, 120))  # family moved down: heads clear the band, feet run off the bottom
-    band = Image.new("RGBA", (1280, 720), (0, 0, 0, 0))
-    ImageDraw.Draw(band).rounded_rectangle((24, 18, 1256, 236), 44, fill=(255, 255, 255, 236))
-    pic.alpha_composite(band.filter(ImageFilter.GaussianBlur(1.5)))
-    tag = pill(M["pill"], 28, accent)
-    title = rich_text(M["headline"].replace("\n", " "), 104, accent, 1180, "left")
-    sub = rich_text(M["sub"], 36, accent, 520, "left", weight="SemiBold")
-    pic.alpha_composite(tag, (54, 36))
-    pic.alpha_composite(sub, (1280 - 54 - sub.width, 36 + (tag.height - sub.height) // 2))
-    pic.alpha_composite(title, (50, 36 + tag.height + 6))
-    brand = YT._brand(M["theme"]).resize((260, 52), Image.LANCZOS)
-    pic.alpha_composite(brand, (1280 - 260 - 54, 236 - 52 - 30))  # in the band, so the dog at bottom right stays visible
-    return pic.convert("RGB")
+    return cartoon_thumbnail.make(shot, M["headline"], M["sub"], M["pill"], THEMES[M["theme"]][2], YT._brand(M["theme"]),
+                                  M.get("thumb_zoom", 1.3))
 
 
 def screenplay(name):
@@ -172,7 +169,7 @@ def screenplay(name):
            "| **Mia** | Bé gái 6 tuổi, tóc hai chỏm, áo hồng | `en-US-AnaNeural` (giọng bé gái của Baby Says) |",
            "| **Mom** | Mẹ, tóc dài, áo tím | `en-US-JennyNeural` (giọng nữ của Baby Says) |",
            "| **Dad** | Bố, đeo kính, áo xanh | `en-US-GuyNeural` (giọng nam của Baby Says) |",
-           "| **John** | Chú cún nhỏ | Không thoại |", ""]
+           "| **John** | Chú cún nhỏ | Tiếng chó sủa thật khi có `@sfx` (không đọc bằng máy) |", ""]
     for raw in src:
         line = raw.strip()
         if line.startswith("#"):
@@ -203,13 +200,21 @@ def youtube(name):
                     "-movflags", "+faststart", str(video)], check=True)
     thumbnail(name, video, ch["duration"]).save(dest / f"baby-says-cartoon-{name}-16x9.jpg", quality=92)
     M = META[name]
+    # Real sounds ("@sfx <name>", art/shared/sfx/SOURCES.txt) whose licence asks for a credit in the description
+    used = set(re.findall(r"^\s*@sfx\s+(\S+)", (Path(__file__).parent / f"{name}.cartoon.txt").read_text(encoding="utf-8"), re.M))
+    credits = sorted({c for k, c in SFX_CREDIT.items() if k in used})
+    credit = ("🔊 Sound credits\n" + "\n".join(credits) + "\n\n") if credits else ""
     stamp = lambda s: f"{s // 60}:{s % 60:02d}"  # noqa: E731
     chapters = "\n".join(f"{stamp(c['t'])} {c['title']}" for c in ch["chapters"])
     text = (f"TITLE ({len(M['title'])} {EN.TITLE_LABEL})\n{M['title']}\n\nDESCRIPTION\n{M['lead']}\n\n"
-            f"⏱ Chapters\n{chapters}\n\n{EN.FOOTER}\n\n{' '.join(M['hashtags'])}\n\n"
+            f"⏱ Chapters\n{chapters}\n\n{credit}{EN.FOOTER}\n\n{' '.join(M['hashtags'])}\n\n"
             f"TAGS\n{', '.join(YT.tags_for(M['tags'], EN_TAGS))}\n")
     (dest / f"baby-says-cartoon-{name}-16x9.txt").write_text(text, encoding="utf-8")
     print("youtube ->", dest, "\nscreenplay ->", screenplay(name))
+
+
+SFX_CREDIT = {"dog-woof-twice": 'Dog bark: "Barking of a dog" by Amada44, CC BY-SA 3.0, via Wikimedia Commons '
+                                 "(https://commons.wikimedia.org/wiki/File:Barking_of_a_dog.ogg)"}
 
 
 if __name__ == "__main__":

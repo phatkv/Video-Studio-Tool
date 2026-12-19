@@ -3,7 +3,8 @@
    This one stands on four stubby legs in a 3/4 view, faces whoever it looks at, wags, trots, hops and opens its
    mouth when it talks. Returns {head, r} like stCute, so speech bubbles and effects anchor to its head. */
 function stCuteDog(x,o){const{cx,gy,ch,look,mk,blink}=o,p=o.pose||{},lt=o.t||0,act=o.act||'idle',H=o.H,u=H*.1,
- f=(look||0)<-.05?-1:1,fur=ch.skin||'#f2d3a8',patch=ch.hairCol||'#b07a48',collar=ch.color||'#7ec8ff',ln=c=>stShade(c,.72),lw=Math.max(2,u*.09),
+ /* facing: where it runs while moving, else toward whoever it watches, else its own way (o.dir: set by hand, or toward the
+  others): the speaking or running puppy used to face right always (user: "con chó quay sai hướng") */f=['walk','run','stroll'].includes(act)&&o.dir?Math.sign(o.dir):o.face?Math.sign(o.face):(look||0)<-.05?-1:(look||0)>.05?1:(o.dir||1)<0?-1:1,fur=ch.skin||'#f2d3a8',patch=ch.hairCol||'#b07a48',collar=ch.color||'#7ec8ff',ln=c=>stShade(c,.72),lw=Math.max(2,u*.09),
  moving=['walk','run','stroll','dance'].includes(act),run=act==='run',air=Math.min(1,(p.jump||0)/.12),happy=p.eyes==='happy'||['cheer','jump','laugh','dance','clap'].includes(act);
  const lie=p.lie||0,lift=(p.jump||0)*H*.75,bx=cx+(p.dx||0)*H*3,by=gy-lift-u*1.75+u*.95*lie,bob=moving?Math.abs(sn(lt*(run?14:9)))*u*.12:sn(lt*2.4)*u*.03;
  const body=[bx,by-bob],hc=[bx+f*u*1.35,by-bob-u*1.55+(p.nod||0)*u*.04],hr=u*1.42;

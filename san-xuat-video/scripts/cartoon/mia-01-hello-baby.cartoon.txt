@@ -1,17 +1,19 @@
-# Cảnh 1 — Hello, baby Mia! (Phòng bệnh viện, buổi sáng) | Mia vừa chào đời, nằm trong nôi sơ sinh cạnh giường. Bố mẹ cúi xuống nhìn con lần đầu.
+# Cảnh 1 — Hello, baby Mia! (Phòng bệnh viện, buổi sáng) | Mia vừa chào đời, quấn khăn nằm trong vòng tay mẹ. Bố đứng cạnh, cúi xuống nhìn con lần đầu.
 Characters: Mia (girl), Mom (female), Dad (male), John (dog)
 Title: Hello, Baby Mia!
 Setting: bedroom
-@age Mia baby
+@age Mia newborn
 @bg bg-hospital-room
-@pose Mia lie at=.86 dy=-.27 sc=.7 face=-1 rot=90
-@pose Mom . at=.3
-@pose Dad . at=.52
+@pose Mom carry at=.42
+@pose Mia .
+@pose Dad . at=.62
 Dad: Look! She is here. Our baby girl!
 Mom: Hello, baby. I am Mommy.
+@sfx newborn-cry-twice
 Mia: Waaah! Waaah!
 Dad: Shh, shh. It's okay. I am Daddy.
 Mom: Her name is Mia. Hello, Mia!
+@sfx baby-ooh
 Mia: Ooh.
 Dad: She is so small. Hello, little Mia. [wave]
 
@@ -25,7 +27,10 @@ Setting: bedroom
 Dad: Welcome home, Mia! This is your room.
 Mom: And this is John. John is a dog.
 (John wags his tail)
+@sfx dog-woof-twice
+John: Woof!
 Dad: John says hello. Woof, woof! [laugh]
+@sfx baby-aah-ooh
 Mia: Aah! Ooh!
 Mom: She likes John!
 
@@ -35,21 +40,26 @@ Setting: bedroom
 @pose Mom carry at=.62
 @pose Mia .
 @pose Dad . at=.4
+@sfx newborn-cry-once
 Mia: Waaah!
+@pose Mom feed at=.62
 Mom: Are you hungry? Here is your milk.
+@sfx baby-mmm
 Mia: Mmm.
-Dad: Milk, milk. Yummy milk.
+Dad: Milk, milk. Yummy milk. [talk]
 Mom: Good girl. Now you are happy.
 
 # Cảnh 4 — Goodnight, baby (Phòng em bé, ban đêm) | Đèn ngủ mặt trăng sáng dịu, ngoài cửa sổ có trăng. Bố mẹ chúc Mia ngủ ngon, John nằm trong ổ.
 Setting: bedtime
 @bg bg-nursery-night
-@pose Mia lie at=.9 dy=-.25 sc=.7 face=-1 rot=90
-@pose Mom . at=.4
-@pose Dad . at=.6
-@pose John lie at=.2 dy=-.1 sc=.62
+@pose Mia lie at=.745 dy=-.3 sc=.85 face=-1 rot=90
+@pose Mom . at=.54
+@pose Dad . at=.3
+@pose John lie at=.13 dy=-.05 sc=.6
 Mom: It's night. Time to sleep.
+@aim .47,.1
 Dad: Look, the moon. Goodnight, moon.
 Mom: Goodnight, John.
 Mom: Goodnight, Mia. We love you.
+@sfx baby-ooh
 Mia: Ooh. [sleep]

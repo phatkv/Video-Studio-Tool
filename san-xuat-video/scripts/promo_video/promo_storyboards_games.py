@@ -20,7 +20,10 @@ CORRECT = [(ST / "correct.wav", 0.6)]
 # `scene` cue) cut around its hits: (pre, post) seconds around each, speed,
 # extra opening window (offset, length, speed) or None, and which hits to keep
 # (a kind such as "train", indices into those, or None for all).
+# Word Walk plays sideways; `zoom` (x, y, w, h of the turned capture) is its
+# "Find: <word>" bar, magnified under the phone while the kid is searching.
 P = dict
+WALK_FIND = (400, 46, 650, 124)
 GAMES = {
     "quiz": ("lavender", CORRECT, [
         P(seg="quiz", cut=(1.9, 1.5), speed=1.2),
@@ -32,8 +35,8 @@ GAMES = {
         P(seg="rain", cut=(1.5, 0.9), speed=1.0),
         P(seg="rain2", cut=(1.5, 0.9), speed=1.0)]),
     "walk": ("mint", [(ST / "tap.wav", 0.5)], [
-        P(seg="walk", cut=(0.8, 4.2), speed=1.35, opening=(1.2, 8.0, 2.4), landscape=True),
-        P(seg="walk2", cut=(0.8, 4.2), speed=1.35, opening=(1.2, 8.0, 2.4), landscape=True)]),
+        P(seg="walk", cut=(0.8, 4.2), speed=1.35, opening=(1.2, 8.0, 2.4), landscape=True, zoom=WALK_FIND),
+        P(seg="walk2", cut=(0.8, 4.2), speed=1.35, opening=(1.2, 8.0, 2.4), landscape=True, zoom=WALK_FIND)]),
 }
 
 
@@ -94,7 +97,7 @@ def game_short(C, game):
                     continue
                 clips, sfx, t = [], [], 0.0
                 for a, b, sp, hits in group:
-                    clips.append(clip(raw, a, b, sp, vf))
+                    clips.append(clip(raw, a, b, sp, vf, part.get("zoom") if hits else None))
                     sfx += [(t + (h - a) / sp, p, g) for h in hits for p, g in hit_sfx]
                     t += (b - a) / sp
                 scenes.append(PhoneScene(size, t, theme, clips, pill, title, sub, sfx=sfx,
