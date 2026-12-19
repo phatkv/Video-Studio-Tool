@@ -1,12 +1,29 @@
 /* ===== Cartoon character limbs: soft, tapered arms and legs that bend smoothly at the elbow and knee
    (instead of two straight sticks meeting at a round cap), sleeves and shorts drawn over the skin, mitten hands
    with a thumb, shoes that follow the shin. ===== */
-/* a limb from a (shoulder/hip) through b (elbow/knee) to c (wrist/ankle): one smooth curve, width w0 at the root
-   narrowing to w1, rounded ends, outlined. t0..t1 draws only part of it, for a sleeve or shorts over the skin. */
+/* the limb's middle line: straight from a, a rounded corner around the joint b, straight on to c. The corner grows
+   with the bend, so a bent elbow reads as an elbow, not a banana (the old single curve bowed the whole limb), and a
+   sharp bend stays round. Returns dense points with their arc length, and where along it (0..1) the joint sits. */
+function stLimbLine(a,b,c){const u1=[b[0]-a[0],b[1]-a[1]],u2=[c[0]-b[0],c[1]-b[1]],L1=Math.hypot(...u1)||1e-6,L2=Math.hypot(...u2)||1e-6,
+  cosB=Math.max(-1,Math.min(1,(u1[0]*u2[0]+u1[1]*u2[1])/(L1*L2))),bend=Math.acos(cosB),d=Math.min(L1,L2)*Math.min(.48,.24+.3*bend/Math.PI),
+  b1=[b[0]-u1[0]/L1*d,b[1]-u1[1]/L1*d],b2=[b[0]+u2[0]/L2*d,b[1]+u2[1]/L2*d],P=[];
+ const line=(p,q,n,skip)=>{for(let i=skip?1:0;i<=n;i++){const t=i/n;P.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t])}};
+ line(a,b1,6);for(let i=1;i<=10;i++){const t=i/10,v=1-t;P.push([v*v*b1[0]+2*v*t*b[0]+t*t*b2[0],v*v*b1[1]+2*v*t*b[1]+t*t*b2[1]])}line(b2,c,6,1);
+ const S=[0];for(let i=1;i<P.length;i++)S.push(S[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const tot=S[S.length-1]||1;
+ return{P,S:S.map(s=>s/tot),joint:S[11]/tot/* the middle of the corner */}}
+/* position and direction at arc fraction t along a stLimbLine */
+function stLimbAt(L,t){const{P,S}=L;let i=1;while(i<S.length-1&&S[i]<t)i++;const p=P[i-1],q=P[i],k=Math.max(0,Math.min(1,(t-S[i-1])/((S[i]-S[i-1])||1)));
+ return[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k,q[0]-p[0],q[1]-p[1]]}
+/* width along a limb, as a factor on the plain taper: a little fuller over the upper arm / thigh and the forearm /
+   calf, a slight pinch at the elbow / knee, back to exactly 1 at both ends (so the hand, shoe and caps still fit) */
+function stLimbBulge(t,j){if(t<=j){const s=t/(j||1);return 1+.08*sn(Math.PI*s)*(1-s*.4)-.05*Math.exp(-(((t-j)/.06)**2))}
+ const s=(t-j)/((1-j)||1);return 1+.07*sn(Math.PI*Math.pow(s,.7))-.05*Math.exp(-(((t-j)/.06)**2))}
+/* a limb from a (shoulder/hip) through b (elbow/knee) to c (wrist/ankle): a soft shaped tube, width w0 at the root
+   narrowing to w1, rounded ends, outlined. t0..t1 draws only part of it, for a sleeve or shorts over the skin.
+   (user: "hình dáng tay chân" was the weakest score: straight-taper bananas with no elbow, knee, calf or wrist) */
 function stSoftLimb(x,a,b,c,w0,w1,fill,ol,t0=0,t1=1){
- const m=[(a[0]+c[0])/2,(a[1]+c[1])/2],cp=[b[0]*1.7-m[0]*.7,b[1]*1.7-m[1]*.7],N=12,Lf=[],Rt=[];let a0=0,a1=0,e0=null,e1=null,r0=0,r1=0;
- for(let i=0;i<=N;i++){const t=t0+(t1-t0)*i/N,u=1-t,px=u*u*a[0]+2*u*t*cp[0]+t*t*c[0],py=u*u*a[1]+2*u*t*cp[1]+t*t*c[1],
-  dx=2*u*(cp[0]-a[0])+2*t*(c[0]-cp[0]),dy=2*u*(cp[1]-a[1])+2*t*(c[1]-cp[1]),l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,w=(w0+(w1-w0)*t)/2;
+ const LN=stLimbLine(a,b,c),N=18,Lf=[],Rt=[];let a0=0,a1=0,e0=null,e1=null,r0=0,r1=0;
+ for(let i=0;i<=N;i++){const t=t0+(t1-t0)*i/N,[px,py,dx,dy]=stLimbAt(LN,t),l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,w=(w0+(w1-w0)*t)*stLimbBulge(t,LN.joint)/2;
   Lf.push([px+nx*w,py+ny*w]);Rt.push([px-nx*w,py-ny*w]);if(i===0){a0=Math.atan2(dy,dx);e0=[px,py];r0=w}if(i===N){a1=Math.atan2(dy,dx);e1=[px,py];r1=w}}
  x.beginPath();x.moveTo(Lf[0][0],Lf[0][1]);for(const q of Lf)x.lineTo(q[0],q[1]);x.arc(e1[0],e1[1],r1,a1+Math.PI/2,a1-Math.PI/2,true);
  for(let i=Rt.length-1;i>=0;i--)x.lineTo(Rt[i][0],Rt[i][1]);x.arc(e0[0],e0[1],r0,a0-Math.PI/2,a0-Math.PI*1.5,true);x.closePath();

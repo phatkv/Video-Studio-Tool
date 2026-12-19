@@ -5,7 +5,7 @@
    bubble, and the camera alternates wide shots and close shots. Characters are cartoon people (clothes, faces)
    or stick figures; any character can get a real photo head (cut out by AI) whose jaw moves with the voice. ===== */
 const ST_ACTS=[['auto','Tự chọn theo lời'],['idle','Đứng yên'],['talk','Nói + cử chỉ'],['wave','Vẫy tay'],['walk','Đi vào'],['run','Chạy vào'],['stroll','Vừa đi vừa nói'],['jump','Nhảy lên'],['cheer','Hoan hô'],['dance','Nhảy múa'],['clap','Vỗ tay'],['nod','Gật đầu'],['bow','Cúi chào'],
- ['think','Suy nghĩ'],['point','Chỉ tay'],['sad','Buồn'],['angry','Tức giận'],['shrug','Nhún vai'],['surprise','Ngạc nhiên'],['scared','Sợ hãi'],['facepalm','Ôm mặt'],['laugh','Cười lớn'],['sleep','Ngủ gật'],['sit','Ngồi'],['brush','Đánh răng'],['eat','Ăn'],['lie','Nằm'],['hug','Ôm'],['crawl','Bò'],['carry','Bế em bé'],['feed','Bế cho bé bú bình']];
+ ['think','Suy nghĩ'],['point','Chỉ tay'],['sad','Buồn'],['angry','Tức giận'],['shrug','Nhún vai'],['surprise','Ngạc nhiên'],['scared','Sợ hãi'],['facepalm','Ôm mặt'],['laugh','Cười lớn'],['sleep','Ngủ gật'],['sit','Ngồi'],['brush','Đánh răng'],['eat','Ăn'],['lie','Nằm'],['hug','Ôm'],['wash','Tắm cho bé'],['crawl','Bò'],['carry','Bế em bé'],['feed','Bế cho bé bú bình']];
 const ST_KW=[['carry',/((?<!\p{L})bế(?!\p{L})|\bcarry\b|pick (you|me|her|him) up|up you go)/iu],['crawl',/(tập bò|bò đi|bò lại|bò tới|bò ra|\bcrawl)/i],['brush',/(đánh răng|brush (my|your|our) teeth|brush, brush)/i],['hug',/((?<!\p{L})ôm(?!\p{L})(?! mặt)|\bhugs?\b|welcome home)/iu],['eat',/(măm|ăn đi|ăn ngon|yummy|ngon quá|\bi eat\b|eat your)/i],['lie',/(nằm xuống|nằm ngủ|lie down|lying in bed)/i],['stroll',/(đi dạo|dạo bộ|vừa đi vừa|cùng đi|đi cùng nhau|walk together|walking along|stroll)/i],['wave',/(xin chào|chào|tạm biệt|hello|\bhi\b|\bbye\b|vẫy)/i],['bow',/(cảm ơn|cám ơn|xin phép|kính chào|thank)/i],['run',/(chạy|nhanh lên|vội|\brun\b|hurry)/i],['walk',/(đi bộ|bước vào|đi vào|đi tới|\bwalk)/i],
  ['dance',/(nhảy múa|quẩy|nhảy đi|\bdance)/i],['jump',/(nhảy lên|nhảy cẫng|\bjump)/i],['clap',/(vỗ tay|hay quá|bravo|clap)/i],['cheer',/(hoan hô|tuyệt vời|tuyệt quá|thắng rồi|yeah|yay|hurray|woohoo|giỏi quá|đỉnh quá|chốt đơn)/i],
  ['laugh',/(haha|hihi|hehe|buồn cười|\blol\b|cười)/i],['facepalm',/(trời ơi|chết rồi|toang|thôi xong|ôi không|oh no)/i],['scared',/((?<!\p{L})sợ(?!\p{L})|(?<!\p{L})ma(?!\p{L})|hãi|scary|help)/iu],['surprise',/(thật á|thật sao|\bwow\b|(?<!\p{L})ối(?!\p{L})|(?<!\p{L})hả(?!\p{L})\?|\bwhat\b|\boh\b|bất ngờ|(?<!\p{L})ồ(?!\p{L}))/iu],
@@ -73,11 +73,28 @@ const stClean=t=>String(t||'').replace(/\[[^\]]*\]/g,'').replace(/\s+/g,' ').tri
 const sn=Math.sin,cs=Math.cos;
 
 /* ---------- poses: limb angles in degrees from straight down, positive turns toward +x on screen ---------- */
-function stPose(act,t,f,ctx){const p={lean:0,tilt:0,armL:[-12,12],armR:[12,-12],legL:[-7,0],legR:[7,0],jump:0,dx:.004*sn(t*.9),eyes:'open',mouth:'smile',brow:0,sh:0,seat:0,nod:0,hands:''};const br=sn(t*2.2)*1.5;p.armL[0]+=br;p.armR[0]-=br;
+/* smooth, never-quite-repeating drift in -1..1 (three sines at unrelated speeds): idle life that does not look like a loop */
+const stNz=(t,s)=>(sn(t+s)+.6*sn(t*1.618+s*2.3)+.3*sn(t*2.718+s*.7))/1.9;
+/* relaxed arm on side s (-1 left, 1 right): out a little from the body, elbow softly bent so the hand comes back toward the thigh
+   (user: "chưa mềm mại tay chân, cử chỉ, tư thế": arms hung straight down like logs, legs stood like pillars) */
+/* ph: the character's clock; each elbow then softens and straightens on its own slow drift, so the two arms never hang
+   as mirror images of each other */
+const stRelaxArm=(s,br=0,sw=0,ph=0)=>[s*(15+br)+sw*.4,-s*(22+7*stNz(ph*.23,s>0?11:17))+sw*.6];
+/* acts where someone stands still on both feet: only these shift the weight onto one hip (p.cp, see stCute) */
+const ST_STAND=new Set(['idle','talk','wave','point','think','shrug','nod','sad','angry','surprise','scared','laugh','facepalm','clap','hug','wash','brush','eat']);
+function stPose(act,t,f,ctx){/* ph: this character's own clock (ctx.seed), so the cast does not breathe and sway in step */const ph=t+(ctx&&ctx.seed||0),br=sn(ph*2.2)*1.5,sw=3*stNz(ph*.5,1),w=stNz(ph*.32,5);
+ /* weight shifts slowly from one leg to the other: the hips move, the legs lean back so the feet stay planted, and the
+    free leg's knee softens a little (the heel lifts a hair) so the legs are not two pillars */
+ const p={lean:0,tilt:1.5*stNz(ph*.4,3),armL:stRelaxArm(-1,br,sw,ph),armR:stRelaxArm(1,br,sw,ph),cp:w,legL:[-7-2.5*w-1.5*Math.max(0,w),5*Math.max(0,w)],legR:[7-2.5*w+1.5*Math.max(0,-w),-5*Math.max(0,-w)],jump:0,dx:.004*w,eyes:'open',mouth:'smile',brow:0,sh:-.004*sn(ph*2.2),seat:0,nod:0,hands:''};
+ const d=f>=0?1:-1,side=(A,O)=>{if(d>0){p.armR=A;p.armL=O}else{p.armL=A;p.armR=O}};
  switch(act){
-  case'talk':{/* calm talking: one hand makes a slow, small gesture, the other hangs, the head nods a little
-   (user: "nói chuyện không cần rung cả người" — the old quick arm swings and head wobble read as shaking) */p.armR=[20+5*sn(t*1.1),28+9*sn(t*1.4)];p.armL=[-12-2*sn(t*.8+1),10];p.tilt=1.2*sn(t*.7);p.nod=.2*sn(t*1.5);break}
-  case'wave':{p.armR=[100,68+22*sn(t*10)];p.tilt=-4;p.mouth='open';break}
+  case'talk':{/* calm talking (user: "nói chuyện không cần rung cả người"): the arm toward the listener drifts between a hand
+   resting in front of the tummy and an open palm out to the side, with small beats on the words; the other arm hangs
+   relaxed, the body leans a touch toward the listener */const g=Math.max(0,Math.min(1,(stNz(ph*.55,2)+.6)/1.2)),gg=g*g*(3-2*g);
+   const bt=ctx&&ctx.beat||0;/* a beat: the hand lifts and opens a little, the head dips with it, on each stressed word */
+   side([d*(24+10*gg+5*bt),d*(-108+150*gg+6*stNz(ph*2.1,7)-20*bt)],stRelaxArm(-d,br,sw,ph));p.tilt=1.5*stNz(ph*.45,4);p.nod=.25*sn(ph*1.5)+.7*bt;p.lean=-1.2*d-.8*d*bt;break}
+  case'wave':{/* the arm toward the one greeted, elbow out at shoulder height and the forearm swinging from it, the hand beside
+   the head (not behind the hair) */side([d*105,d*(25+22*sn(ph*7))],stRelaxArm(-d,br,sw,ph));p.tilt=-4*d;p.lean=-1.5*d;p.mouth='open';break}
   case'walk':case'run':case'stroll':{const run=act==='run',sp=run?11:7,ph=t*sp,s2=sn(ph),LA=run?.95:.6,lL=LA*Math.max(0,s2)**1.4,lR=LA*Math.max(0,-s2)**1.4;
    const SA=run?38:22,KB=run?62:26;p.legL=[SA*s2*f,-KB*Math.max(0,-cs(ph))*f,.25*lL];p.legR=[-SA*s2*f,-KB*Math.max(0,cs(ph))*f,.25*lR];
    p.armL=[-6-(run?36:18)*s2*f,(run?80:18)*f];p.armR=[6+(run?36:18)*s2*f,(run?80:18)*f];p.jump=(run?.03:.012)*Math.abs(s2);p.lean=-(run?7:2)*f;p.tilt=(run?3:2.5)*sn(ph);p.dx+=(run?.004:.003)*sn(ph);if(run)p.mouth='open';break}
@@ -91,14 +108,14 @@ function stPose(act,t,f,ctx){const p={lean:0,tilt:0,armL:[-12,12],armR:[12,-12],
   case'point':{/* ctx.aim: the arm's angle to a spot in the picture (the sun, a tree); otherwise sideways toward the others */
    if(ctx&&ctx.aim!=null){/* at most 120° from straight down: higher, the short chibi arm hides behind the big head */const a=Math.max(-120,Math.min(120,ctx.aim)),d=a>=0?1:-1;if(d>0)p.armR=[Math.max(35,a),-4];else p.armL=[Math.min(-35,a),4];p.hands=d>0?'pointR':'pointL';p.mouth='open';break}
    const d=ctx&&ctx.toward||f;if(d>0)p.armR=[84,-8];else p.armL=[-84,8];p.hands=d>0?'pointR':'pointL';p.mouth='open';break}
-  case'sad':{p.tilt=-12;p.sh=.02;p.armL=[-4,0];p.armR=[4,0];p.eyes='sad';p.mouth='frown';p.brow=-1;p.dx=.004*sn(t*1.2);break}
+  case'sad':{p.tilt=-12;p.sh=.02;p.armL=[-7,14];p.armR=[7,-14];p.eyes='sad';p.mouth='frown';p.brow=-1;p.dx=.004*sn(t*1.2);break}
   case'angry':{p.armL=[-42,100];p.armR=[42,-100];p.dx=.004*sn(t*40);p.eyes='angry';p.mouth='frown';p.brow=2;break}
   case'shrug':{const k=Math.min(1,t*3);p.armL=[-25,-85*k];p.armR=[25,85*k];p.sh=-.025*k;p.tilt=8*k;p.mouth='flat';p.brow=1;break}
   case'surprise':{p.armL=[-155,25];p.armR=[155,-25];p.dx=-.02*Math.min(1,t*6)*f;p.eyes='wide';p.mouth='o';p.brow=1;p.jump=.03*Math.max(0,sn(Math.min(1,t*4)*Math.PI));break}
   case'scared':{p.armL=[-150,40];p.armR=[150,-40];p.dx=.006*sn(t*45);p.eyes='wide';p.mouth='o';p.brow=1;p.sh=-.02;p.legL=[-14,6];p.legR=[14,-6];break}
   case'facepalm':{p.armR=[10,165];p.armL=[-10,0];p.tilt=-10;p.eyes='closed';p.mouth='frown';p.brow=-1;p.hands='face';break}
   case'laugh':{const k=Math.abs(sn(t*9));p.armL=[-25,70];p.armR=[25,-70];p.jump=.012*k;p.lean=-4+3*k;p.eyes='happy';p.mouth='open';break}
-  case'sleep':{p.tilt=-14;p.sh=.015;p.armL=[-4,0];p.armR=[4,0];p.eyes='closed';p.mouth='o';p.nod=3*sn(t*1.3);break}
+  case'sleep':{p.tilt=-14;p.sh=.015;p.armL=[-7,14];p.armR=[7,-14];p.eyes='closed';p.mouth='o';p.nod=3*sn(t*1.3);break}
   case'sit':{p.legL=[-34,30,.92];p.legR=[34,-30,.92];p.armL=[-6,32];p.armR=[6,-32];p.seat=1;break}
   /* brushing teeth: right hand at the mouth scrubbing quickly, a toothbrush in it (stHeld) */
   case'brush':{const k=sn(t*18);p.armR=[58,140+12*k];p.armL=[-10,20];p.hold='brush';p.tilt=-3;p.nod=.4*sn(t*18);break}
@@ -112,9 +129,20 @@ function stPose(act,t,f,ctx){const p={lean:0,tilt:0,armL:[-12,12],armR:[12,-12],
   case'carried':{/* a child sitting on a grown-up's forearm, facing out, legs dangling forward */p.legL=[f*80,-f*75];p.legR=[f*92,-f*88];p.armL=[-25,15];p.armR=[25,-15];p.jump=0;break}
   case'lie':{p.lie=1;p.armL=[-8,0];p.armR=[8,0];p.legL=[-3,0];p.legR=[3,0];p.dx=0;break}
   /* hugging: both arms reach round the one next to us (the render walks us there, stHugAt) */
+  /* bathing a baby: standing behind the tub (its front layer hides the legs), leaning toward the baby on side d, both hands
+   forward at chest height in the water, scrubbing softly */
+  case'wash':{const k=sn(ph*5);side([d*60,d*(32+12*k)],[d*14,d*(76-12*k)]);p.lean=-7*d;p.tilt=5*d;p.nod=.6*sn(ph*2.5);p.eyes='happy';break}
   case'hug':{const d=ctx&&ctx.toward||f;p.armL=d>0?[35,70]:[-80,-20];p.armR=d>0?[80,20]:[-35,-70];p.lean=4*d;p.tilt=-6*d;p.eyes='happy';p.mouth='smile';break}}
+ if(!ST_STAND.has(act))p.cp=0;
  return p}
-function stMixPose(a,b,k){if(k>=1)return b;if(k<=0)return a;const q=k-1,kb=1+2.2*q*q*q+1.2*q*q;k=k*k*(3-2*k);const m=(x,y)=>x+(y-x)*k,o={...b};for(const key of['lean','tilt','jump','dx','brow','sh','seat','nod','lie','crawl','headRot'])o[key]=m(a[key]||0,b[key]||0);o.bow=m(a.bow||0,b.bow||0);const mb=(x,y)=>x+(y-x)*kb;for(const key of['armL','armR'])o[key]=[mb(a[key][0],b[key][0]),mb(a[key][1],b[key][1])];for(const key of['legL','legR'])o[key]=[m(a[key][0],b[key][0]),m(a[key][1],b[key][1]),m(a[key][2]||0,b[key][2]||0)];return o}
+/* arms ease with a little overshoot; the forearm trails the upper arm a beat (follow-through), so a gesture flows from the
+   shoulder out to the hand instead of the whole arm swinging stiff as one stick */
+const stKb=k=>{const q=k-1;return 1+2.2*q*q*q+1.2*q*q};
+/* anticipation: the upper arm dips back a touch before it swings (k<.3), so a gesture has a wind-up, not a pop */
+const stAnt=k=>k<.3?-.07*sn(Math.PI*k/.3):0;
+/* how far along a change of pose is, from kT (linear time, 1 = the plain .3 s): up to ~1.8x longer for a big arm move */
+function stKSpan(a,b,kT){let D=0;for(const key of['armL','armR'])for(const j of[0,1])D=Math.max(D,Math.abs((b[key][j]||0)-(a[key][j]||0)));D=Math.max(D,3*Math.abs((b.lean||0)-(a.lean||0)));return Math.min(1,kT/Math.max(.85,Math.min(1.8,.85+D/200)))}
+function stMixPose(a,b,k){if(k>=1)return b;if(k<=0)return a;const kb=stKb(k)+stAnt(k),kf=stKb(Math.max(0,(k-.15)/.85));const kh=(q=>q*q*(3-2*q))(Math.max(0,(k-.12)/.88));k=k*k*(3-2*k);const m=(x,y)=>x+(y-x)*k,o={...b};for(const key of['lean','tilt','jump','dx','brow','sh','seat','nod','lie','crawl','headRot','cp'])o[key]=m(a[key]||0,b[key]||0);/* the head settles a beat after the body */for(const key of['tilt','nod'])o[key]=(a[key]||0)+((b[key]||0)-(a[key]||0))*kh;o.bow=m(a.bow||0,b.bow||0);for(const key of['armL','armR'])o[key]=[a[key][0]+(b[key][0]-a[key][0])*kb,a[key][1]+(b[key][1]-a[key][1])*kf];for(const key of['legL','legR'])o[key]=[m(a[key][0],b[key][0]),m(a[key][1],b[key][1]),m(a[key][2]||0,b[key][2]||0)];return o}
 /* joint positions for a pose; H = full character height */
 function stJoints(cx,gy,H,p,headR,LL){const L=LL||{tor:.3,ua:.15,fa:.14,th:.19,sh:.19},dir=a=>[sn(a*DEG),cs(a*DEG)],add=(P,a,l)=>{const d=dir(a);return[P[0]+d[0]*l*H,P[1]+d[1]*l*H]};
  const fL=add([0,0],p.legL[0],L.th*(1-.68*(p.legL[2]||0))),fL2=add(fL,p.legL[0]+p.legL[1],L.sh),fR=add([0,0],p.legR[0],L.th*(1-.68*(p.legR[2]||0))),fR2=add(fR,p.legR[0]+p.legR[1],L.sh),low=Math.max(fL2[1],fR2[1],fL[1],fR[1]);
@@ -232,7 +260,11 @@ function stShade(hex,k){const c=hex.startsWith('rgb')?hex.match(/\d+/g).map(Numb
 function stCute(x,o){const{cx,gy,ch,look,mk,blink,photo}=o,ad=ch.adult?1:0,age=ch.age||(ad?'adult':'kid'),AG=ST_AGE[age]||ST_AGE.kid,H=o.H*AG.k,lt=o.t||0,LG=o.lag||{x:0,y:0},bob=1+.015*sn(lt*4+cx),p={...o.pose},r=H*AG.r,LL=AG.L,J0=stJoints(cx,gy,H,p,r*1.02,LL),
  skin=photo?photo.skin:ch.skin||ST_SKIN[0],shirt=ch.species&&!ch.outfit?(ch.skin||ST_SKIN[0]):ch.color||'#ff8fab',pants=ch.species&&!ch.outfit?(ch.skin||ST_SKIN[0]):ch.pants||'#5b7fd6',bowCol=ch.color||'#ff5c8a',girl=(ch.gender||'')==='f',ln=c=>stShade(c,.72),lw=H*(ad?.064:.074);
  const ang=Math.atan2(J0.chest[0]-J0.hip[0],-(J0.chest[1]-J0.hip[1])),px=cs(ang),py=sn(ang),mv=(P,k)=>[P[0]+px*k,P[1]+py*k],yw=p.yaw||0,ay=Math.abs(yw),th=yw*.5,so=H*.1*(1-.3*ay),ho=H*.045*(1-.3*ay);
- const J={...J0,eL:mv(J0.eL,-so),hL:mv(J0.hL,-so),eR:mv(J0.eR,so),hR:mv(J0.hR,so),shL:mv(J0.sh,-so),shR:mv(J0.sh,so),kL:mv(J0.kL,-ho),fL:mv(J0.fL,-ho),kR:mv(J0.kR,ho),fR:mv(J0.fR,ho),hipL:mv(J0.hip,-ho),hipR:mv(J0.hip,ho)};
+ /* contrapposto: the weight on one leg (p.cp>0: the right one) lifts that hip and drops that shoulder, the other side the
+    other way, so the body makes a soft S instead of standing square (user: "tư thế, trọng tâm" stayed the lowest score).
+    The arms ride with their shoulder, the knees go half as far as the hips, the feet stay planted. */
+ const cpk=(p.seat||p.lie||p.crawl||p.jump>.01?0:(p.cp||0))*(1-ay),hT=-cpk*ho*.16/* hip line up to ~9 deg */,sT=cpk*so*.09/* shoulders ~5 deg the other way */,up=(P,dy)=>[P[0],P[1]+dy];
+ const J={...J0,eL:up(mv(J0.eL,-so),-sT),hL:up(mv(J0.hL,-so),-sT),eR:up(mv(J0.eR,so),sT),hR:up(mv(J0.hR,so),sT),shL:up(mv(J0.sh,-so),-sT),shR:up(mv(J0.sh,so),sT),kL:up(mv(J0.kL,-ho),-hT*.5),fL:mv(J0.fL,-ho),kR:up(mv(J0.kR,ho),hT*.5),fR:mv(J0.fR,ho),hipL:up(mv(J0.hip,-ho),-hT),hipR:up(mv(J0.hip,ho),hT)};
  const spc=ch.species||'';x.save();x.lineCap='round';x.lineJoin='round';
  const cap=(a,b,w,col)=>{x.strokeStyle=ln(col);x.lineWidth=w+Math.max(2,w*.22);x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();x.strokeStyle=col;x.lineWidth=w;x.stroke()};
  if(p.seat){x.fillStyle='#f4c27a';x.strokeStyle=ln('#f4c27a');x.lineWidth=3;x.beginPath();x.roundRect(J.hip[0]-H*.17,J.hip[1]-H*.02,H*.34,gy-J.hip[1]+H*.02,H*.03);x.fill();x.stroke()}
@@ -253,15 +285,20 @@ function stCute(x,o){const{cx,gy,ch,look,mk,blink,photo}=o,ad=ch.adult?1:0,age=c
  /* legs: one soft tapered leg bending at the knee, shorts over the thigh, shoe following the shin */
  for(const[hp,k,f]of yw>0?[[J.hipR,J.kR,J.fR],[J.hipL,J.kL,J.fL]]:[[J.hipL,J.kL,J.fL],[J.hipR,J.kR,J.fR]]){const leg=spc==='panda'?'#2b2b33':skin,shoe=spc?(spc==='panda'?'#2b2b33':spc==='chick'?'#ff9f1c':stShade(skin,.92)):ch.shoes||(ad&&!girl?'#4a3428':'#ff6b8b');
   stSoftLimb(x,hp,k,f,lw*1.02,lw*.84,leg,ln(leg));if(pants!==leg)stSoftLimb(x,hp,k,f,lw*1.14,lw*(ad?.98:1.02),pants,ln(pants),0,ad?.9:.56);stShoe(x,f,k,lw,shoe,ln(shoe),ay>.3?Math.sign(yw):f[0]>J.hip[0]?1:-1)}
- const paw=spc==='panda'?'#2b2b33':skin,arm=({sh,e,h,sd})=>{const end=stSoftLimb(x,sh,e,h,lw*.86,lw*.64,paw,ln(paw));if(shirt!==paw)stSoftLimb(x,sh,e,h,lw*1.02,lw*.9,shirt,ln(shirt),0,.47);
+ const paw=spc==='panda'?'#2b2b33':skin,arm=({sh,e,h,sd})=>{const end=stSoftLimb(x,sh,e,h,lw*.86,lw*.64,paw,ln(paw)),
+  /* the wrist carries on a third of the elbow's bend, so a hand curls in toward the thigh at rest and turns with a gesture
+   instead of sticking straight out of the forearm; a pointing hand stays straight */
+  aU=Math.atan2(e[1]-sh[1],e[0]-sh[0]),aF=Math.atan2(h[1]-e[1],h[0]-e[0]),bd=Math.atan2(Math.sin(aF-aU),Math.cos(aF-aU)),wr=p.hands==='point'+(sd<0?'L':'R')?0:Math.max(-.45,Math.min(.45,bd*.33));end.ang+=wr;if(shirt!==paw)stSoftLimb(x,sh,e,h,lw*1.02,lw*.9,shirt,ln(shirt),0,.47);
   stMitten(x,end.end,end.ang,lw*.8,paw,ln(paw),(h[0]-J.hip[0])*sd>0?-1:1,p.hands==='point'+(sd<0?'L':'R'))},
   arms=[{sh:J.shL,e:J.eL,h:J.hL,sd:-1},{sh:J.shR,e:J.eR,h:J.hR,sd:1}].map(A=>({...A,front:ay>.3?A.sd!==Math.sign(yw):true}));
  for(const A of arms)if(!A.front)arm(A);
  /* body: a soft bean (girls get a little skirt) */
  x.save();x.translate(J.hip[0],J.hip[1]);x.rotate(ang);x.scale(1-.12*ay,1);const bh=Math.hypot(J.chest[0]-J.hip[0],J.chest[1]-J.hip[1])+H*.05,bw=H*.135;
  x.fillStyle=shirt;x.strokeStyle=ln(shirt);x.lineWidth=Math.max(2,lw*.22);x.beginPath();
- if(girl){const sk=LG.x*bw*.22+(p.sway||0)*bw*.2,fl=Math.max(0,-LG.y)*bw*.3;x.moveTo(-bw*.62,-bh);x.quadraticCurveTo(0,-bh-H*.03,bw*.62,-bh);x.quadraticCurveTo(bw*.8+sk*.25,-bh*.45,bw*1.1+sk+fl,H*.02-fl*.3);x.quadraticCurveTo(bw*1.2+sk+fl,H*.048,bw*.98+sk,H*.056);x.quadraticCurveTo(sk,H*.076,-bw*.98+sk,H*.056);x.quadraticCurveTo(-bw*1.2+sk-fl,H*.048,-bw*1.1+sk-fl,H*.02-fl*.3);x.quadraticCurveTo(-bw*.8+sk*.25,-bh*.45,-bw*.62,-bh);x.closePath()}
- else{x.moveTo(-bw*.7,-bh);x.quadraticCurveTo(0,-bh-H*.03,bw*.7,-bh);x.quadraticCurveTo(bw*1.08,-bh*.4,bw*.92,H*.02);x.quadraticCurveTo(0,H*.05,-bw*.92,H*.02);x.quadraticCurveTo(-bw*1.08,-bh*.4,-bw*.7,-bh);x.closePath()}
+ /* the bean bends with the hips and shoulders (contrapposto above): each point drops by its x times a slope running from the
+    hip line's at the bottom to the shoulder line's at the top */const sH=hT/ho,sS=sT/so,tw=(a,b)=>b+a*(sH+(sS-sH)*Math.max(0,Math.min(1,-b/bh))),M=(a,b)=>x.moveTo(a,tw(a,b)),Q=(a,b,c,d)=>x.quadraticCurveTo(a,tw(a,b),c,tw(c,d));
+ if(girl){const sk=LG.x*bw*.22+(p.sway||0)*bw*.2,fl=Math.max(0,-LG.y)*bw*.3;M(-bw*.62,-bh);Q(0,-bh-H*.03,bw*.62,-bh);Q(bw*.8+sk*.25,-bh*.45,bw*1.1+sk+fl,H*.02-fl*.3);Q(bw*1.2+sk+fl,H*.048,bw*.98+sk,H*.056);Q(sk,H*.076,-bw*.98+sk,H*.056);Q(-bw*1.2+sk-fl,H*.048,-bw*1.1+sk-fl,H*.02-fl*.3);Q(-bw*.8+sk*.25,-bh*.45,-bw*.62,-bh);x.closePath()}
+ else{M(-bw*.7,-bh);Q(0,-bh-H*.03,bw*.7,-bh);Q(bw*1.08,-bh*.4,bw*.92,H*.02);Q(0,H*.05,-bw*.92,H*.02);Q(-bw*1.08,-bh*.4,-bw*.7,-bh);x.closePath()}
  x.fill();x.stroke();x.save();x.clip();x.fillStyle='rgba(60,30,60,.1)';x.fillRect(bw*.25,-bh*1.2,bw*1.2,bh*1.4);x.fillStyle='rgba(60,30,60,.12)';x.beginPath();x.ellipse(0,-bh,bw*.75,H*.035,0,0,7);x.fill();x.restore();x.fillStyle='rgba(255,255,255,.28)';x.beginPath();x.ellipse(-bw*.35,-bh*.55,bw*.18,bh*.28,-.3,0,7);x.fill();x.translate(yw*bw*.2,0);x.scale(1-.16*ay,1);
  if(spc&&!outfit){x.fillStyle=spc==='panda'?'#fff':'rgba(255,250,240,.85)';x.beginPath();x.ellipse(0,-bh*.4,bw*.55,bh*.48,0,0,7);x.fill();x.fillStyle=bowCol;x.strokeStyle=ln(bowCol);x.lineWidth=Math.max(2,lw*.15);x.beginPath();x.ellipse(-bw*.32,-bh+H*.01,bw*.3,H*.03,-.25,0,7);x.ellipse(bw*.32,-bh+H*.01,bw*.3,H*.03,.25,0,7);x.fill();x.stroke();x.beginPath();x.arc(0,-bh+H*.012,H*.02,0,7);x.fill();x.stroke()}
  else{x.fillStyle='#fff';x.strokeStyle=ln(shirt);x.lineWidth=Math.max(2,lw*.15);for(const sg of[-1,1]){x.beginPath();x.moveTo(0,-bh+H*.005);x.lineTo(sg*bw*.42,-bh-H*.005);x.lineTo(sg*bw*.22,-bh+H*.04);x.closePath();x.fill();x.stroke()}}
@@ -463,10 +500,13 @@ function stSetLive(x,place,W,H,gy,t){const S=Math.min(W,H);
 
 /* ---------- speech bubble ---------- */
 /* speech bubbles: p4n.js */
+/* how much the voice is stressing a word at tt s (0..1): a quick rise on a loud syllable that fades over ~.3 s, above the
+   line's recent level, so a steady voice does not hold the arm up and only the punches show */
+function stBeat(m,tt){if(!(tt>=0))return 0;const e=stEnv(m),f=Math.floor(tt*30);if(f>=e.length)return 0;let pk=0,av=0,n=0;/* the voice is read ahead: the hand starts up ~.13 s before the stressed syllable, as a real gesture leads the word, and rises over those frames instead of popping up in one */for(let k=-4;k<10;k++){const v=e[f-k];if(v==null){if(k<0)continue;break}pk=Math.max(pk,v*(k<0?1+k/5:Math.pow(.82,k)))}
+ for(let k=0;k<24;k++){const v=e[f-k];if(v==null)break;av+=v;n++}av=n?av/n:0;const b=Math.max(0,Math.min(1,(pk-av*.85)*2.2));return b*b*(3-2*b)}
 function stEnv(m){if(m.env30)return m.env30;const b=m.buf,ch=b.getChannelData(0),fps=30,n=Math.ceil(b.duration*fps),e=new Float32Array(n),step=Math.floor(b.sampleRate/fps);let mx=1e-6;for(let i=0;i<n;i++){let s=0;for(let j=0;j<step;j++){const v=ch[i*step+j]||0;s+=v*v}e[i]=Math.sqrt(s/step);mx=Math.max(mx,e[i])}for(let i=0;i<n;i++)e[i]=Math.min(1,e[i]/mx*1.6);return m.env30=e}
 
 /* ---------- the scene ---------- */
-function stShot(sc){const b=sc.bg;if(b.shot&&b.shot!=='auto')return b.shot;if(!b.who||(b.cast||[]).length<2)return'wide';const i=P.scenes.indexOf(sc);let n=0;for(let k=0;k<i;k++){const s=P.scenes[k];if(s.bg.type==='stick'&&s.bg.who)n++}return n%3===1?'close':'wide'}
 const stEase=t=>{t=Math.max(0,Math.min(1,t));const c=1.70158;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
 /* floating emotion effects around a head (world space) */
 function stFx(x,kind,hc,r,lt,H,seed){if(!kind)return;const R=drRng(seed),S=r;x.save();x.lineCap='round';x.lineJoin='round';
@@ -520,9 +560,9 @@ function stickDraw(ctx,R,sc,lt){if(sc.bg.legacy)return stickDrawLg(ctx,R,sc,lt);
  const n=cast.length,BL=stBlocking().get(sc)||null,xs=cast.map((c,i)=>W*(c.at!=null?c.at/* placed by hand: 0..1 of the width, e.g. on the bed */:BL&&BL[c.id]?BL[c.id][1]:stSpot(n,i))),sp=cast.findIndex(c=>c.id===b.who),vm=MEDIA[sc.voice&&sc.voice.media],tl=(TL().find(x=>x.s===sc)||{start:0}).start+lt;
  cast.forEach((c,i)=>{if(c.dx)xs[i]+=c.dx*W}); // moved by hand on the frame
  /* camera: wide shot or a slow push on the speaker */
- const gw=stGw(sc),shot=stShot(sc);if(!port&&sp>=0&&BL&&BL[cast[sp].id]&&cast[sp].at==null){const[fr,to]=BL[cast[sp].id];xs[sp]=W*drMix(fr,to,Math.min(1,lt/1.2))+(cast[sp].dx||0)*W}let z=1+.03*Math.min(1,lt/Math.max(1,sc.dur)),fx=W/2,fy=H/2;if(shot==='close'&&sp>=0){z=(port?1.6:1.3)+.06*Math.min(1,lt/Math.max(1,sc.dur));fx=xs[sp];fy=gy-FH*.62}fx=Math.min(W-W/(2*z),Math.max(W/(2*z),fx));fy=Math.min(H-H/(2*z),Math.max(H/(2*z),fy));
+ const gw=stGw(sc);if(!port&&sp>=0&&BL&&BL[cast[sp].id]&&cast[sp].at==null){const[fr,to]=BL[cast[sp].id];xs[sp]=W*drMix(fr,to,Math.min(1,lt/1.2))+(cast[sp].dx||0)*W}let{z,fx,fy}=stCam(sc,lt,W,H);/* p4o.js: the shot for this line, cut or glided from the last */
  /* one continuous shot with the line before: glide the camera from its last framing */
- ({z,fx,fy}=stCamGlide(sc,lt,W,H,{z,fx,fy}));
+
  ctx.save();ctx.translate(W/2,H/2);ctx.scale(z,z);ctx.translate(-fx,-fy);
  if(place==='media'&&MEDIA[b.bgMedia]){const m=MEDIA[b.bgMedia],el=m.el,mw=m.w||el.videoWidth,mh=m.h||el.videoHeight,s=Math.max(W/mw,H/mh);if(z>1.2)ctx.filter=`blur(${3*(R.scale||1)}px)`;ctx.drawImage(m.exFrame||el,(W-mw*s)/2,(H-mh*s)/2,mw*s,mh*s);ctx.filter='none'}
  else{const kw=Math.max(8,Math.round(W*Math.min(k,.75))),kh=Math.max(8,Math.round(H*Math.min(k,.75))),blur=z>1.2&&place!=='none',far=bkCacheSt(`far|${place}|${kw}|${kh}|${blur}`,()=>{const c=stSetFar(place,kw,kh,gy*kh/H);if(!blur)return c;const o=drC(kw,kh),ox=o.getContext('2d');ox.filter=`blur(${Math.max(2,kw*.006)}px)`;ox.drawImage(c,0,0);return o}),near=bkCacheSt(`near|${place}|${kw}|${kh}`,()=>stSetNear(place,kw,kh,gy*kh/H)),par=(fx-W/2)*.35;
@@ -536,22 +576,23 @@ function stickDraw(ctx,R,sc,lt){if(sc.bg.legacy)return stickDrawLg(ctx,R,sc,lt);
   if(BL&&BL[c.id]&&c.at==null/* placed by hand: stays put */){const[fr,to]=BL[c.id],dist=Math.abs(to-fr)*W,spd=W*(act==='run'?.75:.32);mdur=Math.min(act==='run'?1.6:2.4,Math.max(.01,dist/spd));const q=Math.min(1,lt/mdur),e=q*q*(3-2*q);x0=W*drMix(fr,to,e)+(c.dx||0)*W;moving=dist>W*.02&&lt<mdur;if(moving)fdir=Math.sign(to-fr)||f;if(dist>W*.02)mvd=Math.sign(to-fr)}
   else{const go=act==='walk'||act==='run'||act==='crawl';if(go){const q=Math.min(1,lt/mdur),from=x0-f*W*(act==='run'?.55:act==='crawl'?.12:.3);x0=drMix(from,x0,q<1?q*(2-q):1)}moving=go&&lt<mdur;if(go)mvd=f}
   let a=moving?(act==='run'?'run':act==='crawl'?'crawl':'walk'):act==='walk'||act==='run'?(isSp?'talk':'idle'):act;if(ch.dancer&&a==='idle')a='dance';if(gw&&!moving&&['stroll','idle','talk'].includes(a)&&(!c.act||['auto','idle','talk','stroll'].includes(c.act))&&!stOff(x0/W)){a='stroll';fdir=gw.dir}
-  if(a==='feed')a='carry';/* feeding is carrying, with the bottle (stCarryPlan) */let kk=Math.min(1,lt/.3);if(RE&&!isSp&&!moving&&a==='idle'&&(!c.act||c.act==='auto')&&lt>=RE.t0){a=RE.act;kk=Math.min(1,(lt-RE.t0)/.35)}
-  const cr=carry.get(i);if(cr){a=cr.cradle?'lie':'carried';fdir=cr.d;moving=false;kk=1} // held in someone's arms (stCarryPlan)
+  if(a==='feed')a='carry';/* feeding is carrying, with the bottle (stCarryPlan) */let kT=lt/.3,kk=Math.min(1,kT);if(RE&&!isSp&&!moving&&a==='idle'&&(!c.act||c.act==='auto')&&lt>=RE.t0){a=RE.act;kT=(lt-RE.t0)/.35;kk=Math.min(1,kT)}
+  const cr=carry.get(i);if(cr){a=cr.cradle?'lie':'carried';fdir=cr.d;moving=false;kk=1;kT=1e9} // held in someone's arms (stCarryPlan)
   /* c.aim {x,y} (0..1 of the frame): point at that spot, e.g. the sun in the window, and turn toward it */
   let hugD=0;if(a==='hug'){const hg=stHugAt(cast,xs,i,x0,lt,FHc,sc.script);x0=hg.x0;hugD=hg.d;if(hugD)fdir=hugD}
   const aimA=c.aim&&a==='point'?Math.atan2(c.aim.x*W-x0,c.aim.y*H-(gyc-FHc*.55))*180/Math.PI:null;if(aimA!=null)fdir=aimA>=0?1:-1;
-  const pose=stMixPose((lt<.4&&stPrevPose(sc,c.id,fdir))||stPose('idle',lt+i,fdir),stPose(a,lt,fdir,{moving,toward:carryD.get(i)||hugD||(sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):f),aim:aimA,cradle:cradleBy.has(i),feed:feedBy.has(i)}),kk);
+  /* the speaker's arm beats on the stressed words (stBeat); a big change of pose takes longer than a small one (stKSpan) */
+  const bt=isSp&&vm&&vm.buf?stBeat(vm,lt-voStart(sc)):0,P0=(lt<.7&&stPrevPose(sc,c.id,fdir))||stPose('idle',lt+i,fdir),P1=stPose(a,lt,fdir,{seed:i,beat:bt,moving,toward:carryD.get(i)||hugD||(sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):f),aim:aimA,cradle:cradleBy.has(i),feed:feedBy.has(i)}),pose=stMixPose(P0,P1,stKSpan(P0,P1,kT));
   let doteDir=0;if(wrapI>=0&&wrapI!==i&&!cr&&!ch.species&&(ch.age||(ch.adult?'adult':'kid'))!=='baby'&&['idle','talk'].includes(a)&&!moving){const wx=carry.has(wrapI)?xs[carry.get(wrapI).by]:xs[wrapI];doteDir=Math.sign(wx-x0)||1;if(Math.abs(wx-x0)<W*.45)stDote(pose,doteDir,Math.abs(wx-x0)<W*.22)}
   if(cradleBy.has(i)){doteDir=carryD.get(i);pose.eyes='happy'}
-  let rest=null;if(place==='media'&&MEDIA[b.bgMedia]&&MEDIA[b.bgFg]&&!cr&&!pose.lie&&!pose.crawl&&a!=='carry'&&ch.species!=='dog'&&(ch.look||'cute')==='cute'){pose.jump=0;if(!edgeAt)edgeAt=stTableEdge(MEDIA[b.bgFg],W,H);rest=stTableRest(pose,x0,gyc,FHc,ch,edgeAt(x0),a);gyc=rest.gy}else if(place==='media'&&MEDIA[b.bgFg])pose.jump=0;pose.yaw=aimA!=null?fdir*.45:a==='stroll'?gw.dir*.75:stTurn(moving,lt,mdur,fdir,isSp?stTowardOthers(xs,i):sp>=0?Math.sign(xs[sp]-xs[i]):0);if(pose.crawl)pose.yaw=fdir*.5;if(a==='carry'&&carryD.has(i))pose.yaw=0;if(a==='carried')pose.yaw=fdir*.4;const hold=cr&&heads[cr.by]&&heads[cr.by].hold;let cradleTh=null;if(hold&&cr.cradle){const q=stCradleSeat(hold,cr.d,FHc,ch,pose,FHc*.17);x0=q.x0;gyc=q.gy;cradleTh=q.th}else if(hold){const q=stCarrySeat(hold,cr.d,FHc,ch,pose);x0=q.x0;gyc=q.gy}
+  let rest=null;if(place==='media'&&MEDIA[b.bgMedia]&&MEDIA[b.bgFg]&&!b.bgFgFront/* a front object (a bathtub): nobody sits at it */&&!cr&&!pose.lie&&!pose.crawl&&a!=='carry'&&ch.species!=='dog'&&(ch.look||'cute')==='cute'){pose.jump=0;if(!edgeAt)edgeAt=stTableEdge(MEDIA[b.bgFg],W,H);rest=stTableRest(pose,x0,gyc,FHc,ch,edgeAt(x0),a);gyc=rest.gy}else if(place==='media'&&MEDIA[b.bgFg])pose.jump=0;pose.yaw=aimA!=null?fdir*.45:a==='stroll'?gw.dir*.75:stTurn(moving,lt,mdur,fdir,isSp?stTowardOthers(xs,i):sp>=0?Math.sign(xs[sp]-xs[i]):0);if(pose.crawl)pose.yaw=fdir*.5;if(a==='carry'&&carryD.has(i))pose.yaw=0;if(a==='carried')pose.yaw=fdir*.4;const hold=cr&&heads[cr.by]&&heads[cr.by].hold;let cradleTh=null;if(hold&&cr.cradle){const q=stCradleSeat(hold,cr.d,FHc,ch,pose,FHc*.17);x0=q.x0;gyc=q.gy;cradleTh=q.th}else if(hold){const q=stCarrySeat(hold,cr.d,FHc,ch,pose);x0=q.x0;gyc=q.gy}
   let mk=0;if(isSp&&vm&&vm.buf){const tt=lt-voStart(sc);if(tt>=0&&tt<vm.dur){const e=stEnv(vm);mk=e[Math.min(e.length-1,Math.floor(tt*30))]||0}}else if(isSp&&!vm){const tt=lt-.2,ed=Math.max(.5,estDur(sc.script||'')-.6);if(tt>0&&tt<ed)mk=Math.max(0,sn(tt*13))*.8}
   const look=doteDir?doteDir*.6:aimA!=null?fdir:sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):a==='think'?.3:0,blink=((lt+i*1.7)%3.4)<.12,pop=b.enter?stEase((lt-(cr?cr.by:i)*.18)/.5):1;/* a carried child pops in with whoever holds it */if(pop<=0)return;
   ctx.save();const M0=ctx.getTransform();if(pop<1){ctx.translate(x0,gyc);ctx.scale(pop,pop);ctx.translate(-x0,-gyc)}
   /* lying down: turn the whole figure flat about the feet, head toward where it faces, resting on its back */
   let lieA=0,lieUp=0;if(pose.lie&&!(ch.species==='dog'&&(ch.look||'cute')==='cute')){/* the cute puppy lies down on its own (stCuteDog) */const k=pose.lie;lieA=cradleTh!=null?cradleTh:fdir*k*(c.rot!=null?c.rot:90)*DEG;/* c.rot: lying angle set by hand, e.g. 78 to follow a bed seen at a slant */lieUp=FHc*.17*k;ctx.translate(x0,gyc-lieUp);ctx.rotate(lieA);ctx.translate(-x0,-gyc);pose.headRot=-lieA*.85;if(!isSp)pose.eyes='closed'}
   if(!stick&&place!=='none'&&!hold){ctx.fillStyle='rgba(0,0,0,.16)';ctx.beginPath();ctx.ellipse(x0,gyc+FHc*.01,FHc*.2*(1-pose.jump*1.5),FHc*.03,0,0,7);ctx.fill()}
-  if(pose.crawl&&ch.species!=='dog')stCrawlFit(ctx,x0,gyc,FHc,ch,pose);const M1=ctx.getTransform();const r=stCharacter(ctx,{cx:x0,gy:gyc,H:FHc,pose,lag:stLag(a==='stroll'?'loop':'',lt,mdur,a==='stroll'?gw.dir:mvd,a==='run',(pose.jump-stPose(a,Math.max(0,lt-.08),fdir,{toward:1}).jump)/.08),ch,boil,look,mk,blink,seed:i*101+7,t:lt+i*.7,act:a,prev3:(lt<.4&&stPrevAct(sc,c.id))||'idle',k3:kk,want:moving?fdir:sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):stTowardOthers(xs,i)});if(ch.wrap)stSwaddle(ctx,x0,r,lieA?Math.sign(lieA):fdir,lieA?2.25:1.55);else if(lieA)stBlanket(ctx,x0,gyc,FHc,r,pose.lie,Math.sign(lieA));stUnturn(r,M0,M1);/* a lying, crawling or popping figure: its head (and hands) back in scene space, so bubbles, effects and a carried child find them */r.x0=x0;r.gy=gyc;r.fh=FHc;heads[i]=r;if(rest&&rest.sides.length&&r.hold)tableArms.push([r.hold,rest.sides]);ctx.restore();if(hold&&cr.feed)stFeedArms(ctx,hold,cr.d,r);else if(hold&&cr.cradle)stCradleArms(ctx,hold);else if(hold)stCarryArm(ctx,hold,cr.d);
+  if(pose.crawl&&ch.species!=='dog')stCrawlFit(ctx,x0,gyc,FHc,ch,pose);const M1=ctx.getTransform();const r=stCharacter(ctx,{cx:x0,gy:gyc,H:FHc,pose,dir:fdir,face:c.face,lag:stLag(a==='stroll'?'loop':'',lt,mdur,a==='stroll'?gw.dir:mvd,a==='run',(pose.jump-stPose(a,Math.max(0,lt-.08),fdir,{toward:1}).jump)/.08),ch,boil,look,mk,blink,seed:i*101+7,t:lt+i*.7,act:a,prev3:(lt<.4&&stPrevAct(sc,c.id))||'idle',k3:kk,want:moving?fdir:sp>=0&&sp!==i?Math.sign(xs[sp]-xs[i]):stTowardOthers(xs,i)});if(ch.wrap)stSwaddle(ctx,x0,r,lieA?Math.sign(lieA):fdir,lieA?2.25:1.55);else if(lieA)stBlanket(ctx,x0,gyc,FHc,r,pose.lie,Math.sign(lieA));stUnturn(r,M0,M1);/* a lying, crawling or popping figure: its head (and hands) back in scene space, so bubbles, effects and a carried child find them */r.x0=x0;r.gy=gyc;r.fh=FHc;heads[i]=r;if(rest&&rest.sides.length&&r.hold)tableArms.push([r.hold,rest.sides]);ctx.restore();if(hold&&cr.feed)stFeedArms(ctx,hold,cr.d,r);else if(hold&&cr.cradle)stCradleArms(ctx,hold);else if(hold)stCarryArm(ctx,hold,cr.d);
   const fxk=b.ending?'confetti':b.title?(i%2?'wave':'jump'):isSp&&b.mood==='love'?'love':['cheer','clap','laugh','surprise','sad','angry','scared','facepalm','dance','sleep','jump','shrug'].includes(a)?a:isSp&&a==='think'?'think':'';if(fxk)fxList.push([fxk,r,i])};
  cast.map((_,i)=>i).sort((m,n)=>(carry.has(m)?1:0)-(carry.has(n)?1:0)).forEach(i=>drawOne(cast[i],i));
  /* a painted background can have a foreground layer (bgFg: the same picture cut out to the table and what stands on it,
@@ -604,7 +645,7 @@ function stickBuild(raw,o={}){const d=stParse(raw);if(!d.lines.some(l=>l.kind!==
   if(ln.card&&!text)s.dur=Math.max(s.dur,2.6);
   if(o.captions&&text)s.texts.push(newText({role:'sub',text,font:'Be Vietnam Pro',weight:800,size:56,color:'#ffffff',y:90,maxW:88,box:'box',boxColor:'#000000',boxOp:.6,shadow:'none',anIn:'fade',start:.1,inD:.25}));
   /* a new place (a new scene of the story): dissolve into it instead of cutting */
-  {const pv=scenes[scenes.length-1];if(pv&&pv.bg.place!==s.bg.place&&pv.trans.type==='none')pv.trans={type:'fade',d:.6}}
+  {const pv=scenes[scenes.length-1];if(pv&&pv.bg.place!==s.bg.place&&pv.trans.type==='none')pv.trans={type:'whip',d:.45}/* a quick whip pan to the next place: livelier than a slow dissolve */}
   scenes.push(s)});
   if(o.bookends!==false&&!o.legacy){const all=shown.map(c=>({id:c.id,act:'cheer'})),title=o.title||d.title||'';
   if(title){const t0=newScene({dur:3,manualDur:true,trans:{type:'circleopen',d:.6},bg:{...newScene().bg,type:'stick',place,cast:shown.map((c,i)=>({id:c.id,act:i%2?'wave':'jump'})),who:'',bubble:false,shot:'wide',motion:'none',bgMedia:o.bgMedia||'',title,enter:1},texts:[]});t0.script='';t0.ksfx=[{t:.3,type:'tada'}];scenes[0].bg.enter=0;scenes.unshift(t0)}
